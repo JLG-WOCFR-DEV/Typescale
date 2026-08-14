@@ -1,0 +1,492 @@
+import { useState } from "react";
+import type { Face } from "../data/library";
+import {
+  COMPO_COPY,
+  COMPO_LAYERS,
+  LANGUES,
+  MAISONS,
+  QUOTES,
+  RULES,
+  applyRule,
+  phraseGuillemets,
+  phraseNoms,
+  toHtmlSource,
+  tokenize,
+  type CompoLayerId,
+  type LangId,
+  type MaisonId,
+  type QuoteKind,
+  type RuleId,
+} from "../data/composition";
+import { SPACES, type SpaceId } from "../data/fr-espace";
+import { SubstituteBanner } from "../components/SubstituteBanner";
+import { useFaceOutline } from "../lib/font-outline";
+
+const SPACE_INK: Record<SpaceId, { bar: string; dash?: string }> = {
+  mot: { bar: "var(--color-ink)" },
+  insec: { bar: "var(--color-proof)" },
+  fine: { bar: "var(--color-proof)", dash: "3 3" },
+  "fine-secable": { bar: "var(--color-ink)", dash: "2 4" },
+};
+
+export function CompositionRoom({ face }: { face: Face }) {
+  const [layer, setLayer] = useState<CompoLayerId>("noms");
+  const [spaceId, setSpaceId] = useState<SpaceId>("fine");
+  const [quoteId, setQuoteId] = useState<QuoteKind>("fr");
+  const [maison, setMaison] = useState<MaisonId>("in");
+  const [ruleId, setRuleId] = useState<RuleId>("colon");
+  const [langId, setLangId] = useState<LangId>("fr");
+
+  const outline = useFaceOutline(face.id);
+  const ready = outline.status === "ready" ? outline.face : null;
+  const meta = COMPO_LAYERS.find((l) => l.id === layer)!;
+  const space = SPACES.find((s) => s.id === spaceId)!;
+  const quote = QUOTES.find((q) => q.id === quoteId)!;
+  const rule = RULES.find((r) => r.id === ruleId)!;
+  const lang = LANGUES.find((l) => l.id === langId)!;
+
+  const demo =
+    layer === "noms"
+      ? phraseNoms()
+      : layer === "guillemets"
+        ? quote.sample
+        : applyRule(rule, maison);
+
+  return (
+    <div>
+      <SubstituteBanner face={face} />
+      <div className="grid min-h-[calc(100vh-2.5rem)] grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]">
+        <section className="relative flex min-h-[70vh] flex-col">
+          <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
+            <h1 className="max-w-[18ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
+              {COMPO_COPY.title}
+            </h1>
+            <p className="text-[11px] tracking-[0.16em] text-(--color-ink-soft) uppercase">
+              16 · Composition
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-end justify-between gap-4 px-8 pt-6">
+            {layer === "noms" && (
+              <div className="flex flex-wrap gap-1">
+                {SPACES.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setSpaceId(s.id)}
+                    className="min-h-11 px-4 text-[13px]"
+                    style={{
+                      boxShadow:
+                        spaceId === s.id
+                          ? "inset 0 -2px 0 var(--color-ink)"
+                          : undefined,
+                      opacity: spaceId === s.id ? 1 : 0.45,
+                    }}
+                  >
+                    {s.title}
+                  </button>
+                ))}
+              </div>
+            )}
+            {layer === "guillemets" && (
+              <div className="flex flex-wrap gap-1">
+                {QUOTES.map((q) => (
+                  <button
+                    key={q.id}
+                    type="button"
+                    onClick={() => setQuoteId(q.id)}
+                    className="min-h-11 px-4 text-[13px]"
+                    style={{
+                      boxShadow:
+                        quoteId === q.id
+                          ? "inset 0 -2px 0 var(--color-ink)"
+                          : undefined,
+                      opacity: quoteId === q.id ? 1 : 0.45,
+                    }}
+                  >
+                    {q.title}
+                  </button>
+                ))}
+              </div>
+            )}
+            {layer === "langues" && (
+              <div className="flex flex-wrap gap-1">
+                {LANGUES.map((l) => (
+                  <button
+                    key={l.id}
+                    type="button"
+                    onClick={() => setLangId(l.id)}
+                    className="min-h-11 px-4 text-[13px]"
+                    style={{
+                      boxShadow:
+                        langId === l.id
+                          ? "inset 0 -2px 0 var(--color-ink)"
+                          : undefined,
+                      opacity: langId === l.id ? 1 : 0.45,
+                    }}
+                  >
+                    {l.title}
+                  </button>
+                ))}
+              </div>
+            )}
+            {layer === "regles" && (
+              <div className="flex flex-wrap gap-1">
+                {MAISONS.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setMaison(m.id)}
+                    className="min-h-11 px-4 text-[13px]"
+                    style={{
+                      background: maison === m.id ? "var(--color-ink)" : undefined,
+                      color: maison === m.id ? "var(--color-paper)" : undefined,
+                      opacity: maison === m.id ? 1 : 0.5,
+                    }}
+                  >
+                    {m.title}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {layer === "regles" && (
+            <div className="flex flex-wrap gap-1 px-8 pt-3">
+              {RULES.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => setRuleId(r.id)}
+                  className="min-h-11 px-3 text-[13px]"
+                  style={{
+                    boxShadow:
+                      ruleId === r.id
+                        ? "inset 0 -2px 0 var(--color-ink)"
+                        : undefined,
+                    opacity: ruleId === r.id ? 1 : 0.45,
+                  }}
+                >
+                  {r.mark}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="flex min-h-0 flex-1 flex-col justify-center px-6 py-6">
+            {layer === "langues" ? (
+              <LanguesStage
+                cssFamily={face.cssFamily}
+                active={langId}
+                onPick={setLangId}
+              />
+            ) : (
+              <VisibleLine
+                text={demo}
+                cssFamily={face.cssFamily}
+                active={layer === "noms" ? spaceId : "all"}
+              />
+            )}
+            {layer === "noms" && (
+              <p
+                className="mx-auto mt-8 max-w-[40rem] text-[clamp(1.8rem,5vw,3rem)] leading-none tracking-[-0.03em]"
+                style={{ fontFamily: face.cssFamily }}
+              >
+                mot{SPACES[0].char}inséc.{SPACES[1].char}fine
+                {SPACES[2].char}séc.{SPACES[3].char}coupe
+              </p>
+            )}
+            {layer === "guillemets" && quoteId === "fr" && (
+              <p
+                className="mx-auto mt-8 max-w-[36rem] text-[1.25rem] leading-snug"
+                style={{ fontFamily: face.cssFamily }}
+              >
+                {phraseGuillemets()}
+              </p>
+            )}
+            <HtmlCode
+              source={
+                layer === "langues"
+                  ? toHtmlSource(lang.line)
+                  : layer === "guillemets"
+                    ? toHtmlSource(quote.sample)
+                    : toHtmlSource(demo)
+              }
+            />
+            <Legend />
+          </div>
+
+          <nav
+            className="flex border-t border-(--color-rule) px-2 py-2"
+            aria-label="Couches composition"
+          >
+            {COMPO_LAYERS.map((l) => {
+              const on = l.id === layer;
+              return (
+                <button
+                  key={l.id}
+                  type="button"
+                  onClick={() => setLayer(l.id)}
+                  aria-current={on ? "true" : undefined}
+                  className="min-h-11 flex-1 px-3 py-2 text-left"
+                  style={{
+                    opacity: on ? 1 : 0.45,
+                    boxShadow: on
+                      ? "inset 0 -2px 0 var(--color-ink)"
+                      : undefined,
+                  }}
+                >
+                  <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
+                    {l.en}
+                  </span>
+                  <span className="block text-[13px]">{l.title}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </section>
+
+        <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
+          <div className="border-b border-(--color-rule) px-8 py-8">
+            <p className="text-[22px] leading-tight tracking-[-0.02em]">
+              {meta.title}
+              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
+                {meta.en}
+              </span>
+            </p>
+            <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
+              {COMPO_COPY[layer]}
+            </p>
+            {layer === "noms" && (
+              <>
+                <p className="mt-4 text-[13px] leading-relaxed">
+                  {space.title}
+                  <span className="ml-2 tabular text-(--color-ink-soft)">
+                    {space.hex}
+                  </span>
+                  <span className="ml-2 text-(--color-ink-soft)">
+                    {space.html === " " ? "espace" : space.html}
+                  </span>
+                  <span className="ml-2 text-(--color-ink-soft)">{space.en}</span>
+                </p>
+                <p className="mt-2 text-[13px] leading-relaxed text-(--color-ink-soft)">
+                  {space.body} {space.wrap}.
+                </p>
+                {ready && (
+                  <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
+                    {SPACES.filter((s) => s.id !== "fine-secable").map((s) => {
+                      const has = ready.hasGlyph(s.char);
+                      const adv = ready.advance(s.char);
+                      return (
+                        <span key={s.id} className="contents">
+                          <dt className="text-(--color-ink-soft)">{s.title}</dt>
+                          <dd className="tabular">
+                            {has
+                              ? `${Math.round(adv)} u`
+                              : "pas dans le fichier"}
+                          </dd>
+                        </span>
+                      );
+                    })}
+                  </dl>
+                )}
+              </>
+            )}
+            {layer === "guillemets" && (
+              <p className="mt-4 text-[13px] leading-relaxed">{quote.body}</p>
+            )}
+            {layer === "regles" && (
+              <p className="mt-4 text-[13px] leading-relaxed">
+                {rule.title}
+                <span className="ml-2 text-(--color-ink-soft)">{rule.en}</span>
+                <span className="mt-2 block text-(--color-ink-soft)">
+                  {rule.note}
+                </span>
+              </p>
+            )}
+            {layer === "langues" && (
+              <>
+                <p className="mt-4 text-[13px] leading-relaxed">
+                  {lang.quotes}
+                  <span className="mt-2 block text-(--color-ink-soft)">
+                    {lang.punct}
+                  </span>
+                </p>
+                <p
+                  className="mt-4 text-[28px] leading-none tracking-[-0.02em]"
+                  style={{ fontFamily: face.cssFamily }}
+                >
+                  {lang.uniques}
+                </p>
+                {ready && (
+                  <p className="mt-2 text-[12px] leading-relaxed text-(--color-ink-soft)">
+                    {lang.uniques
+                      .split(/\s+/)
+                      .filter(Boolean)
+                      .filter((ch) => !ready.hasGlyph(ch))
+                      .map((ch) => `${ch} pas dans le fichier`)
+                      .join(" · ") || "Tous ces signes sont dans le fichier."}
+                  </p>
+                )}
+                <p className="mt-3 text-[13px] leading-relaxed text-(--color-ink-soft)">
+                  {lang.body}
+                </p>
+              </>
+            )}
+            <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
+              {COMPO_COPY.honesty}
+            </p>
+          </div>
+          <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
+            {COMPO_COPY.next}
+          </p>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function VisibleLine({
+  text,
+  cssFamily,
+  active,
+  compact,
+}: {
+  text: string;
+  cssFamily: string;
+  active?: SpaceId | "all";
+  compact?: boolean;
+}) {
+  const runs = tokenize(text);
+  return (
+    <span
+      className={
+        compact
+          ? "block whitespace-pre-wrap text-[clamp(1.15rem,2.4vw,1.55rem)] leading-[1.4]"
+          : "mx-auto block max-w-[40rem] whitespace-pre-wrap text-[clamp(1.5rem,3.4vw,2.15rem)] leading-[1.35]"
+      }
+      style={{ fontFamily: cssFamily }}
+    >
+      {runs.map((run, i) => {
+        if (run.kind === "text") {
+          return <span key={i}>{run.text}</span>;
+        }
+        const space = SPACES.find((s) => s.id === run.kind)!;
+        const ink = SPACE_INK[run.kind];
+        const on = active === "all" || run.kind === active;
+        return (
+          <span
+            key={i}
+            className="relative inline-block whitespace-pre"
+            title={`${space.title} ${space.hex}`}
+          >
+            {run.char}
+            <svg
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[6px] w-full"
+              viewBox="0 0 10 6"
+              preserveAspectRatio="none"
+              aria-hidden
+            >
+              <line
+                x1="0"
+                x2="10"
+                y1="4"
+                y2="4"
+                stroke={ink.bar}
+                strokeWidth={on ? 3 : 2}
+                strokeDasharray={ink.dash}
+                opacity={on ? 1 : 0.55}
+              />
+            </svg>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+function LanguesStage({
+  cssFamily,
+  active,
+  onPick,
+}: {
+  cssFamily: string;
+  active: LangId;
+  onPick: (id: LangId) => void;
+}) {
+  return (
+    <div className="mx-auto w-full max-w-[44rem] space-y-5">
+      {LANGUES.map((l) => {
+        const on = l.id === active;
+        return (
+          <div
+            key={l.id}
+            role="button"
+            tabIndex={0}
+            onClick={() => onPick(l.id)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onPick(l.id);
+              }
+            }}
+            className="flex w-full cursor-pointer items-baseline gap-4 text-left"
+            style={{ opacity: on ? 1 : 0.38 }}
+          >
+            <span
+              className="w-8 shrink-0 text-[11px] tracking-[0.12em] text-(--color-ink-soft) uppercase"
+              style={{ fontFamily: "IBM Plex Sans, sans-serif" }}
+            >
+              {l.id}
+            </span>
+            <span className="min-w-0 flex-1 select-text">
+              <VisibleLine
+                text={l.line}
+                cssFamily={cssFamily}
+                active={on ? "all" : undefined}
+                compact
+              />
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function HtmlCode({ source }: { source: string }) {
+  return (
+    <pre
+      className="mx-auto mt-8 max-w-[40rem] overflow-x-auto text-[12px] leading-relaxed text-(--color-ink-soft)"
+      style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
+    >
+      {source}
+    </pre>
+  );
+}
+
+function Legend() {
+  return (
+    <ul className="mx-auto mt-10 flex flex-wrap gap-x-6 gap-y-2 text-[12px] text-(--color-ink-soft)">
+      {SPACES.map((s) => {
+        const ink = SPACE_INK[s.id];
+        return (
+          <li key={s.id} className="flex items-center gap-2">
+            <svg width="22" height="8" aria-hidden>
+              <line
+                x1="0"
+                x2="22"
+                y1="5"
+                y2="5"
+                stroke={ink.bar}
+                strokeWidth="2"
+                strokeDasharray={ink.dash}
+              />
+            </svg>
+            {s.title}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

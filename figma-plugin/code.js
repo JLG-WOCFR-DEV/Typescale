@@ -1,0 +1,198 @@
+const WEIGHT = {
+  regular: /^(regular|400|wght400)$/i,
+  bold: /^(bold|700|wght700)$/i,
+};
+
+const SKIP = /^_/;
+
+const NAMED = {
+  space: " ",
+  period: ".",
+  comma: ",",
+  semicolon: ";",
+  colon: ":",
+  exclam: "!",
+  question: "?",
+  quotesingle: "'",
+  quoteright: "’",
+  guillemotleft: "«",
+  guillemotright: "»",
+  hyphen: "-",
+  endash: "–",
+  emdash: "—",
+  ellipsis: "…",
+  parenleft: "(",
+  parenright: ")",
+};
+
+const NAMED_NAMES = new Set(Object.keys(NAMED));
+
+function decodeSvg(bytes) {
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
+function charFromName(name) {
+  if (NAMED[name]) return NAMED[name];
+  if ([...name].length === 1) return name;
+  return null;
+}
+
+function isGlyphFrame(node) {
+  if (node.type !== "FRAME" && node.type !== "COMPONENT" && node.type !== "GROUP") {
+    return false;
+  }
+  const name = (node.name || "").trim();
+  if (NAMED_NAMES.has(name)) return true;
+  return [...name].length === 1;
+}
+
+function weightOf(name) {
+  if (WEIGHT.regular.test(name)) return "regular";
+  if (WEIGHT.bold.test(name)) return "bold";
+  return null;
+}
+
+async function exportNode(node) {
+  const bytes = await node.exportAsync({ format: "SVG" });
+  return decodeSvg(bytes);
+}
+
+async function collect() {
+  const glyphs = {};
+  const frames = figma.currentPage.findAll(isGlyphFrame);
+  for (const frame of frames) {
+    const name = frame.name.trim();
+    const char = charFromName(name);
+    if (char == null) continue;
+    const slot = glyphs[char] || { advance: Math.round(frame.width) };
+    for (const child of frame.children) {
+      const n = child.name.trim();
+      if (SKIP.test(n)) continue;
+      const w = weightOf(n);
+      if (!w) continue;
+      slot[w] = await exportNode(child);
+    }
+    if (slot.regular || slot.bold) glyphs[char] = slot;
+  }
+  return {
+    format: "atelier-td-v1",
+    familyName: figma.root.name || "Atelier TD",
+    glyphs,
+  };
+}
+
+function paperPaint() {
+  return [{ type: "SOLID", color: { r: 0.902, g: 0.89, b: 0.859 } }];
+}
+
+function gridOf(unit) {
+  return [
+    {
+      pattern: "GRID",
+      sectionSize: unit,
+      visible: true,
+      color: { r: 0.071, g: 0.067, b: 0.055, a: 0.14 },
+    },
+  ];
+}
+
+function ensureLayer(frame, name) {
+  let node = frame.findOne((n) => n.name === name);
+  if (node) return node;
+  node = figma.createFrame();
+  node.name = name;
+  node.fills = [];
+  node.resize(Math.max(1, frame.width), Math.max(1, frame.height));
+  frame.appendChild(node);
+  return node;
+}
+
+function lockGuides(frame) {
+  for (const child of frame.children) {
+    if (child.name.startsWith("_")) child.locked = true;
+  }
+}
+
+async function importPage(page) {
+  const unit = page.grid && page.grid.unit ? page.grid.unit : 20;
+  const groups = page.groups || [];
+  let y = 80;
+  const created = [];
+
+  for (const group of groups) {
+    const section = figma.createFrame();
+    section.name = group.title;
+    section.layoutMode = "HORIZONTAL";
+    section.layoutWrap = "WRAP";
+    section.primaryAxisSizingMode = "FIXED";
+    section.counterAxisSizingMode = "AUTO";
+    section.itemSpacing = 48;
+    section.counterAxisSpacing = 48;
+    section.paddingLeft = 40;
+    section.paddingRight = 40;
+    section.paddingTop = 48;
+    section.paddingBottom = 40;
+    section.fills = paperPaint();
+    section.resize(1600, 200);
+    section.x = 80;
+    section.y = y;
+
+    for (const g of group.glyphs || []) {
+      if (!g.svg) continue;
+      const frame = figma.createNodeFromSvg(g.svg);
+      frame.name = g.name || g.char;
+      frame.clipsContent = false;
+      frame.layoutGrids = gridOf(unit);
+      frame.setPluginData("atelier-char", g.char || "");
+      lockGuides(frame);
+      ensureLayer(frame, "Regular");
+      ensureLayer(frame, "Bold");
+      section.appendChild(frame);
+      created.push(frame.name);
+    }
+
+    y += section.height + 64;
+  }
+
+  return created.length;
+}
+
+figma.showUI(__html__, { width: 380, height: 280 });
+
+figma.ui.onmessage = async (msg) => {
+  try {
+    if (msg.type === "export") {
+      const bundle = await collect();
+      const count = Object.keys(bundle.glyphs).length;
+      if (!count) {
+        figma.ui.postMessage({
+          type: "error",
+          text: "Aucun frame glyphe. Importer le jeu FR, ou nommer les frames (n, é, space…).",
+        });
+        return;
+      }
+      figma.ui.postMessage({ type: "bundle", bundle });
+      return;
+    }
+    if (msg.type === "import") {
+      const page = msg.page;
+      if (!page || page.format !== "atelier-td-figma-v1" || !page.groups) {
+        figma.ui.postMessage({
+          type: "error",
+          text: "Fichier attendu : atelier-figma.json (salle 11).",
+        });
+        return;
+      }
+      const n = await importPage(page);
+      figma.ui.postMessage({
+        type: "ok",
+        text: n + " cadrans · grille " + (page.grid && page.grid.unit) + " px",
+      });
+    }
+  } catch (err) {
+    figma.ui.postMessage({
+      type: "error",
+      text: err instanceof Error ? err.message : String(err),
+    });
+  }
+};

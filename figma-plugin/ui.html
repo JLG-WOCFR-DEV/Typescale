@@ -1,0 +1,104 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>
+  body {
+    font: 13px/1.45 "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    margin: 16px;
+    color: #12110e;
+    background: #e6e3db;
+  }
+  button,
+  label.btn {
+    display: inline-block;
+    min-height: 36px;
+    padding: 8px 14px;
+    border: 0;
+    background: #12110e;
+    color: #e6e3db;
+    cursor: pointer;
+    font: inherit;
+    box-sizing: border-box;
+  }
+  button.ghost {
+    background: transparent;
+    color: #12110e;
+    box-shadow: inset 0 0 0 1px #12110e;
+  }
+  p {
+    margin: 0 0 12px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .err {
+    color: #c41e3a;
+  }
+  input[type="file"] {
+    display: none;
+  }
+</style>
+<p>
+  Jeu français : importer <code>atelier-figma.json</code> (salle 11). Grille
+  déjà réglée. Dessiner Regular / Bold, puis exporter.
+</p>
+<p id="status"></p>
+<div class="row">
+  <label class="btn">
+    Importer le jeu FR
+    <input id="file" type="file" accept=".json,application/json" />
+  </label>
+  <button id="go" class="ghost">Exporter atelier.json</button>
+</div>
+<script>
+  const status = document.getElementById("status");
+  function say(text, err) {
+    status.className = err ? "err" : "";
+    status.textContent = text;
+  }
+  document.getElementById("file").onchange = (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    say("Lecture du jeu…");
+    f.text().then((text) => {
+      let page;
+      try {
+        page = JSON.parse(text);
+      } catch {
+        say("JSON illisible.", true);
+        return;
+      }
+      parent.postMessage({ pluginMessage: { type: "import", page } }, "*");
+    });
+  };
+  document.getElementById("go").onclick = () => {
+    say("Lecture des calques…");
+    parent.postMessage({ pluginMessage: { type: "export" } }, "*");
+  };
+  onmessage = (e) => {
+    const msg = e.data.pluginMessage;
+    if (!msg) return;
+    if (msg.type === "error") {
+      say(msg.text, true);
+      return;
+    }
+    if (msg.type === "ok") {
+      say(msg.text);
+      return;
+    }
+    if (msg.type === "bundle") {
+      const blob = new Blob([JSON.stringify(msg.bundle, null, 2)], {
+        type: "application/json",
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "atelier.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      say(Object.keys(msg.bundle.glyphs).length + " glyphes · atelier.json");
+    }
+  };
+</script>

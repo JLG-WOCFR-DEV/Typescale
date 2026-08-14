@@ -1,0 +1,337 @@
+import { useEffect, useState } from "react";
+import type { Face } from "../data/library";
+import {
+  ITALIQUE_COPY,
+  ITALIQUE_LAYERS,
+  SLANT_TAN,
+  italiqueFor,
+  type ItaliqueLayerId,
+} from "../data/italique";
+import { italicFileId } from "../data/font-files";
+import { SubstituteBanner } from "../components/SubstituteBanner";
+import { TdWord } from "../components/TdOrdreBlock";
+import { GlyphStage, MetricLines } from "../components/GlyphStage";
+import {
+  useFaceOutline,
+  type GlyphOutline,
+  type OutlineMetrics,
+} from "../lib/font-outline";
+
+export function ItaliqueRoom({ face }: { face: Face }) {
+  const entry = italiqueFor(face);
+  const [layer, setLayer] = useState<ItaliqueLayerId>("paire");
+  const [char, setChar] = useState(entry.start[0].char);
+  const italicId = italicFileId(face.id);
+  const meta = ITALIQUE_LAYERS.find((l) => l.id === layer)!;
+
+  useEffect(() => {
+    const next = italiqueFor(face);
+    setChar(next.start[0].char);
+    setLayer("paire");
+  }, [face.id]);
+
+  const roman = useFaceOutline(face.id);
+  const italic = useFaceOutline(italicId ?? face.id);
+  const readyR = roman.status === "ready" ? roman.face : null;
+  const readyI =
+    italicId && italic.status === "ready" ? italic.face : null;
+  const gR = readyR?.glyph(char) ?? null;
+  const gI = readyI?.glyph(char) ?? null;
+  const metrics = readyR?.metrics ?? null;
+  const kindLabel =
+    entry.kind === "chancery"
+      ? "Italique (chancellerie)"
+      : entry.kind === "oblique"
+        ? "Oblique (romain penché)"
+        : "Pas d’italique dans le fichier";
+
+  return (
+    <div>
+      <SubstituteBanner face={face} />
+      <div className="grid min-h-[calc(100vh-2.5rem)] grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]">
+        <section className="relative flex min-h-[70vh] flex-col">
+          <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
+            <h1 className="max-w-[18ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
+              {ITALIQUE_COPY.title}
+            </h1>
+            <p className="text-[11px] tracking-[0.16em] text-(--color-ink-soft) uppercase">
+              14 · Italique
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-end justify-between gap-4 px-8 pt-6">
+            <div className="flex flex-wrap gap-0.5">
+              {entry.start.map((s, i) => (
+                <button
+                  key={s.char}
+                  type="button"
+                  onClick={() => setChar(s.char)}
+                  className="min-h-11 min-w-11 px-2 text-[32px] leading-none"
+                  style={{
+                    fontFamily: face.cssFamily,
+                    fontStyle: italicId ? "italic" : "normal",
+                    opacity: char === s.char ? 1 : 0.4,
+                    boxShadow:
+                      char === s.char
+                        ? "inset 0 -2px 0 var(--color-ink)"
+                        : undefined,
+                  }}
+                >
+                  <span
+                    className="mr-0.5 align-top text-[9px] text-(--color-proof)"
+                    style={{
+                      fontFamily: "IBM Plex Sans, sans-serif",
+                      fontStyle: "normal",
+                    }}
+                  >
+                    {i + 1}
+                  </span>
+                  {s.char}
+                </button>
+              ))}
+            </div>
+            <p className="text-[13px] text-(--color-ink-soft)">{kindLabel}</p>
+          </div>
+
+          <div className="flex min-h-0 flex-1 flex-col justify-center px-6 py-4">
+            {roman.status === "error" && (
+              <p className="px-2 text-[13px] text-(--color-ink-soft)">
+                {roman.message}
+              </p>
+            )}
+            {gR && metrics ? (
+              <div>
+                {layer === "penche" ? (
+                  <SlantStage roman={gR} italic={gI} metrics={metrics} />
+                ) : (
+                  <PairStage
+                    roman={gR}
+                    italic={gI}
+                    metrics={metrics}
+                    ghost={layer === "paire"}
+                  />
+                )}
+                <TdWord
+                  word={entry.word}
+                  cssFamily={face.cssFamily}
+                  note={entry.wordNote}
+                  italic={!!italicId}
+                />
+              </div>
+            ) : roman.status === "loading" ? (
+              <p className="px-2 text-[13px] text-(--color-ink-soft)">
+                Lecture du fichier…
+              </p>
+            ) : (
+              <p className="px-2 text-[13px] text-(--color-ink-soft)">
+                Pas de glyphe « {char} » dans ce fichier.
+              </p>
+            )}
+          </div>
+
+          <nav
+            className="flex border-t border-(--color-rule) px-2 py-2"
+            aria-label="Couches italique"
+          >
+            {ITALIQUE_LAYERS.map((l) => {
+              const on = l.id === layer;
+              return (
+                <button
+                  key={l.id}
+                  type="button"
+                  onClick={() => setLayer(l.id)}
+                  aria-current={on ? "true" : undefined}
+                  className="min-h-11 flex-1 px-3 py-2 text-left"
+                  style={{
+                    opacity: on ? 1 : 0.45,
+                    boxShadow: on
+                      ? "inset 0 -2px 0 var(--color-ink)"
+                      : undefined,
+                  }}
+                >
+                  <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
+                    {l.en}
+                  </span>
+                  <span className="block text-[13px]">{l.title}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </section>
+
+        <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
+          <div className="border-b border-(--color-rule) px-8 py-8">
+            <p className="text-[22px] leading-tight tracking-[-0.02em]">
+              {meta.title}
+              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
+                {meta.en}
+              </span>
+            </p>
+            <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
+              {ITALIQUE_COPY[layer]}
+            </p>
+            <ol className="mt-4 space-y-2">
+              {entry.start.map((s, i) => (
+                <li
+                  key={s.char}
+                  className="grid grid-cols-[1.5rem_1.5rem_1fr] gap-x-2 text-[13px] leading-snug"
+                  style={{ opacity: s.char === char ? 1 : 0.55 }}
+                >
+                  <span className="tabular text-(--color-proof)">{i + 1}</span>
+                  <span
+                    style={{
+                      fontFamily: face.cssFamily,
+                      fontStyle: italicId ? "italic" : "normal",
+                    }}
+                  >
+                    {s.char}
+                  </span>
+                  <span className="text-(--color-ink-soft)">{s.why}</span>
+                </li>
+              ))}
+            </ol>
+            {layer === "penche" && entry.kind === "chancery" && (
+              <p className="mt-4 text-[13px] text-(--color-proof)">
+                Rouge : romain cisaillé à 12°. Noir : italique du fichier.
+              </p>
+            )}
+            {layer === "penche" && entry.kind === "oblique" && (
+              <p className="mt-4 text-[13px] leading-relaxed">
+                Ici, le fichier « italic » est déjà un oblique. Le cisaillement
+                et le fichier se ressemblent — c’est honnête pour cette famille.
+              </p>
+            )}
+            {entry.kind === "none" && (
+              <p className="mt-4 text-[13px] leading-relaxed text-(--color-proof)">
+                Pas de woff2 italique. On ne dessine pas un faux penché.
+              </p>
+            )}
+            <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
+              {entry.honesty}
+            </p>
+            <p className="mt-3 text-[12px] leading-relaxed text-(--color-ink-soft)">
+              {ITALIQUE_COPY.honesty}
+            </p>
+          </div>
+          <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
+            {ITALIQUE_COPY.next}
+          </p>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function PairStage({
+  roman,
+  italic,
+  metrics,
+  ghost,
+}: {
+  roman: GlyphOutline;
+  italic: GlyphOutline | null;
+  metrics: OutlineMetrics;
+  ghost: boolean;
+}) {
+  const gap = roman.advanceWidth * 0.18;
+  const right = italic ?? roman;
+  const span: GlyphOutline = {
+    ...roman,
+    advanceWidth: roman.advanceWidth + gap + right.advanceWidth,
+    bbox: {
+      minX: Math.min(roman.bbox.minX, 0),
+      minY: Math.min(roman.bbox.minY, right.bbox.minY),
+      maxX: roman.advanceWidth + gap + right.bbox.maxX,
+      maxY: Math.max(roman.bbox.maxY, right.bbox.maxY),
+    },
+  };
+  const sw = Math.max(6, metrics.unitsPerEm * 0.008);
+
+  return (
+    <GlyphStage
+      glyph={span}
+      metrics={metrics}
+      className="mx-auto h-[min(42vh,22rem)] w-full max-w-[44rem]"
+    >
+      <MetricLines glyph={span} metrics={metrics} />
+      <g transform="scale(1,-1)">
+        <path d={roman.d} fill="currentColor" fillOpacity={0.88} />
+        <g transform={`translate(${roman.advanceWidth + gap} 0)`}>
+          {ghost && italic && (
+            <path
+              d={roman.d}
+              fill="none"
+              stroke="var(--color-proof)"
+              strokeWidth={sw}
+              opacity={0.55}
+            />
+          )}
+          {italic ? (
+            <path d={italic.d} fill="currentColor" fillOpacity={0.88} />
+          ) : (
+            <path d={roman.d} fill="currentColor" fillOpacity={0.2} />
+          )}
+        </g>
+      </g>
+      <text
+        x={0}
+        y={metrics.descent - 36}
+        fill="currentColor"
+        fontSize={32}
+        fontFamily="IBM Plex Sans, sans-serif"
+        opacity={0.4}
+      >
+        romain
+      </text>
+      <text
+        x={roman.advanceWidth + gap}
+        y={metrics.descent - 36}
+        fill="currentColor"
+        fontSize={32}
+        fontFamily="IBM Plex Sans, sans-serif"
+        opacity={0.4}
+      >
+        {italic ? "italique" : "—"}
+      </text>
+    </GlyphStage>
+  );
+}
+
+function SlantStage({
+  roman,
+  italic,
+  metrics,
+}: {
+  roman: GlyphOutline;
+  italic: GlyphOutline | null;
+  metrics: OutlineMetrics;
+}) {
+  const sw = Math.max(6, metrics.unitsPerEm * 0.008);
+  const span = italic ?? roman;
+
+  return (
+    <GlyphStage
+      glyph={span}
+      metrics={metrics}
+      className="mx-auto h-[min(42vh,22rem)] w-full max-w-[36rem]"
+    >
+      <MetricLines glyph={span} metrics={metrics} />
+      <g transform="scale(1,-1)">
+        <g transform={`matrix(1 0 ${SLANT_TAN} 1 0 0)`}>
+          <path
+            d={roman.d}
+            fill="none"
+            stroke="var(--color-proof)"
+            strokeWidth={sw}
+            opacity={0.85}
+          />
+        </g>
+        {italic ? (
+          <path d={italic.d} fill="currentColor" fillOpacity={0.82} />
+        ) : (
+          <path d={roman.d} fill="currentColor" fillOpacity={0.15} />
+        )}
+      </g>
+    </GlyphStage>
+  );
+}

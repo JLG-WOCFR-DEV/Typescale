@@ -1,0 +1,351 @@
+import { useEffect, useMemo, useState } from "react";
+import type { Face } from "../data/library";
+import {
+  APPROCHE_COPY,
+  APPROCHE_LAYERS,
+  APPROCHE_WORDS,
+  controlChar,
+  mixedCall,
+  rhythmCall,
+  type ApprocheLayerId,
+} from "../data/approche";
+import { SubstituteBanner } from "../components/SubstituteBanner";
+import {
+  counterBand,
+  inkGap,
+  useFaceOutline,
+  type CounterBand,
+  type OutlineMetrics,
+  type ShapedRun,
+} from "../lib/font-outline";
+
+export function ApprocheRoom({ face }: { face: Face }) {
+  const [layer, setLayer] = useState<ApprocheLayerId>("n");
+  const [word, setWord] = useState(APPROCHE_WORDS.n[0]);
+  const [picked, setPicked] = useState<number | null>(0);
+
+  useEffect(() => {
+    setWord(APPROCHE_WORDS[layer][0]);
+    setPicked(0);
+  }, [layer, face.id]);
+
+  const outline = useFaceOutline(face.id);
+  const meta = APPROCHE_LAYERS.find((l) => l.id === layer)!;
+  const ready = outline.status === "ready" ? outline.face : null;
+  const metrics = ready?.metrics ?? null;
+  const words = APPROCHE_WORDS[layer];
+  const unit = controlChar(word);
+
+  const run = useMemo(() => {
+    if (!ready) return null;
+    return ready.layout(word, { kern: false });
+  }, [ready, word]);
+
+  const band = useMemo(() => {
+    if (!ready || !metrics) return null;
+    const g = ready.glyph(unit);
+    if (!g) return null;
+    const cap = unit === "H" || unit === "O";
+    const y0 = cap ? metrics.capHeight * 0.28 : metrics.xHeight * 0.35;
+    const y1 = cap ? metrics.capHeight * 0.78 : metrics.xHeight * 0.75;
+    return counterBand(g, y0, y1);
+  }, [ready, metrics, unit]);
+
+  const gaps = useMemo(() => {
+    if (!run) return [];
+    const out: { i: number; pair: string; gap: number }[] = [];
+    for (let i = 0; i < run.glyphs.length - 1; i++) {
+      const a = run.glyphs[i];
+      const b = run.glyphs[i + 1];
+      const gap = inkGap(a, b);
+      if (gap == null) continue;
+      out.push({ i, pair: `${a.char}–${b.char}`, gap });
+    }
+    return out;
+  }, [run]);
+
+  const active = gaps.find((g) => g.i === picked) ?? gaps[0] ?? null;
+  const unitGlyph = run?.glyphs.find((g) => g.char === unit) ?? run?.glyphs[0];
+  const equalChasse =
+    run != null &&
+    run.glyphs.length > 1 &&
+    run.glyphs.every((g) => Math.abs(g.advance - run.glyphs[0].advance) < 1);
+
+  // Le blanc unit–unit vient d’une composition séparée : nonon n’a pas de paire n–n.
+  const straightGap = useMemo(() => {
+    if (!ready) return null;
+    const r = ready.layout(`${unit}${unit}`, { kern: false });
+    if (r.glyphs.length < 2) return null;
+    return inkGap(r.glyphs[0], r.glyphs[1]);
+  }, [ready, unit]);
+  const mixed = gaps.find((g) => {
+    const [a, b] = g.pair.split("–");
+    return a !== b;
+  });
+  const mixNote =
+    (layer === "preuve" || layer === "capitale") &&
+    straightGap != null &&
+    mixed
+      ? mixedCall(straightGap, mixed.gap, unit)
+      : null;
+
+  return (
+    <div>
+      <SubstituteBanner face={face} />
+      <div className="grid min-h-[calc(100vh-2.5rem)] grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]">
+        <section className="relative flex min-h-[70vh] flex-col">
+          <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
+            <h1 className="max-w-[18ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
+              {APPROCHE_COPY.title}
+            </h1>
+            <p className="text-[11px] tracking-[0.16em] text-(--color-ink-soft) uppercase">
+              17 · Approche
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-end justify-between gap-4 px-8 pt-6">
+            <div className="flex flex-wrap gap-1">
+              {words.map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  onClick={() => {
+                    setWord(w);
+                    setPicked(0);
+                  }}
+                  className="min-h-11 px-4 text-[22px] leading-none"
+                  style={{
+                    fontFamily: face.cssFamily,
+                    opacity: word === w ? 1 : 0.4,
+                    boxShadow:
+                      word === w
+                        ? "inset 0 -2px 0 var(--color-ink)"
+                        : undefined,
+                  }}
+                >
+                  {w}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex min-h-0 flex-1 flex-col justify-center px-6 py-4">
+            {outline.status === "error" && (
+              <p className="px-2 text-[13px] text-(--color-ink-soft)">
+                {outline.message}
+              </p>
+            )}
+            {outline.status === "loading" && (
+              <p className="px-2 text-[13px] text-(--color-ink-soft)">
+                Lecture du fichier…
+              </p>
+            )}
+            {ready && metrics && run && (
+              <RhythmStage
+                run={run}
+                metrics={metrics}
+                band={band}
+                unit={unit}
+                picked={picked}
+                onPick={setPicked}
+              />
+            )}
+          </div>
+
+          <nav
+            className="flex border-t border-(--color-rule) px-2 py-2"
+            aria-label="Couches d’approche"
+          >
+            {APPROCHE_LAYERS.map((l) => {
+              const on = l.id === layer;
+              return (
+                <button
+                  key={l.id}
+                  type="button"
+                  onClick={() => setLayer(l.id)}
+                  aria-current={on ? "true" : undefined}
+                  className="min-h-11 flex-1 px-3 py-2 text-left"
+                  style={{
+                    opacity: on ? 1 : 0.45,
+                    boxShadow: on
+                      ? "inset 0 -2px 0 var(--color-ink)"
+                      : undefined,
+                  }}
+                >
+                  <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
+                    {l.en}
+                  </span>
+                  <span className="block text-[13px]">{l.title}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </section>
+
+        <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
+          <div className="border-b border-(--color-rule) px-8 py-8">
+            <p className="text-[22px] leading-tight tracking-[-0.02em]">
+              {meta.title}
+              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
+                {meta.en}
+              </span>
+            </p>
+            <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
+              {APPROCHE_COPY[layer]}
+            </p>
+            {unitGlyph?.outline && metrics && band && (
+              <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
+                <dt className="text-(--color-ink-soft)">Contre {unit}</dt>
+                <dd className="tabular">
+                  {Math.round(band.width)} / {metrics.unitsPerEm}
+                </dd>
+                <dt className="text-(--color-ink-soft)">Talus G</dt>
+                <dd className="tabular">
+                  {Math.round(unitGlyph.outline.leftBearing)} u
+                </dd>
+                <dt className="text-(--color-ink-soft)">Talus D</dt>
+                <dd className="tabular">
+                  {Math.round(unitGlyph.outline.rightBearing)} u
+                </dd>
+                {active && (
+                  <>
+                    <dt className="text-(--color-ink-soft)">Blanc {active.pair}</dt>
+                    <dd className="tabular">{Math.round(active.gap)} u</dd>
+                  </>
+                )}
+              </dl>
+            )}
+            {band && active && (
+              <p className="mt-4 text-[13px] leading-relaxed">
+                {rhythmCall(band.width, active.gap)}
+                {band.width > 0 ? (
+                  <span className="mt-1 block tabular text-[12px] text-(--color-ink-soft)">
+                    blanc / contre = {(active.gap / band.width).toFixed(2)} —
+                    seuil, pas une loi
+                  </span>
+                ) : null}
+                {mixNote ? (
+                  <span className="mt-2 block text-(--color-ink-soft)">
+                    {mixNote}
+                  </span>
+                ) : null}
+              </p>
+            )}
+            {equalChasse && (
+              <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink)">
+                Chasse fixe. Le n n’est pas une unité : chaque lettre a la même
+                chasse. Ce n’est pas une approche.
+              </p>
+            )}
+            <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
+              {APPROCHE_COPY.honesty}
+            </p>
+          </div>
+          <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
+            {APPROCHE_COPY.next}
+          </p>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function RhythmStage({
+  run,
+  metrics,
+  band,
+  unit,
+  picked,
+  onPick,
+}: {
+  run: ShapedRun;
+  metrics: OutlineMetrics;
+  band: CounterBand | null;
+  unit: string;
+  picked: number | null;
+  onPick: (i: number) => void;
+}) {
+  const pad = 80;
+  const top = metrics.ascent + pad * 0.35;
+  const bottom = metrics.descent - pad * 0.55;
+  const left = -pad * 0.3;
+  const right = run.width + pad * 0.45;
+  const vb = `${left} ${-top} ${right - left} ${top - bottom}`;
+  const barH = metrics.unitsPerEm * 0.028;
+  const unitAt = run.glyphs.findIndex((g) => g.char === unit);
+
+  return (
+    <svg
+      viewBox={vb}
+      className="w-full"
+      overflow="visible"
+      role="img"
+      aria-label="Rythme d’approche"
+    >
+      <g transform="scale(1,-1)">
+        <line
+          x1={0}
+          x2={run.width}
+          y1={0}
+          y2={0}
+          stroke="currentColor"
+          strokeWidth={1.2}
+          opacity={0.22}
+        />
+        {run.glyphs.map((g, i) => (
+          <g key={`${g.char}-${i}`} transform={`translate(${g.x}, 0)`}>
+            {g.outline && i === unitAt && band && (
+              <rect
+                x={band.x}
+                y={band.y0}
+                width={band.width}
+                height={band.y1 - band.y0}
+                fill="var(--color-proof)"
+                opacity={0.2}
+              />
+            )}
+            {g.outline && <path d={g.outline.d} fill="currentColor" />}
+          </g>
+        ))}
+        {run.glyphs.slice(0, -1).map((a, i) => {
+          const b = run.glyphs[i + 1];
+          const gap = inkGap(a, b);
+          if (gap == null || !a.outline) return null;
+          const x = a.x + a.outline.bbox.maxX;
+          const on = picked === i;
+          return (
+            <g key={`gap-${i}`}>
+              <rect
+                x={x}
+                y={metrics.descent * 0.15}
+                width={Math.max(gap, 1)}
+                height={metrics.xHeight}
+                fill="currentColor"
+                opacity={on ? 0.12 : 0.05}
+              />
+              {band && (
+                <rect
+                  x={x}
+                  y={metrics.descent - barH * 2.2}
+                  width={band.width}
+                  height={barH}
+                  fill="var(--color-proof)"
+                  opacity={on ? 1 : 0.45}
+                />
+              )}
+              <rect
+                x={x}
+                y={metrics.descent}
+                width={Math.max(gap, metrics.unitsPerEm * 0.08)}
+                height={metrics.ascent - metrics.descent}
+                fill="transparent"
+                className="cursor-pointer"
+                onClick={() => onPick(i)}
+              />
+            </g>
+          );
+        })}
+      </g>
+    </svg>
+  );
+}
