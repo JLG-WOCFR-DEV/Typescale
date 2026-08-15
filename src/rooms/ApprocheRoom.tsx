@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { Face } from "../data/library";
 import {
   APPROCHE_COPY,
@@ -24,10 +24,11 @@ export function ApprocheRoom({ face }: { face: Face }) {
   const [word, setWord] = useState(APPROCHE_WORDS.n[0]);
   const [picked, setPicked] = useState<number | null>(0);
 
-  useEffect(() => {
-    setWord(APPROCHE_WORDS[layer][0]);
+  function selectLayer(next: ApprocheLayerId) {
+    setLayer(next);
+    setWord(APPROCHE_WORDS[next][0]);
     setPicked(0);
-  }, [layer, face.id]);
+  }
 
   const outline = useFaceOutline(face.id);
   const meta = APPROCHE_LAYERS.find((l) => l.id === layer)!;
@@ -162,7 +163,7 @@ export function ApprocheRoom({ face }: { face: Face }) {
                 <button
                   key={l.id}
                   type="button"
-                  onClick={() => setLayer(l.id)}
+                  onClick={() => selectLayer(l.id)}
                   aria-current={on ? "true" : undefined}
                   className="min-h-11 flex-1 px-3 py-2 text-left"
                   style={{
@@ -293,7 +294,7 @@ function RhythmStage({
           opacity={0.22}
         />
         {run.glyphs.map((g, i) => (
-          <g key={`${g.char}-${i}`} transform={`translate(${g.x}, 0)`}>
+          <g key={`${g.char}-${g.x}`} transform={`translate(${g.x}, 0)`}>
             {g.outline && i === unitAt && band && (
               <rect
                 x={band.x}
@@ -314,7 +315,7 @@ function RhythmStage({
           const x = a.x + a.outline.bbox.maxX;
           const on = picked === i;
           return (
-            <g key={`gap-${i}`}>
+            <g key={`gap-${a.char}-${a.x}`}>
               <rect
                 x={x}
                 y={metrics.descent * 0.15}

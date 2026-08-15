@@ -5,7 +5,7 @@ import {
   type Glyph,
   type PathCommand,
 } from "fontkit";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { FACE_FILES } from "../data/font-files";
 import {
   bboxOf,
@@ -318,34 +318,52 @@ function outlineKind(f: Font): OutlineKind {
   return "empty";
 }
 
-export function useFaceOutline(faceId: string) {
-  const [state, setState] = useState<
-    | { status: "loading" }
-    | { status: "ready"; face: LoadedFace }
-    | { status: "error"; message: string }
-  >({ status: "loading" });
+type FaceState =
+  | { status: "loading" }
+  | { status: "ready"; face: LoadedFace }
+  | { status: "error"; message: string };
 
-  useEffect(() => {
-    let cancel = false;
-    setState({ status: "loading" });
-    loadFaceOutline(faceId).then(
-      (face) => {
-        if (!cancel) setState({ status: "ready", face });
-      },
-      (err: unknown) => {
-        if (!cancel)
-          setState({
+type FaceStore = {
+  getSnapshot: () => FaceState;
+  subscribe: (listener: () => void) => () => void;
+};
+
+const faceStores = new Map<string, FaceStore>();
+
+function faceStore(faceId: string): FaceStore {
+  const existing = faceStores.get(faceId);
+  if (existing) return existing;
+  let state: FaceState = { status: "loading" };
+  let started = false;
+  const listeners = new Set<() => void>();
+  const publish = (next: FaceState) => {
+    state = next;
+    for (const listener of listeners) listener();
+  };
+  const store: FaceStore = {
+    getSnapshot: () => state,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      if (!started) {
+        started = true;
+        void loadFaceOutline(faceId).then(
+          (face) => publish({ status: "ready", face }),
+          (error: unknown) => publish({
             status: "error",
-            message: err instanceof Error ? err.message : "Police illisible",
-          });
-      },
-    );
-    return () => {
-      cancel = true;
-    };
-  }, [faceId]);
+            message: error instanceof Error ? error.message : "Police illisible",
+          }),
+        );
+      }
+      return () => listeners.delete(listener);
+    },
+  };
+  faceStores.set(faceId, store);
+  return store;
+}
 
-  return state;
+export function useFaceOutline(faceId: string): FaceState {
+  const store = faceStore(faceId);
+  return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 }
 
 export function oStress(glyph: GlyphOutline): {
@@ -442,7 +460,9 @@ export function findStems(
     }
   }
   const gap = Math.max(12, (glyph.bbox.maxX - glyph.bbox.minX) * 0.08);
-  return clusterXs(xs, gap)
-    .filter((b) => b.max - b.min < gap * 4)
-    .map((b) => ({ minX: b.min, maxX: b.max }));
+  return clusterXs(xs, gap).flatMap((band) =>
+    band.max - band.min < gap * 4
+      ? [{ minX: band.min, maxX: band.max }]
+      : [],
+  );
 }

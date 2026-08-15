@@ -42,8 +42,13 @@ ${body}
 `;
 }
 
-function glyphFile(name: string): string {
-  return name === ".notdef" ? "_notdef.glif" : `${name}.glif`;
+function glyphFile(char: string): string {
+  if (char === ".notdef") return "_notdef.glif";
+  const cp = char.codePointAt(0);
+  if (cp == null) return "glyph.glif";
+  const prefix = cp <= 0xffff ? "uni" : "u";
+  const width = cp <= 0xffff ? 4 : 5;
+  return `${prefix}${cp.toString(16).toUpperCase().padStart(width, "0")}.glif`;
 }
 
 function glyphName(char: string): string {
@@ -125,9 +130,13 @@ export function ufoFiles(
   glyphs: TdGlyph[],
 ): ZipFile[] {
   const desc = metrics.descent < 0 ? metrics.descent : -metrics.descent;
-  const names = glyphs.map((g) => glyphName(g.char));
-  const contents = names
-    .map((n) => `    <key>${esc(n)}</key>\n    <string>${esc(glyphFile(n))}</string>`)
+  const entries = glyphs.map((g) => ({
+    char: g.char,
+    name: glyphName(g.char),
+    file: glyphFile(g.char),
+  }));
+  const contents = entries
+    .map(({ name, file }) => `    <key>${esc(name)}</key>\n    <string>${esc(file)}</string>`)
     .join("\n");
 
   const files: ZipFile[] = [
@@ -180,7 +189,7 @@ ${contents}
   for (const g of glyphs) {
     const n = glyphName(g.char);
     files.push({
-      name: `${folder}/glyphs/${glyphFile(n)}`,
+      name: `${folder}/glyphs/${glyphFile(g.char)}`,
       text: glif(n, g.advance, g.char === " " ? " " : g.char, g.commands),
     });
   }

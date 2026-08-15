@@ -82,15 +82,20 @@ export function useCompiledFace(
   glyphs: TdGlyph[],
 ) {
   const [url, setUrl] = useState<string | null>(null);
+  const { familyName, styleName, weightClass } = style;
   useEffect(() => {
     if (!metrics || !glyphs.length) {
       setUrl(null);
       return;
     }
-    const buf = compileTtf(metrics, style, glyphs);
+    const buf = compileTtf(
+      metrics,
+      { familyName, styleName, weightClass },
+      glyphs,
+    );
     const next = URL.createObjectURL(ttfBlob(buf));
     setUrl(next);
     return () => URL.revokeObjectURL(next);
-  }, [metrics, glyphs, style.familyName, style.styleName, style.weightClass]);
+  }, [metrics, glyphs, familyName, styleName, weightClass]);
   return url;
 }

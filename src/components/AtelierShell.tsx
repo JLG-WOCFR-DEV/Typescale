@@ -1,6 +1,36 @@
 import { useEffect } from "react";
 import { FACES, ROOMS, VOX_LABEL, type Face, type RoomId } from "../data/library";
 
+const INTERACTIVE_SELECTOR = [
+  "input",
+  "textarea",
+  "select",
+  "button",
+  "a[href]",
+  "[contenteditable]:not([contenteditable='false'])",
+  "[role='button']",
+  "[role='checkbox']",
+  "[role='menuitem']",
+  "[role='option']",
+  "[role='radio']",
+  "[role='slider']",
+  "[role='switch']",
+  "[role='tab']",
+].join(",");
+
+function ownsKeyboardInput(value: EventTarget | null): boolean {
+  return value instanceof Element && Boolean(value.closest(INTERACTIVE_SELECTOR));
+}
+
+function isProtectedKeyboardContext(event: KeyboardEvent): boolean {
+  const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+  return (
+    ownsKeyboardInput(event.target) ||
+    ownsKeyboardInput(document.activeElement) ||
+    path.some(ownsKeyboardInput)
+  );
+}
+
 type Props = {
   room: RoomId;
   onRoom: (id: RoomId) => void;
@@ -20,23 +50,24 @@ export function AtelierShell({
 }: Props) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      if (e.defaultPrevented || e.isComposing) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const el = e.target as HTMLElement | null;
-      if (el?.closest("input, textarea, select, [contenteditable=true]")) {
-        return;
-      }
-      if (e.key === "[" || e.key === "PageUp") {
+      if (isProtectedKeyboardContext(e)) return;
+      const roomOwnsArrows = room === "histoire";
+      if (e.key === "[" || e.key === "PageUp" || e.key === "ArrowLeft") {
+        if (e.key === "ArrowLeft" && roomOwnsArrows) return;
         e.preventDefault();
         onStep(-1);
       }
-      if (e.key === "]" || e.key === "PageDown") {
+      if (e.key === "]" || e.key === "PageDown" || e.key === "ArrowRight") {
+        if (e.key === "ArrowRight" && roomOwnsArrows) return;
         e.preventDefault();
         onStep(1);
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onStep]);
+  }, [onStep, room]);
 
   useEffect(() => {
     document
@@ -79,10 +110,14 @@ export function AtelierShell({
           })}
         </nav>
         <div className="border-t border-(--color-rule) p-4">
-          <label className="text-[10px] tracking-[0.16em] text-(--color-ink-soft) uppercase">
+          <label
+            htmlFor="course-face"
+            className="text-[10px] tracking-[0.16em] text-(--color-ink-soft) uppercase"
+          >
             Face du cours
           </label>
           <select
+            id="course-face"
             value={face.id}
             onChange={(e) => onFace(e.target.value)}
             className="mt-2 w-full appearance-none border-0 border-b border-(--color-ink) bg-transparent py-1 text-[13px] outline-none"
@@ -98,7 +133,7 @@ export function AtelierShell({
             {VOX_LABEL[face.vox]}
           </p>
           <p className="mt-3 text-[10px] tracking-[0.08em] text-(--color-ink-soft)">
-            [ ] · salles
+            ← → · [ ] · salles
           </p>
         </div>
       </aside>

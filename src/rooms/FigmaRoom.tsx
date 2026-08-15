@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import type { Face } from "../data/library";
 import { FIGMA_COPY, FIGMA_LAYERS, type FigmaLayerId } from "../data/figma";
 import {
@@ -37,12 +37,7 @@ export function FigmaRoom({ face }: { face: Face }) {
   const [copied, setCopied] = useState<"idle" | "ok" | "err">("idle");
   const ordre = ordreFor(face);
   const steps = startChars(face);
-  const groups = useMemo(() => groupsWithStart(startChars(face)), [face.id]);
-
-  useEffect(() => {
-    setChar(startChars(face)[0] ?? "n");
-    setGroup("noyau");
-  }, [face.id]);
+  const groups = groupsWithStart(steps);
 
   const outline = useFaceOutline(face.id);
   const ready = outline.status === "ready" ? outline.face : null;
@@ -54,10 +49,7 @@ export function FigmaRoom({ face }: { face: Face }) {
   const recipe = glyph && metrics ? cadranRecipe(metrics, glyph) : null;
   const family = face.cssFamily.split(",")[0].replace(/"/g, "");
 
-  const svg = useMemo(() => {
-    if (!glyph || !metrics) return null;
-    return templateSvg(metrics, glyph, { family, char });
-  }, [glyph, metrics, family, char]);
+  const svg = glyph && metrics ? templateSvg(metrics, glyph, { family, char }) : null;
 
   async function copy() {
     if (!svg) return;

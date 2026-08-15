@@ -25,15 +25,11 @@ export function RasterRoom({ face }: { face: Face }) {
   const [layer, setLayer] = useState<RasterLayerId>("pixels");
   const [px, setPx] = useState<(typeof RASTER_PX)[number]>(11);
   const [char, setChar] = useState<(typeof RASTER_GLYPHS)[number]>("n");
-  const [dpr, setDpr] = useState(1);
+  const [dpr] = useState(() => window.devicePixelRatio || 1);
 
   const outline = useFaceOutline(face.id);
   const meta = RASTER_LAYERS.find((l) => l.id === layer)!;
   const dark = layer !== "opsz";
-
-  useEffect(() => {
-    setDpr(window.devicePixelRatio || 1);
-  }, []);
 
   const stem = useMemo(() => {
     if (outline.status !== "ready") return null;

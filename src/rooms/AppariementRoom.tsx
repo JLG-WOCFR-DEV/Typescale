@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { FACES, type Face } from "../data/library";
 import {
   PAIR_COPY,
@@ -27,10 +27,6 @@ export function AppariementRoom({ face }: { face: Face }) {
   const [swapped, setSwapped] = useState(false);
   const [matchX, setMatchX] = useState(false);
   const [trapId, setTrapId] = useState(PAIR_TRAPS[0].id);
-
-  useEffect(() => {
-    setPartnerId((id) => (id === face.id ? defaultPartnerId(face) : id));
-  }, [face]);
 
   const partner = faceById(partnerId);
   const titre = swapped ? face : partner;
@@ -74,9 +70,10 @@ export function AppariementRoom({ face }: { face: Face }) {
           {layer === "voix" && (
             <div className="flex flex-wrap items-end justify-between gap-4 px-8 pt-6">
               <div className="flex flex-wrap gap-1">
-                {PAIR_SUGGEST.filter((id) => id !== face.id).map((id) => {
+                {PAIR_SUGGEST.flatMap((id) => {
+                  if (id === face.id) return [];
                   const f = faceById(id);
-                  return (
+                  return [
                     <button
                       key={id}
                       type="button"
@@ -91,8 +88,8 @@ export function AppariementRoom({ face }: { face: Face }) {
                       }}
                     >
                       {f.name}
-                    </button>
-                  );
+                    </button>,
+                  ];
                 })}
                 <select
                   id="pair-partner"
@@ -101,12 +98,16 @@ export function AppariementRoom({ face }: { face: Face }) {
                   aria-label="Face partenaire"
                   className="min-h-11 border-0 border-b border-(--color-ink) bg-transparent px-2 text-[13px] outline-none"
                 >
-                  {FACES.filter((f) => f.id !== face.id).map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.name}
-                      {f.substitute ? " · subst." : ""}
-                    </option>
-                  ))}
+                  {FACES.flatMap((f) =>
+                    f.id === face.id
+                      ? []
+                      : [
+                          <option key={f.id} value={f.id}>
+                            {f.name}
+                            {f.substitute ? " · subst." : ""}
+                          </option>,
+                        ],
+                  )}
                 </select>
               </div>
               <button

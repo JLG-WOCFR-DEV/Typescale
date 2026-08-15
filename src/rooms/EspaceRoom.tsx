@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { Face } from "../data/library";
 import {
   ESPACE_COPY,
@@ -28,12 +28,7 @@ export function EspaceRoom({ face }: { face: Face }) {
   const [kernOn, setKernOn] = useState(true);
   const [lineEm, setLineEm] = useState<number | null>(null);
 
-  useEffect(() => {
-    setLineEm(null);
-  }, [face.id]);
-
   const outline = useFaceOutline(face.id);
-  const meta = ESPACE_LAYERS.find((l) => l.id === layer)!;
   const ready = outline.status === "ready" ? outline.face : null;
   const metrics = ready?.metrics ?? null;
   const hasKern = !!ready?.sheet.features.includes("kern");
@@ -272,74 +267,112 @@ export function EspaceRoom({ face }: { face: Face }) {
           </nav>
         </section>
 
-        <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
-          <div className="border-b border-(--color-rule) px-8 py-8">
-            <p className="text-[22px] leading-tight tracking-[-0.02em]">
-              {meta.title}
-              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-                {meta.en}
-              </span>
-            </p>
-            <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-              {ESPACE_COPY[layer]}
-            </p>
-            {layer === "approche" && selected?.outline && metrics && (
-              <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink)">
-                {selected.char} · talus G{" "}
-                {fmtEm(selected.outline.leftBearing / metrics.unitsPerEm)} ·
-                talus D{" "}
-                {fmtEm(selected.outline.rightBearing / metrics.unitsPerEm)} ·
-                chasse{" "}
-                {fmtEm(selected.advance / metrics.unitsPerEm)}
-              </p>
-            )}
-            {layer === "approche" && tracking !== 0 && (
-              <p className="mt-4 text-[13px] text-(--color-ink)">
-                Interlettrage {fmtEm(tracking)} sur chaque paire — pas une table
-                de crénage.
-              </p>
-            )}
-            {layer === "crenage" && metrics && (
-              <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink)">
-                {hasKern ? (
-                  <>
-                    Paire {pair} : {fmtUnits(pairDelta, metrics.unitsPerEm)}.
-                    Blanc entre encres{" "}
-                    {gapRaw !== null ? fmtEm(gapRaw / metrics.unitsPerEm) : "—"}{" "}
-                    sans kern
-                    {gapKern !== null
-                      ? `, ${fmtEm(gapKern / metrics.unitsPerEm)} avec.`
-                      : "."}
-                  </>
-                ) : (
-                  <>
-                    Pas de table kern dans ce fichier. La paire {pair} reste à
-                    la chasse hmtx, comme en salle 05.
-                  </>
-                )}
-              </p>
-            )}
-            {layer === "interligne" && metrics && (
-              <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink)">
-                Métrique {metric.toFixed(3)} em · ascent {metrics.ascent},
-                descent {metrics.descent}, lineGap {metrics.lineGap} /{" "}
-                {metrics.unitsPerEm}.{" "}
-                {leading + 0.001 <
-                (metrics.ascent - metrics.descent) / metrics.unitsPerEm
-                  ? "Les descendantes croisent les ascendantes : trop serré pour du labeur."
-                  : null}
-              </p>
-            )}
-            <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              {ESPACE_COPY.honesty}
-            </p>
-          </div>
-          <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
-            {ESPACE_COPY.next}
-          </p>
-        </aside>
+        <EspaceAside
+          layer={layer}
+          selected={selected}
+          metrics={metrics}
+          tracking={tracking}
+          hasKern={hasKern}
+          pair={pair}
+          pairDelta={pairDelta}
+          gapRaw={gapRaw}
+          gapKern={gapKern}
+          metric={metric}
+          leading={leading}
+        />
       </div>
     </div>
+  );
+}
+
+function EspaceAside({
+  layer,
+  selected,
+  metrics,
+  tracking,
+  hasKern,
+  pair,
+  pairDelta,
+  gapRaw,
+  gapKern,
+  metric,
+  leading,
+}: {
+  layer: EspaceLayerId;
+  selected: ShapedGlyph | null;
+  metrics: OutlineMetrics | null;
+  tracking: number;
+  hasKern: boolean;
+  pair: (typeof ESPACE_PAIRS)[number];
+  pairDelta: number;
+  gapRaw: number | null;
+  gapKern: number | null;
+  metric: number;
+  leading: number;
+}) {
+  const meta = ESPACE_LAYERS.find((item) => item.id === layer)!;
+  const collision = metrics
+    ? leading + 0.001 <
+      (metrics.ascent - metrics.descent) / metrics.unitsPerEm
+    : false;
+  return (
+    <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
+      <div className="border-b border-(--color-rule) px-8 py-8">
+        <p className="text-[22px] leading-tight tracking-[-0.02em]">
+          {meta.title}
+          <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
+            {meta.en}
+          </span>
+        </p>
+        <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
+          {ESPACE_COPY[layer]}
+        </p>
+        {layer === "approche" && selected?.outline && metrics && (
+          <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink)">
+            {selected.char} · talus G{" "}
+            {fmtEm(selected.outline.leftBearing / metrics.unitsPerEm)} · talus D{" "}
+            {fmtEm(selected.outline.rightBearing / metrics.unitsPerEm)} · chasse{" "}
+            {fmtEm(selected.advance / metrics.unitsPerEm)}
+          </p>
+        )}
+        {layer === "approche" && tracking !== 0 && (
+          <p className="mt-4 text-[13px] text-(--color-ink)">
+            Interlettrage {fmtEm(tracking)} sur chaque paire — pas une table de crénage.
+          </p>
+        )}
+        {layer === "crenage" && metrics && (
+          <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink)">
+            {hasKern ? (
+              <>
+                Paire {pair} : {fmtUnits(pairDelta, metrics.unitsPerEm)}. Blanc entre
+                encres {gapRaw !== null ? fmtEm(gapRaw / metrics.unitsPerEm) : "—"}{" "}
+                sans kern
+                {gapKern !== null
+                  ? `, ${fmtEm(gapKern / metrics.unitsPerEm)} avec.`
+                  : "."}
+              </>
+            ) : (
+              <>Pas de table kern dans ce fichier. La paire {pair} reste à la chasse hmtx, comme en salle 05.</>
+            )}
+          </p>
+        )}
+        {layer === "interligne" && metrics && (
+          <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink)">
+            Métrique {metric.toFixed(3)} em · ascent {metrics.ascent}, descent{" "}
+            {metrics.descent}, lineGap {metrics.lineGap} / {metrics.unitsPerEm}.{" "}
+            {collision
+              ? "Les descendantes croisent les ascendantes : trop serré pour du labeur."
+              : null}
+          </p>
+        )}
+        <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
+          {ESPACE_COPY.honesty}
+        </p>
+      </div>
+      <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
+        {ESPACE_COPY.next}
+      </p>
+    </aside>
   );
 }
 
@@ -397,7 +430,7 @@ function RunStage({
       <g transform="scale(1,-1)">
         {run.glyphs.map((g, i) => (
           <GlyphCell
-            key={`${g.char}-${i}`}
+            key={`${g.char}-${g.x}`}
             g={g}
             metrics={metrics}
             active={picked === i}

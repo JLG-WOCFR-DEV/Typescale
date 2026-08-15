@@ -269,9 +269,3 @@ export function clusterXs(xs: number[], gap: number): { min: number; max: number
   out.push({ min, max });
   return out;
 }
-
-export function polyline(pts: Pt[]): string {
-  return pts
-    .map((p, i) => `${i === 0 ? "M" : "L"}${p.x} ${p.y}`)
-    .join(" ");
-}

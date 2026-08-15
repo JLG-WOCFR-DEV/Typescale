@@ -60,7 +60,6 @@ export function VariableFontRoom({ face }: { face: Face }) {
   const ready = outline.status === "ready" ? outline.face : null;
   const metrics = ready?.metrics ?? null;
   const courseN = ready ? ready.glyph("n") : null;
-  const meta = VARIABLE_LAYERS.find((l) => l.id === layer)!;
   const ordre = ordreFor(face);
   const { glyphs: draftReg, bold: draftBold, setMasters } = useTdDraft(face.id);
 
@@ -139,14 +138,12 @@ export function VariableFontRoom({ face }: { face: Face }) {
       source: "figma",
     };
     setForceDemo(false);
-    setCustom(() => {
-      const next = { regular: [...base.regular], bold: [...base.bold] };
-      const list = slot === "regular" ? next.regular : next.bold;
-      const i = list.findIndex((g) => g.char === "n");
-      if (i >= 0) list[i] = glyph;
-      else list.push(glyph);
-      return next;
-    });
+    const next = { regular: [...base.regular], bold: [...base.bold] };
+    const list = slot === "regular" ? next.regular : next.bold;
+    const index = list.findIndex((g) => g.char === "n");
+    if (index >= 0) list[index] = glyph;
+    else list.push(glyph);
+    setCustom(next);
   }
 
   function downloadPackage() {
@@ -191,6 +188,20 @@ export function VariableFontRoom({ face }: { face: Face }) {
     }
   }
 
+  async function importFile(file: File) {
+    try {
+      ingest(await file.text());
+    } catch {
+      setWarn(["Fichier illisible."]);
+    }
+  }
+
+  function resetToDemo() {
+    setCustom(null);
+    setForceDemo(true);
+    setWarn([]);
+  }
+
   return (
     <div>
       <SubstituteBanner face={face} />
@@ -205,113 +216,22 @@ export function VariableFontRoom({ face }: { face: Face }) {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-end justify-between gap-4 px-8 pt-6">
-            {layer === "masters" && (
-              <div className="flex gap-1">
-                {(["regular", "bold"] as const).map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setSlot(s)}
-                    className="min-h-11 px-4 text-[13px]"
-                    style={{
-                      boxShadow:
-                        slot === s ? "inset 0 -2px 0 var(--color-ink)" : undefined,
-                      opacity: slot === s ? 1 : 0.45,
-                    }}
-                  >
-                    {s === "regular" ? "Regular 400" : "Bold 700"}
-                  </button>
-                ))}
-              </div>
-            )}
-            {layer === "axe" && (
-              <label className="flex min-w-[16rem] flex-1 items-center gap-4">
-                <span className="text-[11px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                  wght {wght}
-                </span>
-                <input
-                  type="range"
-                  min={400}
-                  max={700}
-                  step={1}
-                  value={wght}
-                  onChange={(e) => setWght(Number(e.target.value))}
-                  className="h-11 w-full"
-                  aria-valuemin={400}
-                  aria-valuemax={700}
-                  aria-valuenow={wght}
-                />
-              </label>
-            )}
-            {layer === "fontmake" && (
-              <div className="flex gap-1">
-                <button
-                  type="button"
-                  onClick={copyCmd}
-                  className="min-h-11 px-4 text-[13px]"
-                  style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
-                >
-                  {copied ? "Copié" : "Copier fontmake"}
-                </button>
-                <button
-                  type="button"
-                  onClick={downloadPackage}
-                  disabled={!masters}
-                  className="min-h-11 px-4 text-[13px]"
-                  style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
-                >
-                  UFO + designspace
-                </button>
-              </div>
-            )}
-            {layer === "axe" && (
-              <button
-                type="button"
-                onClick={downloadInstance}
-                disabled={!instance.length}
-                className="min-h-11 px-4 text-[13px]"
-                style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
-              >
-                Instance TTF
-              </button>
-            )}
-            {layer === "masters" && (
-              <div className="flex gap-1">
-                <button
-                  type="button"
-                  onClick={() => fileRef.current?.click()}
-                  className="min-h-11 px-4 text-[13px]"
-                  style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
-                >
-                  SVG / atelier.json
-                </button>
-                {(custom || fromFigma) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCustom(null);
-                      setForceDemo(true);
-                      setWarn([]);
-                    }}
-                    className="min-h-11 px-4 text-[13px] text-(--color-proof)"
-                  >
-                    Revenir au n de construction
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".svg,.json,image/svg+xml,application/json"
-            className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) void f.text().then(ingest);
-              e.target.value = "";
-            }}
+          <VariableControls
+            layer={layer}
+            slot={slot}
+            onSlot={setSlot}
+            wght={wght}
+            onWght={setWght}
+            copied={copied}
+            onCopyCommand={copyCmd}
+            onDownloadPackage={downloadPackage}
+            hasMasters={!!masters}
+            onDownloadInstance={downloadInstance}
+            instanceCount={instance.length}
+            fileRef={fileRef}
+            onImport={importFile}
+            showReset={!!(custom || fromFigma)}
+            onReset={resetToDemo}
           />
 
           <div
@@ -373,83 +293,265 @@ export function VariableFontRoom({ face }: { face: Face }) {
             )}
           </div>
 
-          <nav
-            className="flex border-t border-(--color-rule) px-2 py-2"
-            aria-label="Couches variable"
-          >
-            {VARIABLE_LAYERS.map((l) => {
-              const on = l.id === layer;
-              return (
-                <button
-                  key={l.id}
-                  type="button"
-                  onClick={() => setLayer(l.id)}
-                  aria-current={on ? "true" : undefined}
-                  className="min-h-11 flex-1 px-3 py-2 text-left"
-                  style={{
-                    opacity: on ? 1 : 0.45,
-                    boxShadow: on ? "inset 0 -2px 0 var(--color-ink)" : undefined,
-                  }}
-                >
-                  <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                    {l.en}
-                  </span>
-                  <span className="block text-[13px]">{l.title}</span>
-                </button>
-              );
-            })}
-          </nav>
+          <VariableLayerNav layer={layer} onLayer={setLayer} />
         </section>
 
-        <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
-          <div className="border-b border-(--color-rule) px-8 py-8">
-            <p className="text-[22px] leading-tight tracking-[-0.02em]">
-              {meta.title}
-              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-                {meta.en}
-              </span>
-            </p>
-            <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-              {VARIABLE_COPY[layer]}
-            </p>
-            <TdOrdreBlock
-              ordre={ordre}
-              char={ordre.start[0]?.char ?? "n"}
-              faceName={face.name}
-            />
-            {nCheck && !nCheck.ok && (
-              <p className="mt-4 text-[13px] leading-relaxed text-(--color-proof)">
-                {nCheck.reason}
-              </p>
-            )}
-            {nCheck?.ok && (
-              <p className="mt-4 text-[13px] leading-relaxed">
-                n : {nReg?.commands.length} commandes, compatibles. o :{" "}
-                {oCheck?.ok ? "compatibles" : "—"}
-                {fromFigma && !custom ? " · masters Figma (salle 12)." : ""}
-              </p>
-            )}
-            {layer === "axe" && (
-              <p className="mt-4 text-[13px] leading-relaxed">
-                Instance figée à wght {wght}. La fonte variable, c’est fontmake sur le
-                designspace.
-              </p>
-            )}
-            {warn.map((w) => (
-              <p key={w} className="mt-3 text-[13px] leading-relaxed text-(--color-proof)">
-                {w}
-              </p>
-            ))}
-            <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              {VARIABLE_COPY.honesty}
-            </p>
-          </div>
-          <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
-            {VARIABLE_COPY.next}
-          </p>
-        </aside>
+        <VariableAside
+          layer={layer}
+          ordre={ordre}
+          faceName={face.name}
+          nCheck={nCheck}
+          oCheck={oCheck}
+          nCommandCount={nReg?.commands.length}
+          fromFigma={!!fromFigma && !custom}
+          wght={wght}
+          warnings={warn}
+        />
       </div>
     </div>
+  );
+}
+
+function VariableControls({
+  layer,
+  slot,
+  onSlot,
+  wght,
+  onWght,
+  copied,
+  onCopyCommand,
+  onDownloadPackage,
+  hasMasters,
+  onDownloadInstance,
+  instanceCount,
+  fileRef,
+  onImport,
+  showReset,
+  onReset,
+}: {
+  layer: VariableLayerId;
+  slot: "regular" | "bold";
+  onSlot: (slot: "regular" | "bold") => void;
+  wght: number;
+  onWght: (weight: number) => void;
+  copied: boolean;
+  onCopyCommand: () => Promise<void>;
+  onDownloadPackage: () => void;
+  hasMasters: boolean;
+  onDownloadInstance: () => void;
+  instanceCount: number;
+  fileRef: React.RefObject<HTMLInputElement | null>;
+  onImport: (file: File) => Promise<void>;
+  showReset: boolean;
+  onReset: () => void;
+}) {
+  return (
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-4 px-8 pt-6">
+        {layer === "masters" && (
+          <div className="flex gap-1">
+            {(["regular", "bold"] as const).map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => onSlot(item)}
+                className="min-h-11 px-4 text-[13px]"
+                style={{
+                  boxShadow: slot === item ? "inset 0 -2px 0 var(--color-ink)" : undefined,
+                  opacity: slot === item ? 1 : 0.45,
+                }}
+              >
+                {item === "regular" ? "Regular 400" : "Bold 700"}
+              </button>
+            ))}
+          </div>
+        )}
+        {layer === "axe" && (
+          <>
+            <label className="flex min-w-[16rem] flex-1 items-center gap-4">
+              <span className="text-[11px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
+                wght {wght}
+              </span>
+              <input
+                type="range"
+                min={400}
+                max={700}
+                step={1}
+                value={wght}
+                onChange={(event) => onWght(Number(event.target.value))}
+                className="h-11 w-full"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={onDownloadInstance}
+              disabled={!instanceCount}
+              className="min-h-11 px-4 text-[13px]"
+              style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
+            >
+              Instance TTF
+            </button>
+          </>
+        )}
+        {layer === "fontmake" && (
+          <div className="flex gap-1">
+            <button
+              type="button"
+              onClick={() => void onCopyCommand()}
+              className="min-h-11 px-4 text-[13px]"
+              style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
+            >
+              {copied ? "Copié" : "Copier fontmake"}
+            </button>
+            <button
+              type="button"
+              onClick={onDownloadPackage}
+              disabled={!hasMasters}
+              className="min-h-11 px-4 text-[13px]"
+              style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
+            >
+              UFO + designspace
+            </button>
+          </div>
+        )}
+        {layer === "masters" && (
+          <div className="flex gap-1">
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className="min-h-11 px-4 text-[13px]"
+              style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
+            >
+              SVG / atelier.json
+            </button>
+            {showReset && (
+              <button
+                type="button"
+                onClick={onReset}
+                className="min-h-11 px-4 text-[13px] text-(--color-proof)"
+              >
+                Revenir au n de construction
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      <input
+        ref={fileRef}
+        type="file"
+        accept=".svg,.json,image/svg+xml,application/json"
+        className="hidden"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) void onImport(file);
+          event.target.value = "";
+        }}
+      />
+    </>
+  );
+}
+
+function VariableLayerNav({
+  layer,
+  onLayer,
+}: {
+  layer: VariableLayerId;
+  onLayer: (layer: VariableLayerId) => void;
+}) {
+  return (
+    <nav
+      className="flex border-t border-(--color-rule) px-2 py-2"
+      aria-label="Couches variable"
+    >
+      {VARIABLE_LAYERS.map((item) => {
+        const active = item.id === layer;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onLayer(item.id)}
+            aria-current={active ? "true" : undefined}
+            className="min-h-11 flex-1 px-3 py-2 text-left"
+            style={{
+              opacity: active ? 1 : 0.45,
+              boxShadow: active ? "inset 0 -2px 0 var(--color-ink)" : undefined,
+            }}
+          >
+            <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
+              {item.en}
+            </span>
+            <span className="block text-[13px]">{item.title}</span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+function VariableAside({
+  layer,
+  ordre,
+  faceName,
+  nCheck,
+  oCheck,
+  nCommandCount,
+  fromFigma,
+  wght,
+  warnings,
+}: {
+  layer: VariableLayerId;
+  ordre: ReturnType<typeof ordreFor>;
+  faceName: string;
+  nCheck: ReturnType<typeof compatibility> | null;
+  oCheck: ReturnType<typeof compatibility> | null;
+  nCommandCount: number | undefined;
+  fromFigma: boolean;
+  wght: number;
+  warnings: string[];
+}) {
+  const meta = VARIABLE_LAYERS.find((item) => item.id === layer)!;
+  return (
+    <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
+      <div className="border-b border-(--color-rule) px-8 py-8">
+        <p className="text-[22px] leading-tight tracking-[-0.02em]">
+          {meta.title}
+          <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
+            {meta.en}
+          </span>
+        </p>
+        <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
+          {VARIABLE_COPY[layer]}
+        </p>
+        <TdOrdreBlock ordre={ordre} char={ordre.start[0]?.char ?? "n"} faceName={faceName} />
+        {nCheck && !nCheck.ok && (
+          <p className="mt-4 text-[13px] leading-relaxed text-(--color-proof)">
+            {nCheck.reason}
+          </p>
+        )}
+        {nCheck?.ok && (
+          <p className="mt-4 text-[13px] leading-relaxed">
+            n : {nCommandCount} commandes, compatibles. o : {oCheck?.ok ? "compatibles" : "—"}
+            {fromFigma ? " · masters Figma (salle 12)." : ""}
+          </p>
+        )}
+        {layer === "axe" && (
+          <p className="mt-4 text-[13px] leading-relaxed">
+            Instance figée à wght {wght}. La fonte variable, c’est fontmake sur le designspace.
+          </p>
+        )}
+        {warnings.map((warning) => (
+          <p key={warning} className="mt-3 text-[13px] leading-relaxed text-(--color-proof)">
+            {warning}
+          </p>
+        ))}
+        <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
+          {VARIABLE_COPY.honesty}
+        </p>
+      </div>
+      <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
+        {VARIABLE_COPY.next}
+      </p>
+    </aside>
   );
 }
 

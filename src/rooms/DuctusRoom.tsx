@@ -291,10 +291,12 @@ function NibControl({
         tabIndex={0}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+            e.preventDefault();
             onEven(false);
             onAngle(Math.min(45, angle + 1));
           }
           if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+            e.preventDefault();
             onEven(false);
             onAngle(Math.max(0, angle - 1));
           }

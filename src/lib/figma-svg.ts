@@ -80,57 +80,6 @@ export function cadranRecipe(
   };
 }
 
-/** SVG Y-down, 1 unité fichier = 1 px. Collable dans Figma. */
-export function cadranSvg(
-  metrics: OutlineMetrics,
-  glyph: GlyphOutline,
-  opts: { ghost: boolean; family: string; char: string },
-): string {
-  const r = cadranRecipe(metrics, glyph);
-  const x0 = Math.min(0, glyph.bbox.minX);
-  const x1 = Math.max(r.advance, glyph.bbox.maxX);
-  const w = x1 - x0;
-  const h = r.body;
-  const ink = "#12110e";
-  const proof = "#c41e3a";
-  const paper = "#e6e3db";
-  const y = (fontY: number) => r.baselineY - fontY;
-  const d = cubicPath(glyph.commands);
-  const ghost = opts.ghost
-    ? `<g transform="translate(0 ${r.baselineY}) scale(1,-1)">
-  <path d="${d}" fill="${ink}" fill-opacity="0.12"/>
-</g>`
-    : "";
-
-  const lines = [
-    { y: y(metrics.ascent), label: "ascendantes" },
-    { y: y(metrics.capHeight), label: "capitales" },
-    { y: y(metrics.xHeight), label: "hauteur d’x" },
-    { y: y(0), label: "ligne de base" },
-    { y: y(metrics.descent), label: "descendantes" },
-  ];
-
-  const guides = lines
-    .map(
-      (ln) =>
-        `<line x1="${fmt(x0)}" x2="${fmt(x1)}" y1="${fmt(ln.y)}" y2="${fmt(ln.y)}" stroke="${ln.label === "ligne de base" ? ink : proof}" stroke-opacity="${ln.label === "ligne de base" ? "0.55" : "0.35"}" stroke-width="1"/>`,
-    )
-    .join("\n  ");
-
-  const verts = `<line x1="0" x2="0" y1="0" y2="${fmt(h)}" stroke="${ink}" stroke-opacity="0.35" stroke-width="1"/>
-  <line x1="${fmt(r.advance)}" x2="${fmt(r.advance)}" y1="0" y2="${fmt(h)}" stroke="${ink}" stroke-opacity="0.35" stroke-width="1"/>`;
-
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="${fmt(x0)} 0 ${fmt(w)} ${fmt(h)}" width="${fmt(w)}" height="${fmt(h)}" style="background:${paper}">
-  <!-- ${opts.family} « ${opts.char} » · UPM ${r.upm} · 1 u = 1 px · Q convertis en C · pas une fonte -->
-  <rect x="${fmt(x0)}" y="0" width="${fmt(w)}" height="${fmt(h)}" fill="${paper}"/>
-  ${guides}
-  ${verts}
-  ${ghost}
-</svg>
-`;
-}
-
 function fmt(n: number): string {
   return Number.isInteger(n) ? String(n) : n.toFixed(2);
 }

@@ -10,8 +10,6 @@ export const FONTE_LAYERS: {
   { id: "compile", title: "Compile", en: "TTF" },
 ];
 
-export const FONTE_GLYPHS = ["n", "o", "H", "a"] as const; // noyau — le jeu FR est dans charset-fr
-
 export const FONTE_COPY = {
   title: "Du SVG à la fonte",
   importer:

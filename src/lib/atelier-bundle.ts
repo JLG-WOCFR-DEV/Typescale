@@ -19,10 +19,51 @@ export type AtelierBundle = {
   glyphs: Record<string, AtelierGlyphSvg>;
 };
 
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isOptionalMetric(value: unknown): value is number | undefined {
+  return value === undefined || isFiniteNumber(value);
+}
+
+function isGlyphKey(value: string): boolean {
+  return Array.from(value).length === 1;
+}
+
+function isSvg(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.length <= 2_000_000 &&
+    value.trimStart().startsWith("<svg")
+  );
+}
+
+function isGlyphSlot(value: unknown): value is AtelierGlyphSvg {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const slot = value as Record<string, unknown>;
+  if (slot.advance !== undefined && (!isFiniteNumber(slot.advance) || slot.advance <= 0)) {
+    return false;
+  }
+  if (slot.regular !== undefined && !isSvg(slot.regular)) return false;
+  if (slot.bold !== undefined && !isSvg(slot.bold)) return false;
+  return slot.regular !== undefined || slot.bold !== undefined;
+}
+
 export function isAtelierBundle(raw: unknown): raw is AtelierBundle {
-  if (!raw || typeof raw !== "object") return false;
-  const o = raw as AtelierBundle;
-  return o.format === BUNDLE_FORMAT && !!o.glyphs && typeof o.glyphs === "object";
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
+  const o = raw as Record<string, unknown>;
+  if (o.format !== BUNDLE_FORMAT) return false;
+  if (typeof o.familyName !== "string" || !o.familyName.trim() || o.familyName.length > 200) {
+    return false;
+  }
+  if (!isOptionalMetric(o.upm) || !isOptionalMetric(o.ascent) || !isOptionalMetric(o.descent)) {
+    return false;
+  }
+  if (!o.glyphs || typeof o.glyphs !== "object" || Array.isArray(o.glyphs)) return false;
+  return Object.entries(o.glyphs).every(
+    ([char, slot]) => isGlyphKey(char) && isGlyphSlot(slot),
+  );
 }
 
 export function parseAtelierBundle(text: string): AtelierBundle | null {
@@ -34,21 +75,6 @@ export function parseAtelierBundle(text: string): AtelierBundle | null {
   } catch {
     return null;
   }
-}
-
-export function bundleFromSvgs(
-  metrics: OutlineMetrics,
-  familyName: string,
-  glyphs: Record<string, AtelierGlyphSvg>,
-): AtelierBundle {
-  return {
-    format: BUNDLE_FORMAT,
-    familyName,
-    upm: metrics.unitsPerEm,
-    ascent: metrics.ascent,
-    descent: metrics.descent,
-    glyphs,
-  };
 }
 
 export function glyphsFromBundle(

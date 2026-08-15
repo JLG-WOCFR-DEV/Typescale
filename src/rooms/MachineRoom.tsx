@@ -12,6 +12,7 @@ const GARAMOND = FACES.find((f) => f.id === "garamond")!;
 const MAX_CHARS = 16;
 
 type Cell = {
+  id: string;
   char: string;
   advance: number;
   upm: number;
@@ -19,11 +20,17 @@ type Cell = {
 
 function cellsOf(face: LoadedFace, text: string): Cell[] {
   const upm = face.metrics.unitsPerEm;
-  return Array.from(text).map((char) => ({
-    char,
-    advance: face.advance(char),
-    upm,
-  }));
+  const seen = new Map<string, number>();
+  return Array.from(text).map((char) => {
+    const occurrence = (seen.get(char) ?? 0) + 1;
+    seen.set(char, occurrence);
+    return {
+      id: `${char}-${occurrence}`,
+      char,
+      advance: face.advance(char),
+      upm,
+    };
+  });
 }
 
 function emSum(cells: Cell[]): number {
@@ -261,7 +268,7 @@ function AdvanceLine({
             const on = picked === i;
             return (
               <button
-                key={`${c.char}-${i}`}
+                key={c.id}
                 type="button"
                 onClick={() => onPick(i)}
                 aria-pressed={on}

@@ -42,6 +42,28 @@ function concat(parts: Uint8Array[]): Uint8Array {
 
 export type ZipFile = { name: string; text: string };
 
+function portableZipPath(input: string): string {
+  const normalized = input.replace(/\\/g, "/");
+  if (!normalized || normalized.startsWith("/") || /^[A-Za-z]:\//.test(normalized)) {
+    throw new Error(`Chemin ZIP absolu interdit : ${input}`);
+  }
+  const parts = normalized.split("/");
+  if (
+    parts.some(
+      (part) =>
+        !part ||
+        part === "." ||
+        part === ".." ||
+        /[<>:"|?*]/.test(part) ||
+        [...part].some((char) => (char.codePointAt(0) ?? 0) < 32) ||
+        /[. ]$/.test(part),
+    )
+  ) {
+    throw new Error(`Chemin ZIP non portable : ${input}`);
+  }
+  return normalized;
+}
+
 export function zipStore(files: ZipFile[]): Blob {
   const enc = new TextEncoder();
   const locals: Uint8Array[] = [];
@@ -49,7 +71,7 @@ export function zipStore(files: ZipFile[]): Blob {
   let offset = 0;
 
   for (const file of files) {
-    const name = enc.encode(file.name.replace(/\\/g, "/"));
+    const name = enc.encode(portableZipPath(file.name));
     const data = enc.encode(file.text);
     const crc = crc32(data);
     const local = concat([

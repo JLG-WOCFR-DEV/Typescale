@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ComponentType,
+} from "react";
 import { FACES, type Face, type RoomId } from "./data/library";
 import {
   neighborRoom,
@@ -7,26 +15,33 @@ import {
   placeTitle,
 } from "./data/place";
 import { AtelierShell } from "./components/AtelierShell";
-import { AnatomyRoom } from "./rooms/AnatomyRoom";
-import { AppariementRoom } from "./rooms/AppariementRoom";
-import { ClassificationRoom } from "./rooms/ClassificationRoom";
-import { DuctusRoom } from "./rooms/DuctusRoom";
-import { EchelleRoom } from "./rooms/EchelleRoom";
-import { EspaceRoom } from "./rooms/EspaceRoom";
-import { FigmaRoom } from "./rooms/FigmaRoom";
-import { FileRoom } from "./rooms/FileRoom";
-import { FonteRoom } from "./rooms/FonteRoom";
-import { MachineRoom } from "./rooms/MachineRoom";
-import { RasterRoom } from "./rooms/RasterRoom";
-import { SpecimenRoom } from "./rooms/SpecimenRoom";
-import { ApprocheRoom } from "./rooms/ApprocheRoom";
-import { NeuralRoom } from "./rooms/NeuralRoom";
-import { OptiqueRoom } from "./rooms/OptiqueRoom";
-import { CompositionRoom } from "./rooms/CompositionRoom";
-import { EpreuveRoom } from "./rooms/EpreuveRoom";
-import { ItaliqueRoom } from "./rooms/ItaliqueRoom";
-import { VariableFontRoom } from "./rooms/VariableFontRoom";
-import { WritingRoom } from "./rooms/WritingRoom";
+
+type RoomComponent = ComponentType<{ face: Face }>;
+
+function lazyRoom(loader: () => Promise<RoomComponent>) {
+  return lazy(async () => ({ default: await loader() }));
+}
+
+const AnatomyRoom = lazyRoom(() => import("./rooms/AnatomyRoom").then((m) => m.AnatomyRoom));
+const AppariementRoom = lazyRoom(() => import("./rooms/AppariementRoom").then((m) => m.AppariementRoom));
+const ClassificationRoom = lazyRoom(() => import("./rooms/ClassificationRoom").then((m) => m.ClassificationRoom));
+const DuctusRoom = lazyRoom(() => import("./rooms/DuctusRoom").then((m) => m.DuctusRoom));
+const EchelleRoom = lazyRoom(() => import("./rooms/EchelleRoom").then((m) => m.EchelleRoom));
+const EspaceRoom = lazyRoom(() => import("./rooms/EspaceRoom").then((m) => m.EspaceRoom));
+const FigmaRoom = lazyRoom(() => import("./rooms/FigmaRoom").then((m) => m.FigmaRoom));
+const FileRoom = lazyRoom(() => import("./rooms/FileRoom").then((m) => m.FileRoom));
+const FonteRoom = lazyRoom(() => import("./rooms/FonteRoom").then((m) => m.FonteRoom));
+const MachineRoom = lazyRoom(() => import("./rooms/MachineRoom").then((m) => m.MachineRoom));
+const RasterRoom = lazyRoom(() => import("./rooms/RasterRoom").then((m) => m.RasterRoom));
+const SpecimenRoom = lazyRoom(() => import("./rooms/SpecimenRoom").then((m) => m.SpecimenRoom));
+const ApprocheRoom = lazyRoom(() => import("./rooms/ApprocheRoom").then((m) => m.ApprocheRoom));
+const NeuralRoom = lazyRoom(() => import("./rooms/NeuralRoom").then((m) => m.NeuralRoom));
+const OptiqueRoom = lazyRoom(() => import("./rooms/OptiqueRoom").then((m) => m.OptiqueRoom));
+const CompositionRoom = lazyRoom(() => import("./rooms/CompositionRoom").then((m) => m.CompositionRoom));
+const EpreuveRoom = lazyRoom(() => import("./rooms/EpreuveRoom").then((m) => m.EpreuveRoom));
+const ItaliqueRoom = lazyRoom(() => import("./rooms/ItaliqueRoom").then((m) => m.ItaliqueRoom));
+const VariableFontRoom = lazyRoom(() => import("./rooms/VariableFontRoom").then((m) => m.VariableFontRoom));
+const WritingRoom = lazyRoom(() => import("./rooms/WritingRoom").then((m) => m.WritingRoom));
 
 function initialPlace() {
   return (
@@ -87,7 +102,9 @@ export function App() {
       onFace={onFace}
       onStep={onStep}
     >
-      <RoomView room={room} face={face} />
+      <Suspense fallback={<p className="p-8 text-sm opacity-60">Chargement de la salle…</p>}>
+        <RoomView key={`${room}:${face.id}`} room={room} face={face} />
+      </Suspense>
     </AtelierShell>
   );
 }

@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import type { TdGlyph } from "./td-outline";
 
-const KEY = "atelier-td-font-v2";
+const KEY_PREFIX = "atelier-td-font-v3:";
 
 export type TdDraft = {
   faceId: string;
@@ -10,19 +10,58 @@ export type TdDraft = {
   bold: TdGlyph[];
 };
 
-function read(): TdDraft | null {
+function keyFor(faceId: string): string {
+  return `${KEY_PREFIX}${encodeURIComponent(faceId)}`;
+}
+
+function isGlyph(value: unknown): value is TdGlyph {
+  if (!value || typeof value !== "object") return false;
+  const glyph = value as Partial<TdGlyph>;
+  return (
+    typeof glyph.char === "string" &&
+    [...glyph.char].length === 1 &&
+    typeof glyph.advance === "number" &&
+    Number.isFinite(glyph.advance) &&
+    glyph.advance > 0 &&
+    Array.isArray(glyph.commands) &&
+    (glyph.source === "figma" || glyph.source === "construction")
+  );
+}
+
+function read(faceId: string): TdDraft | null {
   try {
-    const raw = sessionStorage.getItem(KEY);
+    const raw = localStorage.getItem(keyFor(faceId));
     if (!raw) return null;
-    const d = JSON.parse(raw) as TdDraft;
-    return { ...d, bold: d.bold ?? [] };
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== "object") return null;
+    const draft = value as Partial<TdDraft>;
+    if (
+      draft.faceId !== faceId ||
+      typeof draft.familyName !== "string" ||
+      !Array.isArray(draft.glyphs) ||
+      !draft.glyphs.every(isGlyph) ||
+      (draft.bold !== undefined &&
+        (!Array.isArray(draft.bold) || !draft.bold.every(isGlyph)))
+    ) {
+      return null;
+    }
+    return {
+      faceId,
+      familyName: draft.familyName,
+      glyphs: draft.glyphs,
+      bold: draft.bold ?? [],
+    };
   } catch {
     return null;
   }
 }
 
 function write(draft: TdDraft) {
-  sessionStorage.setItem(KEY, JSON.stringify(draft));
+  try {
+    localStorage.setItem(keyFor(draft.faceId), JSON.stringify(draft));
+  } catch {
+    // Le TD reste utilisable en mémoire si le stockage est indisponible ou plein.
+  }
 }
 
 export function useTdDraft(faceId: string): {
@@ -34,19 +73,11 @@ export function useTdDraft(faceId: string): {
   remove: (char: string) => void;
   clear: () => void;
 } {
-  const [glyphs, setGlyphs] = useState<TdGlyph[]>([]);
-  const [bold, setBold] = useState<TdGlyph[]>([]);
-
-  useEffect(() => {
-    const d = read();
-    if (d?.faceId === faceId) {
-      setGlyphs(d.glyphs);
-      setBold(d.bold ?? []);
-    } else {
-      setGlyphs([]);
-      setBold([]);
-    }
-  }, [faceId]);
+  const initial = useState(() => read(faceId));
+  const [glyphs, setGlyphs] = useState<TdGlyph[]>(
+    () => initial[0]?.glyphs ?? [],
+  );
+  const [bold, setBold] = useState<TdGlyph[]>(() => initial[0]?.bold ?? []);
 
   const persist = useCallback(
     (next: TdGlyph[], nextBold: TdGlyph[]) => {

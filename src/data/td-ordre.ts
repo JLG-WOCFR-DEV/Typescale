@@ -213,6 +213,6 @@ export function proofWord(ordre: TdOrdre, available: Iterable<string>): string {
     have.size > 0 &&
     [...ordre.word].every((c) => /[\s\-\u2013\u2014’'·]/.test(c) || have.has(c));
   if (ok) return ordre.word;
-  const hit = ordre.start.map((s) => s.char).filter((c) => have.has(c));
+  const hit = ordre.start.flatMap((s) => (have.has(s.char) ? [s.char] : []));
   return hit.join("") || ordre.start.map((s) => s.char).join("");
 }

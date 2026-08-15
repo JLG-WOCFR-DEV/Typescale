@@ -1,5 +1,5 @@
 import type { Face, VoxClass } from "./library";
-import { FACES, VOX_LABEL } from "./library";
+import { FACES } from "./library";
 
 export type VoxEntry = {
   id: VoxClass;
@@ -177,8 +177,4 @@ export const DRILL: DrillItem[] = [
 
 export function faceFor(id: string): Face | undefined {
   return FACES.find((f) => f.id === id);
-}
-
-export function labelVox(id: VoxClass): string {
-  return VOX_LABEL[id];
 }

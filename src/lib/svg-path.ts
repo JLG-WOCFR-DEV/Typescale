@@ -78,6 +78,7 @@ export function parsePathD(d: string): PathCommand[] {
   const cmds: PathCommand[] = [];
   const tokens = d.match(/[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g);
   if (!tokens) return cmds;
+  if (tokens.length > 50_000) return cmds;
 
   let i = 0;
   let cx = 0;
@@ -96,7 +97,7 @@ export function parsePathD(d: string): PathCommand[] {
   };
 
   while (i < tokens.length) {
-    let t = tokens[i];
+    const t = tokens[i];
     let type: string;
     if (isCmd(t)) {
       i += 1;
@@ -122,6 +123,7 @@ export function parsePathD(d: string): PathCommand[] {
       push("closePath", []);
       cx = sx;
       cy = sy;
+      prev = "";
       continue;
     }
     if (T === "M") {

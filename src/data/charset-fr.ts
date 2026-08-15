@@ -132,14 +132,6 @@ export const CHARSET_FR: CharSpec[] = (() => {
 })();
 
 export const CHARSET_BY_CHAR = new Map(CHARSET_FR.map((g) => [g.char, g]));
-export const CHARSET_BY_NAME = new Map(CHARSET_FR.map((g) => [g.name, g]));
-
-export const NOYAU = NOYAU_CHARS;
-
-export const FIGMA_FRAME_NAMES = [
-  ...CHARSET_FR.map((g) => g.name),
-  ...NOYAU_CHARS,
-];
 
 export function displayChar(spec: CharSpec): string {
   return spec.char === " " ? "␣" : spec.char;

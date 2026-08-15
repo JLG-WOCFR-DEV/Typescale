@@ -94,10 +94,11 @@
         type: "application/json",
       });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      const objectUrl = URL.createObjectURL(blob);
+      a.href = objectUrl;
       a.download = "atelier.json";
       a.click();
-      URL.revokeObjectURL(a.href);
+      URL.revokeObjectURL(objectUrl);
       say(Object.keys(msg.bundle.glyphs).length + " glyphes · atelier.json");
     }
   };

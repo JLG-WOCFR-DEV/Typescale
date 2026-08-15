@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { Face } from "../data/library";
 import { FONTE_COPY, FONTE_LAYERS, type FonteLayerId } from "../data/fonte";
 import {
@@ -39,6 +39,17 @@ import { importSvgGlyph, svgFromClipboard } from "../lib/svg-path";
 import { downloadBlob, zipStore } from "../lib/zip-store";
 
 const FAMILY = "Atelier TD";
+const FALLBACK_METRICS: OutlineMetrics = {
+  unitsPerEm: 1000,
+  ascent: 800,
+  descent: -200,
+  capHeight: 700,
+  xHeight: 500,
+  lineGap: 0,
+  familyName: FAMILY,
+  capFromOs2: false,
+  xFromOs2: false,
+};
 
 export function FonteRoom({ face }: { face: Face }) {
   const [layer, setLayer] = useState<FonteLayerId>("importer");
@@ -46,12 +57,7 @@ export function FonteRoom({ face }: { face: Face }) {
   const [group, setGroup] = useState<CharsetGroupId>("noyau");
   const ordre = ordreFor(face);
   const steps = startChars(face);
-  const groups = useMemo(() => groupsWithStart(startChars(face)), [face.id]);
-
-  useEffect(() => {
-    setChar(startChars(face)[0] ?? "n");
-    setGroup("noyau");
-  }, [face.id]);
+  const groups = groupsWithStart(steps);
   const [warn, setWarn] = useState<string[]>([]);
   const [drag, setDrag] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -64,8 +70,6 @@ export function FonteRoom({ face }: { face: Face }) {
   const { glyphs, bold, upsert, upsertMany, setMasters, remove, clear } =
     useTdDraft(face.id);
   const current = glyphs.find((g) => g.char === char) ?? null;
-  const meta = FONTE_LAYERS.find((l) => l.id === layer)!;
-
   const stageGlyph = useMemo(() => {
     if (current) return outlineFromCommands(char, current.commands, current.advance);
     return course;
@@ -213,6 +217,14 @@ export function FonteRoom({ face }: { face: Face }) {
     }
   }
 
+  async function importFile(file: File) {
+    try {
+      ingest(await file.text());
+    } catch {
+      setWarn(["Fichier illisible."]);
+    }
+  }
+
   return (
     <div>
       <SubstituteBanner face={face} />
@@ -227,93 +239,24 @@ export function FonteRoom({ face }: { face: Face }) {
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 px-8 pt-6">
-            <CharsetPicker
-              cssFamily={face.cssFamily}
-              group={group}
-              char={char}
-              onGroup={setGroup}
-              onChar={setChar}
-              marks={new Set(glyphs.map((g) => g.char))}
-              groups={groups}
-              steps={steps}
-            />
-            <div className="flex flex-wrap gap-1">
-              {layer === "importer" && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => fileRef.current?.click()}
-                    className="min-h-11 px-4 text-[13px]"
-                    style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
-                  >
-                    Ouvrir SVG / atelier.json
-                  </button>
-                  <button
-                    type="button"
-                    onClick={insertConstruction}
-                    className="min-h-11 px-4 text-[13px]"
-                    style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
-                  >
-                    Construction du TD
-                  </button>
-                  {current && (
-                    <button
-                      type="button"
-                      onClick={() => remove(char)}
-                      className="min-h-11 px-4 text-[13px] text-(--color-proof)"
-                    >
-                      Retirer {char}
-                    </button>
-                  )}
-                </>
-              )}
-              {layer === "ufo" && (
-                <button
-                  type="button"
-                  onClick={downloadUfo}
-                  disabled={!glyphs.length}
-                  className="min-h-11 px-4 text-[13px]"
-                  style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
-                >
-                  {bold.length ? "Paquet Fontra" : "Télécharger le UFO"}
-                </button>
-              )}
-              {layer === "compile" && (
-                <>
-                  {!glyphs.length && (
-                    <button
-                      type="button"
-                      onClick={insertConstruction}
-                      className="min-h-11 px-4 text-[13px]"
-                      style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
-                    >
-                      Construction du TD
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={downloadTtf}
-                    disabled={!glyphs.length}
-                    className="min-h-11 px-4 text-[13px]"
-                    style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
-                  >
-                    Télécharger le TTF
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".svg,.json,image/svg+xml,application/json"
-            className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) void f.text().then(ingest);
-              e.target.value = "";
-            }}
+          <FonteControls
+            face={face}
+            group={group}
+            char={char}
+            onGroup={setGroup}
+            onChar={setChar}
+            glyphs={glyphs}
+            bold={bold}
+            groups={groups}
+            steps={steps}
+            layer={layer}
+            fileRef={fileRef}
+            onImport={importFile}
+            onConstruct={insertConstruction}
+            current={current}
+            onRemove={remove}
+            onDownloadUfo={downloadUfo}
+            onDownloadTtf={downloadTtf}
           />
 
           <div
@@ -325,7 +268,6 @@ export function FonteRoom({ face }: { face: Face }) {
             }}
             onDragLeave={() => setDrag(false)}
             onDrop={onDrop}
-            tabIndex={0}
           >
             {outline.status === "error" && (
               <p className="px-2 text-[13px] text-(--color-ink-soft)">{outline.message}</p>
@@ -371,101 +313,283 @@ export function FonteRoom({ face }: { face: Face }) {
             )}
           </div>
 
-          <nav
-            className="flex border-t border-(--color-rule) px-2 py-2"
-            aria-label="Couches fonte"
-          >
-            {FONTE_LAYERS.map((l) => {
-              const on = l.id === layer;
-              return (
-                <button
-                  key={l.id}
-                  type="button"
-                  onClick={() => setLayer(l.id)}
-                  aria-current={on ? "true" : undefined}
-                  className="min-h-11 flex-1 px-3 py-2 text-left"
-                  style={{
-                    opacity: on ? 1 : 0.45,
-                    boxShadow: on ? "inset 0 -2px 0 var(--color-ink)" : undefined,
-                  }}
-                >
-                  <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                    {l.en}
-                  </span>
-                  <span className="block text-[13px]">{l.title}</span>
-                </button>
-              );
-            })}
-          </nav>
+          <FonteLayerNav layer={layer} onLayer={setLayer} />
         </section>
 
-        <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
-          <div className="border-b border-(--color-rule) px-8 py-8">
-            <p className="text-[22px] leading-tight tracking-[-0.02em]">
-              {meta.title}
-              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-                {meta.en}
-              </span>
-            </p>
-            <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-              {FONTE_COPY[layer]}
-            </p>
-            <TdOrdreBlock ordre={ordre} char={char} faceName={face.name} />
-            {layer === "importer" && (
-              <ul className="mt-4 space-y-1 text-[12px] leading-relaxed text-(--color-ink-soft)">
-                {ordre.start.map((s, i) => (
-                  <li key={s.char}>
-                    {i + 1}. {s.char} Regular · Bold
-                  </li>
-                ))}
-                <li>atelier.json → Fontra → TTF</li>
-              </ul>
-            )}
-            {layer === "importer" && (
-              <p className="mt-4 text-[13px] leading-relaxed">
-                {current
-                  ? current.source === "figma"
-                    ? `Glyphe « ${char} » importé, ${current.commands.length} commandes.`
-                    : `Glyphe « ${char} » : construction du TD, pas un dessin Figma.`
-                  : "Déposez atelier.json, ou un SVG. Le cadran du cours reste en fantôme tant que rien n’est importé."}
-              </p>
-            )}
-            {warn.map((w) => (
-              <p key={w} className="mt-3 text-[13px] leading-relaxed text-(--color-proof)">
-                {w}
-              </p>
-            ))}
-            {layer === "ufo" && (
-              <button
-                type="button"
-                onClick={copyCmd}
-                className="mt-4 min-h-11 px-4 text-[13px]"
-                style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
-              >
-                {copied ? "Copié" : "Copier fontmake -u"}
-              </button>
-            )}
-            {glyphs.length > 0 && (
-              <p className="mt-4 text-[12px] text-(--color-ink-soft)">
-                Regular {glyphs.map((g) => g.char).join(" · ")}
-                {bold.length
-                  ? ` · Bold ${bold.map((g) => g.char).join(" · ")}`
-                  : ""}
-                <button type="button" onClick={clear} className="ml-3 underline">
-                  Vider
-                </button>
-              </p>
-            )}
-            <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              {FONTE_COPY.honesty}
-            </p>
-          </div>
-          <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
-            {FONTE_COPY.next}
-          </p>
-        </aside>
+        <FonteAside
+          layer={layer}
+          ordre={ordre}
+          char={char}
+          faceName={face.name}
+          current={current}
+          warnings={warn}
+          copied={copied}
+          onCopyCommand={copyCmd}
+          glyphs={glyphs}
+          bold={bold}
+          onClear={clear}
+        />
       </div>
     </div>
+  );
+}
+
+function FonteLayerNav({
+  layer,
+  onLayer,
+}: {
+  layer: FonteLayerId;
+  onLayer: (layer: FonteLayerId) => void;
+}) {
+  return (
+    <nav
+      className="flex border-t border-(--color-rule) px-2 py-2"
+      aria-label="Couches fonte"
+    >
+      {FONTE_LAYERS.map((item) => {
+        const active = item.id === layer;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onLayer(item.id)}
+            aria-current={active ? "true" : undefined}
+            className="min-h-11 flex-1 px-3 py-2 text-left"
+            style={{
+              opacity: active ? 1 : 0.45,
+              boxShadow: active
+                ? "inset 0 -2px 0 var(--color-ink)"
+                : undefined,
+            }}
+          >
+            <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
+              {item.en}
+            </span>
+            <span className="block text-[13px]">{item.title}</span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+function FonteControls({
+  face,
+  group,
+  char,
+  onGroup,
+  onChar,
+  glyphs,
+  bold,
+  groups,
+  steps,
+  layer,
+  fileRef,
+  onImport,
+  onConstruct,
+  current,
+  onRemove,
+  onDownloadUfo,
+  onDownloadTtf,
+}: {
+  face: Face;
+  group: CharsetGroupId;
+  char: string;
+  onGroup: (group: CharsetGroupId) => void;
+  onChar: (char: string) => void;
+  glyphs: TdGlyph[];
+  bold: TdGlyph[];
+  groups: ReturnType<typeof groupsWithStart>;
+  steps: string[];
+  layer: FonteLayerId;
+  fileRef: React.RefObject<HTMLInputElement | null>;
+  onImport: (file: File) => Promise<void>;
+  onConstruct: () => void;
+  current: TdGlyph | null;
+  onRemove: (char: string) => void;
+  onDownloadUfo: () => void;
+  onDownloadTtf: () => void;
+}) {
+  return (
+    <div className="flex flex-col gap-3 px-8 pt-6">
+      <CharsetPicker
+        cssFamily={face.cssFamily}
+        group={group}
+        char={char}
+        onGroup={onGroup}
+        onChar={onChar}
+        marks={new Set(glyphs.map((glyph) => glyph.char))}
+        groups={groups}
+        steps={steps}
+      />
+      <div className="flex flex-wrap gap-1">
+        {layer === "importer" && (
+          <>
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className="min-h-11 px-4 text-[13px]"
+              style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
+            >
+              Ouvrir SVG / atelier.json
+            </button>
+            <button
+              type="button"
+              onClick={onConstruct}
+              className="min-h-11 px-4 text-[13px]"
+              style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
+            >
+              Construction du TD
+            </button>
+            {current && (
+              <button
+                type="button"
+                onClick={() => onRemove(char)}
+                className="min-h-11 px-4 text-[13px] text-(--color-proof)"
+              >
+                Retirer {char}
+              </button>
+            )}
+          </>
+        )}
+        {layer === "ufo" && (
+          <button
+            type="button"
+            onClick={onDownloadUfo}
+            disabled={!glyphs.length}
+            className="min-h-11 px-4 text-[13px]"
+            style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
+          >
+            {bold.length ? "Paquet Fontra" : "Télécharger le UFO"}
+          </button>
+        )}
+        {layer === "compile" && (
+          <>
+            {!glyphs.length && (
+              <button
+                type="button"
+                onClick={onConstruct}
+                className="min-h-11 px-4 text-[13px]"
+                style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
+              >
+                Construction du TD
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onDownloadTtf}
+              disabled={!glyphs.length}
+              className="min-h-11 px-4 text-[13px]"
+              style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
+            >
+              Télécharger le TTF
+            </button>
+          </>
+        )}
+      </div>
+      <input
+        ref={fileRef}
+        type="file"
+        accept=".svg,.json,image/svg+xml,application/json"
+        className="hidden"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) void onImport(file);
+          event.target.value = "";
+        }}
+      />
+    </div>
+  );
+}
+
+function FonteAside({
+  layer,
+  ordre,
+  char,
+  faceName,
+  current,
+  warnings,
+  copied,
+  onCopyCommand,
+  glyphs,
+  bold,
+  onClear,
+}: {
+  layer: FonteLayerId;
+  ordre: ReturnType<typeof ordreFor>;
+  char: string;
+  faceName: string;
+  current: TdGlyph | null;
+  warnings: string[];
+  copied: boolean;
+  onCopyCommand: () => Promise<void>;
+  glyphs: TdGlyph[];
+  bold: TdGlyph[];
+  onClear: () => void;
+}) {
+  const meta = FONTE_LAYERS.find((item) => item.id === layer)!;
+  return (
+    <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
+      <div className="border-b border-(--color-rule) px-8 py-8">
+        <p className="text-[22px] leading-tight tracking-[-0.02em]">
+          {meta.title}
+          <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
+            {meta.en}
+          </span>
+        </p>
+        <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
+          {FONTE_COPY[layer]}
+        </p>
+        <TdOrdreBlock ordre={ordre} char={char} faceName={faceName} />
+        {layer === "importer" && (
+          <>
+            <ol className="mt-4 space-y-1 text-[12px] leading-relaxed text-(--color-ink-soft)">
+              {ordre.start.map((step) => (
+                <li key={step.char}>{step.char} Regular · Bold</li>
+              ))}
+              <li>atelier.json → Fontra → TTF</li>
+            </ol>
+            <p className="mt-4 text-[13px] leading-relaxed">
+              {current
+                ? current.source === "figma"
+                  ? `Glyphe « ${char} » importé, ${current.commands.length} commandes.`
+                  : `Glyphe « ${char} » : construction du TD, pas un dessin Figma.`
+                : "Déposez atelier.json, ou un SVG. Le cadran du cours reste en fantôme tant que rien n’est importé."}
+            </p>
+          </>
+        )}
+        {warnings.map((warning) => (
+          <p key={warning} className="mt-3 text-[13px] leading-relaxed text-(--color-proof)">
+            {warning}
+          </p>
+        ))}
+        {layer === "ufo" && (
+          <button
+            type="button"
+            onClick={() => void onCopyCommand()}
+            className="mt-4 min-h-11 px-4 text-[13px]"
+            style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
+          >
+            {copied ? "Copié" : "Copier fontmake -u"}
+          </button>
+        )}
+        {glyphs.length > 0 && (
+          <p className="mt-4 text-[12px] text-(--color-ink-soft)">
+            Regular {glyphs.map((glyph) => glyph.char).join(" · ")}
+            {bold.length ? ` · Bold ${bold.map((glyph) => glyph.char).join(" · ")}` : ""}
+            <button type="button" onClick={onClear} className="ml-3 underline">
+              Vider
+            </button>
+          </p>
+        )}
+        <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
+          {FONTE_COPY.honesty}
+        </p>
+      </div>
+      <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
+        {FONTE_COPY.next}
+      </p>
+    </aside>
   );
 }
 
@@ -548,18 +672,7 @@ function UfoPreview({
   const snippet = n
     ? `glyph name="n" · ${n.commands.length} cmd · chasse ${Math.round(n.advance)}`
     : "Pas encore de n.";
-  const fallback: OutlineMetrics = {
-    unitsPerEm: 1000,
-    ascent: 800,
-    descent: -200,
-    capHeight: 700,
-    xHeight: 500,
-    lineGap: 0,
-    familyName: FAMILY,
-    capFromOs2: false,
-    xFromOs2: false,
-  };
-  const m = metrics ?? fallback;
+  const m = metrics ?? FALLBACK_METRICS;
   return (
     <div className="px-2 font-[ui-monospace,monospace] text-[13px] leading-relaxed">
       {bold.length ? <p>Atelier.designspace</p> : null}

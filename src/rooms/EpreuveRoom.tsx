@@ -24,7 +24,7 @@ export function EpreuveRoom({ face }: { face: Face }) {
   const [layer, setLayer] = useState<EpreuveLayerId>("page");
   const [source, setSource] = useState<Source>("cours");
   const [fileUrl, setFileUrl] = useState<string | null>(null);
-  const [fileBuf, setFileBuf] = useState<ArrayBuffer | null>(null);
+  const fileBufferRef = useRef<ArrayBuffer | null>(null);
   const [fileCover, setFileCover] = useState<Set<string> | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -64,21 +64,23 @@ export function EpreuveRoom({ face }: { face: Face }) {
     ? REQUIRED.filter((ch) => !cover.has(ch))
     : REQUIRED;
 
-  function onFile(file: File) {
-    void file.arrayBuffer().then((buf) => {
-      if (fileUrl) URL.revokeObjectURL(fileUrl);
-      setFileBuf(buf);
-      setFileUrl(URL.createObjectURL(new Blob([buf], { type: "font/ttf" })));
+  async function onFile(file: File) {
+    try {
+      const buf = await file.arrayBuffer();
+      fileBufferRef.current = buf;
+      setFileUrl(`data:font/ttf;base64,${b64(buf)}`);
       setFileCover(charsInTtf(buf, REQUIRED));
       setSource("fichier");
-    });
+    } catch {
+      setFileCover(null);
+    }
   }
 
   function downloadHtml() {
     const page = PAGE_JUSTE;
     let faceCss = "";
-    if (source === "fichier" && fileBuf) {
-      faceCss = `@font-face{font-family:'Épreuve Live';src:url(data:font/ttf;base64,${b64(fileBuf)}) format('truetype');}`;
+    if (source === "fichier" && fileBufferRef.current) {
+      faceCss = `@font-face{font-family:'Épreuve Live';src:url(data:font/ttf;base64,${b64(fileBufferRef.current)}) format('truetype');}`;
     } else if (source === "brouillon" && metrics && glyphs.length) {
       const buf = compileTtf(
         metrics,
@@ -190,7 +192,7 @@ export function EpreuveRoom({ face }: { face: Face }) {
             className="hidden"
             onChange={(e) => {
               const f = e.target.files?.[0];
-              if (f) onFile(f);
+              if (f) void onFile(f);
               e.target.value = "";
             }}
           />

@@ -33,12 +33,6 @@ export type FigmaPage = {
   groups: FigmaPageGroup[];
 };
 
-export function isFigmaPage(raw: unknown): raw is FigmaPage {
-  if (!raw || typeof raw !== "object") return false;
-  const o = raw as FigmaPage;
-  return o.format === FIGMA_PAGE_FORMAT && Array.isArray(o.groups);
-}
-
 export function buildFigmaPage(
   face: LoadedFace,
   opts: { familyName: string; faceId: string },
@@ -46,22 +40,24 @@ export function buildFigmaPage(
   const { metrics } = face;
   const grid = figmaGrid(metrics);
   const family = opts.familyName;
-  const groups: FigmaPageGroup[] = CHARSET_GROUPS.filter(
-    (g) => g.id !== "noyau",
-  ).map((g) => ({
-    id: g.id,
-    title: g.title,
-    glyphs: g.glyphs.map((spec) => {
-      const glyph = resolveTemplateGlyph(face, spec);
-      return {
-        char: spec.char,
-        name: spec.name,
-        file: spec.file,
-        advance: glyph.advanceWidth,
-        svg: templateSvg(metrics, glyph, { family, char: spec.char }),
-      };
-    }),
-  }));
+  const groups: FigmaPageGroup[] = CHARSET_GROUPS.flatMap((g) =>
+    g.id === "noyau"
+      ? []
+      : [{
+          id: g.id,
+          title: g.title,
+          glyphs: g.glyphs.map((spec) => {
+            const glyph = resolveTemplateGlyph(face, spec);
+            return {
+              char: spec.char,
+              name: spec.name,
+              file: spec.file,
+              advance: glyph.advanceWidth,
+              svg: templateSvg(metrics, glyph, { family, char: spec.char }),
+            };
+          }),
+        }],
+  );
   return {
     format: FIGMA_PAGE_FORMAT,
     familyName: family,

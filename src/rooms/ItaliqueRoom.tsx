@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Face } from "../data/library";
 import {
   ITALIQUE_COPY,
@@ -23,12 +23,6 @@ export function ItaliqueRoom({ face }: { face: Face }) {
   const [char, setChar] = useState(entry.start[0].char);
   const italicId = italicFileId(face.id);
   const meta = ITALIQUE_LAYERS.find((l) => l.id === layer)!;
-
-  useEffect(() => {
-    const next = italiqueFor(face);
-    setChar(next.start[0].char);
-    setLayer("paire");
-  }, [face.id]);
 
   const roman = useFaceOutline(face.id);
   const italic = useFaceOutline(italicId ?? face.id);

@@ -24,7 +24,7 @@ export function ClassificationRoom({ face }: { face: Face }) {
 
   const courseHits = useMemo(
     () =>
-      FACES.filter((f) => f.vox === klass).map((f) => f.name).join(" · ") ||
+      FACES.flatMap((f) => f.vox === klass ? [f.name] : []).join(" · ") ||
       null,
     [klass],
   );

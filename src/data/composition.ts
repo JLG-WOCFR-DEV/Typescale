@@ -271,11 +271,6 @@ export function applyRule(rule: CompoRule, maison: MaisonId): string {
   return `Note${sp}${rule.mark}`;
 }
 
-export function phraseDemo(maison: MaisonId): string {
-  const colon = maison === "in" ? INSEC : FINE;
-  return `«${FINE}Paris${FINE}»${colon}: 1${FINE}234${FINE}€${FINE}; oui${FINE}!`;
-}
-
 /** Phrase de la couche Noms : les quatre blancs, sans maison. */
 export function phraseNoms(): string {
   return `Le${MOT}mot tient${INSEC}: «${FINE}Paris${FINE}» 12${FINE_SECABLE}pt`;

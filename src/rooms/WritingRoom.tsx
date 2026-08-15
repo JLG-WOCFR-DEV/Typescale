@@ -13,13 +13,18 @@ export function WritingRoom({ face }: { face: Face }) {
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) {
+        return;
+      }
       if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) {
         return;
       }
       if (e.key === "ArrowRight") {
+        e.preventDefault();
         setEraId(ERAS[Math.min(ERAS.length - 1, i + 1)].id);
       }
       if (e.key === "ArrowLeft") {
+        e.preventDefault();
         setEraId(ERAS[Math.max(0, i - 1)].id);
       }
     }

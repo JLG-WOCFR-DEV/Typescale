@@ -15,6 +15,12 @@ import {
   type OutlineMetrics,
 } from "../lib/font-outline";
 
+const fill = {
+  fill: "var(--color-proof)",
+  fillOpacity: 0.4,
+  stroke: "none",
+} as const;
+
 export function AnatomyRoom({ face }: { face: Face }) {
   const outline = useFaceOutline(face.id);
   const [char, setChar] = useState("n");
@@ -232,21 +238,17 @@ function Hits({
   term: AnatomyTermId;
   clipId: string;
 }) {
-  const fill = {
-    fill: "var(--color-proof)",
-    fillOpacity: 0.4,
-    stroke: "none",
-  } as const;
-
   const stems = useMemo(
     () => findStems(glyph, metrics.descent * 0.2, metrics.capHeight),
     [glyph, metrics],
   );
 
   if (term === "counter") {
-    return glyph.contours
-      .filter((c) => c.hole)
-      .map((c, i) => <path key={i} d={c.d} {...fill} />);
+    return glyph.contours.flatMap((contour) =>
+      contour.hole
+        ? [<path key={contour.d} d={contour.d} {...fill} />]
+        : [],
+    );
   }
 
   if (term === "bowl") {

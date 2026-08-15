@@ -25,8 +25,6 @@ const NAMED = {
   parenright: ")",
 };
 
-const NAMED_NAMES = new Set(Object.keys(NAMED));
-
 function decodeSvg(bytes) {
   return new TextDecoder("utf-8").decode(bytes);
 }
@@ -37,13 +35,19 @@ function charFromName(name) {
   return null;
 }
 
+function charFromFrame(node) {
+  const stored = typeof node.getPluginData === "function"
+    ? node.getPluginData("atelier-char").trim()
+    : "";
+  if ([...stored].length === 1) return stored;
+  return charFromName((node.name || "").trim());
+}
+
 function isGlyphFrame(node) {
   if (node.type !== "FRAME" && node.type !== "COMPONENT" && node.type !== "GROUP") {
     return false;
   }
-  const name = (node.name || "").trim();
-  if (NAMED_NAMES.has(name)) return true;
-  return [...name].length === 1;
+  return charFromFrame(node) !== null;
 }
 
 function weightOf(name) {
@@ -61,16 +65,18 @@ async function collect() {
   const glyphs = {};
   const frames = figma.currentPage.findAll(isGlyphFrame);
   for (const frame of frames) {
-    const name = frame.name.trim();
-    const char = charFromName(name);
+    const char = charFromFrame(frame);
     if (char == null) continue;
     const slot = glyphs[char] || { advance: Math.round(frame.width) };
-    for (const child of frame.children) {
+    const layers = await Promise.all(frame.children.map(async (child) => {
       const n = child.name.trim();
-      if (SKIP.test(n)) continue;
+      if (SKIP.test(n)) return null;
       const w = weightOf(n);
-      if (!w) continue;
-      slot[w] = await exportNode(child);
+      if (!w) return null;
+      return [w, await exportNode(child)];
+    }));
+    for (const layer of layers) {
+      if (layer) slot[layer[0]] = layer[1];
     }
     if (slot.regular || slot.bold) glyphs[char] = slot;
   }

@@ -20,7 +20,7 @@ import {
 } from "../data/composition";
 import { SPACES, type SpaceId } from "../data/fr-espace";
 import { SubstituteBanner } from "../components/SubstituteBanner";
-import { useFaceOutline } from "../lib/font-outline";
+import { useFaceOutline, type LoadedFace } from "../lib/font-outline";
 
 const SPACE_INK: Record<SpaceId, { bar: string; dash?: string }> = {
   mot: { bar: "var(--color-ink)" },
@@ -39,8 +39,6 @@ export function CompositionRoom({ face }: { face: Face }) {
 
   const outline = useFaceOutline(face.id);
   const ready = outline.status === "ready" ? outline.face : null;
-  const meta = COMPO_LAYERS.find((l) => l.id === layer)!;
-  const space = SPACES.find((s) => s.id === spaceId)!;
   const quote = QUOTES.find((q) => q.id === quoteId)!;
   const rule = RULES.find((r) => r.id === ruleId)!;
   const lang = LANGUES.find((l) => l.id === langId)!;
@@ -246,103 +244,140 @@ export function CompositionRoom({ face }: { face: Face }) {
           </nav>
         </section>
 
-        <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
-          <div className="border-b border-(--color-rule) px-8 py-8">
-            <p className="text-[22px] leading-tight tracking-[-0.02em]">
-              {meta.title}
-              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-                {meta.en}
-              </span>
-            </p>
-            <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-              {COMPO_COPY[layer]}
-            </p>
-            {layer === "noms" && (
-              <>
-                <p className="mt-4 text-[13px] leading-relaxed">
-                  {space.title}
-                  <span className="ml-2 tabular text-(--color-ink-soft)">
-                    {space.hex}
-                  </span>
-                  <span className="ml-2 text-(--color-ink-soft)">
-                    {space.html === " " ? "espace" : space.html}
-                  </span>
-                  <span className="ml-2 text-(--color-ink-soft)">{space.en}</span>
-                </p>
-                <p className="mt-2 text-[13px] leading-relaxed text-(--color-ink-soft)">
-                  {space.body} {space.wrap}.
-                </p>
-                {ready && (
-                  <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
-                    {SPACES.filter((s) => s.id !== "fine-secable").map((s) => {
-                      const has = ready.hasGlyph(s.char);
-                      const adv = ready.advance(s.char);
-                      return (
-                        <span key={s.id} className="contents">
-                          <dt className="text-(--color-ink-soft)">{s.title}</dt>
-                          <dd className="tabular">
-                            {has
-                              ? `${Math.round(adv)} u`
-                              : "pas dans le fichier"}
-                          </dd>
-                        </span>
-                      );
-                    })}
-                  </dl>
-                )}
-              </>
-            )}
-            {layer === "guillemets" && (
-              <p className="mt-4 text-[13px] leading-relaxed">{quote.body}</p>
-            )}
-            {layer === "regles" && (
-              <p className="mt-4 text-[13px] leading-relaxed">
-                {rule.title}
-                <span className="ml-2 text-(--color-ink-soft)">{rule.en}</span>
-                <span className="mt-2 block text-(--color-ink-soft)">
-                  {rule.note}
-                </span>
-              </p>
-            )}
-            {layer === "langues" && (
-              <>
-                <p className="mt-4 text-[13px] leading-relaxed">
-                  {lang.quotes}
-                  <span className="mt-2 block text-(--color-ink-soft)">
-                    {lang.punct}
-                  </span>
-                </p>
-                <p
-                  className="mt-4 text-[28px] leading-none tracking-[-0.02em]"
-                  style={{ fontFamily: face.cssFamily }}
-                >
-                  {lang.uniques}
-                </p>
-                {ready && (
-                  <p className="mt-2 text-[12px] leading-relaxed text-(--color-ink-soft)">
-                    {lang.uniques
-                      .split(/\s+/)
-                      .filter(Boolean)
-                      .filter((ch) => !ready.hasGlyph(ch))
-                      .map((ch) => `${ch} pas dans le fichier`)
-                      .join(" · ") || "Tous ces signes sont dans le fichier."}
-                  </p>
-                )}
-                <p className="mt-3 text-[13px] leading-relaxed text-(--color-ink-soft)">
-                  {lang.body}
-                </p>
-              </>
-            )}
-            <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              {COMPO_COPY.honesty}
-            </p>
-          </div>
-          <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
-            {COMPO_COPY.next}
-          </p>
-        </aside>
+        <CompositionAside
+          face={face}
+          layer={layer}
+          spaceId={spaceId}
+          quoteId={quoteId}
+          ruleId={ruleId}
+          langId={langId}
+          ready={ready}
+        />
       </div>
     </div>
+  );
+}
+
+function CompositionAside({
+  face,
+  layer,
+  spaceId,
+  quoteId,
+  ruleId,
+  langId,
+  ready,
+}: {
+  face: Face;
+  layer: CompoLayerId;
+  spaceId: SpaceId;
+  quoteId: QuoteKind;
+  ruleId: RuleId;
+  langId: LangId;
+  ready: LoadedFace | null;
+}) {
+  const meta = COMPO_LAYERS.find((item) => item.id === layer)!;
+  const space = SPACES.find((item) => item.id === spaceId)!;
+  const quote = QUOTES.find((item) => item.id === quoteId)!;
+  const rule = RULES.find((item) => item.id === ruleId)!;
+  const lang = LANGUES.find((item) => item.id === langId)!;
+  const missingUnique = ready
+    ? lang.uniques
+        .split(/\s+/)
+        .filter(Boolean)
+        .filter((char) => !ready.hasGlyph(char))
+        .map((char) => `${char} pas dans le fichier`)
+        .join(" · ")
+    : "";
+
+  return (
+    <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
+      <div className="border-b border-(--color-rule) px-8 py-8">
+        <p className="text-[22px] leading-tight tracking-[-0.02em]">
+          {meta.title}
+          <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
+            {meta.en}
+          </span>
+        </p>
+        <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
+          {COMPO_COPY[layer]}
+        </p>
+        {layer === "noms" && (
+          <>
+            <p className="mt-4 text-[13px] leading-relaxed">
+              {space.title}
+              <span className="ml-2 tabular text-(--color-ink-soft)">{space.hex}</span>
+              <span className="ml-2 text-(--color-ink-soft)">
+                {space.html === " " ? "espace" : space.html}
+              </span>
+              <span className="ml-2 text-(--color-ink-soft)">{space.en}</span>
+            </p>
+            <p className="mt-2 text-[13px] leading-relaxed text-(--color-ink-soft)">
+              {space.body} {space.wrap}.
+            </p>
+            {ready && <SpaceCoverage ready={ready} />}
+          </>
+        )}
+        {layer === "guillemets" && (
+          <p className="mt-4 text-[13px] leading-relaxed">{quote.body}</p>
+        )}
+        {layer === "regles" && (
+          <p className="mt-4 text-[13px] leading-relaxed">
+            {rule.title}
+            <span className="ml-2 text-(--color-ink-soft)">{rule.en}</span>
+            <span className="mt-2 block text-(--color-ink-soft)">{rule.note}</span>
+          </p>
+        )}
+        {layer === "langues" && (
+          <>
+            <p className="mt-4 text-[13px] leading-relaxed">
+              {lang.quotes}
+              <span className="mt-2 block text-(--color-ink-soft)">{lang.punct}</span>
+            </p>
+            <p
+              className="mt-4 text-[28px] leading-none tracking-[-0.02em]"
+              style={{ fontFamily: face.cssFamily }}
+            >
+              {lang.uniques}
+            </p>
+            {ready && (
+              <p className="mt-2 text-[12px] leading-relaxed text-(--color-ink-soft)">
+                {missingUnique || "Tous ces signes sont dans le fichier."}
+              </p>
+            )}
+            <p className="mt-3 text-[13px] leading-relaxed text-(--color-ink-soft)">
+              {lang.body}
+            </p>
+          </>
+        )}
+        <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
+          {COMPO_COPY.honesty}
+        </p>
+      </div>
+      <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
+        {COMPO_COPY.next}
+      </p>
+    </aside>
+  );
+}
+
+function SpaceCoverage({ ready }: { ready: LoadedFace }) {
+  return (
+    <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
+      {SPACES.flatMap((space) =>
+        space.id === "fine-secable"
+          ? []
+          : [
+              <span key={space.id} className="contents">
+                <dt className="text-(--color-ink-soft)">{space.title}</dt>
+                <dd className="tabular">
+                  {ready.hasGlyph(space.char)
+                    ? `${Math.round(ready.advance(space.char))} u`
+                    : "pas dans le fichier"}
+                </dd>
+              </span>,
+            ],
+      )}
+    </dl>
   );
 }
 
@@ -419,18 +454,11 @@ function LanguesStage({
       {LANGUES.map((l) => {
         const on = l.id === active;
         return (
-          <div
+          <button
             key={l.id}
-            role="button"
-            tabIndex={0}
+            type="button"
             onClick={() => onPick(l.id)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onPick(l.id);
-              }
-            }}
-            className="flex w-full cursor-pointer items-baseline gap-4 text-left"
+            className="flex w-full cursor-pointer items-baseline gap-4 border-0 bg-transparent p-0 text-left"
             style={{ opacity: on ? 1 : 0.38 }}
           >
             <span
@@ -447,7 +475,7 @@ function LanguesStage({
                 compact
               />
             </span>
-          </div>
+          </button>
         );
       })}
     </div>

@@ -39,6 +39,8 @@ const MOOD: Record<
   },
 };
 
+const VOICE_SAMPLE = SAMPLES.find((sample) => sample.id === "voix")?.text ?? "";
+
 export function SpecimenRoom({ face }: { face: Face }) {
   const mood = MOOD[face.mood];
   const pangrams = SAMPLES.filter((s) => s.kind === "pangram");
@@ -91,7 +93,7 @@ export function SpecimenRoom({ face }: { face: Face }) {
             className="text-[clamp(2rem,4.5vw,3.6rem)] leading-[1.05]"
             style={{ fontFamily: face.cssFamily }}
           >
-            {SAMPLES.find((s) => s.id === "voix")!.text}
+            {VOICE_SAMPLE}
           </p>
         </div>
       </section>
