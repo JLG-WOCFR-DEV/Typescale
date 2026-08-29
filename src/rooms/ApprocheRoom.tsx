@@ -1,15 +1,14 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Face } from "../data/library";
 import {
-  APPROCHE_COPY,
   APPROCHE_LAYERS,
   APPROCHE_WORDS,
   controlChar,
-  mixedCall,
-  rhythmCall,
   type ApprocheLayerId,
 } from "../data/approche";
 import { SubstituteBanner } from "../components/SubstituteBanner";
+import { SvgHitTarget } from "../components/SvgHitTarget";
 import {
   counterBand,
   inkGap,
@@ -20,6 +19,7 @@ import {
 } from "../lib/font-outline";
 
 export function ApprocheRoom({ face }: { face: Face }) {
+  const { t, i18n } = useTranslation("rooms");
   const [layer, setLayer] = useState<ApprocheLayerId>("n");
   const [word, setWord] = useState(APPROCHE_WORDS.n[0]);
   const [picked, setPicked] = useState<number | null>(0);
@@ -32,6 +32,10 @@ export function ApprocheRoom({ face }: { face: Face }) {
 
   const outline = useFaceOutline(face.id);
   const meta = APPROCHE_LAYERS.find((l) => l.id === layer)!;
+  const metaCopy = t(($) => $.spacingWorkshop.layers[meta.id], {
+    returnObjects: true,
+  });
+  const glossLang = i18n.resolvedLanguage === "en" ? "fr" : "en";
   const ready = outline.status === "ready" ? outline.face : null;
   const metrics = ready?.metrics ?? null;
   const words = APPROCHE_WORDS[layer];
@@ -86,8 +90,12 @@ export function ApprocheRoom({ face }: { face: Face }) {
   const mixNote =
     (layer === "preuve" || layer === "capitale") &&
     straightGap != null &&
-    mixed
-      ? mixedCall(straightGap, mixed.gap, unit)
+    mixed &&
+    mixed.gap >= straightGap * 0.96
+      ? {
+          pair: unit === "H" ? "H–O" : "n–o",
+          reference: unit === "H" ? "H–H" : "n–n",
+        }
       : null;
 
   return (
@@ -97,10 +105,10 @@ export function ApprocheRoom({ face }: { face: Face }) {
         <section className="relative flex min-h-[70vh] flex-col">
           <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
             <h1 className="max-w-[18ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
-              {APPROCHE_COPY.title}
+              {t(($) => $.spacingWorkshop.title)}
             </h1>
             <p className="text-[11px] tracking-[0.16em] text-(--color-ink-soft) uppercase">
-              17 · Approche
+              {t(($) => $.spacingWorkshop.roomLabel)}
             </p>
           </div>
 
@@ -114,17 +122,18 @@ export function ApprocheRoom({ face }: { face: Face }) {
                     setWord(w);
                     setPicked(0);
                   }}
+                  aria-pressed={word === w}
                   className="min-h-11 px-4 text-[22px] leading-none"
                   style={{
                     fontFamily: face.cssFamily,
-                    opacity: word === w ? 1 : 0.4,
+                    opacity: word === w ? 1 : 0.8,
                     boxShadow:
                       word === w
                         ? "inset 0 -2px 0 var(--color-ink)"
                         : undefined,
                   }}
                 >
-                  {w}
+                  <span lang="zxx">{w}</span>
                 </button>
               ))}
             </div>
@@ -133,12 +142,12 @@ export function ApprocheRoom({ face }: { face: Face }) {
           <div className="flex min-h-0 flex-1 flex-col justify-center px-6 py-4">
             {outline.status === "error" && (
               <p className="px-2 text-[13px] text-(--color-ink-soft)">
-                {outline.message}
+                {t(($) => $.spacingWorkshop.status.fileError)}
               </p>
             )}
             {outline.status === "loading" && (
               <p className="px-2 text-[13px] text-(--color-ink-soft)">
-                Lecture du fichier…
+                {t(($) => $.spacingWorkshop.status.loading)}
               </p>
             )}
             {ready && metrics && run && (
@@ -155,28 +164,31 @@ export function ApprocheRoom({ face }: { face: Face }) {
 
           <nav
             className="flex border-t border-(--color-rule) px-2 py-2"
-            aria-label="Couches d’approche"
+            aria-label={t(($) => $.spacingWorkshop.layerNavigation)}
           >
             {APPROCHE_LAYERS.map((l) => {
               const on = l.id === layer;
+              const localized = t(($) => $.spacingWorkshop.layers[l.id], {
+                returnObjects: true,
+              });
               return (
                 <button
                   key={l.id}
                   type="button"
                   onClick={() => selectLayer(l.id)}
-                  aria-current={on ? "true" : undefined}
+                  aria-pressed={on}
                   className="min-h-11 flex-1 px-3 py-2 text-left"
                   style={{
-                    opacity: on ? 1 : 0.45,
+                    opacity: on ? 1 : 0.8,
                     boxShadow: on
                       ? "inset 0 -2px 0 var(--color-ink)"
                       : undefined,
                   }}
                 >
                   <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                    {l.en}
+                    {localized.gloss}
                   </span>
-                  <span className="block text-[13px]">{l.title}</span>
+                  <span className="block text-[13px]">{localized.title}</span>
                 </button>
               );
             })}
@@ -186,64 +198,79 @@ export function ApprocheRoom({ face }: { face: Face }) {
         <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
           <div className="border-b border-(--color-rule) px-8 py-8">
             <p className="text-[22px] leading-tight tracking-[-0.02em]">
-              {meta.title}
-              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-                {meta.en}
+              {metaCopy.title}
+              <span
+                lang={glossLang}
+                className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)"
+              >
+                {metaCopy.gloss}
               </span>
             </p>
             <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-              {APPROCHE_COPY[layer]}
+              {metaCopy.copy}
             </p>
             {unitGlyph?.outline && metrics && band && (
               <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
-                <dt className="text-(--color-ink-soft)">Contre {unit}</dt>
+                <dt className="text-(--color-ink-soft)">
+                  {t(($) => $.spacingWorkshop.metrics.counter, { char: unit })}
+                </dt>
                 <dd className="tabular">
                   {Math.round(band.width)} / {metrics.unitsPerEm}
                 </dd>
-                <dt className="text-(--color-ink-soft)">Talus G</dt>
+                <dt className="text-(--color-ink-soft)">
+                  {t(($) => $.spacingWorkshop.metrics.left)}
+                </dt>
                 <dd className="tabular">
-                  {Math.round(unitGlyph.outline.leftBearing)} u
+                  {Math.round(unitGlyph.outline.leftBearing)} {t(($) => $.spacingWorkshop.metrics.units)}
                 </dd>
-                <dt className="text-(--color-ink-soft)">Talus D</dt>
+                <dt className="text-(--color-ink-soft)">
+                  {t(($) => $.spacingWorkshop.metrics.right)}
+                </dt>
                 <dd className="tabular">
-                  {Math.round(unitGlyph.outline.rightBearing)} u
+                  {Math.round(unitGlyph.outline.rightBearing)} {t(($) => $.spacingWorkshop.metrics.units)}
                 </dd>
                 {active && (
                   <>
-                    <dt className="text-(--color-ink-soft)">Blanc {active.pair}</dt>
-                    <dd className="tabular">{Math.round(active.gap)} u</dd>
+                    <dt className="text-(--color-ink-soft)">
+                      {t(($) => $.spacingWorkshop.metrics.gap, { pair: active.pair })}
+                    </dt>
+                    <dd className="tabular">
+                      {Math.round(active.gap)} {t(($) => $.spacingWorkshop.metrics.units)}
+                    </dd>
                   </>
                 )}
               </dl>
             )}
             {band && active && (
               <p className="mt-4 text-[13px] leading-relaxed">
-                {rhythmCall(band.width, active.gap)}
+                {t(
+                  ($) => $.spacingWorkshop.calls[rhythmCallKey(band.width, active.gap)],
+                )}
                 {band.width > 0 ? (
                   <span className="mt-1 block tabular text-[12px] text-(--color-ink-soft)">
-                    blanc / contre = {(active.gap / band.width).toFixed(2)} —
-                    seuil, pas une loi
+                    {t(($) => $.spacingWorkshop.calls.ratio, {
+                      ratio: (active.gap / band.width).toFixed(2),
+                    })}
                   </span>
                 ) : null}
                 {mixNote ? (
                   <span className="mt-2 block text-(--color-ink-soft)">
-                    {mixNote}
+                    {t(($) => $.spacingWorkshop.calls.mixed, mixNote)}
                   </span>
                 ) : null}
               </p>
             )}
             {equalChasse && (
               <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink)">
-                Chasse fixe. Le n n’est pas une unité : chaque lettre a la même
-                chasse. Ce n’est pas une approche.
+                {t(($) => $.spacingWorkshop.calls.monospaced)}
               </p>
             )}
             <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              {APPROCHE_COPY.honesty}
+              {t(($) => $.spacingWorkshop.honesty)}
             </p>
           </div>
           <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
-            {APPROCHE_COPY.next}
+            {t(($) => $.spacingWorkshop.next)}
           </p>
         </aside>
       </div>
@@ -266,6 +293,7 @@ function RhythmStage({
   picked: number | null;
   onPick: (i: number) => void;
 }) {
+  const { t } = useTranslation("rooms");
   const pad = 80;
   const top = metrics.ascent + pad * 0.35;
   const bottom = metrics.descent - pad * 0.55;
@@ -280,8 +308,8 @@ function RhythmStage({
       viewBox={vb}
       className="w-full"
       overflow="visible"
-      role="img"
-      aria-label="Rythme d’approche"
+      role="group"
+      aria-label={t(($) => $.spacingWorkshop.stage.aria)}
     >
       <g transform="scale(1,-1)">
         <line
@@ -334,14 +362,16 @@ function RhythmStage({
                   opacity={on ? 1 : 0.45}
                 />
               )}
-              <rect
+              <SvgHitTarget
                 x={x}
                 y={metrics.descent}
                 width={Math.max(gap, metrics.unitsPerEm * 0.08)}
                 height={metrics.ascent - metrics.descent}
-                fill="transparent"
-                className="cursor-pointer"
-                onClick={() => onPick(i)}
+                label={t(($) => $.spacingWorkshop.stage.selectGap, {
+                  pair: `${a.char}–${b.char}`,
+                })}
+                selected={on}
+                onActivate={() => onPick(i)}
               />
             </g>
           );
@@ -349,4 +379,13 @@ function RhythmStage({
       </g>
     </svg>
   );
+}
+
+function rhythmCallKey(counter: number, gap: number) {
+  const ratio = gap / counter;
+  if (ratio > 1.28) return "tooOpen" as const;
+  if (ratio < 0.72) return "tooTight" as const;
+  if (ratio > 1.08) return "wide" as const;
+  if (ratio < 0.88) return "tight" as const;
+  return "holds" as const;
 }

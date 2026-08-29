@@ -3,11 +3,11 @@ export type EspaceLayerId = "approche" | "crenage" | "interligne";
 export const ESPACE_LAYERS: {
   id: EspaceLayerId;
   title: string;
-  en: string;
+  termEn: string;
 }[] = [
-  { id: "approche", title: "Approche", en: "Sidebearings" },
-  { id: "crenage", title: "Crénage", en: "Kerning" },
-  { id: "interligne", title: "Interlignage", en: "Leading" },
+  { id: "approche", title: "Approche", termEn: "Sidebearings" },
+  { id: "crenage", title: "Crénage", termEn: "Kerning" },
+  { id: "interligne", title: "Interlignage", termEn: "Leading" },
 ];
 
 export const ESPACE_WORDS = ["Hamburgevons", "nnnn", "AV", "To"] as const;

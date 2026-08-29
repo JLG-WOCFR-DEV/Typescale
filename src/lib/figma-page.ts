@@ -3,6 +3,7 @@ import type { TdOrdre } from "../data/td-ordre";
 import type { LoadedFace } from "./font-outline";
 import { figmaGrid, resolveTemplateGlyph } from "./figma-grid";
 import { templateSvg } from "./figma-template";
+import { getArtifactT } from "../i18n/artifact-translation";
 
 export const FIGMA_PAGE_FORMAT = "atelier-td-figma-v1";
 
@@ -72,27 +73,41 @@ export function buildFigmaPage(
   };
 }
 
-export function figmaPageReadme(page: FigmaPage, ordre?: TdOrdre): string {
+export function figmaPageReadme(
+  page: FigmaPage,
+  ordre?: TdOrdre,
+  options: {
+    locale?: "fr" | "en";
+    orderCopy?: {
+      why: readonly string[];
+      derive: string;
+      wordNote: string;
+    };
+  } = {},
+): string {
+  const locale = options.locale ?? "fr";
+  const t = getArtifactT(locale);
+  const why = options.orderCopy?.why ?? ordre?.start.map((step) => step.why) ?? [];
+  const derive = options.orderCopy?.derive ?? ordre?.derive;
+  const wordNote = options.orderCopy?.wordNote ?? ordre?.wordNote;
   const refs = ordre
-    ? `\nCommencer par (dans l’ordre) : ${ordre.start.map((s, i) => `${i + 1}. ${s.char} — ${s.why}`).join("\n  ")}\n  Puis : ${ordre.derive}\n  Mot de preuve : ${ordre.word} (${ordre.wordNote})\n`
+    ? t(($) => $.figmaReadme.references, {
+        references: ordre.start
+          .map((s, i) => `${i + 1}. ${s.char} — ${why[i] ?? s.why}`)
+          .join("\n  "),
+        derive: derive ?? "",
+        word: ordre.word,
+        wordNote: wordNote ?? "",
+      })
     : "";
-  return `Atelier TD — jeu français
-${refs}
-Figma
-  1. Plugins → Development → Import figma-plugin/manifest.json
-  2. Atelier TD → Importer le jeu FR (ce dossier : atelier-figma.json)
-  3. Grille du frame : Layout grid → Grid → ${page.grid.unit} px
-     Snap to pixel. 1 unité fichier = 1 pixel.
-     Overshoot : ${page.grid.overshoot} px au-dessus du x / cap, sous la base.
-  4. Dessiner les lettres de référence, Regular puis Bold.
-     Épaissir les astes — ne pas ajouter de point.
-  5. Atelier TD → Exporter atelier.json → salle 12.
-
-Frame = chasse × corps (ascent − descent = ${page.ascent - page.descent}).
-UPM ${page.upm}. Substitut : ${page.familyName}.
-
-Fontra Pak : https://fontra.xyz → glisser Atelier.designspace → Export TTF.
-`;
+  return t(($) => $.figmaReadme.template, {
+    references: refs,
+    gridUnit: page.grid.unit,
+    overshoot: page.grid.overshoot,
+    emSize: page.ascent - page.descent,
+    upm: page.upm,
+    familyName: page.familyName,
+  });
 }
 
 export function pageGlyphs(

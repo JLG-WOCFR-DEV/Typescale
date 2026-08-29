@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Face } from "../data/library";
-import { FIGMA_COPY, FIGMA_LAYERS, type FigmaLayerId } from "../data/figma";
+import { FIGMA_LAYERS, type FigmaLayerId } from "../data/figma";
 import {
   CHARSET_BY_CHAR,
   type CharsetGroupId,
@@ -24,17 +25,23 @@ import { figmaGrid, resolveTemplateGlyph } from "../lib/figma-grid";
 import { templateSvg } from "../lib/figma-template";
 import {
   buildFigmaPage,
-  figmaPageReadme,
   pageGlyphs,
 } from "../lib/figma-page";
-import { checklistText, seanceText } from "../data/seance";
+import {
+  type WorkshopArtifactLocale,
+  type WorkshopExportLocale,
+} from "../data/seance";
 import { downloadBlob, zipStore } from "../lib/zip-store";
+import { workshopHumanArtifactFiles } from "../lib/workshop-artifacts";
 
 export function FigmaRoom({ face }: { face: Face }) {
+  const { t, i18n } = useTranslation(["course", "rooms", "exports"]);
   const [layer, setLayer] = useState<FigmaLayerId>("cadran");
   const [group, setGroup] = useState<CharsetGroupId>("noyau");
   const [char, setChar] = useState(() => startChars(face)[0] ?? "n");
   const [copied, setCopied] = useState<"idle" | "ok" | "err">("idle");
+  const [exportChoice, setExportChoice] =
+    useState<WorkshopExportLocale | null>(null);
   const ordre = ordreFor(face);
   const steps = startChars(face);
   const groups = groupsWithStart(steps);
@@ -46,6 +53,19 @@ export function FigmaRoom({ face }: { face: Face }) {
   const metrics = ready?.metrics ?? null;
   const grid = metrics ? figmaGrid(metrics) : null;
   const meta = FIGMA_LAYERS.find((l) => l.id === layer)!;
+  const metaCopy = t(($) => $.figmaRoom.layers[meta.id], {
+    ns: "rooms",
+    returnObjects: true,
+  });
+  const orderCopy = t(($) => $.fonte.orders[face.id], {
+    ns: "rooms",
+    returnObjects: true,
+  });
+  const faceName = t(($) => $.faces[face.id].name, { ns: "course" });
+  const glossLang = i18n.resolvedLanguage === "en" ? "fr" : "en";
+  const interfaceLocale: WorkshopArtifactLocale =
+    i18n.resolvedLanguage === "en" ? "en" : "fr";
+  const exportLocale = exportChoice ?? interfaceLocale;
   const recipe = glyph && metrics ? cadranRecipe(metrics, glyph) : null;
   const family = face.cssFamily.split(",")[0].replace(/"/g, "");
 
@@ -84,12 +104,18 @@ export function FigmaRoom({ face }: { face: Face }) {
     const page = buildFigmaPage(ready, { familyName: family, faceId: face.id });
     downloadBlob(
       zipStore([
-        { name: "SEANCE.txt", text: seanceText(face, ordre) },
-        { name: "CHECKLIST.txt", text: checklistText(ordre) },
-        { name: "LIRE.txt", text: figmaPageReadme(page, ordre) },
+        ...workshopHumanArtifactFiles(
+          face,
+          ordre,
+          page,
+          exportLocale,
+          artifactOptionsFor,
+        ),
         { name: "atelier-figma.json", text: JSON.stringify(page) },
       ]),
-      `kit-td-${face.id}.zip`,
+      exportLocale === "bilingual"
+        ? `kit-td-bilingue-${face.id}.zip`
+        : `kit-td-${face.id}.zip`,
     );
   }
 
@@ -97,16 +123,40 @@ export function FigmaRoom({ face }: { face: Face }) {
     if (!ready || !metrics) return;
     const page = buildFigmaPage(ready, { familyName: family, faceId: face.id });
     const files = [
-      { name: "SEANCE.txt", text: seanceText(face, ordre) },
-      { name: "CHECKLIST.txt", text: checklistText(ordre) },
+      ...workshopHumanArtifactFiles(
+        face,
+        ordre,
+        page,
+        exportLocale,
+        artifactOptionsFor,
+      ),
       {
         name: "atelier-figma.json",
         text: JSON.stringify(page),
       },
-      { name: "LIRE.txt", text: figmaPageReadme(page, ordre) },
       ...pageGlyphs(ready, family),
     ];
-    downloadBlob(zipStore(files), `jeu-fr-${face.id}.zip`);
+    downloadBlob(
+      zipStore(files),
+      exportLocale === "bilingual"
+        ? `jeu-fr-bilingual-${face.id}.zip`
+        : exportLocale === "en"
+          ? `french-character-set-${face.id}.zip`
+          : `jeu-fr-${face.id}.zip`,
+    );
+  }
+
+  function artifactOptionsFor(locale: WorkshopArtifactLocale) {
+    const courseT = i18n.getFixedT(locale, "course");
+    const roomsT = i18n.getFixedT(locale, "rooms");
+    return {
+      locale,
+      faceName: courseT(($) => $.faces[face.id].name),
+      substituteNote: courseT(($) => $.faces[face.id].substituteNote),
+      orderCopy: roomsT(($) => $.fonte.orders[face.id], {
+        returnObjects: true,
+      }),
+    } as const;
   }
 
   return (
@@ -116,10 +166,10 @@ export function FigmaRoom({ face }: { face: Face }) {
         <section className="relative flex min-h-[70vh] flex-col">
           <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
             <h1 className="max-w-[20ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
-              {FIGMA_COPY.title}
+              {t(($) => $.figmaRoom.title, { ns: "rooms" })}
             </h1>
             <p className="text-[11px] tracking-[0.16em] text-(--color-ink-soft) uppercase">
-              11 · Vers Figma
+              {t(($) => $.figmaRoom.roomLabel, { ns: "rooms" })}
             </p>
           </div>
 
@@ -135,6 +185,28 @@ export function FigmaRoom({ face }: { face: Face }) {
             />
             {(layer === "calques" || layer === "exporter") && (
               <div className="flex flex-wrap gap-1">
+                <label className="flex min-h-11 items-center gap-2 px-3 text-[12px]" style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}>
+                  <span>
+                    {t(($) => $.localePicker.label, { ns: "exports" })}
+                  </span>
+                  <select
+                    value={exportLocale}
+                    onChange={(event) =>
+                      setExportChoice(event.target.value as WorkshopExportLocale)
+                    }
+                    className="bg-transparent text-[13px]"
+                  >
+                    <option value="fr">
+                      {t(($) => $.localePicker.fr, { ns: "exports" })}
+                    </option>
+                    <option value="en">
+                      {t(($) => $.localePicker.en, { ns: "exports" })}
+                    </option>
+                    <option value="bilingual">
+                      {t(($) => $.localePicker.bilingual, { ns: "exports" })}
+                    </option>
+                  </select>
+                </label>
                 <button
                   type="button"
                   onClick={copy}
@@ -145,10 +217,10 @@ export function FigmaRoom({ face }: { face: Face }) {
                   }}
                 >
                   {copied === "ok"
-                    ? "Copié"
+                    ? t(($) => $.figmaRoom.controls.copied, { ns: "rooms" })
                     : copied === "err"
-                      ? "Presse-papiers refusé"
-                      : "Copier le SVG"}
+                      ? t(($) => $.figmaRoom.controls.clipboardDenied, { ns: "rooms" })
+                      : t(($) => $.figmaRoom.controls.copySvg, { ns: "rooms" })}
                 </button>
                 <button
                   type="button"
@@ -171,7 +243,7 @@ export function FigmaRoom({ face }: { face: Face }) {
                       : { boxShadow: "inset 0 0 0 1px var(--color-rule)" }
                   }
                 >
-                  Kit TD
+                  {t(($) => $.figmaRoom.controls.kit, { ns: "rooms" })}
                 </button>
                 <button
                   type="button"
@@ -179,7 +251,7 @@ export function FigmaRoom({ face }: { face: Face }) {
                   className="min-h-11 px-4 text-[13px]"
                   style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
                 >
-                  Jeu FR
+                  {t(($) => $.figmaRoom.controls.charset, { ns: "rooms" })}
                 </button>
                 <button
                   type="button"
@@ -187,7 +259,7 @@ export function FigmaRoom({ face }: { face: Face }) {
                   className="min-h-11 px-4 text-[13px]"
                   style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
                 >
-                  Pack SVG
+                  {t(($) => $.figmaRoom.controls.pack, { ns: "rooms" })}
                 </button>
               </div>
             )}
@@ -196,12 +268,12 @@ export function FigmaRoom({ face }: { face: Face }) {
           <div className="flex min-h-0 flex-1 flex-col justify-center px-6 py-4">
             {outline.status === "error" && (
               <p className="px-2 text-[13px] text-(--color-ink-soft)">
-                {outline.message}
+                {t(($) => $.figmaRoom.status.fileError, { ns: "rooms" })}
               </p>
             )}
             {outline.status === "loading" && (
               <p className="px-2 text-[13px] text-(--color-ink-soft)">
-                Lecture du fichier…
+                {t(($) => $.figmaRoom.status.loading, { ns: "rooms" })}
               </p>
             )}
             {glyph && metrics && grid && (
@@ -217,7 +289,7 @@ export function FigmaRoom({ face }: { face: Face }) {
                 <TdWord
                   word={ordre.word}
                   cssFamily={face.cssFamily}
-                  note={ordre.wordNote}
+                  note={orderCopy.wordNote}
                 />
               </div>
             )}
@@ -225,10 +297,14 @@ export function FigmaRoom({ face }: { face: Face }) {
 
           <nav
             className="flex border-t border-(--color-rule) px-2 py-2"
-            aria-label="Couches Figma"
+            aria-label={t(($) => $.figmaRoom.layerNavigation, { ns: "rooms" })}
           >
             {FIGMA_LAYERS.map((l) => {
               const on = l.id === layer;
+              const localized = t(($) => $.figmaRoom.layers[l.id], {
+                ns: "rooms",
+                returnObjects: true,
+              });
               return (
                 <button
                   key={l.id}
@@ -244,9 +320,9 @@ export function FigmaRoom({ face }: { face: Face }) {
                   }}
                 >
                   <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                    {l.en}
+                    {localized.gloss}
                   </span>
-                  <span className="block text-[13px]">{l.title}</span>
+                  <span className="block text-[13px]">{localized.title}</span>
                 </button>
               );
             })}
@@ -256,34 +332,50 @@ export function FigmaRoom({ face }: { face: Face }) {
         <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
           <div className="border-b border-(--color-rule) px-8 py-8">
             <p className="text-[22px] leading-tight tracking-[-0.02em]">
-              {meta.title}
-              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-                {meta.en}
+              {metaCopy.title}
+              <span
+                lang={glossLang}
+                className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)"
+              >
+                {metaCopy.gloss}
               </span>
             </p>
             <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-              {FIGMA_COPY[layer]}
+              {metaCopy.copy}
             </p>
-            <TdOrdreBlock ordre={ordre} char={char} faceName={face.name} />
+            <TdOrdreBlock
+              ordre={ordre}
+              char={char}
+              faceName={faceName}
+              copy={orderCopy}
+            />
             {recipe && grid && (
               <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
                 <dt className="text-(--color-ink-soft)">UPM</dt>
                 <dd className="tabular">{recipe.upm}</dd>
-                <dt className="text-(--color-ink-soft)">Frame</dt>
+                <dt className="text-(--color-ink-soft)">
+                  {t(($) => $.figmaRoom.metrics.frame, { ns: "rooms" })}
+                </dt>
                 <dd className="tabular">
                   {Math.round(recipe.advance)} × {recipe.body}
                 </dd>
-                <dt className="text-(--color-ink-soft)">Grille</dt>
+                <dt className="text-(--color-ink-soft)">
+                  {t(($) => $.figmaRoom.metrics.grid, { ns: "rooms" })}
+                </dt>
                 <dd className="tabular">{grid.unit} px</dd>
                 <dt className="text-(--color-ink-soft)">Overshoot</dt>
                 <dd className="tabular">{grid.overshoot} px</dd>
-                <dt className="text-(--color-ink-soft)">Base</dt>
+                <dt className="text-(--color-ink-soft)">
+                  {t(($) => $.figmaRoom.metrics.baseline, { ns: "rooms" })}
+                </dt>
                 <dd className="tabular">y = {recipe.baselineY} px</dd>
                 <dt className="text-(--color-ink-soft)">x / cap</dt>
                 <dd className="tabular">
                   {recipe.xHeight} / {recipe.cap}
                 </dd>
-                <dt className="text-(--color-ink-soft)">Talus</dt>
+                <dt className="text-(--color-ink-soft)">
+                  {t(($) => $.figmaRoom.metrics.bearings, { ns: "rooms" })}
+                </dt>
                 <dd className="tabular">
                   {Math.round(recipe.leftBearing)} ·{" "}
                   {Math.round(recipe.rightBearing)}
@@ -292,26 +384,28 @@ export function FigmaRoom({ face }: { face: Face }) {
             )}
             {layer === "cadran" && grid && (
               <p className="mt-4 text-[13px] leading-relaxed">
-                Figma → Layout grid → Grid → {grid.unit}. Snap to pixel.
+                {t(($) => $.figmaRoom.details.grid, {
+                  ns: "rooms",
+                  unit: grid.unit,
+                })}
               </p>
             )}
             {layer === "calques" && (
               <p className="mt-4 text-[13px] text-(--color-ink)">
-                Même topologie Regular / Bold, d’abord sur ces lettres-là. Le
-                Bold épaissit les astes, on n’ajoute pas de point.
+                {t(($) => $.figmaRoom.details.topology, { ns: "rooms" })}
               </p>
             )}
             {!CHARSET_BY_CHAR.has(char) && char !== "n" && (
               <p className="mt-4 text-[13px] text-(--color-proof)">
-                Hors jeu FR.
+                {t(($) => $.figmaRoom.details.outsideCharset, { ns: "rooms" })}
               </p>
             )}
             <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              {FIGMA_COPY.honesty}
+              {t(($) => $.figmaRoom.details.honesty, { ns: "rooms" })}
             </p>
           </div>
           <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
-            {FIGMA_COPY.next}
+            {t(($) => $.figmaRoom.details.next, { ns: "rooms" })}
           </p>
         </aside>
       </div>
@@ -334,6 +428,7 @@ function CadranStage({
   showGrid: boolean;
   showBlock: boolean;
 }) {
+  const { t } = useTranslation("rooms");
   const x2 = glyph.advanceWidth;
 
   return (
@@ -388,7 +483,7 @@ function CadranStage({
         fontFamily="IBM Plex Sans, sans-serif"
         opacity={0.4}
       >
-        chasse
+        {t(($) => $.figmaRoom.metrics.advance)}
       </text>
     </GlyphStage>
   );

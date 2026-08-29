@@ -30,9 +30,11 @@
     "@fontsource/source-sans-3": "^5.2.5",
     "@fontsource/source-serif-4": "^5.2.5",
     "fontkit": "^2.0.4",
+    "i18next": "^26.4.0",
     "opentype.js": "^2.0.0",
     "react": "^19.1.1",
-    "react-dom": "^19.1.1"
+    "react-dom": "^19.1.1",
+    "react-i18next": "^17.0.12"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.12",

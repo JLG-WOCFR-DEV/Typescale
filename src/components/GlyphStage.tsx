@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import type { GlyphOutline, OutlineMetrics } from "../lib/font-outline";
 
 type Props = {
@@ -18,6 +19,7 @@ export function GlyphStage({
   overlays,
   className,
 }: Props) {
+  const { t } = useTranslation("common");
   const left = Math.min(0, glyph.bbox.minX) - pad;
   const right = Math.max(glyph.advanceWidth, glyph.bbox.maxX) + pad + 120;
   const top = Math.max(glyph.bbox.maxY, metrics.capHeight) + pad * 0.45;
@@ -30,7 +32,7 @@ export function GlyphStage({
       className={className}
       overflow="visible"
       role="img"
-      aria-label={`Glyphe ${glyph.char}`}
+      aria-label={t(($) => $.glyph.accessibleName, { char: glyph.char })}
     >
       {children}
       <g transform="scale(1,-1)">{overlays}</g>
@@ -47,14 +49,15 @@ export function MetricLines({
   metrics: OutlineMetrics;
   active?: string | null;
 }) {
+  const { t } = useTranslation("common");
   const x1 = Math.min(0, glyph.bbox.minX) - 40;
   const x2 = Math.max(glyph.advanceWidth, glyph.bbox.maxX) + 40;
   const lines = [
-    { id: "ascender", y: -metrics.ascent, label: "ascendantes" },
-    { id: "capheight", y: -metrics.capHeight, label: "capitales" },
-    { id: "xheight", y: -metrics.xHeight, label: "hauteur d’x" },
-    { id: "baseline", y: 0, label: "ligne de base" },
-    { id: "descender", y: -metrics.descent, label: "descendantes" },
+    { id: "ascender", y: -metrics.ascent, label: t(($) => $.glyph.metrics.ascender) },
+    { id: "capheight", y: -metrics.capHeight, label: t(($) => $.glyph.metrics.capHeight) },
+    { id: "xheight", y: -metrics.xHeight, label: t(($) => $.glyph.metrics.xHeight) },
+    { id: "baseline", y: 0, label: t(($) => $.glyph.metrics.baseline) },
+    { id: "descender", y: -metrics.descent, label: t(($) => $.glyph.metrics.descender) },
   ];
   return (
     <g>

@@ -3,11 +3,11 @@ export type ApprocheLayerId = "n" | "preuve" | "capitale";
 export const APPROCHE_LAYERS: {
   id: ApprocheLayerId;
   title: string;
-  en: string;
+  termEn: string;
 }[] = [
-  { id: "n", title: "n", en: "Control" },
-  { id: "preuve", title: "nonon", en: "Proof" },
-  { id: "capitale", title: "H", en: "Caps" },
+  { id: "n", title: "n", termEn: "Control" },
+  { id: "preuve", title: "nonon", termEn: "Proof" },
+  { id: "capitale", title: "H", termEn: "Caps" },
 ];
 
 export const APPROCHE_WORDS: Record<ApprocheLayerId, readonly string[]> = {

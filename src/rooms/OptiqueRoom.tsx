@@ -1,16 +1,19 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Face } from "../data/library";
 import {
   FRAUNCES_VAR,
-  OPTIQUE_COPY,
   OPTIQUE_LAYERS,
   type OptiqueLayerId,
 } from "../data/optique";
 import { SubstituteBanner } from "../components/SubstituteBanner";
 
 export function OptiqueRoom({ face }: { face: Face }) {
+  const { t, i18n } = useTranslation("rooms");
   const [layer, setLayer] = useState<OptiqueLayerId>("zoom");
   const meta = OPTIQUE_LAYERS.find((l) => l.id === layer)!;
+  const metaCopy = t(($) => $.optical.layers[meta.id], { returnObjects: true });
+  const glossLang = i18n.resolvedLanguage === "en" ? "fr" : "en";
 
   return (
     <div>
@@ -19,10 +22,10 @@ export function OptiqueRoom({ face }: { face: Face }) {
         <section className="relative flex min-h-[70vh] flex-col">
           <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
             <h1 className="max-w-[18ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
-              {OPTIQUE_COPY.title}
+              {t(($) => $.optical.title)}
             </h1>
             <p className="text-[11px] tracking-[0.16em] text-(--color-ink-soft) uppercase">
-              18 · Optique
+              {t(($) => $.optical.roomLabel)}
             </p>
           </div>
 
@@ -31,30 +34,33 @@ export function OptiqueRoom({ face }: { face: Face }) {
             {layer === "paire" && <PaireStage />}
             {layer === "approche" && <NnnnStage />}
             <pre
-              className="mx-auto mt-10 max-w-[40rem] overflow-x-auto text-[12px] leading-relaxed text-(--color-ink-soft)"
+              className="mx-auto mt-10 w-full max-w-[40rem] overflow-x-auto text-[12px] leading-relaxed text-(--color-ink-soft)"
               style={{
                 fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
               }}
             >
               {layer === "zoom"
-                ? `<p style="font-size:12px">édition</p>\n<p style="font-size:72px">édition</p>`
-                : OPTIQUE_COPY.html}
+                ? t(($) => $.optical.zoomCode)
+                : t(($) => $.optical.opszCode)}
             </pre>
           </div>
 
           <nav
-            className="flex border-t border-(--color-rule) px-2 py-2"
-            aria-label="Couches optique"
+            className="grid grid-cols-2 border-t border-(--color-rule) px-2 py-2 sm:flex"
+            aria-label={t(($) => $.optical.layerNavigation)}
           >
             {OPTIQUE_LAYERS.map((l) => {
               const on = l.id === layer;
+              const localized = t(($) => $.optical.layers[l.id], {
+                returnObjects: true,
+              });
               return (
                 <button
                   key={l.id}
                   type="button"
                   onClick={() => setLayer(l.id)}
                   aria-current={on ? "true" : undefined}
-                  className="min-h-11 flex-1 px-3 py-2 text-left"
+                  className="min-h-11 min-w-0 px-3 py-2 text-left sm:flex-1"
                   style={{
                     opacity: on ? 1 : 0.45,
                     boxShadow: on
@@ -63,9 +69,9 @@ export function OptiqueRoom({ face }: { face: Face }) {
                   }}
                 >
                   <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                    {l.en}
+                    {localized.gloss}
                   </span>
-                  <span className="block text-[13px]">{l.title}</span>
+                  <span className="block text-[13px]">{localized.title}</span>
                 </button>
               );
             })}
@@ -75,20 +81,23 @@ export function OptiqueRoom({ face }: { face: Face }) {
         <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
           <div className="border-b border-(--color-rule) px-8 py-8">
             <p className="text-[22px] leading-tight tracking-[-0.02em]">
-              {meta.title}
-              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-                {meta.en}
+              {metaCopy.title}
+              <span
+                lang={glossLang}
+                className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)"
+              >
+                {metaCopy.gloss}
               </span>
             </p>
             <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-              {OPTIQUE_COPY[layer]}
+              {metaCopy.copy}
             </p>
             <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              {OPTIQUE_COPY.honesty}
+              {t(($) => $.optical.honesty)}
             </p>
           </div>
           <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
-            {OPTIQUE_COPY.next}
+            {t(($) => $.optical.next)}
           </p>
         </aside>
       </div>
@@ -97,6 +106,8 @@ export function OptiqueRoom({ face }: { face: Face }) {
 }
 
 function ZoomStage({ cssFamily }: { cssFamily: string }) {
+  const { t, i18n } = useTranslation("rooms");
+  const word = i18n.resolvedLanguage === "en" ? "editing" : "édition";
   return (
     <div className="mx-auto w-full max-w-[44rem] space-y-10">
       <figure>
@@ -104,10 +115,10 @@ function ZoomStage({ cssFamily }: { cssFamily: string }) {
           className="leading-none"
           style={{ fontFamily: cssFamily, fontSize: 12 }}
         >
-          édition
+          {word}
         </p>
         <figcaption className="mt-2 text-[12px] text-(--color-ink-soft)">
-          12 px · même dessin
+          {t(($) => $.optical.captions.small)}
         </figcaption>
       </figure>
       <figure>
@@ -115,10 +126,10 @@ function ZoomStage({ cssFamily }: { cssFamily: string }) {
           className="leading-none"
           style={{ fontFamily: cssFamily, fontSize: 72 }}
         >
-          édition
+          {word}
         </p>
         <figcaption className="mt-2 text-[12px] text-(--color-ink-soft)">
-          72 px · homothétie, pas un titrage
+          {t(($) => $.optical.captions.large)}
         </figcaption>
       </figure>
     </div>
@@ -126,19 +137,22 @@ function ZoomStage({ cssFamily }: { cssFamily: string }) {
 }
 
 function PaireStage() {
+  const { t, i18n } = useTranslation("rooms");
+  const word = i18n.resolvedLanguage === "en" ? "editing" : "édition";
   return (
     <div className="mx-auto grid w-full max-w-[44rem] gap-10 sm:grid-cols-2">
-      <OpszFigure opsz={9} label="opsz 9 · labeur, agrandi" />
-      <OpszFigure opsz={144} label="opsz 144 · titrage" />
+      <OpszFigure opsz={9} word={word} label={t(($) => $.optical.captions.text)} />
+      <OpszFigure opsz={144} word={word} label={t(($) => $.optical.captions.display)} />
     </div>
   );
 }
 
 function NnnnStage() {
+  const { t } = useTranslation("rooms");
   return (
     <div className="mx-auto w-full max-w-[44rem] space-y-10">
-      <OpszFigure opsz={9} word="nnnn" label="opsz 9 · approche de labeur" />
-      <OpszFigure opsz={144} word="nnnn" label="opsz 144 · approche de titrage" />
+      <OpszFigure opsz={9} word="nnnn" label={t(($) => $.optical.captions.textSpacing)} />
+      <OpszFigure opsz={144} word="nnnn" label={t(($) => $.optical.captions.displaySpacing)} />
     </div>
   );
 }

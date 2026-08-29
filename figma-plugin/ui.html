@@ -1,5 +1,7 @@
 <!doctype html>
+<html lang="fr">
 <meta charset="utf-8" />
+<title>Atelier typographique</title>
 <style>
   body {
     font: 13px/1.45 "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
@@ -39,44 +41,123 @@
   input[type="file"] {
     display: none;
   }
+  .language {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .language button {
+    min-height: 28px;
+    padding: 3px 0;
+    color: #12110e;
+    background: transparent;
+    border-bottom: 1px solid transparent;
+  }
+  .language button[aria-current="true"] {
+    border-bottom-color: currentColor;
+    font-weight: 700;
+  }
+  :focus-visible {
+    outline: 2px solid #12110e;
+    outline-offset: 3px;
+  }
 </style>
+<nav id="language" class="language" aria-label="Langue de l’interface / Interface language">
+  <button type="button" data-locale="fr" lang="fr">Français</button>
+  <button type="button" data-locale="en" lang="en">English</button>
+</nav>
 <p>
-  Jeu français : importer <code>atelier-figma.json</code> (salle 11). Grille
-  déjà réglée. Dessiner Regular / Bold, puis exporter.
+  <span id="intro-before"></span> <code>atelier-figma.json</code>
+  <span id="intro-after"></span>
 </p>
-<p id="status"></p>
+<p id="status" role="status" aria-live="polite"></p>
 <div class="row">
   <label class="btn">
-    Importer le jeu FR
+    <span id="import-label"></span>
     <input id="file" type="file" accept=".json,application/json" />
   </label>
-  <button id="go" class="ghost">Exporter atelier.json</button>
+  <button id="go" class="ghost" type="button"></button>
 </div>
 <script>
+  const COPY = {
+    fr: {
+      language: "Langue de l’interface",
+      introBefore: "Jeu français : importer",
+      introAfter: "(salle 11). La grille est déjà réglée. Dessiner Regular / Bold, puis exporter.",
+      importLabel: "Importer le jeu FR",
+      exportLabel: "Exporter atelier.json",
+      readingSet: "Lecture du jeu…",
+      invalidJson: "JSON illisible.",
+      readingLayers: "Lecture des calques…",
+      glyphCount: (count) => count + (count > 1 ? " glyphes" : " glyphe") + " · atelier.json",
+    },
+    en: {
+      language: "Interface language",
+      introBefore: "French character set: import",
+      introAfter: "(room 11). The grid is ready. Draw Regular / Bold, then export.",
+      importLabel: "Import French set",
+      exportLabel: "Export atelier.json",
+      readingSet: "Reading the set…",
+      invalidJson: "Unreadable JSON.",
+      readingLayers: "Reading layers…",
+      glyphCount: (count) => count + (count === 1 ? " glyph" : " glyphs") + " · atelier.json",
+    },
+  };
+
+  function normalizeLocale(value) {
+    return String(value || "").toLowerCase().startsWith("en") ? "en" : "fr";
+  }
+
+  let locale = normalizeLocale(
+    (navigator.languages && navigator.languages[0]) || navigator.language,
+  );
   const status = document.getElementById("status");
+
+  function renderLocale() {
+    const copy = COPY[locale];
+    document.documentElement.lang = locale;
+    document.getElementById("language").setAttribute("aria-label", copy.language);
+    document.getElementById("intro-before").textContent = copy.introBefore;
+    document.getElementById("intro-after").textContent = copy.introAfter;
+    document.getElementById("import-label").textContent = copy.importLabel;
+    document.getElementById("go").textContent = copy.exportLabel;
+    document.querySelectorAll("[data-locale]").forEach((button) => {
+      button.setAttribute("aria-current", String(button.dataset.locale === locale));
+    });
+    status.textContent = "";
+  }
+
   function say(text, err) {
     status.className = err ? "err" : "";
     status.textContent = text;
   }
+
+  document.querySelectorAll("[data-locale]").forEach((button) => {
+    button.onclick = () => {
+      locale = button.dataset.locale;
+      renderLocale();
+    };
+  });
+
   document.getElementById("file").onchange = (e) => {
     const f = e.target.files && e.target.files[0];
     e.target.value = "";
     if (!f) return;
-    say("Lecture du jeu…");
+    say(COPY[locale].readingSet);
     f.text().then((text) => {
       let page;
       try {
         page = JSON.parse(text);
       } catch {
-        say("JSON illisible.", true);
+        say(COPY[locale].invalidJson, true);
         return;
       }
-      parent.postMessage({ pluginMessage: { type: "import", page } }, "*");
+      parent.postMessage({ pluginMessage: { type: "import", page, locale } }, "*");
     });
   };
   document.getElementById("go").onclick = () => {
-    say("Lecture des calques…");
-    parent.postMessage({ pluginMessage: { type: "export" } }, "*");
+    say(COPY[locale].readingLayers);
+    parent.postMessage({ pluginMessage: { type: "export", locale } }, "*");
   };
   onmessage = (e) => {
     const msg = e.data.pluginMessage;
@@ -99,7 +180,9 @@
       a.download = "atelier.json";
       a.click();
       URL.revokeObjectURL(objectUrl);
-      say(Object.keys(msg.bundle.glyphs).length + " glyphes · atelier.json");
+      say(COPY[locale].glyphCount(Object.keys(msg.bundle.glyphs).length));
     }
   };
+  renderLocale();
 </script>
+</html>

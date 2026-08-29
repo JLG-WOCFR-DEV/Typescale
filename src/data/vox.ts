@@ -16,7 +16,7 @@ export const VOX_ENTRIES: VoxEntry[] = [
     id: "humane",
     period: "Venise, 1470",
     cue: "Axe de plume, e à barre oblique, peu de contraste.",
-    def: "Le premier romain. Jenson. L’écriture encore visible dans le plomb.",
+    def: "Un des grands romains vénitiens des débuts. Jenson, 1470 : l’écriture encore visible dans le plomb.",
     exampleId: "jenson",
   },
   {
@@ -37,14 +37,14 @@ export const VOX_ENTRIES: VoxEntry[] = [
     id: "didone",
     period: "Empire",
     cue: "Axe vertical, serifs filiformes, fort contraste.",
-    def: "Didot, Bodoni. Titrage souverain, labeur cruel au corps 9.",
+    def: "Didot, Bodoni. Titrage souverain ; en labeur, la lisibilité dépend fortement de la coupe et de sa taille optique.",
     exampleId: "didot",
   },
   {
     id: "mecane",
     period: "1815",
     cue: "Empattements en tablette, construction industrielle.",
-    def: "L’égyptienne naît pour l’affiche, pas pour le livre. Première display.",
+    def: "L’égyptienne s’impose dans l’affiche. Figgins en montre une des premières fontes slab-serif de titrage connues.",
     exampleId: "slab",
   },
   {

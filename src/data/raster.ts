@@ -1,10 +1,10 @@
 export type RasterLayerId = "pixels" | "hinting" | "opsz";
 
-export const RASTER_LAYERS: { id: RasterLayerId; title: string; en: string }[] =
+export const RASTER_LAYERS: { id: RasterLayerId; title: string; termEn: string }[] =
   [
-    { id: "pixels", title: "Pixels", en: "Aliasing" },
-    { id: "hinting", title: "Hinting", en: "Hinting" },
-    { id: "opsz", title: "opsz", en: "Optical size" },
+    { id: "pixels", title: "Pixels", termEn: "Aliasing" },
+    { id: "hinting", title: "Hinting", termEn: "Hinting" },
+    { id: "opsz", title: "opsz", termEn: "Optical size" },
   ];
 
 export const RASTER_PX = [11, 14, 21] as const;

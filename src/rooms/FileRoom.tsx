@@ -1,10 +1,9 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Face } from "../data/library";
 import {
-  FILE_COPY,
   FILE_GLYPHS,
   FILE_LAYERS,
-  OUTLINE_LABEL,
   type FileLayerId,
 } from "../data/fichier";
 import { SubstituteBanner } from "../components/SubstituteBanner";
@@ -18,8 +17,15 @@ import {
 import { plotBezier } from "../lib/path-geom";
 
 const FRAUNCES_VAR = '"Fraunces Variable", Fraunces, Georgia, serif';
+const OUTLINE_I18N_KEY = {
+  quadratic: "quadratic",
+  cubic: "cubic",
+  mixed: "mixed",
+  empty: "empty",
+} as const;
 
 export function FileRoom({ face }: { face: Face }) {
+  const { t, i18n } = useTranslation("rooms");
   const [layer, setLayer] = useState<FileLayerId>("contours");
   const [char, setChar] = useState("a");
   const [opsz, setOpsz] = useState(72);
@@ -38,6 +44,8 @@ export function FileRoom({ face }: { face: Face }) {
 
   const i = FILE_LAYERS.findIndex((l) => l.id === layer);
   const meta = FILE_LAYERS[i];
+  const metaCopy = t(($) => $.file.layers[meta.id], { returnObjects: true });
+  const glossLang = i18n.resolvedLanguage === "en" ? "fr" : "en";
 
   return (
     <div>
@@ -46,10 +54,10 @@ export function FileRoom({ face }: { face: Face }) {
         <section className="relative flex min-h-[70vh] flex-col">
           <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
             <h1 className="max-w-[18ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
-              {FILE_COPY.title}
+              {t(($) => $.file.title)}
             </h1>
             <p className="text-[11px] tracking-[0.16em] text-(--color-ink-soft) uppercase">
-              06 · Fichier
+              {t(($) => $.file.roomLabel)}
             </p>
           </div>
 
@@ -60,6 +68,8 @@ export function FileRoom({ face }: { face: Face }) {
                   key={g}
                   type="button"
                   onClick={() => setChar(g)}
+                  aria-label={t(($) => $.file.glyphLabel, { glyph: g })}
+                  aria-pressed={char === g}
                   className="min-w-11 px-2 py-1 text-[32px] leading-none transition-colors"
                   style={{
                     fontFamily: face.cssFamily,
@@ -87,8 +97,8 @@ export function FileRoom({ face }: { face: Face }) {
               ) : (
                 <p className="px-2 text-[13px] text-(--color-ink-soft)">
                   {course.status === "error"
-                    ? course.message
-                    : "Lecture du fichier…"}
+                    ? t(($) => $.file.status.fileError)
+                    : t(($) => $.file.status.loading)}
                 </p>
               ))}
             {layer === "tables" &&
@@ -96,7 +106,7 @@ export function FileRoom({ face }: { face: Face }) {
                 <TableSheet sheet={sheet} plot={plot} />
               ) : (
                 <p className="px-2 text-[13px] text-(--color-ink-soft)">
-                  Lecture du fichier…
+                  {t(($) => $.file.status.loading)}
                 </p>
               ))}
             {layer === "variable" && (
@@ -106,10 +116,13 @@ export function FileRoom({ face }: { face: Face }) {
 
           <nav
             className="flex border-t border-(--color-rule) px-2 py-2"
-            aria-label="Couches du fichier"
+            aria-label={t(($) => $.file.layerNavigation)}
           >
             {FILE_LAYERS.map((l) => {
               const on = l.id === layer;
+              const localized = t(($) => $.file.layers[l.id], {
+                returnObjects: true,
+              });
               return (
                 <button
                   key={l.id}
@@ -125,9 +138,9 @@ export function FileRoom({ face }: { face: Face }) {
                   }}
                 >
                   <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                    {l.en}
+                    {localized.gloss}
                   </span>
-                  <span className="block text-[13px]">{l.title}</span>
+                  <span className="block text-[13px]">{localized.title}</span>
                 </button>
               );
             })}
@@ -137,24 +150,38 @@ export function FileRoom({ face }: { face: Face }) {
         <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
           <div className="border-b border-(--color-rule) px-8 py-8">
             <p className="text-[22px] leading-tight tracking-[-0.02em]">
-              {meta.title}
-              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-                {meta.en}
+              {metaCopy.title}
+              <span
+                lang={glossLang}
+                className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)"
+              >
+                {metaCopy.gloss}
               </span>
             </p>
             <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-              {FILE_COPY[layer]}
+              {metaCopy.copy}
             </p>
             {layer === "contours" && plot && (
               <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink)">
-                {OUTLINE_LABEL[sheet?.outline ?? "empty"]}. {plot.quadratic}{" "}
-                quadratiques, {plot.cubic} cubiques, {plot.lines} segments sur
-                ce {char}.
+                {t(($) => $.file.summaries.plot, {
+                  outline: t(
+                    ($) =>
+                      $.file.outline[
+                        OUTLINE_I18N_KEY[
+                          (sheet?.outline ?? "empty") as keyof typeof OUTLINE_I18N_KEY
+                        ]
+                      ],
+                  ),
+                  quadratic: plot.quadratic,
+                  cubic: plot.cubic,
+                  lines: plot.lines,
+                  char,
+                })}
               </p>
             )}
             {layer === "variable" && (
               <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-                {FILE_COPY.honesty}
+                {t(($) => $.file.honesty)}
               </p>
             )}
           </div>
@@ -174,12 +201,16 @@ export function FileRoom({ face }: { face: Face }) {
             ) : (
               <p className="text-[13px] leading-relaxed text-(--color-ink-soft)">
                 {sheet
-                  ? `${sheet.postscriptName}. ${sheet.numGlyphs} glyphes, ${sheet.unitsPerEm} u.e.`
+                  ? t(($) => $.file.summaries.file, {
+                      postscriptName: sheet.postscriptName,
+                      glyphs: sheet.numGlyphs,
+                      units: sheet.unitsPerEm,
+                    })
                   : ""}
               </p>
             )}
             <p className="mt-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              {FILE_COPY.next}
+              {t(($) => $.file.next)}
             </p>
           </div>
         </aside>
@@ -259,39 +290,47 @@ function TableSheet({
   sheet: FileSheet;
   plot: ReturnType<typeof plotBezier> | null;
 }) {
+  const { t } = useTranslation("rooms");
   const rows = [
     {
       k: sheet.type,
-      v: "Enveloppe. Ce n’est pas un troisième format de dessin.",
+      v: t(($) => $.file.tables.envelope),
     },
     {
       k: sheet.outline === "cubic" ? "CFF" : "glyf",
       v:
         sheet.outline === "quadratic"
-          ? "TrueType. Un point de contrôle par courbe."
+          ? t(($) => $.file.tables.quadratic)
           : sheet.outline === "cubic"
-            ? "PostScript. Deux poignées par courbe."
-            : OUTLINE_LABEL[sheet.outline],
+            ? t(($) => $.file.tables.cubic)
+            : t(
+                ($) =>
+                  $.file.outline[
+                    OUTLINE_I18N_KEY[
+                      sheet.outline as keyof typeof OUTLINE_I18N_KEY
+                    ]
+                  ],
+              ),
     },
     {
       k: "hmtx",
-      v: `Chasse brute. ${sheet.unitsPerEm} unités d’œil.`,
+      v: t(($) => $.file.tables.hmtx, { units: sheet.unitsPerEm }),
     },
     {
       k: "OS/2",
-      v: "Hauteur de capitale et d’x lues dans la table, pas inventées.",
+      v: t(($) => $.file.tables.os2),
     },
     {
       k: "GPOS / GSUB",
       v: sheet.features.length
         ? sheet.features.slice(0, 8).join(" · ")
-        : "Aucune feature déclarée.",
+        : t(($) => $.file.tables.noFeatures),
     },
     {
       k: "fvar",
       v: sheet.axes.length
         ? sheet.axes.map((a) => a.tag).join(" · ")
-        : "Absente. Ce fichier est une instance, pas une famille variable.",
+        : t(($) => $.file.tables.noFvar),
     },
   ];
 
@@ -301,10 +340,15 @@ function TableSheet({
         {sheet.postscriptName}
       </p>
       <p className="mt-2 text-[13px] text-(--color-ink-soft)">
-        {sheet.familyName} · {sheet.numGlyphs} glyphes
-        {plot
-          ? ` · ${plot.onCurve.length} points sur ce glyphe`
-          : ""}
+        {t(($) => $.file.summaries.sheet, {
+          familyName: sheet.familyName,
+          glyphs: sheet.numGlyphs,
+          points: plot
+            ? t(($) => $.file.summaries.points, {
+                count: plot.onCurve.length,
+              })
+            : "",
+        })}
       </p>
       <dl className="mt-8 divide-y divide-(--color-rule)">
         {rows.map((row) => (
@@ -330,6 +374,7 @@ function VariableStage({
   opsz: number;
   onOpsz: (n: number) => void;
 }) {
+  const { t } = useTranslation("rooms");
   return (
     <div className="flex flex-col items-center px-2">
       <p
@@ -354,11 +399,11 @@ function VariableStage({
           aria-valuemin={9}
           aria-valuemax={144}
           aria-valuenow={opsz}
-          aria-label="Taille optique"
+          aria-label={t(($) => $.file.variable.opticalSize)}
         />
         <span className="flex justify-between font-normal tracking-normal normal-case">
-          <span>9 · labeur</span>
-          <span>144 · titrage</span>
+          <span>{t(($) => $.file.variable.text)}</span>
+          <span>{t(($) => $.file.variable.display)}</span>
         </span>
       </label>
     </div>

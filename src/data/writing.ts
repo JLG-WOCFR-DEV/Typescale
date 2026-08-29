@@ -12,7 +12,7 @@ export type Era = {
   id: EraId;
   year: string;
   title: string;
-  en: string;
+  termEn: string;
   kind: EraKind;
   /** Capitalis vs minuscule : le basculement est le cours. */
   glyph: string;
@@ -20,6 +20,7 @@ export type Era = {
   ink: string;
   honesty: string;
   body: string;
+  source?: { label: string; href: string };
 };
 
 export const ERAS: Era[] = [
@@ -27,20 +28,20 @@ export const ERAS: Era[] = [
     id: "pierre",
     year: "Ier s.",
     title: "Capitalis",
-    en: "Square capitals",
+    termEn: "Square capitals",
     kind: "cinzel",
     glyph: "A",
     field: "#2a2722",
     ink: "#e6e3db",
     honesty:
       "Cinzel, OFL, d’après l’inscription. Ce n’est pas le Trajan de la colonne, ni Adobe Trajan.",
-    body: "La capitale monumentale est gravée, pas écrite. Pas de bas-de-casse, pas de j ni de u distincts, peu d’espace entre les mots. C’est encore la moitié de notre alphabet.",
+    body: "La capitale monumentale est ici notre repère gravé. Les capitales carrées ont aussi circulé dans le livre manuscrit. Pas de bas-de-casse, pas de j ni de u distincts, peu d’espace entre les mots.",
   },
   {
     id: "onciale",
     year: "IVe s.",
     title: "Onciale",
-    en: "Uncial",
+    termEn: "Uncial",
     kind: "uncial",
     glyph: "A",
     field: "#cbb79a",
@@ -52,19 +53,24 @@ export const ERAS: Era[] = [
     id: "caroline",
     year: "IXe s.",
     title: "Caroline",
-    en: "Carolingian minuscule",
+    termEn: "Carolingian minuscule",
     kind: "caroline",
     glyph: "a",
     field: "#efe6d4",
     ink: "#1a120c",
-    honesty: "Schéma. La caroline n’est pas un Garamond agrandi : c’est une écriture de chancellerie.",
-    body: "Alcuin, Tours, Charlemagne. Une minuscule lisible, séparée, qui deviendra — sans que les humanistes le sachent — le modèle du romain. Le a à deux étages naît ici.",
+    honesty:
+      "Repères documentaires, sans fac-similé reconstruit. La caroline est une écriture livresque issue de plusieurs traditions et centres.",
+    body: "Premiers exemples à Corbie sous Maurdramne, puis réforme et fixation de la graphie à Tours sous Alcuin. Cette minuscule lisible et régulière servira plus tard de modèle à l’écriture humanistique.",
+    source: {
+      label: "BnF · La Renaissance culturelle carolingienne",
+      href: "https://classes.bnf.fr/classes/pages/pdf/carolingiens2.pdf",
+    },
   },
   {
     id: "gothique",
     year: "XIIIe s.",
     title: "Textura",
-    en: "Blackletter",
+    termEn: "Blackletter",
     kind: "textura",
     glyph: "a",
     field: "#141312",
@@ -76,20 +82,20 @@ export const ERAS: Era[] = [
     id: "humaniste",
     year: "1465",
     title: "Littera antiqua",
-    en: "Humanist roman",
+    termEn: "Humanist roman",
     kind: "jenson",
     glyph: "a",
     field: "#f3eee4",
     ink: "#12110e",
     honesty:
       "Cormorant tient lieu de Jenson. Ce n’est pas le poinçon vénitien. Les humanistes croyaient retrouver l’Antique : ils copiaient la caroline.",
-    body: "Subiaco, Venise, Jenson. On grave ce qu’on croit romain. C’est une méprise féconde : le romain d’imprimerie est une caroline du IXe siècle, figée dans le plomb.",
+    body: "Sweynheym et Pannartz impriment un romain à Subiaco en 1465 ; Jenson en propose un autre à Venise en 1470. Les humanistes croient retrouver l’Antique en prenant la caroline pour modèle : une méprise féconde.",
   },
   {
     id: "romain",
     year: "1530",
     title: "Poinçon",
-    en: "Punchcut roman",
+    termEn: "Punchcut roman",
     kind: "course",
     glyph: "a",
     field: "#e6e3db",

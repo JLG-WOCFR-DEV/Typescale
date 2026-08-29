@@ -1,10 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Face, VoxClass } from "../data/library";
-import { FACES, VOX_LABEL } from "../data/library";
+import { FACES, VOX_I18N_KEY } from "../data/library";
 import { DRILL, VOX_ENTRIES, faceFor, type DrillItem } from "../data/vox";
 import { SubstituteBanner } from "../components/SubstituteBanner";
 
+const DRILL_I18N_KEY = {
+  "garalde-a": "garaldeA",
+  "didone-o": "didoneO",
+  "geo-o": "geoO",
+  "grot-g": "grotG",
+  "neo-r": "neoR",
+  "mono-m": "monoM",
+} as const;
+
 export function ClassificationRoom({ face }: { face: Face }) {
+  const { t } = useTranslation(["course", "rooms"]);
   const [klass, setKlass] = useState<VoxClass>(face.vox);
   const [drillOn, setDrillOn] = useState(false);
   const [q, setQ] = useState(0);
@@ -17,17 +28,22 @@ export function ClassificationRoom({ face }: { face: Face }) {
   }, [face.id, face.vox]);
 
   const entry = VOX_ENTRIES.find((e) => e.id === klass)!;
+  const entryCopy = t(($) => $.classification.entries[VOX_I18N_KEY[klass]], {
+    ns: "rooms",
+    returnObjects: true,
+  });
   const example = entry.exampleId ? faceFor(entry.exampleId) : undefined;
   const item = DRILL[q];
 
   const belongs = face.vox === klass;
 
   const courseHits = useMemo(
-    () =>
-      FACES.flatMap((f) => f.vox === klass ? [f.name] : []).join(" · ") ||
-      null,
+    () => FACES.filter((f) => f.vox === klass),
     [klass],
   );
+  const faceName = t(($) => $.faces[face.id].name, { ns: "course" });
+  const className = t(($) => $.vox[VOX_I18N_KEY[face.vox]], { ns: "course" });
+  const openClassName = t(($) => $.vox[VOX_I18N_KEY[klass]], { ns: "course" });
 
   function choose(v: VoxClass) {
     if (picked) return;
@@ -74,10 +90,10 @@ export function ClassificationRoom({ face }: { face: Face }) {
           <section className="flex min-h-[70vh] flex-col">
             <header className="flex items-baseline justify-between gap-4 px-8 pt-8">
               <h1 className="text-[clamp(1.75rem,3vw,2.35rem)] tracking-[-0.03em]">
-                Vox, sans naïveté
+                {t(($) => $.classification.title, { ns: "rooms" })}
               </h1>
               <p className="text-[11px] tracking-[0.16em] text-(--color-ink-soft) uppercase">
-                04 · Classification
+                {t(($) => $.classification.roomLabel, { ns: "rooms" })}
               </p>
             </header>
 
@@ -93,16 +109,20 @@ export function ClassificationRoom({ face }: { face: Face }) {
               </p>
               <div className="max-w-[38rem] pb-4">
                 <p className="text-[18px] leading-snug">
-                  {face.name}, selon la grille : {VOX_LABEL[face.vox]}.
+                  {t(($) => $.classification.currentClass, {
+                    ns: "rooms",
+                    faceName,
+                    className,
+                  })}
                   {belongs
-                    ? " C’est ici."
-                    : ` La fiche ouverte est ${VOX_LABEL[klass]}.`}
+                    ? t(($) => $.classification.belongs, { ns: "rooms" })
+                    : t(($) => $.classification.different, {
+                        ns: "rooms",
+                        className: openClassName,
+                      })}
                 </p>
                 <p className="mt-3 text-[13px] leading-relaxed text-(--color-ink-soft)">
-                  Maximilien Vox, 1954. L’ATypI s’en est servie, puis l’a
-                  abandonnée en 2021 : trop latine, trop sourde aux hybrides, trop
-                  faible dès que le fichier devient variable. On la garde comme
-                  grille d’atelier, pas comme loi.
+                  {t(($) => $.classification.methodology, { ns: "rooms" })}
                 </p>
               </div>
             </div>
@@ -111,17 +131,18 @@ export function ClassificationRoom({ face }: { face: Face }) {
           <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
             <div className="border-b border-(--color-rule) px-8 py-8">
               <p className="text-[22px] leading-tight tracking-[-0.02em]">
-                {VOX_LABEL[klass]}
+                {openClassName}
                 <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-                  {entry.period}
+                  {entryCopy.period}
                 </span>
               </p>
-              <p className="mt-3 text-[13px] text-(--color-ink)">{entry.cue}</p>
+              <p className="mt-3 text-[13px] text-(--color-ink)">{entryCopy.cue}</p>
               <p className="mt-3 text-[14px] leading-relaxed text-(--color-ink-soft)">
-                {entry.def}
+                {entryCopy.definition}
               </p>
               {example ? (
                 <p
+                  lang="zxx"
                   className="mt-6 text-[2.75rem] leading-none"
                   style={{ fontFamily: example.cssFamily }}
                 >
@@ -129,13 +150,22 @@ export function ClassificationRoom({ face }: { face: Face }) {
                 </p>
               ) : (
                 <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-                  {entry.missing}
+                  {entryCopy.missing}
                 </p>
               )}
-              {courseHits && (
+              {courseHits.length > 0 && (
                 <p className="mt-3 text-[12px] text-(--color-ink-soft)">
-                  Dans le cours : {courseHits}
-                  {example?.substitute ? " (substitut)" : ""}.
+                  {t(($) => $.classification.courseHits, {
+                    ns: "rooms",
+                    faces: courseHits
+                      .map((courseFace) =>
+                        t(($) => $.faces[courseFace.id].name, { ns: "course" }),
+                      )
+                      .join(" · "),
+                    substitute: example?.substitute
+                      ? t(($) => $.classification.substitute, { ns: "rooms" })
+                      : "",
+                  })}
                 </p>
               )}
             </div>
@@ -153,9 +183,13 @@ export function ClassificationRoom({ face }: { face: Face }) {
                         : "text-(--color-ink-soft) hover:text-(--color-ink)"
                     }`}
                   >
-                    <span className="text-[13px]">{VOX_LABEL[e.id]}</span>
+                    <span className="text-[13px]">
+                      {t(($) => $.vox[VOX_I18N_KEY[e.id]], { ns: "course" })}
+                    </span>
                     <span className="text-[11px] opacity-50">
-                      {e.exampleId ? "ex." : "—"}
+                      {e.exampleId
+                        ? t(($) => $.classification.exampleAbbr, { ns: "rooms" })
+                        : "—"}
                     </span>
                   </button>
                 );
@@ -170,7 +204,7 @@ export function ClassificationRoom({ face }: { face: Face }) {
                 }}
                 className="text-[13px] underline decoration-(--color-rule) underline-offset-4 hover:decoration-(--color-ink)"
               >
-                Exercice : classer cinq lettres
+                {t(($) => $.classification.exercise, { ns: "rooms" })}
               </button>
             </div>
           </aside>
@@ -201,8 +235,12 @@ function DrillView({
   onReset: () => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation(["course", "rooms"]);
   const f = faceFor(item.faceId)!;
   const ok = picked === item.answer;
+  const trapKey = DRILL_I18N_KEY[item.id as keyof typeof DRILL_I18N_KEY];
+  const trap = t(($) => $.classification.drill.traps[trapKey], { ns: "rooms" });
+  const faceName = t(($) => $.faces[f.id].name, { ns: "course" });
 
   if (done) {
     return (
@@ -212,8 +250,7 @@ function DrillView({
             {score} / {DRILL.length}
           </h1>
           <p className="mt-4 max-w-md text-[15px] leading-relaxed text-(--color-ink-soft)">
-            La grille aide à voir. Elle ment dès qu’une face est hybride, ou
-            dès que le substitut n’est pas l’originale. C’est le point.
+            {t(($) => $.classification.drill.completion, { ns: "rooms" })}
           </p>
         </div>
         <div className="flex gap-6">
@@ -222,14 +259,14 @@ function DrillView({
             onClick={onReset}
             className="text-[13px] underline underline-offset-4"
           >
-            Recommencer
+            {t(($) => $.classification.drill.restart, { ns: "rooms" })}
           </button>
           <button
             type="button"
             onClick={onClose}
             className="text-[13px] text-(--color-ink-soft) underline underline-offset-4"
           >
-            Retour à la grille
+            {t(($) => $.classification.drill.back, { ns: "rooms" })}
           </button>
         </div>
       </section>
@@ -253,15 +290,19 @@ function DrillView({
         </p>
         {f.substitute && (
           <p className="mt-4 max-w-sm text-[12px] text-(--color-proof)">
-            Substitut : {f.cssFamily.split(",")[0].replace(/"/g, "")}, pas{" "}
-            {f.name}. {item.trap ?? f.substitute.note}
+            {t(($) => $.classification.drill.substitute, {
+              ns: "rooms",
+              cssFamily: f.cssFamily.split(",")[0].replace(/"/g, ""),
+              faceName,
+              trap,
+            })}
           </p>
         )}
       </div>
       <div className="flex flex-col justify-between border-t border-(--color-rule) px-8 py-8 lg:border-t-0 lg:border-l">
         <div>
           <p className="text-[15px] leading-relaxed">
-            Quelle classe Vox vise-t-on ?
+            {t(($) => $.classification.drill.question, { ns: "rooms" })}
           </p>
           <ul className="mt-6 space-y-1">
             {item.choices.map((c) => {
@@ -282,7 +323,7 @@ function DrillView({
                           : "hover:bg-(--color-paper-2)"
                     }`}
                   >
-                    {VOX_LABEL[c]}
+                    {t(($) => $.vox[VOX_I18N_KEY[c]], { ns: "course" })}
                   </button>
                 </li>
               );
@@ -290,8 +331,15 @@ function DrillView({
           </ul>
           {picked && (
             <p className="mt-4 text-[13px] text-(--color-ink-soft)">
-              {ok ? "Oui." : `Non — ${VOX_LABEL[item.answer]}.`}{" "}
-              {item.trap}
+              {ok
+                ? t(($) => $.classification.drill.correct, { ns: "rooms" })
+                : t(($) => $.classification.drill.incorrect, {
+                    ns: "rooms",
+                    className: t(($) => $.vox[VOX_I18N_KEY[item.answer]], {
+                      ns: "course",
+                    }),
+                  })}{" "}
+              {trap}
             </p>
           )}
         </div>
@@ -301,7 +349,7 @@ function DrillView({
             onClick={onClose}
             className="text-[12px] text-(--color-ink-soft) underline underline-offset-4"
           >
-            Abandonner
+            {t(($) => $.classification.drill.abandon, { ns: "rooms" })}
           </button>
           {picked && (
             <button
@@ -309,7 +357,9 @@ function DrillView({
               onClick={onNext}
               className="text-[13px] underline underline-offset-4"
             >
-              {q + 1 >= DRILL.length ? "Voir le score" : "Lettre suivante"}
+              {q + 1 >= DRILL.length
+                ? t(($) => $.classification.drill.showScore, { ns: "rooms" })
+                : t(($) => $.classification.drill.nextLetter, { ns: "rooms" })}
             </button>
           )}
         </div>

@@ -15,8 +15,26 @@ export type VoxClass =
 
 export type SpecimenMood = "ink" | "blood" | "bauhaus" | "imperial" | "machine";
 
+export const FACE_IDS = [
+  "garamond",
+  "jenson",
+  "baskerville",
+  "times",
+  "didot",
+  "slab",
+  "franklin",
+  "futura",
+  "helvetica",
+  "gill",
+  "frutiger",
+  "courier",
+  "fraunces",
+] as const;
+
+export type FaceId = (typeof FACE_IDS)[number];
+
 export interface Face {
-  id: string;
+  id: FaceId;
   /** Nom pédagogique (ce qu’on enseigne). */
   name: string;
   /** Famille CSS réellement chargée. */
@@ -48,6 +66,37 @@ export const VOX_LABEL: Record<VoxClass, string> = {
   mono: "Mécane / mono",
 };
 
+export const VOX_I18N_KEY: Record<
+  VoxClass,
+  | "humane"
+  | "garalde"
+  | "reale"
+  | "didone"
+  | "mecane"
+  | "linealeGrotesque"
+  | "linealeNeo"
+  | "linealeGeometric"
+  | "linealeHumanist"
+  | "incise"
+  | "scripte"
+  | "manuaire"
+  | "mono"
+> = {
+  humane: "humane",
+  garalde: "garalde",
+  reale: "reale",
+  didone: "didone",
+  mecane: "mecane",
+  "lineale-grotesque": "linealeGrotesque",
+  "lineale-neo": "linealeNeo",
+  "lineale-geometric": "linealeGeometric",
+  "lineale-humanist": "linealeHumanist",
+  incise: "incise",
+  scripte: "scripte",
+  manuaire: "manuaire",
+  mono: "mono",
+};
+
 export const FACES: Face[] = [
   {
     id: "garamond",
@@ -70,7 +119,7 @@ export const FACES: Face[] = [
     vox: "humane",
     model: "Nicolas Jenson, Venise 1470",
     anecdote:
-      "Le premier romain pleinement résolu : axe de plume, e à barre oblique. Cormorant en tient l’écho, pas le poinçon.",
+      "Un romain vénitien majeur de 1470 : axe de plume, e à barre oblique. Cormorant en tient l’écho, pas le poinçon.",
     mood: "ink",
     substitute: {
       of: "Centaur / Adobe Jenson",
@@ -84,7 +133,7 @@ export const FACES: Face[] = [
     vox: "reale",
     model: "John Baskerville, Birmingham 1757",
     anecdote:
-      "L’axe se redresse, le contraste augmente. Baskerville invente aussi le papier vélin et une encre plus noire : le dessin n’est rien sans la matière.",
+      "L’axe se redresse, le contraste augmente. Baskerville fait fabriquer par Whatman et popularise le papier vélin ; il développe aussi une encre très noire.",
     mood: "ink",
     substitute: {
       of: "Baskerville (Monotype / ITC)",
@@ -96,7 +145,7 @@ export const FACES: Face[] = [
     name: "Times",
     cssFamily: '"Source Serif 4", Georgia, serif',
     vox: "reale",
-    model: "Stanley Morison / Starling Burgess, 1932",
+    model: "Stanley Morison / Victor Lardent / Monotype, 1932",
     anecdote:
       "Commande du Times : un labeur étroit pour économiser le papier. Source Serif n’en a pas la chasse.",
     mood: "ink",
@@ -112,7 +161,7 @@ export const FACES: Face[] = [
     vox: "didone",
     model: "Firmin Didot / Giambattista Bodoni",
     anecdote:
-      "Rivalité franco-italienne, Empire, serifs filiformes. Illisible au corps 9 ; souveraine au titrage.",
+      "Rivalité franco-italienne, Empire, serifs filiformes. Cette coupe statique est fragile au corps 9 ; des tailles optiques peuvent rendre une didone lisible en labeur.",
     mood: "imperial",
     substitute: {
       of: "Linotype Didot / Hoefler Didot / ITC Bodoni",
@@ -126,7 +175,7 @@ export const FACES: Face[] = [
     vox: "mecane",
     model: "Vincent Figgins, 1815",
     anecdote:
-      "Première « display » de l’histoire : empattements en tablette, née pour l’affiche et la réclame.",
+      "Première présentation connue d’une égyptienne de titrage à empattements en tablette, née pour l’affiche et la réclame.",
     mood: "blood",
   },
   {
@@ -178,7 +227,7 @@ export const FACES: Face[] = [
     vox: "lineale-humanist",
     model: "Eric Gill, 1928",
     anecdote:
-      "Humaniste britannique : le R calligraphié, le g binoculaire. Source Sans est plus Frutiger que Gill.",
+      "Humaniste britannique : le R calligraphié, le g binoculaire. Source Sans 3 sert ici de substitut de travail, sans filiation déclarée avec Gill Sans.",
     mood: "ink",
     substitute: {
       of: "Gill Sans (Monotype)",
@@ -196,7 +245,7 @@ export const FACES: Face[] = [
     mood: "ink",
     substitute: {
       of: "Frutiger (Linotype)",
-      note: "Source Sans 3 en est un cousin déclaré. Ce n’est pas Frutiger.",
+      note: "Source Sans 3 est une humaniste de travail, pas un dérivé déclaré de Frutiger.",
     },
   },
   {

@@ -3,10 +3,10 @@ import { FACE_FILES } from "./font-files";
 
 export type PairLayerId = "voix" | "xheight" | "pieges";
 
-export const PAIR_LAYERS: { id: PairLayerId; title: string; en: string }[] = [
-  { id: "voix", title: "Voix", en: "Voices" },
-  { id: "xheight", title: "Hauteur d’x", en: "x-height" },
-  { id: "pieges", title: "Pièges", en: "Traps" },
+export const PAIR_LAYERS: { id: PairLayerId; title: string; termEn: string }[] = [
+  { id: "voix", title: "Voix", termEn: "Voices" },
+  { id: "xheight", title: "Hauteur d’x", termEn: "x-height" },
+  { id: "pieges", title: "Pièges", termEn: "Traps" },
 ];
 
 const SERIF: VoxClass[] = [

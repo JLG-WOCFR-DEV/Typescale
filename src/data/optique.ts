@@ -3,11 +3,11 @@ export type OptiqueLayerId = "zoom" | "paire" | "approche";
 export const OPTIQUE_LAYERS: {
   id: OptiqueLayerId;
   title: string;
-  en: string;
+  termEn: string;
 }[] = [
-  { id: "zoom", title: "Zoom", en: "Scale" },
-  { id: "paire", title: "Paire", en: "opsz" },
-  { id: "approche", title: "nnnn", en: "Spacing" },
+  { id: "zoom", title: "Zoom", termEn: "Scale" },
+  { id: "paire", title: "Paire", termEn: "opsz" },
+  { id: "approche", title: "nnnn", termEn: "Spacing" },
 ];
 
 export const OPTIQUE_COPY = {

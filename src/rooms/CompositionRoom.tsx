@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Face } from "../data/library";
 import {
-  COMPO_COPY,
   COMPO_LAYERS,
   LANGUES,
   MAISONS,
@@ -30,6 +30,7 @@ const SPACE_INK: Record<SpaceId, { bar: string; dash?: string }> = {
 };
 
 export function CompositionRoom({ face }: { face: Face }) {
+  const { t } = useTranslation("rooms");
   const [layer, setLayer] = useState<CompoLayerId>("noms");
   const [spaceId, setSpaceId] = useState<SpaceId>("fine");
   const [quoteId, setQuoteId] = useState<QuoteKind>("fr");
@@ -57,10 +58,10 @@ export function CompositionRoom({ face }: { face: Face }) {
         <section className="relative flex min-h-[70vh] flex-col">
           <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
             <h1 className="max-w-[18ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
-              {COMPO_COPY.title}
+              {t(($) => $.composition.title)}
             </h1>
             <p className="text-[11px] tracking-[0.16em] text-(--color-ink-soft) uppercase">
-              16 · Composition
+              {t(($) => $.composition.roomLabel)}
             </p>
           </div>
 
@@ -81,7 +82,7 @@ export function CompositionRoom({ face }: { face: Face }) {
                       opacity: spaceId === s.id ? 1 : 0.45,
                     }}
                   >
-                    {s.title}
+                    {t(($) => $.composition.spaces[spaceI18nKey(s.id)].title)}
                   </button>
                 ))}
               </div>
@@ -102,7 +103,7 @@ export function CompositionRoom({ face }: { face: Face }) {
                       opacity: quoteId === q.id ? 1 : 0.45,
                     }}
                   >
-                    {q.title}
+                    {t(($) => $.composition.quotes[q.id].title)}
                   </button>
                 ))}
               </div>
@@ -123,7 +124,7 @@ export function CompositionRoom({ face }: { face: Face }) {
                       opacity: langId === l.id ? 1 : 0.45,
                     }}
                   >
-                    {l.title}
+                    {t(($) => $.composition.languages[l.id].title)}
                   </button>
                 ))}
               </div>
@@ -142,7 +143,7 @@ export function CompositionRoom({ face }: { face: Face }) {
                       opacity: maison === m.id ? 1 : 0.5,
                     }}
                   >
-                    {m.title}
+                    {t(($) => $.composition.houses[m.id])}
                   </button>
                 ))}
               </div>
@@ -156,6 +157,7 @@ export function CompositionRoom({ face }: { face: Face }) {
                   key={r.id}
                   type="button"
                   onClick={() => setRuleId(r.id)}
+                  aria-label={t(($) => $.composition.rules[r.id].title)}
                   className="min-h-11 px-3 text-[13px]"
                   style={{
                     boxShadow:
@@ -183,12 +185,20 @@ export function CompositionRoom({ face }: { face: Face }) {
                 text={demo}
                 cssFamily={face.cssFamily}
                 active={layer === "noms" ? spaceId : "all"}
+                lang={
+                  layer === "guillemets"
+                    ? quoteId === "fr"
+                      ? "fr"
+                      : "en"
+                    : "fr"
+                }
               />
             )}
             {layer === "noms" && (
               <p
                 className="mx-auto mt-8 max-w-[40rem] text-[clamp(1.8rem,5vw,3rem)] leading-none tracking-[-0.03em]"
                 style={{ fontFamily: face.cssFamily }}
+                lang="fr"
               >
                 mot{SPACES[0].char}inséc.{SPACES[1].char}fine
                 {SPACES[2].char}séc.{SPACES[3].char}coupe
@@ -198,6 +208,7 @@ export function CompositionRoom({ face }: { face: Face }) {
               <p
                 className="mx-auto mt-8 max-w-[36rem] text-[1.25rem] leading-snug"
                 style={{ fontFamily: face.cssFamily }}
+                lang="fr"
               >
                 {phraseGuillemets()}
               </p>
@@ -215,8 +226,8 @@ export function CompositionRoom({ face }: { face: Face }) {
           </div>
 
           <nav
-            className="flex border-t border-(--color-rule) px-2 py-2"
-            aria-label="Couches composition"
+            className="grid grid-cols-2 border-t border-(--color-rule) px-2 py-2 sm:flex"
+            aria-label={t(($) => $.composition.layerNavigation)}
           >
             {COMPO_LAYERS.map((l) => {
               const on = l.id === layer;
@@ -226,7 +237,7 @@ export function CompositionRoom({ face }: { face: Face }) {
                   type="button"
                   onClick={() => setLayer(l.id)}
                   aria-current={on ? "true" : undefined}
-                  className="min-h-11 flex-1 px-3 py-2 text-left"
+                  className="min-h-11 min-w-0 px-2 py-2 text-left sm:flex-1 sm:px-3"
                   style={{
                     opacity: on ? 1 : 0.45,
                     boxShadow: on
@@ -235,9 +246,11 @@ export function CompositionRoom({ face }: { face: Face }) {
                   }}
                 >
                   <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                    {l.en}
+                    {t(($) => $.composition.layers[l.id].gloss)}
                   </span>
-                  <span className="block text-[13px]">{l.title}</span>
+                  <span className="block text-[13px]">
+                    {t(($) => $.composition.layers[l.id].title)}
+                  </span>
                 </button>
               );
             })}
@@ -275,7 +288,7 @@ function CompositionAside({
   langId: LangId;
   ready: LoadedFace | null;
 }) {
-  const meta = COMPO_LAYERS.find((item) => item.id === layer)!;
+  const { t } = useTranslation("rooms");
   const space = SPACES.find((item) => item.id === spaceId)!;
   const quote = QUOTES.find((item) => item.id === quoteId)!;
   const rule = RULES.find((item) => item.id === ruleId)!;
@@ -285,7 +298,7 @@ function CompositionAside({
         .split(/\s+/)
         .filter(Boolean)
         .filter((char) => !ready.hasGlyph(char))
-        .map((char) => `${char} pas dans le fichier`)
+        .map((char) => t(($) => $.composition.status.missingGlyph, { char }))
         .join(" · ")
     : "";
 
@@ -293,74 +306,89 @@ function CompositionAside({
     <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
       <div className="border-b border-(--color-rule) px-8 py-8">
         <p className="text-[22px] leading-tight tracking-[-0.02em]">
-          {meta.title}
+          {t(($) => $.composition.layers[layer].title)}
           <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-            {meta.en}
+            {t(($) => $.composition.layers[layer].gloss)}
           </span>
         </p>
         <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-          {COMPO_COPY[layer]}
+          {t(($) => $.composition.layers[layer].copy)}
         </p>
         {layer === "noms" && (
           <>
             <p className="mt-4 text-[13px] leading-relaxed">
-              {space.title}
+              {t(($) => $.composition.spaces[spaceI18nKey(space.id)].title)}
               <span className="ml-2 tabular text-(--color-ink-soft)">{space.hex}</span>
               <span className="ml-2 text-(--color-ink-soft)">
-                {space.html === " " ? "espace" : space.html}
+                {space.html === " "
+                  ? t(($) => $.composition.status.wordSpace)
+                  : space.html}
               </span>
-              <span className="ml-2 text-(--color-ink-soft)">{space.en}</span>
+              <span className="ml-2 text-(--color-ink-soft)">
+                {t(($) => $.composition.spaces[spaceI18nKey(space.id)].gloss)}
+              </span>
             </p>
             <p className="mt-2 text-[13px] leading-relaxed text-(--color-ink-soft)">
-              {space.body} {space.wrap}.
+              {t(($) => $.composition.spaces[spaceI18nKey(space.id)].body)}{" "}
+              {t(($) => $.composition.spaces[spaceI18nKey(space.id)].wrap)}.
             </p>
             {ready && <SpaceCoverage ready={ready} />}
           </>
         )}
         {layer === "guillemets" && (
-          <p className="mt-4 text-[13px] leading-relaxed">{quote.body}</p>
+          <p className="mt-4 text-[13px] leading-relaxed">
+            {t(($) => $.composition.quotes[quote.id].body)}
+          </p>
         )}
         {layer === "regles" && (
           <p className="mt-4 text-[13px] leading-relaxed">
-            {rule.title}
-            <span className="ml-2 text-(--color-ink-soft)">{rule.en}</span>
-            <span className="mt-2 block text-(--color-ink-soft)">{rule.note}</span>
+            {t(($) => $.composition.rules[rule.id].title)}
+            <span className="ml-2 text-(--color-ink-soft)">
+              {t(($) => $.composition.rules[rule.id].gloss)}
+            </span>
+            <span className="mt-2 block text-(--color-ink-soft)">
+              {t(($) => $.composition.rules[rule.id].note)}
+            </span>
           </p>
         )}
         {layer === "langues" && (
           <>
             <p className="mt-4 text-[13px] leading-relaxed">
               {lang.quotes}
-              <span className="mt-2 block text-(--color-ink-soft)">{lang.punct}</span>
+              <span className="mt-2 block text-(--color-ink-soft)">
+                {t(($) => $.composition.languages[lang.id].punct)}
+              </span>
             </p>
             <p
               className="mt-4 text-[28px] leading-none tracking-[-0.02em]"
               style={{ fontFamily: face.cssFamily }}
+              lang={lang.id}
             >
               {lang.uniques}
             </p>
             {ready && (
               <p className="mt-2 text-[12px] leading-relaxed text-(--color-ink-soft)">
-                {missingUnique || "Tous ces signes sont dans le fichier."}
+                {missingUnique || t(($) => $.composition.status.allPresent)}
               </p>
             )}
             <p className="mt-3 text-[13px] leading-relaxed text-(--color-ink-soft)">
-              {lang.body}
+              {t(($) => $.composition.languages[lang.id].body)}
             </p>
           </>
         )}
         <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-          {COMPO_COPY.honesty}
+          {t(($) => $.composition.honesty)}
         </p>
       </div>
       <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
-        {COMPO_COPY.next}
+        {t(($) => $.composition.next)}
       </p>
     </aside>
   );
 }
 
 function SpaceCoverage({ ready }: { ready: LoadedFace }) {
+  const { t } = useTranslation("rooms");
   return (
     <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
       {SPACES.flatMap((space) =>
@@ -368,11 +396,13 @@ function SpaceCoverage({ ready }: { ready: LoadedFace }) {
           ? []
           : [
               <span key={space.id} className="contents">
-                <dt className="text-(--color-ink-soft)">{space.title}</dt>
+                <dt className="text-(--color-ink-soft)">
+                  {t(($) => $.composition.spaces[spaceI18nKey(space.id)].title)}
+                </dt>
                 <dd className="tabular">
                   {ready.hasGlyph(space.char)
                     ? `${Math.round(ready.advance(space.char))} u`
-                    : "pas dans le fichier"}
+                    : t(($) => $.composition.status.absent)}
                 </dd>
               </span>,
             ],
@@ -386,12 +416,15 @@ function VisibleLine({
   cssFamily,
   active,
   compact,
+  lang,
 }: {
   text: string;
   cssFamily: string;
   active?: SpaceId | "all";
   compact?: boolean;
+  lang?: string;
 }) {
+  const { t } = useTranslation("rooms");
   const runs = tokenize(text);
   return (
     <span
@@ -401,6 +434,7 @@ function VisibleLine({
           : "mx-auto block max-w-[40rem] whitespace-pre-wrap text-[clamp(1.5rem,3.4vw,2.15rem)] leading-[1.35]"
       }
       style={{ fontFamily: cssFamily }}
+      lang={lang}
     >
       {runs.map((run, i) => {
         if (run.kind === "text") {
@@ -413,7 +447,7 @@ function VisibleLine({
           <span
             key={i}
             className="relative inline-block whitespace-pre"
-            title={`${space.title} ${space.hex}`}
+            title={`${t(($) => $.composition.spaces[spaceI18nKey(space.id)].title)} ${space.hex}`}
           >
             {run.char}
             <svg
@@ -473,6 +507,7 @@ function LanguesStage({
                 cssFamily={cssFamily}
                 active={on ? "all" : undefined}
                 compact
+                lang={l.id}
               />
             </span>
           </button>
@@ -485,7 +520,7 @@ function LanguesStage({
 function HtmlCode({ source }: { source: string }) {
   return (
     <pre
-      className="mx-auto mt-8 max-w-[40rem] overflow-x-auto text-[12px] leading-relaxed text-(--color-ink-soft)"
+      className="mx-auto mt-8 w-full max-w-[40rem] overflow-x-auto text-[12px] leading-relaxed text-(--color-ink-soft)"
       style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
     >
       {source}
@@ -494,6 +529,7 @@ function HtmlCode({ source }: { source: string }) {
 }
 
 function Legend() {
+  const { t } = useTranslation("rooms");
   return (
     <ul className="mx-auto mt-10 flex flex-wrap gap-x-6 gap-y-2 text-[12px] text-(--color-ink-soft)">
       {SPACES.map((s) => {
@@ -511,10 +547,14 @@ function Legend() {
                 strokeDasharray={ink.dash}
               />
             </svg>
-            {s.title}
+            {t(($) => $.composition.spaces[spaceI18nKey(s.id)].title)}
           </li>
         );
       })}
     </ul>
   );
+}
+
+function spaceI18nKey(id: SpaceId): "mot" | "insec" | "fine" | "fineSecable" {
+  return id === "fine-secable" ? "fineSecable" : id;
 }

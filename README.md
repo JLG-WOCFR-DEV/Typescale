@@ -12,6 +12,19 @@ Le serveur de cours est géré par Portly (`Typescale_like/dev`) : [http://127.0
 
 Les adresses sont des hash : `#/composition/garamond`, `#/approche/franklin`. Pas de rewrite serveur.
 
+## Français / English
+
+En développement, le sélecteur de langue est disponible dans la barre latérale et dans le dialogue mobile. La langue explicite reste partageable dans l’URL sans changer la salle ni la face :
+
+- `?lang=fr#/espace/garamond`
+- `?lang=en#/composition/didot`
+
+Le choix utilisateur est mémorisé localement. Les exemples typographiques conservent leur propre langue : changer l’interface ne traduit ni les mots-épreuves ni les chaînes réellement étudiées.
+
+Les documents téléchargés suivent par défaut la langue de l’interface. Le kit de la salle 11 propose aussi `Français`, `English` ou `Français + English` ; les fichiers JSON, SVG, UFO et designspace restent invariants.
+
+La pseudo-locale de développement s’active avec `?pseudo=1`. Elle développe les textes anglais pour repérer les débordements. Un build de QA peut l’inclure avec `VITE_I18N_PSEUDO=true`. En build public, le sélecteur reste protégé par `VITE_I18N_PREVIEW=true` jusqu’à la relecture éditoriale anglaise et aux parcours réels VoiceOver/NVDA ; la matrice visuelle automatisée est déjà validée.
+
 ## Amphi
 
 ```bash

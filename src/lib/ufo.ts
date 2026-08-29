@@ -2,6 +2,7 @@ import type { PathCommand } from "fontkit";
 import type { OutlineMetrics } from "./font-outline";
 import { notdefCommands, type TdGlyph } from "./td-outline";
 import type { ZipFile } from "./zip-store";
+import { getArtifactT } from "../i18n/artifact-translation";
 
 export type UfoStyle = {
   familyName: string;
@@ -221,28 +222,11 @@ export function withCoreGlyphs(
   return [...extra, ...glyphs];
 }
 
-export const FONTMAKE_README = `Atelier TD — sources UFO
+export function fontmakeReadme(locale: "fr" | "en" = "fr"): string {
+  return getArtifactT(locale)(($) => $.fontmake.readme);
+}
 
-Chaîne (un export Figma → Fontra → TTF) :
-
-  1. Dessin   Figma, lettres de référence de la famille d’abord
-              (onglet Référence), puis le jeu FR. Regular + Bold, mêmes points
-  2. Export   Plugin Atelier TD → atelier.json → salle 12
-  3. Source   ce dossier : UFO + Atelier.designspace
-  4. Valider  Fontra Pak : glisser Atelier.designspace
-              https://fontra.xyz  (macOS et Windows)
-  5. Fonte    Dans Fontra Pak : Export → TTF (ou OTF)
-              TTF s’installe sur Windows et macOS.
-
-Sans Fontra, en ligne de commande :
-  fontmake -u Atelier-Regular.ufo -o ttf --output-dir build
-  fontmake -m Atelier.designspace -o variable --output-path Atelier-VF.ttf
-  pip install fontmake
-
-Le « shaper » de Fontra prévisualise le texte. Il ne dessine pas les lettres.
-`;
-
-export const FONTMAKE_PY = `#!/usr/bin/env python3
+const FONTMAKE_PY_TEMPLATE = `#!/usr/bin/env python3
 """Compile UFO / designspace with fontmake. pip install fontmake"""
 from __future__ import annotations
 
@@ -253,7 +237,7 @@ from pathlib import Path
 
 def main() -> int:
     if not shutil.which("fontmake"):
-        print("fontmake n'est pas installé. pip install fontmake", file=sys.stderr)
+        print(__FONTMAKE_MISSING__, file=sys.stderr)
         return 1
     here = Path(__file__).resolve().parent
     ds = here / "Atelier.designspace"
@@ -278,12 +262,23 @@ def main() -> int:
         )
         print("build/")
         return 0
-    print("Pas de Atelier.designspace ni de Atelier-Regular.ufo", file=sys.stderr)
+    print(__FONTMAKE_NO_SOURCE__, file=sys.stderr)
     return 1
 
 if __name__ == "__main__":
     raise SystemExit(main())
 `;
+
+export function fontmakePython(locale: "fr" | "en" = "fr"): string {
+  const t = getArtifactT(locale);
+  return FONTMAKE_PY_TEMPLATE.replace(
+    "__FONTMAKE_MISSING__",
+    JSON.stringify(t(($) => $.fontmake.pythonMissing)),
+  ).replace(
+    "__FONTMAKE_NO_SOURCE__",
+    JSON.stringify(t(($) => $.fontmake.pythonNoSource)),
+  );
+}
 
 export function designspaceXml(familyName: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>

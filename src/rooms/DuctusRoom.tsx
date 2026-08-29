@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Face } from "../data/library";
-import { VOX_LABEL } from "../data/library";
+import { VOX_I18N_KEY } from "../data/library";
 import { SubstituteBanner } from "../components/SubstituteBanner";
 import { GlyphStage } from "../components/GlyphStage";
 import {
@@ -15,6 +16,7 @@ import {
 import { oStress, useFaceOutline } from "../lib/font-outline";
 
 export function DuctusRoom({ face }: { face: Face }) {
+  const { t } = useTranslation(["course", "rooms"]);
   const outline = useFaceOutline(face.id);
   const [letter, setLetter] = useState<DuctusLetter>("o");
   const [angle, setAngle] = useState(() => classNibAngle(face.vox));
@@ -42,10 +44,10 @@ export function DuctusRoom({ face }: { face: Face }) {
         <section className="relative flex min-h-[70vh] flex-col bg-(--color-ink) text-(--color-paper)">
           <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
             <h1 className="max-w-[16ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
-              La main avant le plomb
+              {t(($) => $.ductus.title, { ns: "rooms" })}
             </h1>
             <p className="text-[11px] tracking-[0.16em] uppercase opacity-50">
-              01 · Ductus
+              {t(($) => $.ductus.roomLabel, { ns: "rooms" })}
             </p>
           </div>
 
@@ -74,6 +76,10 @@ export function DuctusRoom({ face }: { face: Face }) {
                   key={L}
                   type="button"
                   onClick={() => setLetter(L)}
+                  aria-label={t(($) => $.ductus.controls.letter, {
+                    ns: "rooms",
+                    letter: L,
+                  })}
                   className={`min-w-11 px-3 py-1 text-[28px] leading-none transition-colors ${
                     letter === L
                       ? "bg-(--color-paper) text-(--color-ink)"
@@ -119,75 +125,59 @@ export function DuctusRoom({ face }: { face: Face }) {
             ) : (
               <p className="text-[13px] text-(--color-ink-soft)">
                 {outline.status === "error"
-                  ? outline.message
-                  : "Lecture du fichier…"}
+                  ? t(($) => $.ductus.status.fileError, { ns: "rooms" })
+                  : t(($) => $.ductus.status.loading, { ns: "rooms" })}
               </p>
             )}
             {stress && (
               <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-                Axe du contraste (déliés) sur le <em>o</em> réel :{" "}
-                <span className="tabular text-(--color-ink)">
-                  {Math.round(
+                {t(($) => $.ductus.status.stress, {
+                  ns: "rooms",
+                  angle: Math.round(
                     Math.min(
                       Math.abs((stress.minAngle * 180) / Math.PI - 90),
-                      180 -
-                        Math.abs((stress.minAngle * 180) / Math.PI - 90),
+                      180 - Math.abs((stress.minAngle * 180) / Math.PI - 90),
                     ),
-                  )}
-                  °
-                </span>{" "}
-                depuis la verticale, rapport plein / délié{" "}
-                <span className="tabular text-(--color-ink)">
-                  {stress.contrast.toFixed(2)}
-                </span>
-                {stress.contrast < 1.12
-                  ? " — trop régulier pour parler de ductus."
-                  : "."}
+                  ),
+                  ratio: stress.contrast.toFixed(2),
+                  suffix:
+                    stress.contrast < 1.12
+                      ? t(($) => $.ductus.status.weakStress, { ns: "rooms" })
+                      : t(($) => $.ductus.status.measured, { ns: "rooms" }),
+                })}
               </p>
             )}
           </div>
 
           <div className="flex flex-1 flex-col justify-between px-8 py-8">
             <div className="max-w-[38rem] space-y-4 text-[15px] leading-[1.55] text-(--color-ink-soft)">
-              <p>
-                Le <strong className="font-medium text-(--color-ink)">ductus</strong>{" "}
-                (même mot en anglais) est l’ordre et la direction des traits. Un{" "}
-                <strong className="font-medium text-(--color-ink)">
-                  bec large
-                </strong>{" "}
-                (broad nib) tenu à 30° produit le contraste d’une humane : pas la
-                pression, l’angle.
-              </p>
-              <p>
-                <strong className="font-medium text-(--color-ink)">
-                  Translation
-                </strong>
-                : le bec est un segment. L’épaisseur naît de l’angle entre le fil
-                du bec et le geste.{" "}
-                <strong className="font-medium text-(--color-ink)">
-                  Expansion
-                </strong>
-                : plume pointue, pression. C’est le contraste des didones, pas
-                celui des garaldes.
-              </p>
+              <p>{t(($) => $.ductus.copy.translation, { ns: "rooms" })}</p>
+              <p>{t(($) => $.ductus.copy.expansion, { ns: "rooms" })}</p>
               {!hasPenDuctus(face.vox) && (
                 <p>
-                  {VOX_LABEL[face.vox]} n’hérite pas du calame. Le ruban à trait
-                  égal est honnête ; le bec, ici, est un anachronisme à tourner
-                  pour voir ce qui manque.
+                  {t(($) => $.ductus.copy.noPen, {
+                    ns: "rooms",
+                    className: t(($) => $.vox[VOX_I18N_KEY[face.vox]], {
+                      ns: "course",
+                    }),
+                  })}
                 </p>
               )}
               {hasPenDuctus(face.vox) && (
                 <p>
-                  Angle proposé pour {face.name} : {classNibAngle(face.vox)}° —
-                  à comparer à l’axe mesuré sur le glyphe de droite
-                  {face.substitute ? " (substitut)" : ""}.
+                  {t(($) => $.ductus.copy.pen, {
+                    ns: "rooms",
+                    faceName: t(($) => $.faces[face.id].name, { ns: "course" }),
+                    angle: classNibAngle(face.vox),
+                    substitute: face.substitute
+                      ? t(($) => $.ductus.copy.substitute, { ns: "rooms" })
+                      : "",
+                  })}
                 </p>
               )}
             </div>
             <p className="mt-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              À gauche : construction. À droite : contour lu dans le woff2, pas
-              un <span className="tabular">fillText</span>.
+              {t(($) => $.ductus.copy.honesty, { ns: "rooms" })}
             </p>
           </div>
         </section>
@@ -221,10 +211,11 @@ function StressLine({
 }
 
 function NibMark({ angle }: { angle: number | null }) {
+  const { t } = useTranslation("rooms");
   if (angle === null) return null;
   return (
     <p className="pointer-events-none absolute right-8 top-24 text-[11px] tracking-[0.14em] uppercase opacity-40">
-      Bec {angle}°
+      {t(($) => $.ductus.controls.nib)} {angle}°
     </p>
   );
 }
@@ -240,6 +231,7 @@ function NibControl({
   onAngle: (n: number) => void;
   onEven: (v: boolean) => void;
 }) {
+  const { t } = useTranslation("rooms");
   const ref = useRef<HTMLDivElement>(null);
 
   function fromPointer(e: React.PointerEvent) {
@@ -256,21 +248,21 @@ function NibControl({
   }
 
   return (
-    <div className="flex items-center gap-6">
+    <div className="flex min-w-0 flex-wrap items-center gap-3 sm:gap-6">
       <div className="flex gap-1 text-[11px] tracking-[0.12em] uppercase">
         <button
           type="button"
           onClick={() => onEven(false)}
           className={`px-2 py-1 ${even ? "opacity-40" : "bg-(--color-paper) text-(--color-ink)"}`}
         >
-          Bec
+          {t(($) => $.ductus.controls.nib)}
         </button>
         <button
           type="button"
           onClick={() => onEven(true)}
           className={`px-2 py-1 ${even ? "bg-(--color-paper) text-(--color-ink)" : "opacity-40"}`}
         >
-          Trait égal
+          {t(($) => $.ductus.controls.evenStroke)}
         </button>
       </div>
       <div
@@ -284,7 +276,7 @@ function NibControl({
           if (e.currentTarget.hasPointerCapture(e.pointerId)) fromPointer(e);
         }}
         role="slider"
-        aria-label="Angle du bec"
+        aria-label={t(($) => $.ductus.controls.nibAngle)}
         aria-valuemin={0}
         aria-valuemax={45}
         aria-valuenow={angle}
@@ -312,7 +304,7 @@ function NibControl({
         />
       </div>
       <label className="flex flex-col gap-1 text-[11px] tracking-[0.12em] uppercase opacity-70">
-        Angle
+        {t(($) => $.ductus.controls.angle)}
         <input
           type="range"
           min={0}
@@ -323,7 +315,7 @@ function NibControl({
             onEven(false);
             onAngle(Number(e.target.value));
           }}
-          className="w-28 accent-(--color-paper)"
+          className="w-24 accent-(--color-paper) sm:w-28"
         />
       </label>
     </div>

@@ -1,20 +1,21 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Face } from "../data/library";
 import {
-  NEURAL_COPY,
-  NEURAL_HTML,
   NEURAL_LAYERS,
   NEURAL_LINKS,
-  NEURAL_STAGE,
-  NIV_COMPARE,
   type NeuralLayerId,
 } from "../data/neural";
 import { SubstituteBanner } from "../components/SubstituteBanner";
 
 export function NeuralRoom({ face }: { face: Face }) {
+  const { t, i18n } = useTranslation("rooms");
   const [layer, setLayer] = useState<NeuralLayerId>("reve");
   const meta = NEURAL_LAYERS.find((l) => l.id === layer)!;
-  const stage = NEURAL_STAGE[layer];
+  const metaCopy = t(($) => $.neural.layers[meta.id], { returnObjects: true });
+  const stage = t(($) => $.neural.stages[layer], { returnObjects: true });
+  const comparison = t(($) => $.neural.compare, { returnObjects: true });
+  const glossLang = i18n.resolvedLanguage === "en" ? "fr" : "en";
 
   return (
     <div>
@@ -23,10 +24,10 @@ export function NeuralRoom({ face }: { face: Face }) {
         <section className="relative flex min-h-[70vh] flex-col">
           <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
             <h1 className="max-w-[18ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
-              {NEURAL_COPY.title}
+              {t(($) => $.neural.title)}
             </h1>
             <p className="text-[11px] tracking-[0.16em] text-(--color-ink-soft) uppercase">
-              19 · Neural
+              {t(($) => $.neural.roomLabel)}
             </p>
           </div>
 
@@ -48,28 +49,31 @@ export function NeuralRoom({ face }: { face: Face }) {
               {stage.note}
             </p>
             <pre
-              className="mt-10 max-w-[40rem] overflow-x-auto text-[12px] leading-relaxed text-(--color-ink-soft)"
+              className="mt-10 w-full max-w-[40rem] overflow-x-auto text-[12px] leading-relaxed text-(--color-ink-soft)"
               style={{
                 fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
               }}
             >
-              {NEURAL_HTML[layer]}
+              {t(($) => $.neural.html[layer])}
             </pre>
           </div>
 
           <nav
-            className="flex border-t border-(--color-rule) px-2 py-2"
-            aria-label="Couches neural"
+            className="grid grid-cols-2 border-t border-(--color-rule) px-2 py-2 sm:flex"
+            aria-label={t(($) => $.neural.layerNavigation)}
           >
             {NEURAL_LAYERS.map((l) => {
               const on = l.id === layer;
+              const localized = t(($) => $.neural.layers[l.id], {
+                returnObjects: true,
+              });
               return (
                 <button
                   key={l.id}
                   type="button"
                   onClick={() => setLayer(l.id)}
                   aria-current={on ? "true" : undefined}
-                  className="min-h-11 flex-1 px-3 py-2 text-left"
+                  className="min-h-11 min-w-0 px-3 py-2 text-left sm:flex-1"
                   style={{
                     opacity: on ? 1 : 0.45,
                     boxShadow: on
@@ -78,9 +82,9 @@ export function NeuralRoom({ face }: { face: Face }) {
                   }}
                 >
                   <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                    {l.en}
+                    {localized.gloss}
                   </span>
-                  <span className="block text-[13px]">{l.title}</span>
+                  <span className="block text-[13px]">{localized.title}</span>
                 </button>
               );
             })}
@@ -90,17 +94,20 @@ export function NeuralRoom({ face }: { face: Face }) {
         <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
           <div className="border-b border-(--color-rule) px-8 py-8">
             <p className="text-[22px] leading-tight tracking-[-0.02em]">
-              {meta.title}
-              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-                {meta.en}
+              {metaCopy.title}
+              <span
+                lang={glossLang}
+                className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)"
+              >
+                {metaCopy.gloss}
               </span>
             </p>
             <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-              {NEURAL_COPY[layer]}
+              {metaCopy.copy}
             </p>
             {layer === "niv" && (
               <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[13px]">
-                {NIV_COMPARE.map((row) => (
+                {comparison.map((row) => (
                   <span key={row.dt + row.dd} className="contents">
                     <dt className="text-(--color-ink-soft)">{row.dt}</dt>
                     <dd>{row.dd}</dd>
@@ -109,7 +116,7 @@ export function NeuralRoom({ face }: { face: Face }) {
               </dl>
             )}
             <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              {NEURAL_COPY.honesty}
+              {t(($) => $.neural.honesty)}
             </p>
           </div>
           <ul className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
@@ -118,7 +125,7 @@ export function NeuralRoom({ face }: { face: Face }) {
                 {href}
               </li>
             ))}
-            <li className="mt-4">{NEURAL_COPY.next}</li>
+            <li className="mt-4">{t(($) => $.neural.next)}</li>
           </ul>
         </aside>
       </div>
@@ -127,6 +134,8 @@ export function NeuralRoom({ face }: { face: Face }) {
 }
 
 function NivStage({ cssFamily }: { cssFamily: string }) {
+  const { t, i18n } = useTranslation("rooms");
+  const word = i18n.resolvedLanguage === "en" ? "editing" : "édition";
   return (
     <div className="mt-6 space-y-8">
       <figure>
@@ -134,10 +143,10 @@ function NivStage({ cssFamily }: { cssFamily: string }) {
           className="leading-none tracking-[-0.03em]"
           style={{ fontFamily: cssFamily, fontSize: "clamp(2.4rem,7vw,4.6rem)", fontWeight: 400 }}
         >
-          édition
+          {word}
         </p>
         <figcaption className="mt-2 text-[12px] text-(--color-ink-soft)">
-          400 · le Regular. NIV n’a que ça.
+          {t(($) => $.neural.captions.regular)}
         </figcaption>
       </figure>
       <figure>
@@ -145,10 +154,10 @@ function NivStage({ cssFamily }: { cssFamily: string }) {
           className="leading-none tracking-[-0.03em]"
           style={{ fontFamily: cssFamily, fontSize: "clamp(2.4rem,7vw,4.6rem)", fontWeight: 700 }}
         >
-          édition
+          {word}
         </p>
         <figcaption className="mt-2 text-[12px] text-(--color-ink-soft)">
-          700 · un second dessin, ou un Δ inventé. Ce n’est pas la même chose.
+          {t(($) => $.neural.captions.bold)}
         </figcaption>
       </figure>
     </div>

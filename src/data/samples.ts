@@ -1,6 +1,23 @@
+export type SampleId =
+  | "hamburge"
+  | "hamburgevons"
+  | "handgloves"
+  | "whisky"
+  | "voix"
+  | "noel"
+  | "bachez"
+  | "jack"
+  | "fox"
+  | "sphinx"
+  | "box"
+  | "diacritics"
+  | "guillemets"
+  | "figures"
+  | "body-fr";
+
 export interface Sample {
-  id: string;
-  lang: "fr" | "en" | "la";
+  id: SampleId;
+  lang: "fr" | "en" | "la" | "zxx";
   kind: "pangram" | "judgment" | "accents" | "body";
   label: string;
   text: string;
@@ -9,14 +26,14 @@ export interface Sample {
 export const SAMPLES: Sample[] = [
   {
     id: "hamburge",
-    lang: "la",
+    lang: "zxx",
     kind: "judgment",
     label: "Hamburgefontsiv",
     text: "Hamburgefontsiv",
   },
   {
     id: "hamburgevons",
-    lang: "fr",
+    lang: "zxx",
     kind: "judgment",
     label: "Hamburgevons",
     text: "Hamburgevons",

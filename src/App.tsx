@@ -7,7 +7,8 @@ import {
   useState,
   type ComponentType,
 } from "react";
-import { FACES, type Face, type RoomId } from "./data/library";
+import { useTranslation } from "react-i18next";
+import { FACES, type Face, type FaceId, type RoomId } from "./data/library";
 import {
   neighborRoom,
   parsePlace,
@@ -53,6 +54,7 @@ function initialPlace() {
 }
 
 export function App() {
+  const { t, i18n } = useTranslation(["common", "course"]);
   const [{ room, faceId }, setPlace] = useState(initialPlace);
   const face = useMemo(
     () => FACES.find((f) => f.id === faceId) ?? FACES[0],
@@ -65,8 +67,18 @@ export function App() {
       if (!window.location.hash) history.replaceState(null, "", hash);
       else history.pushState(null, "", hash);
     }
-    document.title = placeTitle(room);
-  }, [room, face.id]);
+    const roomTitle = t(($) => $.rooms[room].title, { ns: "course" });
+    document.title = placeTitle(room, roomTitle, t(($) => $.brand.eyebrow));
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) description.content = t(($) => $.app.description);
+    const resolvedLanguage = i18n.resolvedLanguage ?? i18n.language;
+    document.documentElement.lang =
+      resolvedLanguage.toLowerCase() === "en-xa"
+        ? "en-XA"
+        : resolvedLanguage.startsWith("en")
+          ? "en"
+          : "fr";
+  }, [face.id, i18n.language, i18n.resolvedLanguage, room, t]);
 
   useEffect(() => {
     const onHash = () => {
@@ -87,7 +99,7 @@ export function App() {
   const onRoom = useCallback((id: RoomId) => {
     setPlace((p) => ({ ...p, room: id }));
   }, []);
-  const onFace = useCallback((id: string) => {
+  const onFace = useCallback((id: FaceId) => {
     setPlace((p) => ({ ...p, faceId: id }));
   }, []);
   const onStep = useCallback((delta: number) => {
@@ -102,7 +114,7 @@ export function App() {
       onFace={onFace}
       onStep={onStep}
     >
-      <Suspense fallback={<p className="p-8 text-sm opacity-60">Chargement de la salle…</p>}>
+      <Suspense fallback={<p className="p-8 text-sm opacity-60">{t(($) => $.app.loadingRoom)}</p>}>
         <RoomView key={`${room}:${face.id}`} room={room} face={face} />
       </Suspense>
     </AtelierShell>

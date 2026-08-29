@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Face } from "../data/library";
 import {
   ANATOMY_GLYPHS,
@@ -22,11 +23,16 @@ const fill = {
 } as const;
 
 export function AnatomyRoom({ face }: { face: Face }) {
+  const { t, i18n } = useTranslation("rooms");
   const outline = useFaceOutline(face.id);
   const [char, setChar] = useState("n");
   const [term, setTerm] = useState<AnatomyTermId>("stem");
   const clipId = useId().replace(/:/g, "");
   const active = ANATOMY_TERMS.find((t) => t.id === term)!;
+  const activeCopy = t(($) => $.anatomy.terms[term], {
+    returnObjects: true,
+  });
+  const glossLang = i18n.resolvedLanguage === "en" ? "fr" : "en";
 
   useEffect(() => {
     setChar((c) => preferredGlyph(active, c));
@@ -47,10 +53,10 @@ export function AnatomyRoom({ face }: { face: Face }) {
         <section className="flex min-h-[70vh] flex-col">
           <header className="flex items-baseline justify-between gap-4 px-8 pt-8">
             <h1 className="text-[clamp(1.75rem,3vw,2.35rem)] tracking-[-0.03em]">
-              Nommer les parties
+              {t(($) => $.anatomy.title)}
             </h1>
             <p className="text-[11px] tracking-[0.16em] text-(--color-ink-soft) uppercase">
-              03 · Anatomie
+              {t(($) => $.anatomy.roomLabel)}
             </p>
           </header>
 
@@ -60,6 +66,8 @@ export function AnatomyRoom({ face }: { face: Face }) {
                 key={g}
                 type="button"
                 onClick={() => setChar(g)}
+                aria-label={t(($) => $.anatomy.glyphLabel, { glyph: g })}
+                aria-pressed={char === g}
                 className={`min-w-11 px-2 py-1 text-[32px] leading-none transition-colors ${
                   char === g
                     ? "text-(--color-ink)"
@@ -87,8 +95,8 @@ export function AnatomyRoom({ face }: { face: Face }) {
             ) : (
               <p className="px-4 text-[13px] text-(--color-ink-soft)">
                 {outline.status === "error"
-                  ? outline.message
-                  : "Lecture du fichier…"}
+                  ? t(($) => $.anatomy.status.fileError)
+                  : t(($) => $.anatomy.status.loading)}
               </p>
             )}
           </div>
@@ -96,13 +104,16 @@ export function AnatomyRoom({ face }: { face: Face }) {
           {metrics && glyph && (
             <dl className="grid grid-cols-2 gap-x-8 gap-y-2 border-t border-(--color-rule) px-8 py-5 text-[12px] sm:grid-cols-4">
               <Metric label="UPM" value={metrics.unitsPerEm} />
-              <Metric label="Chasse" value={Math.round(glyph.advanceWidth)} />
               <Metric
-                label="Approche G"
+                label={t(($) => $.anatomy.metrics.advance)}
+                value={Math.round(glyph.advanceWidth)}
+              />
+              <Metric
+                label={t(($) => $.anatomy.metrics.leftBearing)}
                 value={Math.round(glyph.leftBearing)}
               />
               <Metric
-                label="Approche D"
+                label={t(($) => $.anatomy.metrics.rightBearing)}
                 value={Math.round(glyph.rightBearing)}
               />
               <Metric
@@ -125,46 +136,58 @@ export function AnatomyRoom({ face }: { face: Face }) {
         <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
           <div className="border-b border-(--color-rule) px-8 py-8">
             <p className="text-[22px] leading-tight tracking-[-0.02em]">
-              {active.fr}
-              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-                {active.en}
+              {activeCopy.title}
+              <span
+                lang={glossLang}
+                className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)"
+              >
+                {activeCopy.gloss}
               </span>
             </p>
             <p className="mt-4 text-[14px] leading-relaxed text-(--color-ink-soft)">
-              {active.def}
+              {activeCopy.definition}
             </p>
             {binocular !== null && (term === "ear" || term === "loop" || char === "g") && (
               <p className="mt-3 text-[12px] text-(--color-ink-soft)">
                 {binocular
-                  ? "g binoculaire : deux contrepoinçons (pleine et boucle)."
-                  : "g linéaire ou sans boucle fermée — l’oreille / la boucle peuvent manquer."}
+                  ? t(($) => $.anatomy.binocular.yes)
+                  : t(($) => $.anatomy.binocular.no)}
               </p>
             )}
           </div>
-          <nav className="flex-1 overflow-y-auto py-3">
-            {ANATOMY_TERMS.map((t) => {
-              const on = t.id === term;
+          <nav
+            className="flex-1 overflow-y-auto py-3"
+            aria-label={t(($) => $.anatomy.termNavigation)}
+          >
+            {ANATOMY_TERMS.map((anatomyTerm) => {
+              const on = anatomyTerm.id === term;
+              const localized = t(($) => $.anatomy.terms[anatomyTerm.id], {
+                returnObjects: true,
+              });
               return (
                 <button
-                  key={t.id}
+                  key={anatomyTerm.id}
                   type="button"
-                  onClick={() => setTerm(t.id)}
+                  onClick={() => setTerm(anatomyTerm.id)}
+                  aria-pressed={on}
                   className={`flex w-full items-baseline justify-between gap-3 px-8 py-2 text-left transition-colors ${
                     on
                       ? "bg-(--color-ink) text-(--color-paper)"
                       : "text-(--color-ink-soft) hover:text-(--color-ink)"
                   }`}
                 >
-                  <span className="text-[13px]">{t.fr}</span>
-                  <span className="text-[11px] opacity-50">{t.en}</span>
+                  <span className="text-[13px]">{localized.title}</span>
+                  <span lang={glossLang} className="text-[11px] opacity-50">
+                    {localized.gloss}
+                  </span>
                 </button>
               );
             })}
           </nav>
           <p className="border-t border-(--color-rule) px-8 py-4 text-[11px] leading-relaxed text-(--color-ink-soft)">
-            Contours et métriques lus dans le fichier
-            {metrics ? ` (${metrics.familyName})` : ""}. Pas de ratios
-            magiques, pas de Times dessiné à la main.
+            {t(($) => $.anatomy.footer, {
+              family: metrics ? ` (${metrics.familyName})` : "",
+            })}
           </p>
         </aside>
       </div>

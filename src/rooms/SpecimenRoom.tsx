@@ -1,7 +1,8 @@
 import type { Face, SpecimenMood } from "../data/library";
-import { VOX_LABEL } from "../data/library";
+import { VOX_I18N_KEY } from "../data/library";
 import { SAMPLES, WATERFALL } from "../data/samples";
 import { SubstituteBanner } from "../components/SubstituteBanner";
+import { useTranslation } from "react-i18next";
 
 const MOOD: Record<
   SpecimenMood,
@@ -39,10 +40,12 @@ const MOOD: Record<
   },
 };
 
-const VOICE_SAMPLE = SAMPLES.find((sample) => sample.id === "voix")?.text ?? "";
+const VOICE_SAMPLE = SAMPLES.find((sample) => sample.id === "voix")!;
 
 export function SpecimenRoom({ face }: { face: Face }) {
+  const { t } = useTranslation(["course", "rooms"]);
   const mood = MOOD[face.mood];
+  const voxKey = VOX_I18N_KEY[face.vox];
   const pangrams = SAMPLES.filter((s) => s.kind === "pangram");
   const accents = SAMPLES.filter((s) => s.kind === "accents");
   const body = SAMPLES.find((s) => s.id === "body-fr")!;
@@ -57,7 +60,7 @@ export function SpecimenRoom({ face }: { face: Face }) {
         style={{ background: mood.field, color: mood.type }}
       >
         <p className="text-[11px] tracking-[0.22em] uppercase opacity-60">
-          {VOX_LABEL[face.vox]} · {face.model}
+          {t(($) => $.vox[voxKey], { ns: "course" })} · {face.model}
         </p>
         <h1
           className="mt-4 leading-[0.82] tracking-[-0.045em]"
@@ -72,7 +75,7 @@ export function SpecimenRoom({ face }: { face: Face }) {
           className="mt-6 max-w-2xl text-[clamp(1.4rem,3vw,2.25rem)] leading-[1.15]"
           style={{ fontFamily: face.cssFamily }}
         >
-          {judgment[0].text}
+          <span lang={judgment[0].lang}>{judgment[0].text}</span>
         </p>
       </section>
 
@@ -85,7 +88,9 @@ export function SpecimenRoom({ face }: { face: Face }) {
             className="text-[clamp(2.2rem,5vw,4.2rem)] leading-[0.95] tracking-[-0.03em]"
             style={{ fontFamily: face.cssFamily }}
           >
-            {judgment[1]?.text ?? "Ramburgevons"}
+            <span lang={judgment[1]?.lang ?? "zxx"}>
+              {judgment[1]?.text ?? "Hamburgevons"}
+            </span>
           </p>
         </div>
         <div className="flex items-end border-t border-(--color-rule) px-8 py-10 md:border-t-0 md:border-l">
@@ -93,24 +98,25 @@ export function SpecimenRoom({ face }: { face: Face }) {
             className="text-[clamp(2rem,4.5vw,3.6rem)] leading-[1.05]"
             style={{ fontFamily: face.cssFamily }}
           >
-            {VOICE_SAMPLE}
+            <span lang={VOICE_SAMPLE.lang}>{VOICE_SAMPLE.text}</span>
           </p>
         </div>
       </section>
 
       <section className="border-t border-(--color-rule) px-8 py-10">
         <p className="text-[11px] tracking-[0.18em] text-(--color-ink-soft) uppercase">
-          Phrases de jugement
+          {t(($) => $.specimen.judgmentPhrases, { ns: "rooms" })}
         </p>
         <ul className="mt-6 space-y-7">
           {pangrams.map((s) => (
             <li key={s.id}>
               <p className="text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                {s.lang} · {s.label}
+                {s.lang} · {t(($) => $.specimen.samples[s.id], { ns: "rooms" })}
               </p>
               <p
                 className="mt-1 text-[clamp(1.35rem,2.6vw,2rem)] leading-snug"
                 style={{ fontFamily: face.cssFamily }}
+                lang={s.lang}
               >
                 {s.text}
               </p>
@@ -121,7 +127,7 @@ export function SpecimenRoom({ face }: { face: Face }) {
 
       <section className="border-t border-(--color-rule) px-8 py-10">
         <p className="text-[11px] tracking-[0.18em] text-(--color-ink-soft) uppercase">
-          Français · diacritiques
+          {t(($) => $.specimen.frenchDiacritics, { ns: "rooms" })}
         </p>
         <div className="mt-6 space-y-6">
           {accents.map((s) => (
@@ -129,6 +135,7 @@ export function SpecimenRoom({ face }: { face: Face }) {
               key={s.id}
               className="text-[clamp(1.2rem,2.2vw,1.75rem)] leading-relaxed"
               style={{ fontFamily: face.cssFamily }}
+              lang={s.lang}
             >
               {s.text}
             </p>
@@ -138,7 +145,7 @@ export function SpecimenRoom({ face }: { face: Face }) {
 
       <section className="border-t border-(--color-rule) px-8 py-10">
         <p className="text-[11px] tracking-[0.18em] text-(--color-ink-soft) uppercase">
-          Cascade
+          {t(($) => $.specimen.waterfall, { ns: "rooms" })}
         </p>
         <div className="mt-6">
           {WATERFALL.map((size) => (
@@ -150,7 +157,7 @@ export function SpecimenRoom({ face }: { face: Face }) {
               <span className="mr-4 inline-block w-8 font-[family-name:var(--font-ui)] text-[10px] text-(--color-ink-soft) tabular">
                 {size}
               </span>
-              Hamburgevons
+              <span lang="zxx">Hamburgevons</span>
             </p>
           ))}
         </div>
@@ -159,24 +166,34 @@ export function SpecimenRoom({ face }: { face: Face }) {
       <section className="grid grid-cols-1 border-t border-(--color-rule) md:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)]">
         <div className="px-8 py-10">
           <p className="text-[11px] tracking-[0.18em] text-(--color-ink-soft) uppercase">
-            Labeur
+            {t(($) => $.specimen.bodyText, { ns: "rooms" })}
           </p>
           <p
             className="mt-4 max-w-[38rem] text-[19px] leading-[1.55]"
             style={{ fontFamily: face.cssFamily }}
+            lang={body.lang}
           >
             {body.text}
           </p>
         </div>
         <aside className="border-t border-(--color-rule) px-8 py-10 md:border-t-0 md:border-l">
           <p className="text-[11px] tracking-[0.18em] text-(--color-ink-soft) uppercase">
-            Note
+            {t(($) => $.specimen.note, { ns: "rooms" })}
           </p>
           <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink-soft)">
-            {face.anecdote}
+            {t(($) => $.faces[face.id].anecdote, { ns: "course" })}
           </p>
         </aside>
       </section>
+
+      <aside className="border-t border-(--color-rule) bg-(--color-paper-2) px-8 py-8">
+        <p className="text-[11px] tracking-[0.18em] text-(--color-ink-soft) uppercase">
+          {t(($) => $.specimen.testWordLabel, { ns: "rooms" })}
+        </p>
+        <p className="mt-3 max-w-2xl text-[13px] leading-relaxed text-(--color-ink-soft)">
+          {t(($) => $.specimen.testWordBody, { ns: "rooms" })}
+        </p>
+      </aside>
     </div>
   );
 }

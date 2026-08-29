@@ -23,7 +23,7 @@ export type CharSpec = {
 export type CharsetGroup = {
   id: CharsetGroupId;
   title: string;
-  en: string;
+  termEn: string;
   glyphs: CharSpec[];
 };
 
@@ -101,19 +101,19 @@ export const CHARSET_GROUPS: CharsetGroup[] = [
   {
     id: "noyau",
     title: "Noyau",
-    en: "Core",
+    termEn: "Core",
     glyphs: NOYAU_CHARS.map((ch) => letter(ch)),
   },
-  { id: "minuscules", title: "Minuscules", en: "Lowercase", glyphs: MINUSCULES },
-  { id: "capitales", title: "Capitales", en: "Uppercase", glyphs: CAPITALES },
-  { id: "accents", title: "Accents", en: "French", glyphs: ACCENTS },
+  { id: "minuscules", title: "Minuscules", termEn: "Lowercase", glyphs: MINUSCULES },
+  { id: "capitales", title: "Capitales", termEn: "Uppercase", glyphs: CAPITALES },
+  { id: "accents", title: "Accents", termEn: "French", glyphs: ACCENTS },
   {
     id: "ponctuation",
     title: "Ponctuation",
-    en: "Punctuation",
+    termEn: "Punctuation",
     glyphs: PONCTUATION,
   },
-  { id: "chiffres", title: "Chiffres", en: "Figures", glyphs: CHIFFRES },
+  { id: "chiffres", title: "Chiffres", termEn: "Figures", glyphs: CHIFFRES },
 ];
 
 /** Jeu unique, ordre d’export Figma (pas de doublon n / o / H / a). */
@@ -155,7 +155,7 @@ export function groupsWithStart(chars: string[]): CharsetGroup[] {
       ? {
           ...g,
           title: "Référence",
-          en: "Start",
+          termEn: "Start",
           glyphs: chars.map((ch) => specForChar(ch)),
         }
       : g,

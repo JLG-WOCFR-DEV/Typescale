@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { TdGlyph } from "./td-outline";
 import { useTdDraft } from "./td-draft";
 
@@ -28,5 +28,31 @@ describe("useTdDraft", () => {
     localStorage.setItem("atelier-td-font-v3:face-c", "{not-json");
     const result = renderHook(() => useTdDraft("face-c"));
     expect(result.result.current.glyphs).toEqual([]);
+  });
+
+  it("expose et persiste le nom de famille du projet", () => {
+    const result = renderHook(() => useTdDraft("face-name"));
+
+    expect(result.result.current.familyName).toBe("Atelier TD");
+    act(() => result.result.current.setFamilyName("Caroline Sans"));
+
+    expect(result.result.current.familyName).toBe("Caroline Sans");
+    expect(
+      JSON.parse(localStorage.getItem("atelier-td-font-v3:face-name") ?? "{}"),
+    ).toMatchObject({ familyName: "Caroline Sans" });
+    expect(result.result.current.storageStatus).toBe("saved");
+  });
+
+  it("signale quand le stockage local est indisponible", () => {
+    const setItem = vi.spyOn(localStorage, "setItem").mockImplementationOnce(() => {
+      throw new DOMException("Quota exceeded", "QuotaExceededError");
+    });
+    const result = renderHook(() => useTdDraft("face-quota"));
+
+    act(() => result.result.current.setFamilyName("Mémoire seulement"));
+
+    expect(result.result.current.familyName).toBe("Mémoire seulement");
+    expect(result.result.current.storageStatus).toBe("memory");
+    setItem.mockRestore();
   });
 });

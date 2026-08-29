@@ -4,6 +4,7 @@ import {
   type CharsetGroup,
   type CharsetGroupId,
 } from "../data/charset-fr";
+import { useTranslation } from "react-i18next";
 
 export function CharsetPicker({
   cssFamily,
@@ -25,6 +26,8 @@ export function CharsetPicker({
   /** Caractères de référence, dans l’ordre : badge 1, 2, 3… */
   steps?: string[];
 }) {
+  const { i18n } = useTranslation();
+  const english = i18n.resolvedLanguage === "en";
   const active = groups.find((g) => g.id === group) ?? groups[0];
   const compact = active.glyphs.length > 8;
 
@@ -43,13 +46,14 @@ export function CharsetPicker({
                   onChar(g.glyphs[0].char);
                 }
               }}
+              aria-pressed={on}
               className="min-h-11 px-3 text-[13px]"
               style={{
-                opacity: on ? 1 : 0.45,
+                opacity: on ? 1 : 0.8,
                 boxShadow: on ? "inset 0 -2px 0 var(--color-ink)" : undefined,
               }}
             >
-              {g.title}
+              {english ? g.termEn : g.title}
             </button>
           );
         })}
@@ -64,6 +68,7 @@ export function CharsetPicker({
               key={g.name}
               type="button"
               onClick={() => onChar(g.char)}
+              aria-pressed={on}
               title={g.name}
               className={
                 compact
@@ -72,7 +77,7 @@ export function CharsetPicker({
               }
               style={{
                 fontFamily: cssFamily,
-                opacity: on ? 1 : 0.4,
+                opacity: on ? 1 : 0.8,
                 boxShadow: on ? "inset 0 -2px 0 var(--color-ink)" : undefined,
               }}
             >

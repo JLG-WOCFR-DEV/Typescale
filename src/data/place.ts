@@ -1,14 +1,14 @@
-import { FACES, ROOMS, type RoomId } from "./library";
+import { FACES, ROOMS, type FaceId, type RoomId } from "./library";
 
 export function isRoomId(id: string): id is RoomId {
   return ROOMS.some((r) => r.id === id);
 }
 
-export function isFaceId(id: string): boolean {
+export function isFaceId(id: string): id is FaceId {
   return FACES.some((f) => f.id === id);
 }
 
-export type AtelierPlace = { room: RoomId; faceId: string };
+export type AtelierPlace = { room: RoomId; faceId: FaceId };
 
 export function parsePlace(hash: string): AtelierPlace | null {
   const raw = hash.replace(/^#/, "").replace(/^\/+/, "");
@@ -21,13 +21,17 @@ export function parsePlace(hash: string): AtelierPlace | null {
   };
 }
 
-export function placeHash(room: RoomId, faceId: string): string {
+export function placeHash(room: RoomId, faceId: FaceId): string {
   return `#/${room}/${faceId}`;
 }
 
-export function placeTitle(room: RoomId): string {
+export function placeTitle(
+  room: RoomId,
+  title?: string,
+  brand = "Atelier",
+): string {
   const meta = ROOMS.find((r) => r.id === room)!;
-  return `${meta.num} ${meta.title} — Atelier`;
+  return `${meta.num} ${title ?? meta.title} — ${brand}`;
 }
 
 export function neighborRoom(room: RoomId, delta: number): RoomId {

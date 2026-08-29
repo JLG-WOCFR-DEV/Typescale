@@ -80,9 +80,25 @@ body {
 button:focus-visible,
 select:focus-visible,
 input:focus-visible,
+[href]:focus-visible,
 [role="slider"]:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
+  outline: 2px solid var(--color-paper);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--color-ink);
+}
+
+svg [role="button"]:focus-visible {
+  outline: 3px solid var(--color-proof);
+  outline-offset: 6px;
+}
+
+.mobile-course-bar,
+.mobile-room-dialog {
+  padding-top: env(safe-area-inset-top);
+}
+
+.mobile-room-dialog::backdrop {
+  background: #12110e99;
 }
 
 .ribbon-draw {

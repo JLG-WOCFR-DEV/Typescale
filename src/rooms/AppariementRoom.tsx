@@ -1,15 +1,13 @@
 import { useMemo, useState } from "react";
-import { FACES, type Face } from "../data/library";
+import { useTranslation } from "react-i18next";
+import { FACES, VOX_I18N_KEY, type Face } from "../data/library";
 import {
-  PAIR_COPY,
   PAIR_LAYERS,
-  PAIR_PAGE,
   PAIR_SUGGEST,
   PAIR_TRAPS,
   defaultPartnerId,
   faceById,
   sameFontFile,
-  voxOf,
   type PairLayerId,
 } from "../data/appariement";
 import { SubstituteBanner } from "../components/SubstituteBanner";
@@ -20,8 +18,14 @@ import {
 } from "../lib/font-outline";
 
 const X_CSS = 72;
+const PAIR_TRAP_I18N_KEY = {
+  fichier: "fichier",
+  cousins: "cousins",
+  corps: "corps",
+} as const;
 
 export function AppariementRoom({ face }: { face: Face }) {
+  const { t, i18n } = useTranslation(["course", "rooms"]);
   const [layer, setLayer] = useState<PairLayerId>("voix");
   const [partnerId, setPartnerId] = useState(() => defaultPartnerId(face));
   const [swapped, setSwapped] = useState(false);
@@ -32,9 +36,25 @@ export function AppariementRoom({ face }: { face: Face }) {
   const titre = swapped ? face : partner;
   const labeur = swapped ? partner : face;
   const trap = PAIR_TRAPS.find((t) => t.id === trapId)!;
+  const trapCopy = t(
+    ($) =>
+      $.pairing.traps[
+        PAIR_TRAP_I18N_KEY[
+          trap.id as keyof typeof PAIR_TRAP_I18N_KEY
+        ]
+      ],
+    { ns: "rooms", returnObjects: true },
+  );
   const trapTitre = faceById(trap.titreId);
   const trapLabeur = faceById(trap.labeurId);
   const meta = PAIR_LAYERS.find((l) => l.id === layer)!;
+  const metaCopy = t(($) => $.pairing.layers[meta.id], {
+    ns: "rooms",
+    returnObjects: true,
+  });
+  const faceName = t(($) => $.faces[face.id].name, { ns: "course" });
+  const partnerName = t(($) => $.faces[partner.id].name, { ns: "course" });
+  const glossLang = i18n.resolvedLanguage === "en" ? "fr" : "en";
 
   const outlineA = useFaceOutline(face.id);
   const outlineB = useFaceOutline(partnerId);
@@ -60,10 +80,10 @@ export function AppariementRoom({ face }: { face: Face }) {
         <section className="relative flex min-h-[70vh] flex-col">
           <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
             <h1 className="max-w-[18ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
-              {PAIR_COPY.title}
+              {t(($) => $.pairing.title, { ns: "rooms" })}
             </h1>
             <p className="text-[11px] tracking-[0.16em] text-(--color-ink-soft) uppercase">
-              10 · Font pairing
+              {t(($) => $.pairing.roomLabel, { ns: "rooms" })}
             </p>
           </div>
 
@@ -87,7 +107,7 @@ export function AppariementRoom({ face }: { face: Face }) {
                         opacity: partnerId === id ? 1 : 0.5,
                       }}
                     >
-                      {f.name}
+                      {t(($) => $.faces[f.id].name, { ns: "course" })}
                     </button>,
                   ];
                 })}
@@ -95,7 +115,7 @@ export function AppariementRoom({ face }: { face: Face }) {
                   id="pair-partner"
                   value={partnerId}
                   onChange={(e) => setPartnerId(e.target.value)}
-                  aria-label="Face partenaire"
+                  aria-label={t(($) => $.pairing.controls.partner, { ns: "rooms" })}
                   className="min-h-11 border-0 border-b border-(--color-ink) bg-transparent px-2 text-[13px] outline-none"
                 >
                   {FACES.flatMap((f) =>
@@ -103,8 +123,12 @@ export function AppariementRoom({ face }: { face: Face }) {
                       ? []
                       : [
                           <option key={f.id} value={f.id}>
-                            {f.name}
-                            {f.substitute ? " · subst." : ""}
+                            {t(($) => $.faces[f.id].name, { ns: "course" })}
+                            {f.substitute
+                              ? ` · ${t(($) => $.pairing.controls.substituteAbbr, {
+                                  ns: "rooms",
+                                })}`
+                              : ""}
                           </option>,
                         ],
                   )}
@@ -116,7 +140,7 @@ export function AppariementRoom({ face }: { face: Face }) {
                 className="min-h-11 px-4 text-[13px]"
                 style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
               >
-                Permuter
+                {t(($) => $.pairing.controls.swap, { ns: "rooms" })}
               </button>
             </div>
           )}
@@ -124,10 +148,14 @@ export function AppariementRoom({ face }: { face: Face }) {
           {layer === "xheight" && (
             <div className="flex flex-wrap items-end justify-between gap-4 px-8 pt-6">
               <p className="text-[13px] text-(--color-ink-soft)">
-                {face.name} à {X_CSS} px · {partner.name}{" "}
-                {matchX && xStats
-                  ? `à ${xStats.matched.toFixed(1)} px`
-                  : `à ${X_CSS} px`}
+                {t(($) => $.pairing.controls.sizePair, {
+                  ns: "rooms",
+                  faceA: faceName,
+                  sizeA: X_CSS,
+                  faceB: partnerName,
+                  sizeB:
+                    matchX && xStats ? xStats.matched.toFixed(1) : X_CSS,
+                })}
               </p>
               <button
                 type="button"
@@ -142,26 +170,38 @@ export function AppariementRoom({ face }: { face: Face }) {
                 }}
                 aria-pressed={matchX}
               >
-                {matchX ? "x alignés" : "même corps"}
+                {matchX
+                  ? t(($) => $.pairing.controls.matched, { ns: "rooms" })
+                  : t(($) => $.pairing.controls.sameSize, { ns: "rooms" })}
               </button>
             </div>
           )}
 
           {layer === "pieges" && (
             <div className="flex flex-wrap gap-1 px-8 pt-6">
-              {PAIR_TRAPS.map((t) => (
+              {PAIR_TRAPS.map((trapOption) => (
                 <button
-                  key={t.id}
+                  key={trapOption.id}
                   type="button"
-                  onClick={() => setTrapId(t.id)}
+                  onClick={() => setTrapId(trapOption.id)}
                   className="min-h-11 px-4 text-[13px]"
                   style={{
-                    background: trapId === t.id ? "var(--color-ink)" : undefined,
-                    color: trapId === t.id ? "var(--color-paper)" : undefined,
-                    opacity: trapId === t.id ? 1 : 0.5,
+                    background:
+                      trapId === trapOption.id ? "var(--color-ink)" : undefined,
+                    color:
+                      trapId === trapOption.id ? "var(--color-paper)" : undefined,
+                    opacity: trapId === trapOption.id ? 1 : 0.5,
                   }}
                 >
-                  {t.title}
+                  {t(
+                    ($) =>
+                      $.pairing.traps[
+                        PAIR_TRAP_I18N_KEY[
+                          trapOption.id as keyof typeof PAIR_TRAP_I18N_KEY
+                        ]
+                      ].title,
+                    { ns: "rooms" },
+                  )}
                 </button>
               ))}
             </div>
@@ -176,17 +216,17 @@ export function AppariementRoom({ face }: { face: Face }) {
                 <XHeightStage
                   a={readyA}
                   b={readyB}
-                  nameA={face.name}
-                  nameB={partner.name}
+                  nameA={faceName}
+                  nameB={partnerName}
                   match={matchX}
                 />
               ) : (
                 <p className="text-[13px] text-(--color-ink-soft)">
                   {outlineA.status === "error"
-                    ? outlineA.message
+                    ? t(($) => $.pairing.status.fileError, { ns: "rooms" })
                     : outlineB.status === "error"
-                      ? outlineB.message
-                      : "Lecture des fichiers…"}
+                      ? t(($) => $.pairing.status.fileError, { ns: "rooms" })
+                      : t(($) => $.pairing.status.loading, { ns: "rooms" })}
                 </p>
               ))}
             {layer === "pieges" && (
@@ -200,10 +240,14 @@ export function AppariementRoom({ face }: { face: Face }) {
 
           <nav
             className="flex border-t border-(--color-rule) px-2 py-2"
-            aria-label="Couches de font pairing"
+            aria-label={t(($) => $.pairing.layerNavigation, { ns: "rooms" })}
           >
             {PAIR_LAYERS.map((l) => {
               const on = l.id === layer;
+              const localized = t(($) => $.pairing.layers[l.id], {
+                ns: "rooms",
+                returnObjects: true,
+              });
               return (
                 <button
                   key={l.id}
@@ -219,9 +263,9 @@ export function AppariementRoom({ face }: { face: Face }) {
                   }}
                 >
                   <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                    {l.en}
+                    {localized.gloss}
                   </span>
-                  <span className="block text-[13px]">{l.title}</span>
+                  <span className="block text-[13px]">{localized.title}</span>
                 </button>
               );
             })}
@@ -231,48 +275,73 @@ export function AppariementRoom({ face }: { face: Face }) {
         <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
           <div className="border-b border-(--color-rule) px-8 py-8">
             <p className="text-[22px] leading-tight tracking-[-0.02em]">
-              {meta.title}
-              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-                {meta.en}
+              {metaCopy.title}
+              <span
+                lang={glossLang}
+                className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)"
+              >
+                {metaCopy.gloss}
               </span>
             </p>
             <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-              {PAIR_COPY[layer]}
+              {metaCopy.copy}
             </p>
             {layer === "voix" && (
               <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink)">
-                Titrage {titre.name} ({voxOf(titre)}) · labeur {labeur.name} (
-                {voxOf(labeur)}).
-                {sameRole
-                  ? " Une seule face : c’était la salle 09."
-                  : same
-                    ? " Même fichier sous deux noms."
-                    : null}{" "}
-                {partner.substitute
-                  ? `${partner.name} s’affiche en ${partner.cssFamily.split(",")[0].replace(/"/g, "")}.`
-                  : null}
+                {t(($) => $.pairing.details.voices, {
+                  ns: "rooms",
+                  title: t(($) => $.faces[titre.id].name, { ns: "course" }),
+                  titleClass: t(($) => $.vox[VOX_I18N_KEY[titre.vox]], {
+                    ns: "course",
+                  }),
+                  body: t(($) => $.faces[labeur.id].name, { ns: "course" }),
+                  bodyClass: t(($) => $.vox[VOX_I18N_KEY[labeur.vox]], {
+                    ns: "course",
+                  }),
+                  note: sameRole
+                    ? t(($) => $.pairing.details.oneFace, { ns: "rooms" })
+                    : same
+                      ? t(($) => $.pairing.details.sameFile, { ns: "rooms" })
+                      : "",
+                  substitute: partner.substitute
+                    ? t(($) => $.pairing.details.substitute, {
+                        ns: "rooms",
+                        face: partnerName,
+                        cssFamily: partner.cssFamily
+                          .split(",")[0]
+                          .replace(/"/g, ""),
+                      })
+                    : "",
+                })}
               </p>
             )}
             {layer === "xheight" && xStats && (
               <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink)">
-                {face.name} {xStats.a.toFixed(3)} em · {partner.name}{" "}
-                {xStats.b.toFixed(3)} em. Pour aligner les x, {partner.name} à{" "}
-                <span className="tabular">{xStats.matched.toFixed(1)} px</span>{" "}
-                si {face.name} est à {X_CSS} px
-                {same ? ". Même fichier : le rapport est 1." : "."}
+                {t(($) => $.pairing.details.xheight, {
+                  ns: "rooms",
+                  faceA: faceName,
+                  xA: xStats.a.toFixed(3),
+                  faceB: partnerName,
+                  xB: xStats.b.toFixed(3),
+                  matched: xStats.matched.toFixed(1),
+                  base: X_CSS,
+                  sameFile: same
+                    ? t(($) => $.pairing.details.sameFileRatio, { ns: "rooms" })
+                    : t(($) => $.pairing.details.period, { ns: "rooms" }),
+                })}
               </p>
             )}
             {layer === "pieges" && (
               <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink)">
-                {trap.verdict}
+                {trapCopy.verdict}
               </p>
             )}
             <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              {PAIR_COPY.honesty}
+              {t(($) => $.pairing.details.honesty, { ns: "rooms" })}
             </p>
           </div>
           <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
-            {PAIR_COPY.next}
+            {t(($) => $.pairing.details.next, { ns: "rooms" })}
           </p>
         </aside>
       </div>
@@ -289,18 +358,26 @@ function VoicePage({
   labeur: Face;
   labeurPx?: number;
 }) {
+  const { t } = useTranslation(["course", "rooms"]);
+  const titleName = t(($) => $.faces[titre.id].name, { ns: "course" });
+  const bodyName = t(($) => $.faces[labeur.id].name, { ns: "course" });
+  const substitute = t(($) => $.pairing.controls.substituteAbbr, { ns: "rooms" });
   return (
     <article className="mx-auto w-full max-w-[36rem]">
       <p className="mb-3 text-[11px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-        {titre.name}
-        {titre.substitute ? " · subst." : ""} → {labeur.name}
-        {labeur.substitute ? " · subst." : ""}
+        {t(($) => $.pairing.page.pairing, {
+          ns: "rooms",
+          title: titleName,
+          titleSubstitute: titre.substitute ? ` · ${substitute}` : "",
+          body: bodyName,
+          bodySubstitute: labeur.substitute ? ` · ${substitute}` : "",
+        })}
       </p>
       <h2
         className="m-0 max-w-[14ch] text-[clamp(2.4rem,6vw,3.6rem)] leading-[1.02] tracking-[-0.03em]"
         style={{ fontFamily: titre.cssFamily, fontWeight: 400 }}
       >
-        {PAIR_PAGE.titre}
+        {t(($) => $.pairing.page.title, { ns: "rooms" })}
       </h2>
       <p
         className="m-0 mt-[1.35em] max-w-[38rem]"
@@ -312,7 +389,7 @@ function VoicePage({
             labeurPx <= 11 ? "var(--color-proof)" : undefined,
         }}
       >
-        {PAIR_PAGE.labeur}
+        {t(($) => $.pairing.page.body, { ns: "rooms" })}
       </p>
     </article>
   );
@@ -331,11 +408,14 @@ function XHeightStage({
   nameB: string;
   match: boolean;
 }) {
+  const { t } = useTranslation("rooms");
   const ga = a.glyph("n");
   const gb = b.glyph("n");
   if (!ga || !gb) {
     return (
-      <p className="text-[13px] text-(--color-ink-soft)">Pas de glyphe n.</p>
+      <p className="text-[13px] text-(--color-ink-soft)">
+        {t(($) => $.pairing.status.noGlyph)}
+      </p>
     );
   }
   const cssA = X_CSS;
@@ -363,7 +443,13 @@ function XHeightStage({
         className="w-full"
         overflow="visible"
         role="img"
-        aria-label={`n de ${nameA} et ${nameB}${match ? ", hauteurs d’x alignées" : ", même corps CSS"}`}
+        aria-label={t(($) => $.pairing.details.xheightAria, {
+          faceA: nameA,
+          faceB: nameB,
+          mode: match
+            ? t(($) => $.pairing.details.aligned)
+            : t(($) => $.pairing.details.cssSize),
+        })}
       >
         <g transform="scale(1,-1)">
           <g transform={`scale(${sA})`}>

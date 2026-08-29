@@ -5,11 +5,11 @@ export type ItaliqueLayerId = "paire" | "penche" | "reference";
 export const ITALIQUE_LAYERS: {
   id: ItaliqueLayerId;
   title: string;
-  en: string;
+  termEn: string;
 }[] = [
-  { id: "paire", title: "Paire", en: "Roman / italic" },
-  { id: "penche", title: "Penché", en: "Slanted roman" },
-  { id: "reference", title: "Référence", en: "Start" },
+  { id: "paire", title: "Paire", termEn: "Roman / italic" },
+  { id: "penche", title: "Penché", termEn: "Slanted roman" },
+  { id: "reference", title: "Référence", termEn: "Start" },
 ];
 
 export type ItalicKind = "chancery" | "oblique" | "none";
@@ -50,7 +50,7 @@ export const ITALIQUE: Record<string, ItaliqueEntry> = {
       { char: "n", why: "Départ et arrivée, pas un n incliné." },
     ],
     word: "aldine",
-    wordNote: "Alde grave une italique pour le livre de poche, 1501.",
+    wordNote: "Griffo grave pour Alde une italique destinée aux petits formats, 1501.",
     honesty: "Cormorant italic est display. Ce n’est pas l’italique de Griffo.",
   },
   baskerville: {
@@ -141,8 +141,8 @@ export const ITALIQUE: Record<string, ItaliqueEntry> = {
       { char: "f", why: "Descendante." },
       { char: "R", why: "Jambe encore calligraphiée." },
     ],
-    word: "Underground",
-    wordNote: "Le métro avait une italique. Source Sans n’est pas Gill.",
+    word: "HUMANISTE",
+    wordNote: "Gill Sans est proche de Johnston, mais Johnston est le caractère du métro londonien.",
     honesty: "Source Sans italic sert les deux humanistes du cours. Ce n’est pas Gill.",
   },
   frutiger: {
@@ -198,7 +198,7 @@ export function italiqueFor(face: Face): ItaliqueEntry {
 export const ITALIQUE_COPY = {
   title: "Une autre écriture",
   paire:
-    "L’italique n’est pas le romain penché. C’est une chancellerie gravée à côté du romain — Alde, 1501. On compare le même caractère : construction, chasse, sorties.",
+    "L’italique n’est pas le romain penché. Griffo grave pour Alde une écriture cursive à côté du romain en 1501. On compare le même caractère : construction, chasse, sorties.",
   penche:
     "Un cisaillement (skew) du romain, ce n’est pas une italique. Le a, le f, le e changent de dessin. Si les deux silhouettes se superposent, on a un oblique — parfois honnête (Futura, Courier), souvent un mensonge.",
   reference:

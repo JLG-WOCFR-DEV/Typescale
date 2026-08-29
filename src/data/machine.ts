@@ -13,7 +13,7 @@ export const MACHINE_SAMPLES: MachineSample[] = [
 
 export const MACHINE_COPY = {
   title: "Le chariot avance d’un cran",
-  en: "Fixed pitch",
+  termEn: "Fixed pitch",
   body: "IBM, Howard Kettler, 1955. Chaque caractère paie le même loyer : le i maigre et le m large, le point et le W. Le chariot ne sait pas reculer d’un demi-cadratin. Pas de crénage : la collision des types l’interdit.",
   selectric:
     "La Selectric (1961) remplace les barres par une boule. Le geste change, le pas non. L’exception — la Composer, 1966 — est déjà une autre machine : elle redevient proportionnelle.",

@@ -15,7 +15,7 @@ export const SPACES: {
   hex: string;
   html: string;
   title: string;
-  en: string;
+  termEn: string;
   wrap: string;
   body: string;
 }[] = [
@@ -25,7 +25,7 @@ export const SPACES: {
     hex: "U+0020",
     html: " ",
     title: "Espace mot",
-    en: "Word space",
+    termEn: "Word space",
     wrap: "Sécable",
     body: "C’est l’espace qui justifie. Le navigateur, InDesign, le plomb : elle peut passer à la ligne. On ne la met pas avant : ; ! ?",
   },
@@ -35,7 +35,7 @@ export const SPACES: {
     hex: "U+00A0",
     html: "&nbsp;",
     title: "Espace insécable",
-    en: "No-break",
+    termEn: "No-break",
     wrap: "Insécable",
     body: "Même chasse que l’espace mot, mais elle ne coupe pas. Imprimerie nationale : avant le deux-points.",
   },
@@ -45,7 +45,7 @@ export const SPACES: {
     hex: "U+202F",
     html: "&#8239;",
     title: "Fine insécable",
-    en: "Narrow no-break",
+    termEn: "Narrow no-break",
     wrap: "Insécable",
     body: "Plus étroite, ne coupe pas. Avant ; ! ? et dans « ». &nnbsp; n’est pas portable : on écrit &#8239;. Beaucoup de fontes n’ont pas le glyphe.",
   },
@@ -55,7 +55,7 @@ export const SPACES: {
     hex: "U+2009",
     html: "&thinsp;",
     title: "Fine sécable",
-    en: "Thin space",
+    termEn: "Thin space",
     wrap: "Sécable",
     body: "Une fine qui peut passer à la ligne. Ce n’est pas la ponctuation française. On ne l’emploie pas avant : ; ! ?",
   },

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FACES, type Face } from "../data/library";
-import { MACHINE_COPY, MACHINE_SAMPLES } from "../data/machine";
+import { MACHINE_SAMPLES } from "../data/machine";
 import { SubstituteBanner } from "../components/SubstituteBanner";
 import {
   useFaceOutline,
@@ -10,6 +11,12 @@ import {
 const COURIER = FACES.find((f) => f.id === "courier")!;
 const GARAMOND = FACES.find((f) => f.id === "garamond")!;
 const MAX_CHARS = 16;
+const MACHINE_SAMPLE_I18N_KEY = {
+  mm: "mm",
+  im: "im",
+  av: "av",
+  ham: "ham",
+} as const;
 
 type Cell = {
   id: string;
@@ -38,6 +45,7 @@ function emSum(cells: Cell[]): number {
 }
 
 export function MachineRoom({ face }: { face: Face }) {
+  const { t, i18n } = useTranslation(["course", "rooms"]);
   const [text, setText] = useState(MACHINE_SAMPLES[0].text);
   const [picked, setPicked] = useState<{ row: "machine" | "roman"; i: number } | null>(
     null,
@@ -62,6 +70,9 @@ export function MachineRoom({ face }: { face: Face }) {
   const mEm = machineCells ? emSum(machineCells) : 0;
   const rEm = romanCells ? emSum(romanCells) : 0;
   const ratio = mEm > 0 ? rEm / mEm : 0;
+  const proportionalName = t(($) => $.faces[proportional.id].name, {
+    ns: "course",
+  });
 
   const selected =
     picked &&
@@ -88,16 +99,16 @@ export function MachineRoom({ face }: { face: Face }) {
         <section className="relative flex min-h-[70vh] flex-col bg-[#2a2a28] text-[#d4cfc4]">
           <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
             <h1 className="max-w-[18ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
-              {MACHINE_COPY.title}
+              {t(($) => $.machine.title, { ns: "rooms" })}
             </h1>
             <p className="text-[11px] tracking-[0.16em] uppercase opacity-50">
-              05 · Machine
+              {t(($) => $.machine.roomLabel, { ns: "rooms" })}
             </p>
           </div>
 
           <div className="flex min-h-0 flex-1 flex-col justify-center gap-10 px-8 py-8">
             <AdvanceLine
-              label="Machine"
+              label={t(($) => $.machine.labels.machine, { ns: "rooms" })}
               family={COURIER.cssFamily}
               cells={machineCells}
               em={em}
@@ -107,10 +118,13 @@ export function MachineRoom({ face }: { face: Face }) {
             <AdvanceLine
               label={
                 face.vox === "mono"
-                  ? "Romain (Garamond)"
+                  ? t(($) => $.machine.labels.romanGaramond, { ns: "rooms" })
                   : face.substitute
-                    ? `${face.name} · subst.`
-                    : face.name
+                    ? `${proportionalName} · ${t(
+                        ($) => $.machine.labels.substituteAbbr,
+                        { ns: "rooms" },
+                      )}`
+                    : proportionalName
               }
               family={proportional.cssFamily}
               cells={romanCells}
@@ -136,12 +150,22 @@ export function MachineRoom({ face }: { face: Face }) {
                       : "text-[#d4cfc4]/50 hover:text-[#d4cfc4]"
                   }`}
                 >
-                  {s.label}
+                  <span lang={s.id === "ham" ? "zxx" : undefined}>
+                    {t(
+                      ($) =>
+                        $.machine.samples[
+                          MACHINE_SAMPLE_I18N_KEY[
+                            s.id as keyof typeof MACHINE_SAMPLE_I18N_KEY
+                          ]
+                        ],
+                      { ns: "rooms" },
+                    )}
+                  </span>
                 </button>
               ))}
             </div>
             <label className="flex min-w-[12rem] flex-1 flex-col gap-1 text-[11px] tracking-[0.14em] uppercase opacity-60">
-              Saisir
+              {t(($) => $.machine.labels.input, { ns: "rooms" })}
               <input
                 value={text}
                 maxLength={MAX_CHARS}
@@ -163,19 +187,22 @@ export function MachineRoom({ face }: { face: Face }) {
         <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
           <div className="border-b border-(--color-rule) px-8 py-8">
             <p className="text-[22px] leading-tight tracking-[-0.02em]">
-              Chasse fixe
-              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-                {MACHINE_COPY.en}
+              {t(($) => $.machine.labels.fixedPitch, { ns: "rooms" })}
+              <span
+                lang={i18n.resolvedLanguage === "en" ? "fr" : "en"}
+                className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)"
+              >
+                {t(($) => $.machine.labels.gloss, { ns: "rooms" })}
               </span>
             </p>
             <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-              {MACHINE_COPY.body}
+              {t(($) => $.machine.copy.body, { ns: "rooms" })}
             </p>
             <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink-soft)">
-              {MACHINE_COPY.selectric}
+              {t(($) => $.machine.copy.selectric, { ns: "rooms" })}
             </p>
             <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              {MACHINE_COPY.honesty}
+              {t(($) => $.machine.copy.honesty, { ns: "rooms" })}
             </p>
           </div>
 
@@ -183,41 +210,34 @@ export function MachineRoom({ face }: { face: Face }) {
             <div>
               {pair && (
                 <p className="text-[15px] leading-relaxed text-(--color-ink-soft)">
-                  Le <em>i</em> machine :{" "}
-                  <span className="tabular text-(--color-ink)">
-                    {pair.iM.toFixed(3)}
-                  </span>
-                  {" em"}. Le <em>m</em> :{" "}
-                  <span className="tabular text-(--color-ink)">
-                    {pair.mM.toFixed(3)}
-                  </span>
-                  {" em"}. Même pas. Sur{" "}
-                  {proportional.name}
-                  {proportional.substitute ? " (substitut)" : ""} :{" "}
-                  <span className="tabular text-(--color-ink)">
-                    {pair.iR.toFixed(3)}
-                  </span>
-                  {" / "}
-                  <span className="tabular text-(--color-ink)">
-                    {pair.mR.toFixed(3)}
-                  </span>
-                  .
+                  {t(($) => $.machine.metrics.pair, {
+                    ns: "rooms",
+                    iM: pair.iM.toFixed(3),
+                    mM: pair.mM.toFixed(3),
+                    faceName: proportionalName,
+                    substitute: proportional.substitute
+                      ? t(($) => $.classification.substitute, { ns: "rooms" })
+                      : "",
+                    iR: pair.iR.toFixed(3),
+                    mR: pair.mR.toFixed(3),
+                  })}
                 </p>
               )}
               {mEm > 0 && rEm > 0 && (
                 <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-                  « {text} » tient dans{" "}
-                  <span className="tabular text-(--color-ink)">
-                    {ratio.toFixed(2)}
-                  </span>{" "}
-                  de la ligne machine. Les deux rangées sont posées glyphe après
-                  glyphe, table hmtx, sans crénage.
+                  {t(($) => $.machine.metrics.ratio, {
+                    ns: "rooms",
+                    text,
+                    ratio: ratio.toFixed(2),
+                  })}
                 </p>
               )}
               {selected && (
                 <p className="mt-4 text-[13px] text-(--color-ink)">
                   <span className="tabular">
-                    {selected.char === " " ? "espace" : selected.char}
+                    {selected.char === " "
+                      ? t(($) => $.machine.labels.space, { ns: "rooms" })
+                      : selected.char}
                   </span>
                   {" · "}
                   <span className="tabular">
@@ -225,12 +245,13 @@ export function MachineRoom({ face }: { face: Face }) {
                   </span>
                   {" / "}
                   <span className="tabular">{selected.upm}</span>
-                  {" u.e."}
+                  {" "}
+                  {t(($) => $.machine.labels.units, { ns: "rooms" })}
                 </p>
               )}
             </div>
             <p className="mt-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              {MACHINE_COPY.next}
+              {t(($) => $.machine.copy.next, { ns: "rooms" })}
             </p>
           </div>
         </aside>
@@ -254,13 +275,16 @@ function AdvanceLine({
   picked: number | null;
   onPick: (i: number) => void;
 }) {
+  const { t } = useTranslation("rooms");
   return (
     <div>
       <p className="mb-3 text-[11px] tracking-[0.16em] uppercase opacity-45">
         {label}
       </p>
       {!cells ? (
-        <p className="text-[13px] opacity-50">Lecture du fichier…</p>
+        <p className="text-[13px] opacity-50">
+          {t(($) => $.machine.status.loading)}
+        </p>
       ) : (
         <div className="flex overflow-x-auto">
           {cells.map((c, i) => {
@@ -273,9 +297,13 @@ function AdvanceLine({
                 onClick={() => onPick(i)}
                 aria-pressed={on}
                 aria-label={
-                  c.char === " "
-                    ? `espace, chasse ${c.advance}`
-                    : `${c.char}, chasse ${c.advance}`
+                  t(($) => $.machine.status.advance, {
+                    character:
+                      c.char === " "
+                        ? t(($) => $.machine.labels.space)
+                        : c.char,
+                    advance: c.advance,
+                  })
                 }
                 className="relative shrink-0 text-left leading-none"
                 style={{

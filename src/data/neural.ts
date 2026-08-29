@@ -3,12 +3,12 @@ export type NeuralLayerId = "reve" | "glyphe" | "niv" | "script";
 export const NEURAL_LAYERS: {
   id: NeuralLayerId;
   title: string;
-  en: string;
+  termEn: string;
 }[] = [
-  { id: "reve", title: "Rêve", en: "Image" },
-  { id: "glyphe", title: "Glyphe", en: "Outlines" },
-  { id: "niv", title: "NIV", en: "Deltas" },
-  { id: "script", title: "Script", en: "Python" },
+  { id: "reve", title: "Rêve", termEn: "Image" },
+  { id: "glyphe", title: "Glyphe", termEn: "Outlines" },
+  { id: "niv", title: "NIV", termEn: "Deltas" },
+  { id: "script", title: "Script", termEn: "Python" },
 ];
 
 export const NEURAL_COPY = {
@@ -16,7 +16,7 @@ export const NEURAL_COPY = {
   reve:
     "Midjourney dessine une image de lettres, pas une fonte. Zetafonts (Deep Dream, 2022) : on pêche une affiche, on trace l’ADN, on impose un rythme, des talus, un jeu. Le prompt démarre la conversation. Le métier, c’est de systématiser le bruit.",
   glyphe:
-    "Mixfont émet des contours. Gothic Gumdrop (TypeDrawers) : 100 % réseau, jeu Latin Google. L’idée tient ; l’approche, les diacritiques, la fréquence spatiale non. Un modèle nourri de fontes « trouvées » n’est pas éthique. Sans création humaine, souvent pas de droit d’auteur — donc pas d’OFL.",
+    "Mixfont émet des contours. Gothic Gumdrop (TypeDrawers) : 100 % réseau, jeu Latin Google. L’idée tient ; l’approche, les diacritiques, la fréquence spatiale non. La provenance des fontes d’entraînement doit être vérifiée. Dans l’UE, la protection dépend de la contribution humaine et s’apprécie au cas par cas ; une licence suppose des droits que son auteur peut accorder.",
   niv: "NIV (Benedek, Shamir, Fried, 2026) : un Regular statique entre, un TTF variable sort. Pour chaque point, le réseau prédit un déplacement (Δx, Δy) selon wght, wdth, slnt, opsz — appris sur les variables Google Fonts. Ce n’est pas dessiner le Bold. Pas de crénage, pas d’approche, pas de hinting. Arial / Calibri / Times du PDF : hors cours.",
   script:
     "Counterpunch : l’éditeur est GPLv3, l’assistant hébergé est payant. L’IA n’envoie pas les contours : elle écrit du Python qui tourne sur la machine. On peut faire le même geste avec nos modèles et la doc de l’API — sans leur site. Alpha : pas d’export, contours minimaux. Fontra reste l’atelier.",
@@ -28,8 +28,8 @@ export const NEURAL_COPY = {
 export const NEURAL_HTML: Record<NeuralLayerId, string> = {
   reve: `<!-- une image n’est pas une fonte -->
 <img src="affiche.png" alt="lettres rêvées">`,
-  glyphe: `<!-- UE : pas d’auteur sans création humaine -->
-<!-- donc souvent : pas d’OFL -->`,
+  glyphe: `<!-- UE : évaluer la contribution humaine au cas par cas -->
+<!-- vérifier droits, provenance et licence avant diffusion -->`,
   niv: `<p style="font-weight:400">édition</p>
 <p style="font-variation-settings:'wght' 700">édition</p>
 <!-- NIV n’a que la première ligne. Il invente la seconde. -->`,
@@ -51,7 +51,7 @@ export const NEURAL_STAGE: Record<
   glyphe: {
     kicker: "Mixfont · Gothic Gumdrop",
     line: "émettre n’est pas composer",
-    note: "Hudson : le réseau établit une idée, pas la correction optique. Cozens : sans droit d’auteur, l’OFL ne s’applique pas. Google Fonts demande de déclarer l’IA ; la qualité, aujourd’hui, ne passe pas.",
+    note: "Hudson : le réseau établit une idée, pas la correction optique. La contribution humaine, la provenance et les droits doivent être documentés. Les exigences publiques de Google Fonts portent ici sur la qualité technique, sans obligation générale de déclarer l’IA.",
   },
   niv: {
     kicker: "arxiv.org/abs/2606.05261",

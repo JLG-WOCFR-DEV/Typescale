@@ -1,9 +1,9 @@
 export type FileLayerId = "contours" | "tables" | "variable";
 
-export const FILE_LAYERS: { id: FileLayerId; title: string; en: string }[] = [
-  { id: "contours", title: "Contours", en: "Outlines" },
-  { id: "tables", title: "Tables", en: "Tables" },
-  { id: "variable", title: "Variable", en: "Variable" },
+export const FILE_LAYERS: { id: FileLayerId; title: string; termEn: string }[] = [
+  { id: "contours", title: "Contours", termEn: "Outlines" },
+  { id: "tables", title: "Tables", termEn: "Tables" },
+  { id: "variable", title: "Variable", termEn: "Variable" },
 ];
 
 export const FILE_GLYPHS = ["a", "g", "o", "R", "n"] as const;

@@ -1,12 +1,10 @@
 import { useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Face } from "../data/library";
 import {
   CONVENTIONS,
-  EPREUVE_COPY,
   EPREUVE_LAYERS,
-  PAGE_FAUTIVE,
-  PAGE_JUSTE,
-  REQUIRED,
+  requiredChars,
   type EpreuveLayerId,
   type EpreuvePage,
 } from "../data/epreuve";
@@ -14,13 +12,26 @@ import { ordreFor } from "../data/td-ordre";
 import { SubstituteBanner } from "../components/SubstituteBanner";
 import { useFaceOutline } from "../lib/font-outline";
 import { compileTtf, useCompiledFace } from "../lib/compile-font";
-import { useTdDraft } from "../lib/td-draft";
+import {
+  effectiveFamilyName,
+  projectFileStem,
+  useTdDraft,
+} from "../lib/td-draft";
 import { charsInTtf } from "../lib/ttf-cover";
 import { downloadBlob } from "../lib/zip-store";
 
 type Source = "cours" | "brouillon" | "fichier";
+const CONVENTION_I18N_KEYS = [
+  "guillemets",
+  "fine",
+  "apostrophe",
+  "dashes",
+  "caps",
+  "ellipsis",
+] as const;
 
 export function EpreuveRoom({ face }: { face: Face }) {
+  const { t, i18n } = useTranslation("rooms");
   const [layer, setLayer] = useState<EpreuveLayerId>("page");
   const [source, setSource] = useState<Source>("cours");
   const [fileUrl, setFileUrl] = useState<string | null>(null);
@@ -31,14 +42,47 @@ export function EpreuveRoom({ face }: { face: Face }) {
   const outline = useFaceOutline(face.id);
   const metrics = outline.status === "ready" ? outline.face.metrics : null;
   const ready = outline.status === "ready" ? outline.face : null;
-  const { glyphs } = useTdDraft(face.id);
+  const { familyName, glyphs } = useTdDraft(face.id);
+  const projectFamily = effectiveFamilyName(familyName);
+  const projectStem = projectFileStem(familyName);
   const draftUrl = useCompiledFace(
     metrics,
-    { familyName: "Atelier TD", styleName: "Regular", weightClass: 400 },
+    { familyName: projectFamily, styleName: "Regular", weightClass: 400 },
     glyphs,
   );
   const ordre = ordreFor(face);
   const meta = EPREUVE_LAYERS.find((l) => l.id === layer)!;
+  const metaCopy = t(($) => $.proof.layers[meta.id], { returnObjects: true });
+  const correctCopy = t(($) => $.proof.pages.correct, { returnObjects: true });
+  const faultyCopy = t(($) => $.proof.pages.faulty, { returnObjects: true });
+  const pageCorrect: EpreuvePage = {
+    titre: correctCopy.title,
+    chapo: correctCopy.deck,
+    labeur: correctCopy.body,
+    signature: correctCopy.signature,
+  };
+  const pageFaulty: EpreuvePage = {
+    titre: faultyCopy.title,
+    chapo: faultyCopy.deck,
+    labeur: faultyCopy.body,
+    signature: faultyCopy.signature,
+  };
+  const required = useMemo(
+    () =>
+      requiredChars({
+        titre: correctCopy.title,
+        chapo: correctCopy.deck,
+        labeur: correctCopy.body,
+        signature: correctCopy.signature,
+      }),
+    [
+      correctCopy.title,
+      correctCopy.deck,
+      correctCopy.body,
+      correctCopy.signature,
+    ],
+  );
+  const glossLang = i18n.resolvedLanguage === "en" ? "fr" : "en";
 
   const live =
     source === "fichier" && fileUrl
@@ -54,22 +98,22 @@ export function EpreuveRoom({ face }: { face: Face }) {
     if (source === "fichier") return fileCover;
     if (!ready) return null;
     const have = new Set<string>();
-    for (const ch of REQUIRED) {
+    for (const ch of required) {
       if (ready.hasGlyph(ch)) have.add(ch);
     }
     return have;
-  }, [source, glyphs, fileCover, ready]);
+  }, [source, glyphs, fileCover, ready, required]);
 
   const missing = cover
-    ? REQUIRED.filter((ch) => !cover.has(ch))
-    : REQUIRED;
+    ? required.filter((ch) => !cover.has(ch))
+    : required;
 
   async function onFile(file: File) {
     try {
       const buf = await file.arrayBuffer();
       fileBufferRef.current = buf;
       setFileUrl(`data:font/ttf;base64,${b64(buf)}`);
-      setFileCover(charsInTtf(buf, REQUIRED));
+      setFileCover(charsInTtf(buf, required));
       setSource("fichier");
     } catch {
       setFileCover(null);
@@ -77,14 +121,14 @@ export function EpreuveRoom({ face }: { face: Face }) {
   }
 
   function downloadHtml() {
-    const page = PAGE_JUSTE;
+    const page = pageCorrect;
     let faceCss = "";
     if (source === "fichier" && fileBufferRef.current) {
       faceCss = `@font-face{font-family:'Épreuve Live';src:url(data:font/ttf;base64,${b64(fileBufferRef.current)}) format('truetype');}`;
     } else if (source === "brouillon" && metrics && glyphs.length) {
       const buf = compileTtf(
         metrics,
-        { familyName: "Atelier TD", styleName: "Regular", weightClass: 400 },
+        { familyName: projectFamily, styleName: "Regular", weightClass: 400 },
         glyphs,
       );
       faceCss = `@font-face{font-family:'Épreuve Live';src:url(data:font/ttf;base64,${b64(buf)}) format('truetype');}`;
@@ -109,7 +153,7 @@ export function EpreuveRoom({ face }: { face: Face }) {
   <footer>${esc(page.signature)} · ${esc(ordre.word)}</footer>
 </article>
 `;
-    downloadBlob(new Blob([html], { type: "text/html" }), "epreuve.html");
+    downloadBlob(new Blob([html], { type: "text/html" }), `${projectStem}-epreuve.html`);
   }
 
   return (
@@ -122,10 +166,10 @@ export function EpreuveRoom({ face }: { face: Face }) {
         <section className="relative flex min-h-[70vh] flex-col">
           <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
             <h1 className="max-w-[18ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
-              {EPREUVE_COPY.title}
+              {t(($) => $.proof.title)}
             </h1>
             <p className="text-[11px] tracking-[0.16em] text-(--color-ink-soft) uppercase">
-              15 · Épreuve
+              {t(($) => $.proof.roomLabel)}
             </p>
           </div>
 
@@ -133,9 +177,9 @@ export function EpreuveRoom({ face }: { face: Face }) {
             <div className="flex flex-wrap gap-1">
               {(
                 [
-                  ["cours", "Cours"],
-                  ["brouillon", "Brouillon"],
-                  ["fichier", "TTF Fontra"],
+                  ["cours", t(($) => $.proof.sources.cours)],
+                  ["brouillon", t(($) => $.proof.sources.brouillon)],
+                  ["fichier", t(($) => $.proof.sources.fichier)],
                 ] as const
               ).map(([id, label]) => {
                 const off =
@@ -173,7 +217,7 @@ export function EpreuveRoom({ face }: { face: Face }) {
                 className="min-h-11 px-4 text-[13px]"
                 style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
               >
-                Déposer un TTF
+                {t(($) => $.proof.controls.dropTtf)}
               </button>
               <button
                 type="button"
@@ -181,7 +225,7 @@ export function EpreuveRoom({ face }: { face: Face }) {
                 className="min-h-11 px-4 text-[13px]"
                 style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
               >
-                HTML
+                {t(($) => $.proof.controls.html)}
               </button>
             </div>
           </div>
@@ -201,29 +245,30 @@ export function EpreuveRoom({ face }: { face: Face }) {
             {layer === "convention" ? (
               <div className="mx-auto grid w-full max-w-[52rem] gap-10 lg:grid-cols-2">
                 <PageCard
-                  page={PAGE_FAUTIVE}
+                  page={pageFaulty}
                   family={family}
                   italic={false}
-                  label="Fautif"
+                  label={t(($) => $.proof.labels.faulty)}
                   proof
                 />
                 <PageCard
-                  page={PAGE_JUSTE}
+                  page={pageCorrect}
                   family={family}
                   italic={italicChapo}
-                  label="Juste"
+                  label={t(($) => $.proof.labels.correct)}
                 />
               </div>
             ) : layer === "manques" ? (
               <MissingStage
                 cover={cover}
                 missing={missing}
+                required={required}
                 family={family}
                 word={ordre.word}
               />
             ) : (
               <PageCard
-                page={PAGE_JUSTE}
+                page={pageCorrect}
                 family={family}
                 italic={italicChapo}
                 word={ordre.word}
@@ -232,29 +277,32 @@ export function EpreuveRoom({ face }: { face: Face }) {
           </div>
 
           <nav
-            className="flex border-t border-(--color-rule) px-2 py-2"
-            aria-label="Couches épreuve"
+            className="grid grid-cols-2 border-t border-(--color-rule) px-2 py-2 sm:flex"
+            aria-label={t(($) => $.proof.layerNavigation)}
           >
             {EPREUVE_LAYERS.map((l) => {
               const on = l.id === layer;
+              const localized = t(($) => $.proof.layers[l.id], {
+                returnObjects: true,
+              });
               return (
                 <button
                   key={l.id}
                   type="button"
                   onClick={() => setLayer(l.id)}
-                  aria-current={on ? "true" : undefined}
-                  className="min-h-11 flex-1 px-3 py-2 text-left"
+                  aria-pressed={on}
+                  className="min-h-11 min-w-0 px-3 py-2 text-left sm:flex-1"
                   style={{
-                    opacity: on ? 1 : 0.45,
+                    opacity: on ? 1 : 0.8,
                     boxShadow: on
                       ? "inset 0 -2px 0 var(--color-ink)"
                       : undefined,
                   }}
                 >
                   <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                    {l.en}
+                    {localized.gloss}
                   </span>
-                  <span className="block text-[13px]">{l.title}</span>
+                  <span className="block text-[13px]">{localized.title}</span>
                 </button>
               );
             })}
@@ -264,53 +312,70 @@ export function EpreuveRoom({ face }: { face: Face }) {
         <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
           <div className="border-b border-(--color-rule) px-8 py-8">
             <p className="text-[22px] leading-tight tracking-[-0.02em]">
-              {meta.title}
-              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-                {meta.en}
+              {metaCopy.title}
+              <span
+                lang={glossLang}
+                className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)"
+              >
+                {metaCopy.gloss}
               </span>
             </p>
             <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-              {EPREUVE_COPY[layer]}
+              {metaCopy.copy}
             </p>
             {layer === "page" && (
               <p className="mt-4 text-[13px] leading-relaxed">
                 {source === "cours" &&
-                  "Substitut du cours. Déposer le TTF Fontra pour juger leur fonte."}
+                  t(($) => $.proof.details.course)}
                 {source === "brouillon" &&
-                  `Brouillon atelier : ${glyphs.map((g) => g.char).join(" · ") || "vide"}. Pas de GPOS.`}
+                  t(($) => $.proof.details.draft, {
+                    glyphs:
+                      glyphs.map((g) => g.char).join(" · ") ||
+                      t(($) => $.proof.details.empty),
+                  })}
                 {source === "fichier" &&
-                  "Fichier déposé. C’est l’export à installer, si c’est bien le TTF Fontra."}
+                  t(($) => $.proof.details.file)}
               </p>
             )}
             {layer === "convention" && (
               <dl className="mt-4 space-y-3">
-                {CONVENTIONS.map((c) => (
+                {CONVENTIONS.map((c, index) => {
+                  const localized = t(
+                    ($) => $.proof.conventions[CONVENTION_I18N_KEYS[index]],
+                    { returnObjects: true },
+                  );
+                  return (
                   <div key={c.title}>
                     <dt className="text-[13px]">
-                      {c.title}
-                      <span className="ml-2 text-(--color-ink-soft)">{c.en}</span>
+                      {localized.title}
+                      <span lang={glossLang} className="ml-2 text-(--color-ink-soft)">
+                        {localized.gloss}
+                      </span>
                       <span className="ml-2 tabular">{c.mark}</span>
                     </dt>
                     <dd className="mt-0.5 text-[13px] leading-relaxed text-(--color-ink-soft)">
-                      {c.body}
+                      {localized.body}
                     </dd>
                   </div>
-                ))}
+                  );
+                })}
               </dl>
             )}
             {layer === "manques" && (
               <p className="mt-4 text-[13px] leading-relaxed">
                 {missing.length
-                  ? `${missing.length} signes absents de cette coupe.`
-                  : "La page est couverte. Encore faut-il qu’elle se tienne."}
+                  ? t(($) => $.proof.details.missingCount, {
+                      count: missing.length,
+                    })
+                  : t(($) => $.proof.details.complete)}
               </p>
             )}
             <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              {EPREUVE_COPY.honesty}
+              {t(($) => $.proof.details.honesty)}
             </p>
           </div>
           <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
-            {EPREUVE_COPY.next}
+            {t(($) => $.proof.details.next)}
           </p>
         </aside>
       </div>
@@ -376,14 +441,17 @@ function PageCard({
 function MissingStage({
   cover,
   missing,
+  required,
   family,
   word,
 }: {
   cover: Set<string> | null;
   missing: string[];
+  required: string[];
   family: string;
   word: string;
 }) {
+  const { t } = useTranslation("rooms");
   return (
     <div className="mx-auto w-full max-w-[40rem] px-2">
       <p
@@ -393,12 +461,16 @@ function MissingStage({
         {word}
       </p>
       <div className="mt-8 flex flex-wrap gap-x-3 gap-y-2 text-[22px] leading-none">
-        {REQUIRED.map((ch) => {
+        {required.map((ch) => {
           const ok = cover?.has(ch) ?? false;
           return (
             <span
               key={ch}
-              title={ok ? "présent" : "absent"}
+              title={
+                ok
+                  ? t(($) => $.proof.labels.present)
+                  : t(($) => $.proof.labels.absent)
+              }
               style={{
                 fontFamily: family,
                 opacity: ok ? 1 : 0.35,
@@ -412,7 +484,7 @@ function MissingStage({
       </div>
       {missing.length > 0 && (
         <p className="mt-6 text-[13px] leading-relaxed text-(--color-proof)">
-          Absents : {missing.join(" · ")}
+          {t(($) => $.proof.labels.missing, { chars: missing.join(" · ") })}
         </p>
       )}
     </div>

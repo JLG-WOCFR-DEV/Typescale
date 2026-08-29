@@ -1,6 +1,12 @@
 # Roadmap produit et technique
 
-Mise à jour : 15 août 2026.
+Mise à jour : 29 août 2026.
+
+Documents complémentaires :
+
+- [Roadmap FR / EN détaillée](./ROADMAP-I18N-FR-EN.md)
+- [Axes d’amélioration par sujet](./.audit/app-review-2026-08-29/IDEAS-BY-SUBJECT.md)
+- [Résultats de QA FR / EN](./.audit/app-review-2026-08-29/I18N-QA.md)
 
 ## Convention d’effort
 
@@ -52,9 +58,11 @@ Les points 2 à 5 sont couverts automatiquement dans le dépôt. Les points 1, 6
 
 ## Prochaines décisions
 
+- Suivre la roadmap dédiée [FR / EN](./ROADMAP-I18N-FR-EN.md) pour le mode bilingue, son pilote et ses critères de sortie.
+
 - Confirmer la convention LUNA/SOL et les responsables.
 - Lancer le pilote et chronométrer les salles 11→15.
 - Tester le paquet Fontra et le TTF sur une machine macOS et une machine Windows.
 - Sous-ensembler les fontes web : le JavaScript initial est désormais découpé, mais la livraison embarque encore des alphabets inutiles au cours français.
-- Maintenir le score React Doctor à 100/100 ; les salles Composition, Espace, Fonte et Variable sont désormais découpées par responsabilité.
+- Ramener React Doctor de 95/100 à 100/100 en découpant les cinq grands composants signalés, sans modifier leurs parcours.
 - Inventorier les licences des fontes et publier un `NOTICE` avant distribution externe.

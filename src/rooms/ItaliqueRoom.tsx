@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Face } from "../data/library";
 import {
-  ITALIQUE_COPY,
   ITALIQUE_LAYERS,
   SLANT_TAN,
   italiqueFor,
@@ -18,11 +18,15 @@ import {
 } from "../lib/font-outline";
 
 export function ItaliqueRoom({ face }: { face: Face }) {
+  const { t, i18n } = useTranslation("rooms");
   const entry = italiqueFor(face);
+  const entryCopy = t(($) => $.italic.entries[face.id], { returnObjects: true });
   const [layer, setLayer] = useState<ItaliqueLayerId>("paire");
   const [char, setChar] = useState(entry.start[0].char);
   const italicId = italicFileId(face.id);
   const meta = ITALIQUE_LAYERS.find((l) => l.id === layer)!;
+  const metaCopy = t(($) => $.italic.layers[meta.id], { returnObjects: true });
+  const glossLang = i18n.resolvedLanguage === "en" ? "fr" : "en";
 
   const roman = useFaceOutline(face.id);
   const italic = useFaceOutline(italicId ?? face.id);
@@ -34,10 +38,10 @@ export function ItaliqueRoom({ face }: { face: Face }) {
   const metrics = readyR?.metrics ?? null;
   const kindLabel =
     entry.kind === "chancery"
-      ? "Italique (chancellerie)"
+      ? t(($) => $.italic.kinds.chancery)
       : entry.kind === "oblique"
-        ? "Oblique (romain penché)"
-        : "Pas d’italique dans le fichier";
+        ? t(($) => $.italic.kinds.oblique)
+        : t(($) => $.italic.kinds.none);
 
   return (
     <div>
@@ -46,10 +50,10 @@ export function ItaliqueRoom({ face }: { face: Face }) {
         <section className="relative flex min-h-[70vh] flex-col">
           <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
             <h1 className="max-w-[18ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
-              {ITALIQUE_COPY.title}
+              {t(($) => $.italic.title)}
             </h1>
             <p className="text-[11px] tracking-[0.16em] text-(--color-ink-soft) uppercase">
-              14 · Italique
+              {t(($) => $.italic.roomLabel)}
             </p>
           </div>
 
@@ -60,6 +64,7 @@ export function ItaliqueRoom({ face }: { face: Face }) {
                   key={s.char}
                   type="button"
                   onClick={() => setChar(s.char)}
+                  aria-pressed={char === s.char}
                   className="min-h-11 min-w-11 px-2 text-[32px] leading-none"
                   style={{
                     fontFamily: face.cssFamily,
@@ -90,7 +95,7 @@ export function ItaliqueRoom({ face }: { face: Face }) {
           <div className="flex min-h-0 flex-1 flex-col justify-center px-6 py-4">
             {roman.status === "error" && (
               <p className="px-2 text-[13px] text-(--color-ink-soft)">
-                {roman.message}
+                {t(($) => $.italic.status.fileError)}
               </p>
             )}
             {gR && metrics ? (
@@ -108,27 +113,30 @@ export function ItaliqueRoom({ face }: { face: Face }) {
                 <TdWord
                   word={entry.word}
                   cssFamily={face.cssFamily}
-                  note={entry.wordNote}
+                  note={entryCopy.wordNote}
                   italic={!!italicId}
                 />
               </div>
             ) : roman.status === "loading" ? (
               <p className="px-2 text-[13px] text-(--color-ink-soft)">
-                Lecture du fichier…
+                {t(($) => $.italic.status.loading)}
               </p>
             ) : (
               <p className="px-2 text-[13px] text-(--color-ink-soft)">
-                Pas de glyphe « {char} » dans ce fichier.
+                {t(($) => $.italic.status.noGlyph, { char })}
               </p>
             )}
           </div>
 
           <nav
             className="flex border-t border-(--color-rule) px-2 py-2"
-            aria-label="Couches italique"
+            aria-label={t(($) => $.italic.layerNavigation)}
           >
             {ITALIQUE_LAYERS.map((l) => {
               const on = l.id === layer;
+              const localized = t(($) => $.italic.layers[l.id], {
+                returnObjects: true,
+              });
               return (
                 <button
                   key={l.id}
@@ -144,9 +152,9 @@ export function ItaliqueRoom({ face }: { face: Face }) {
                   }}
                 >
                   <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                    {l.en}
+                    {localized.gloss}
                   </span>
-                  <span className="block text-[13px]">{l.title}</span>
+                  <span className="block text-[13px]">{localized.title}</span>
                 </button>
               );
             })}
@@ -156,13 +164,16 @@ export function ItaliqueRoom({ face }: { face: Face }) {
         <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
           <div className="border-b border-(--color-rule) px-8 py-8">
             <p className="text-[22px] leading-tight tracking-[-0.02em]">
-              {meta.title}
-              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-                {meta.en}
+              {metaCopy.title}
+              <span
+                lang={glossLang}
+                className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)"
+              >
+                {metaCopy.gloss}
               </span>
             </p>
             <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-              {ITALIQUE_COPY[layer]}
+              {metaCopy.copy}
             </p>
             <ol className="mt-4 space-y-2">
               {entry.start.map((s, i) => (
@@ -180,35 +191,36 @@ export function ItaliqueRoom({ face }: { face: Face }) {
                   >
                     {s.char}
                   </span>
-                  <span className="text-(--color-ink-soft)">{s.why}</span>
+                  <span className="text-(--color-ink-soft)">
+                    {entryCopy.why[i]}
+                  </span>
                 </li>
               ))}
             </ol>
             {layer === "penche" && entry.kind === "chancery" && (
               <p className="mt-4 text-[13px] text-(--color-proof)">
-                Rouge : romain cisaillé à 12°. Noir : italique du fichier.
+                {t(($) => $.italic.details.chancerySlant)}
               </p>
             )}
             {layer === "penche" && entry.kind === "oblique" && (
               <p className="mt-4 text-[13px] leading-relaxed">
-                Ici, le fichier « italic » est déjà un oblique. Le cisaillement
-                et le fichier se ressemblent — c’est honnête pour cette famille.
+                {t(($) => $.italic.details.obliqueSlant)}
               </p>
             )}
             {entry.kind === "none" && (
               <p className="mt-4 text-[13px] leading-relaxed text-(--color-proof)">
-                Pas de woff2 italique. On ne dessine pas un faux penché.
+                {t(($) => $.italic.details.noItalic)}
               </p>
             )}
             <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              {entry.honesty}
+              {entryCopy.honesty}
             </p>
             <p className="mt-3 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              {ITALIQUE_COPY.honesty}
+              {t(($) => $.italic.details.honesty)}
             </p>
           </div>
           <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
-            {ITALIQUE_COPY.next}
+            {t(($) => $.italic.details.next)}
           </p>
         </aside>
       </div>
@@ -227,6 +239,7 @@ function PairStage({
   metrics: OutlineMetrics;
   ghost: boolean;
 }) {
+  const { t } = useTranslation("rooms");
   const gap = roman.advanceWidth * 0.18;
   const right = italic ?? roman;
   const span: GlyphOutline = {
@@ -275,7 +288,7 @@ function PairStage({
         fontFamily="IBM Plex Sans, sans-serif"
         opacity={0.4}
       >
-        romain
+        {t(($) => $.italic.details.roman)}
       </text>
       <text
         x={roman.advanceWidth + gap}
@@ -285,7 +298,7 @@ function PairStage({
         fontFamily="IBM Plex Sans, sans-serif"
         opacity={0.4}
       >
-        {italic ? "italique" : "—"}
+        {italic ? t(($) => $.italic.details.italic) : "—"}
       </text>
     </GlyphStage>
   );

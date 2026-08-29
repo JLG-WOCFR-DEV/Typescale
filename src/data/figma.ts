@@ -3,11 +3,11 @@ export type FigmaLayerId = "cadran" | "calques" | "exporter";
 export const FIGMA_LAYERS: {
   id: FigmaLayerId;
   title: string;
-  en: string;
+  termEn: string;
 }[] = [
-  { id: "cadran", title: "Cadran", en: "Em square" },
-  { id: "calques", title: "Calques", en: "Regular / Bold" },
-  { id: "exporter", title: "Kit TD", en: "Workshop pack" },
+  { id: "cadran", title: "Cadran", termEn: "Em square" },
+  { id: "calques", title: "Calques", termEn: "Regular / Bold" },
+  { id: "exporter", title: "Kit TD", termEn: "Workshop pack" },
 ];
 
 export const FIGMA_COPY = {

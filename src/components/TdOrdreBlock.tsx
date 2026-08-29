@@ -1,19 +1,28 @@
 import type { TdOrdre } from "../data/td-ordre";
+import { useTranslation } from "react-i18next";
+
+export type TdOrdreCopy = {
+  why: readonly string[];
+  derive: string;
+  wordNote: string;
+};
 
 export function TdOrdreBlock({
   ordre,
   char,
   faceName,
+  copy,
 }: {
   ordre: TdOrdre;
   char: string;
   faceName: string;
+  copy?: TdOrdreCopy;
 }) {
+  const { t } = useTranslation("common");
   return (
     <div className="mt-4">
       <p className="text-[13px] leading-relaxed">
-        Pour {faceName}, on commence par ces lettres — dans l’ordre. Elles
-        servent de référence au reste du jeu.
+        {t(($) => $.tdOrder.intro, { face: faceName })}
       </p>
       <ol className="mt-3 space-y-2">
         {ordre.start.map((step, i) => {
@@ -26,13 +35,15 @@ export function TdOrdreBlock({
             >
               <span className="tabular text-(--color-proof)">{i + 1}</span>
               <span>{step.char}</span>
-              <span className="text-(--color-ink-soft)">{step.why}</span>
+              <span className="text-(--color-ink-soft)">
+                {copy?.why[i] ?? step.why}
+              </span>
             </li>
           );
         })}
       </ol>
       <p className="mt-3 text-[13px] leading-relaxed text-(--color-ink-soft)">
-        {ordre.derive}
+        {copy?.derive ?? ordre.derive}
       </p>
     </div>
   );

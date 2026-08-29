@@ -3,28 +3,28 @@ export type EchelleLayerId = "roles" | "rapport" | "mesure";
 export const ECHELLE_LAYERS: {
   id: EchelleLayerId;
   title: string;
-  en: string;
+  termEn: string;
 }[] = [
-  { id: "roles", title: "Rôles", en: "Hierarchy" },
-  { id: "rapport", title: "Rapport", en: "Ratio" },
-  { id: "mesure", title: "Mesure", en: "Measure" },
+  { id: "roles", title: "Rôles", termEn: "Hierarchy" },
+  { id: "rapport", title: "Rapport", termEn: "Ratio" },
+  { id: "mesure", title: "Mesure", termEn: "Measure" },
 ];
 
 export type RoleMode = "plat" | "zoom" | "roles";
 
-export const ECHELLE_MODES: { id: RoleMode; title: string; en: string }[] = [
-  { id: "plat", title: "Plat", en: "Flat" },
-  { id: "zoom", title: "Agrandi", en: "Zoomed" },
-  { id: "roles", title: "Rôles", en: "Roles" },
+export const ECHELLE_MODES: { id: RoleMode; title: string; termEn: string }[] = [
+  { id: "plat", title: "Plat", termEn: "Flat" },
+  { id: "zoom", title: "Agrandi", termEn: "Zoomed" },
+  { id: "roles", title: "Rôles", termEn: "Roles" },
 ];
 
 export const ECHELLE_RATIOS = [
-  { id: "seconde", value: 1.125, title: "Seconde", en: "Major second" },
-  { id: "tierce-m", value: 1.2, title: "Tierce m.", en: "Minor third" },
-  { id: "tierce", value: 1.25, title: "Tierce M.", en: "Major third" },
-  { id: "quarte", value: 1.333, title: "Quarte", en: "Perfect fourth" },
-  { id: "quinte", value: 1.5, title: "Quinte", en: "Perfect fifth" },
-  { id: "or", value: 1.618, title: "Nombre d’or", en: "Golden" },
+  { id: "seconde", value: 1.125, title: "Seconde", termEn: "Major second" },
+  { id: "tierce-m", value: 1.2, title: "Tierce m.", termEn: "Minor third" },
+  { id: "tierce", value: 1.25, title: "Tierce M.", termEn: "Major third" },
+  { id: "quarte", value: 1.333, title: "Quarte", termEn: "Perfect fourth" },
+  { id: "quinte", value: 1.5, title: "Quinte", termEn: "Perfect fifth" },
+  { id: "or", value: 1.618, title: "Nombre d’or", termEn: "Golden" },
 ] as const;
 
 export const ECHELLE_BASES = [11, 12, 14] as const;

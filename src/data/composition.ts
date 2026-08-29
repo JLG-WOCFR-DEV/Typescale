@@ -5,12 +5,12 @@ export type CompoLayerId = "noms" | "guillemets" | "regles" | "langues";
 export const COMPO_LAYERS: {
   id: CompoLayerId;
   title: string;
-  en: string;
+  termEn: string;
 }[] = [
-  { id: "noms", title: "Noms", en: "Spaces" },
-  { id: "guillemets", title: "Guillemets", en: "Quotes" },
-  { id: "regles", title: "Règles", en: "Rules" },
-  { id: "langues", title: "Langues", en: "Languages" },
+  { id: "noms", title: "Noms", termEn: "Spaces" },
+  { id: "guillemets", title: "Guillemets", termEn: "Quotes" },
+  { id: "regles", title: "Règles", termEn: "Rules" },
+  { id: "langues", title: "Langues", termEn: "Languages" },
 ];
 
 export type LangId = "fr" | "en" | "es" | "it" | "de";
@@ -18,7 +18,7 @@ export type LangId = "fr" | "en" | "es" | "it" | "de";
 export type LangLine = {
   id: LangId;
   title: string;
-  en: string;
+  termEn: string;
   /** Phrase composée, espaces Unicode réels. */
   line: string;
   quotes: string;
@@ -32,7 +32,7 @@ export const LANGUES: LangLine[] = [
   {
     id: "fr",
     title: "Français",
-    en: "French",
+    termEn: "French",
     line: `«${FINE}C’est ça${FINE}»${INSEC}: 1${FINE}234${FINE}?`,
     quotes: "« »  ‹ ›",
     punct: "Insécable avant : · fine avant ; ! ? et dans les chevrons",
@@ -42,7 +42,7 @@ export const LANGUES: LangLine[] = [
   {
     id: "en",
     title: "Anglais",
-    en: "English",
+    termEn: "English",
     line: "“That’s it”: 1,234?",
     quotes: "“ ”  ‘ ’",
     punct: "Rien avant : ; ! ? · virgule des milliers, point des décimales",
@@ -52,8 +52,8 @@ export const LANGUES: LangLine[] = [
   {
     id: "es",
     title: "Espagnol",
-    en: "Spanish",
-    line: "«¿Es eso?»: 1.234",
+    termEn: "Spanish",
+    line: `«¿Es eso?»: 1${FINE}234`,
     quotes: "« »  ¿ ¡",
     punct: "¿ et ¡ collés au mot · « » sans fine · rien avant : ?",
     uniques: "¿ ¡ á ñ",
@@ -62,7 +62,7 @@ export const LANGUES: LangLine[] = [
   {
     id: "it",
     title: "Italien",
-    en: "Italian",
+    termEn: "Italian",
     line: "«È così»: 1.234? L’aquila.",
     quotes: "« »",
     punct: "Rien avant : ; ! ? · caporali sans fine · l’apostrophe soude",
@@ -72,20 +72,20 @@ export const LANGUES: LangLine[] = [
   {
     id: "de",
     title: "Allemand",
-    en: "German",
+    termEn: "German",
     line: "„Das ist es“: 1.234?",
     quotes: "„ “  » «",
     punct: "Rien avant : ; ! ? · point des milliers · ß",
     uniques: "„ “ » « ß Ä Ö Ü",
-    body: "Guillemets bas-haut „Text“. En Suisse et dans beaucoup de livres : »Text« — chevrons inversés, le contraire du français. Pas d’espace avant la ponctuation. ß n’est pas ss.",
+    body: "Guillemets bas-haut „Text“ en allemand d’Allemagne. En Suisse, «Text» selon les directives fédérales ; certaines maisons emploient d’autres conventions. Pas d’espace avant la ponctuation.",
   },
 ];
 
 export type MaisonId = "in" | "numerique";
 
-export const MAISONS: { id: MaisonId; title: string; en: string }[] = [
-  { id: "in", title: "Imprimerie nationale", en: "IN" },
-  { id: "numerique", title: "Maison numérique", en: "Digital" },
+export const MAISONS: { id: MaisonId; title: string; termEn: string }[] = [
+  { id: "in", title: "Imprimerie nationale", termEn: "IN" },
+  { id: "numerique", title: "Maison numérique", termEn: "Digital" },
 ];
 
 export type QuoteKind = "fr" | "en" | "machine";
@@ -93,28 +93,28 @@ export type QuoteKind = "fr" | "en" | "machine";
 export const QUOTES: {
   id: QuoteKind;
   title: string;
-  en: string;
+  termEn: string;
   sample: string;
   body: string;
 }[] = [
   {
     id: "fr",
     title: "Chevrons",
-    en: "Guillemets",
+    termEn: "Guillemets",
     sample: `«${FINE}L’édition${FINE}»`,
     body: "Guillemets français. Fine insécable après « et avant ». Ce n’est pas un chevron mathématique.",
   },
   {
     id: "en",
     title: "Anglais",
-    en: "English",
+    termEn: "English",
     sample: "“editing”",
     body: "Doubles courbes. Usage anglais, ou citation dans une citation française (parfois). Pas la voix première d’un livre français.",
   },
   {
     id: "machine",
     title: "Machine",
-    en: "Dumb quotes",
+    termEn: "Dumb quotes",
     sample: '"editing"',
     body: "Apostrophes droites du clavier. Une machine à écrire, pas une édition.",
   },
@@ -133,7 +133,7 @@ export type RuleId =
 export type CompoRule = {
   id: RuleId;
   title: string;
-  en: string;
+  termEn: string;
   mark: string;
   in: SpaceId;
   numerique: SpaceId;
@@ -144,7 +144,7 @@ export const RULES: CompoRule[] = [
   {
     id: "colon",
     title: "Deux-points",
-    en: "Colon",
+    termEn: "Colon",
     mark: ":",
     in: "insec",
     numerique: "fine",
@@ -153,7 +153,7 @@ export const RULES: CompoRule[] = [
   {
     id: "semi",
     title: "Point-virgule",
-    en: "Semicolon",
+    termEn: "Semicolon",
     mark: ";",
     in: "fine",
     numerique: "fine",
@@ -162,7 +162,7 @@ export const RULES: CompoRule[] = [
   {
     id: "excl",
     title: "Exclamation",
-    en: "Exclamation",
+    termEn: "Exclamation",
     mark: "!",
     in: "fine",
     numerique: "fine",
@@ -171,7 +171,7 @@ export const RULES: CompoRule[] = [
   {
     id: "quest",
     title: "Interrogation",
-    en: "Question",
+    termEn: "Question",
     mark: "?",
     in: "fine",
     numerique: "fine",
@@ -180,7 +180,7 @@ export const RULES: CompoRule[] = [
   {
     id: "guillemets",
     title: "Guillemets",
-    en: "Guillemets",
+    termEn: "Guillemets",
     mark: "« »",
     in: "fine",
     numerique: "fine",
@@ -189,16 +189,16 @@ export const RULES: CompoRule[] = [
   {
     id: "mille",
     title: "Milliers",
-    en: "Thousands",
+    termEn: "Thousands",
     mark: "1 234",
     in: "fine",
     numerique: "fine",
-    note: "Fine (ou insécable) entre les classes. Pas de point (1.234, c’est l’anglais ou l’allemand).",
+    note: "Fine (ou insécable) entre les classes en composition française. Le point s’emploie notamment en allemand, pas en anglais.",
   },
   {
     id: "percent",
     title: "Pour cent",
-    en: "Percent",
+    termEn: "Percent",
     mark: "%",
     in: "fine",
     numerique: "fine",
@@ -207,7 +207,7 @@ export const RULES: CompoRule[] = [
   {
     id: "numero",
     title: "Numéro",
-    en: "No.",
+    termEn: "No.",
     mark: "n°",
     in: "fine",
     numerique: "fine",

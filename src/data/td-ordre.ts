@@ -49,8 +49,8 @@ export const TD_ORDRE: Record<string, TdOrdre> = {
       { char: "a", why: "Le a vénitien, pas encore garalde." },
     ],
     derive: "h u depuis n. b d depuis o. Le g vient après l’e.",
-    word: "Aldine",
-    wordNote: "A, d, e, n : Venise avant Paris.",
+    word: "Venise",
+    wordNote: "V, e, n, i : Jenson à Venise en 1470, distinct de l’italique aldine de Griffo.",
   },
   baskerville: {
     start: [
@@ -137,8 +137,8 @@ export const TD_ORDRE: Record<string, TdOrdre> = {
       { char: "a", why: "a ouvert, cousin de la plume." },
     ],
     derive: "o après n. Q depuis O. Puis le J.",
-    word: "Underground",
-    wordNote: "U, n, d, g, R : le métro londonien, pas une grotesque.",
+    word: "HUMANISTE",
+    wordNote: "H, U, M, A, n : Gill Sans, proche de Johnston sans être le caractère du métro.",
   },
   frutiger: {
     start: [

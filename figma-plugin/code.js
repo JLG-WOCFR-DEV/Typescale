@@ -5,6 +5,25 @@ const WEIGHT = {
 
 const SKIP = /^_/;
 
+const MESSAGES = {
+  fr: {
+    noGlyphFrame:
+      "Aucun frame glyphe. Importer le jeu FR, ou nommer les frames (n, é, space…).",
+    expectedFile: "Fichier attendu : atelier-figma.json (salle 11).",
+    imported: (count, unit) => count + " cadrans · grille " + unit + " px",
+  },
+  en: {
+    noGlyphFrame:
+      "No glyph frame found. Import the French set, or name the frames (n, é, space…).",
+    expectedFile: "Expected file: atelier-figma.json (room 11).",
+    imported: (count, unit) => count + (count === 1 ? " em square" : " em squares") + " · " + unit + " px grid",
+  },
+};
+
+function messagesFor(locale) {
+  return locale === "en" ? MESSAGES.en : MESSAGES.fr;
+}
+
 const NAMED = {
   space: " ",
   period: ".",
@@ -167,13 +186,14 @@ figma.showUI(__html__, { width: 380, height: 280 });
 
 figma.ui.onmessage = async (msg) => {
   try {
+    const copy = messagesFor(msg.locale);
     if (msg.type === "export") {
       const bundle = await collect();
       const count = Object.keys(bundle.glyphs).length;
       if (!count) {
         figma.ui.postMessage({
           type: "error",
-          text: "Aucun frame glyphe. Importer le jeu FR, ou nommer les frames (n, é, space…).",
+          text: copy.noGlyphFrame,
         });
         return;
       }
@@ -185,14 +205,14 @@ figma.ui.onmessage = async (msg) => {
       if (!page || page.format !== "atelier-td-figma-v1" || !page.groups) {
         figma.ui.postMessage({
           type: "error",
-          text: "Fichier attendu : atelier-figma.json (salle 11).",
+          text: copy.expectedFile,
         });
         return;
       }
       const n = await importPage(page);
       figma.ui.postMessage({
         type: "ok",
-        text: n + " cadrans · grille " + (page.grid && page.grid.unit) + " px",
+        text: copy.imported(n, page.grid && page.grid.unit),
       });
     }
   } catch (err) {

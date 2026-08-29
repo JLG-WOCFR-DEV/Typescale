@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Face } from "../data/library";
 import {
   FONTMAKE_CMD,
-  VARIABLE_COPY,
   VARIABLE_LAYERS,
   type VariableLayerId,
 } from "../data/variable-font";
@@ -26,20 +26,22 @@ import {
   type TdGlyph,
 } from "../lib/td-outline";
 import {
-  FONTMAKE_PY,
-  FONTMAKE_README,
   designspaceXml,
+  fontmakePython,
+  fontmakeReadme,
   ufoFiles,
   withCoreGlyphs,
 } from "../lib/ufo";
 import { glyphsFromBundle, parseAtelierBundle } from "../lib/atelier-bundle";
-import { useTdDraft } from "../lib/td-draft";
+import {
+  effectiveFamilyName,
+  projectFileStem,
+  useTdDraft,
+} from "../lib/td-draft";
 import { importSvgGlyph, svgFromClipboard } from "../lib/svg-path";
 import { downloadBlob, zipStore } from "../lib/zip-store";
 import { ordreFor, proofWord } from "../data/td-ordre";
 import { TdOrdreBlock } from "../components/TdOrdreBlock";
-
-const FAMILY = "Atelier TD";
 
 type MasterSet = {
   regular: TdGlyph[];
@@ -47,6 +49,8 @@ type MasterSet = {
 };
 
 export function VariableFontRoom({ face }: { face: Face }) {
+  const { t, i18n } = useTranslation(["course", "rooms"]);
+  const artifactLocale = i18n.resolvedLanguage === "en" ? "en" : "fr";
   const [layer, setLayer] = useState<VariableLayerId>("masters");
   const [wght, setWght] = useState(400);
   const [copied, setCopied] = useState(false);
@@ -59,21 +63,31 @@ export function VariableFontRoom({ face }: { face: Face }) {
   const outline = useFaceOutline(face.id);
   const ready = outline.status === "ready" ? outline.face : null;
   const metrics = ready?.metrics ?? null;
-  const courseN = ready ? ready.glyph("n") : null;
+  const courseN = useMemo(() => (ready ? ready.glyph("n") : null), [ready]);
   const ordre = ordreFor(face);
-  const { glyphs: draftReg, bold: draftBold, setMasters } = useTdDraft(face.id);
+  const {
+    familyName,
+    glyphs: draftReg,
+    bold: draftBold,
+    setMasters,
+  } = useTdDraft(face.id);
+  const projectFamily = effectiveFamilyName(familyName);
+  const projectStem = projectFileStem(familyName);
 
   const demo = useMemo(() => {
     if (!metrics) return null;
     return makeDemoMasters(metrics, courseN);
   }, [metrics, courseN]);
 
-  const fromFigma =
-    !forceDemo && draftReg.length > 0 && draftBold.length > 0
-      ? { regular: draftReg, bold: draftBold }
-      : null;
+  const fromFigma = useMemo(
+    () =>
+      !forceDemo && draftReg.length > 0 && draftBold.length > 0
+        ? { regular: draftReg, bold: draftBold }
+        : null,
+    [forceDemo, draftReg, draftBold],
+  );
   const masters = custom ?? fromFigma ?? demo;
-  const t = (wght - 400) / 300;
+  const mix = (wght - 400) / 300;
 
   const nReg = masters?.regular.find((g) => g.char === "n");
   const nBold = masters?.bold.find((g) => g.char === "n");
@@ -84,13 +98,13 @@ export function VariableFontRoom({ face }: { face: Face }) {
   const oCheck = oReg && oBold ? compatibility(oReg.commands, oBold.commands) : null;
 
   const instance = useMemo(
-    () => (masters ? interpolatePair(masters.regular, masters.bold, t) : []),
-    [masters, t],
+    () => (masters ? interpolatePair(masters.regular, masters.bold, mix) : []),
+    [masters, mix],
   );
 
   const fontUrl = useCompiledFace(
     metrics,
-    { familyName: FAMILY, styleName: `wght${wght}`, weightClass: wght },
+    { familyName: projectFamily, styleName: `wght${wght}`, weightClass: wght },
     instance,
   );
 
@@ -118,9 +132,13 @@ export function VariableFontRoom({ face }: { face: Face }) {
     if (bundle) {
       const reg = glyphsFromBundle(bundle, metrics, "regular");
       const bld = glyphsFromBundle(bundle, metrics, "bold");
-      setWarn([...reg.warnings, ...bld.warnings]);
+      setWarn([...reg.warnings, ...bld.warnings].map(localizeImportWarning));
       if (!reg.glyphs.length && !bld.glyphs.length) return;
-      setMasters(reg.glyphs.length ? reg.glyphs : draftReg, bld.glyphs);
+      setMasters(
+        reg.glyphs.length ? reg.glyphs : draftReg,
+        bld.glyphs,
+        bundle.familyName,
+      );
       setCustom(null);
       setForceDemo(false);
       return;
@@ -129,7 +147,7 @@ export function VariableFontRoom({ face }: { face: Face }) {
     const proto = (slot === "regular" ? base.regular : base.bold).find((g) => g.char === "n")
       ?? demo.regular.find((g) => g.char === "n")!;
     const got = importSvgGlyph(text, metrics, proto.advance);
-    setWarn(got.warnings);
+    setWarn(got.warnings.map(localizeImportWarning));
     if (!got.commands.length) return;
     const glyph: TdGlyph = {
       char: "n",
@@ -152,30 +170,33 @@ export function VariableFontRoom({ face }: { face: Face }) {
       ...ufoFiles(
         "Atelier-Regular.ufo",
         metrics,
-        { familyName: FAMILY, styleName: "Regular", weightClass: 400 },
+        { familyName: projectFamily, styleName: "Regular", weightClass: 400 },
         withCoreGlyphs(metrics, masters.regular),
       ),
       ...ufoFiles(
         "Atelier-Bold.ufo",
         metrics,
-        { familyName: FAMILY, styleName: "Bold", weightClass: 700 },
+        { familyName: projectFamily, styleName: "Bold", weightClass: 700 },
         withCoreGlyphs(metrics, masters.bold),
       ),
-      { name: "Atelier.designspace", text: designspaceXml(FAMILY) },
-      { name: "LIRE.txt", text: FONTMAKE_README },
-      { name: "make_font.py", text: FONTMAKE_PY },
+      { name: "Atelier.designspace", text: designspaceXml(projectFamily) },
+      {
+        name: artifactLocale === "en" ? "READ-ME.txt" : "LIRE.txt",
+        text: fontmakeReadme(artifactLocale),
+      },
+      { name: "make_font.py", text: fontmakePython(artifactLocale) },
     ];
-    downloadBlob(zipStore(files), "atelier-td-variable.zip");
+    downloadBlob(zipStore(files), `${projectStem}-variable.zip`);
   }
 
   function downloadInstance() {
     if (!metrics || !instance.length) return;
     const buf = compileTtf(
       metrics,
-      { familyName: FAMILY, styleName: `wght${wght}`, weightClass: wght },
+      { familyName: projectFamily, styleName: `wght${wght}`, weightClass: wght },
       instance,
     );
-    downloadBlob(ttfBlob(buf), `Atelier-TD-wght${wght}.ttf`);
+    downloadBlob(ttfBlob(buf), `${projectStem}-wght${wght}.ttf`);
   }
 
   async function copyCmd() {
@@ -188,11 +209,29 @@ export function VariableFontRoom({ face }: { face: Face }) {
     }
   }
 
+  function localizeImportWarning(warning: string): string {
+    const prefix = warning.match(/^(.*? : )(.*)$/);
+    const raw = prefix?.[2] ?? warning;
+    const localized =
+      raw === "SVG illisible."
+        ? t(($) => $.fonte.status.svgUnreadable, { ns: "rooms" })
+        : raw === "Un trait sans aplat a été ignoré. Le glyphe se dessine en aplats."
+          ? t(($) => $.fonte.status.strokeIgnored, { ns: "rooms" })
+          : raw ===
+              "C’est le fantôme du cadran, pas votre dessin. Dessinez par-dessus dans Figma, puis collez le calque du n."
+            ? t(($) => $.fonte.status.ghostIgnored, { ns: "rooms" })
+            : raw ===
+                "Aucun contour rempli. Exportez le calque du glyphe, pas seulement les guides."
+              ? t(($) => $.fonte.status.noFilledContour, { ns: "rooms" })
+              : raw;
+    return `${prefix?.[1] ?? ""}${localized}`;
+  }
+
   async function importFile(file: File) {
     try {
       ingest(await file.text());
     } catch {
-      setWarn(["Fichier illisible."]);
+      setWarn([t(($) => $.variableRoom.status.unreadable, { ns: "rooms" })]);
     }
   }
 
@@ -209,10 +248,10 @@ export function VariableFontRoom({ face }: { face: Face }) {
         <section className="relative flex min-h-[70vh] flex-col">
           <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
             <h1 className="max-w-[18ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
-              {VARIABLE_COPY.title}
+              {t(($) => $.variableRoom.title, { ns: "rooms" })}
             </h1>
             <p className="text-[11px] tracking-[0.16em] text-(--color-ink-soft) uppercase">
-              13 · Variable
+              {t(($) => $.variableRoom.roomLabel, { ns: "rooms" })}
             </p>
           </div>
 
@@ -250,11 +289,13 @@ export function VariableFontRoom({ face }: { face: Face }) {
             }}
           >
             {outline.status === "error" && (
-              <p className="px-2 text-[13px] text-(--color-ink-soft)">{outline.message}</p>
+              <p className="px-2 text-[13px] text-(--color-ink-soft)">
+                {t(($) => $.variableRoom.status.fileError, { ns: "rooms" })}
+              </p>
             )}
             {layer === "fontmake" ? (
               <pre className="overflow-auto px-2 font-[ui-monospace,monospace] text-[12px] leading-relaxed text-(--color-ink-soft)">
-                {designspaceXml(FAMILY)}
+                {designspaceXml(projectFamily)}
               </pre>
             ) : layer === "axe" && fontUrl ? (
               <div>
@@ -288,7 +329,9 @@ export function VariableFontRoom({ face }: { face: Face }) {
               />
             ) : (
               <p className="px-2 text-[13px] text-(--color-ink-soft)">
-                {outline.status === "loading" ? "Lecture du fichier…" : "Pas de master."}
+                {outline.status === "loading"
+                  ? t(($) => $.variableRoom.status.loading, { ns: "rooms" })
+                  : t(($) => $.variableRoom.status.noMaster, { ns: "rooms" })}
               </p>
             )}
           </div>
@@ -299,7 +342,8 @@ export function VariableFontRoom({ face }: { face: Face }) {
         <VariableAside
           layer={layer}
           ordre={ordre}
-          faceName={face.name}
+          faceName={t(($) => $.faces[face.id].name, { ns: "course" })}
+          faceId={face.id}
           nCheck={nCheck}
           oCheck={oCheck}
           nCommandCount={nReg?.commands.length}
@@ -345,6 +389,7 @@ function VariableControls({
   showReset: boolean;
   onReset: () => void;
 }) {
+  const { t } = useTranslation("rooms");
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4 px-8 pt-6">
@@ -355,13 +400,16 @@ function VariableControls({
                 key={item}
                 type="button"
                 onClick={() => onSlot(item)}
+                aria-pressed={slot === item}
                 className="min-h-11 px-4 text-[13px]"
                 style={{
                   boxShadow: slot === item ? "inset 0 -2px 0 var(--color-ink)" : undefined,
-                  opacity: slot === item ? 1 : 0.45,
+                  opacity: slot === item ? 1 : 0.8,
                 }}
               >
-                {item === "regular" ? "Regular 400" : "Bold 700"}
+                {item === "regular"
+                  ? t(($) => $.variableRoom.controls.regular)
+                  : t(($) => $.variableRoom.controls.bold)}
               </button>
             ))}
           </div>
@@ -370,7 +418,7 @@ function VariableControls({
           <>
             <label className="flex min-w-[16rem] flex-1 items-center gap-4">
               <span className="text-[11px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                wght {wght}
+                {t(($) => $.variableRoom.controls.weight, { value: wght })}
               </span>
               <input
                 type="range"
@@ -389,7 +437,7 @@ function VariableControls({
               className="min-h-11 px-4 text-[13px]"
               style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
             >
-              Instance TTF
+              {t(($) => $.variableRoom.controls.instance)}
             </button>
           </>
         )}
@@ -401,7 +449,9 @@ function VariableControls({
               className="min-h-11 px-4 text-[13px]"
               style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
             >
-              {copied ? "Copié" : "Copier fontmake"}
+              {copied
+                ? t(($) => $.variableRoom.controls.copied)
+                : t(($) => $.variableRoom.controls.copyFontmake)}
             </button>
             <button
               type="button"
@@ -410,7 +460,7 @@ function VariableControls({
               className="min-h-11 px-4 text-[13px]"
               style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
             >
-              UFO + designspace
+              {t(($) => $.variableRoom.controls.package)}
             </button>
           </div>
         )}
@@ -422,7 +472,7 @@ function VariableControls({
               className="min-h-11 px-4 text-[13px]"
               style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
             >
-              SVG / atelier.json
+              {t(($) => $.variableRoom.controls.import)}
             </button>
             {showReset && (
               <button
@@ -430,7 +480,7 @@ function VariableControls({
                 onClick={onReset}
                 className="min-h-11 px-4 text-[13px] text-(--color-proof)"
               >
-                Revenir au n de construction
+                {t(($) => $.variableRoom.controls.reset)}
               </button>
             )}
           </div>
@@ -458,29 +508,33 @@ function VariableLayerNav({
   layer: VariableLayerId;
   onLayer: (layer: VariableLayerId) => void;
 }) {
+  const { t } = useTranslation("rooms");
   return (
     <nav
       className="flex border-t border-(--color-rule) px-2 py-2"
-      aria-label="Couches variable"
+      aria-label={t(($) => $.variableRoom.layerNavigation)}
     >
       {VARIABLE_LAYERS.map((item) => {
         const active = item.id === layer;
+        const localized = t(($) => $.variableRoom.layers[item.id], {
+          returnObjects: true,
+        });
         return (
           <button
             key={item.id}
             type="button"
             onClick={() => onLayer(item.id)}
-            aria-current={active ? "true" : undefined}
+            aria-pressed={active}
             className="min-h-11 flex-1 px-3 py-2 text-left"
             style={{
-              opacity: active ? 1 : 0.45,
+              opacity: active ? 1 : 0.8,
               boxShadow: active ? "inset 0 -2px 0 var(--color-ink)" : undefined,
             }}
           >
             <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-              {item.en}
+              {localized.gloss}
             </span>
-            <span className="block text-[13px]">{item.title}</span>
+            <span className="block text-[13px]">{localized.title}</span>
           </button>
         );
       })}
@@ -492,6 +546,7 @@ function VariableAside({
   layer,
   ordre,
   faceName,
+  faceId,
   nCheck,
   oCheck,
   nCommandCount,
@@ -502,6 +557,7 @@ function VariableAside({
   layer: VariableLayerId;
   ordre: ReturnType<typeof ordreFor>;
   faceName: string;
+  faceId: Face["id"];
   nCheck: ReturnType<typeof compatibility> | null;
   oCheck: ReturnType<typeof compatibility> | null;
   nCommandCount: number | undefined;
@@ -509,34 +565,51 @@ function VariableAside({
   wght: number;
   warnings: string[];
 }) {
+  const { t, i18n } = useTranslation("rooms");
   const meta = VARIABLE_LAYERS.find((item) => item.id === layer)!;
+  const metaCopy = t(($) => $.variableRoom.layers[meta.id], {
+    returnObjects: true,
+  });
+  const orderCopy = t(($) => $.fonte.orders[faceId], { returnObjects: true });
+  const glossLang = i18n.resolvedLanguage === "en" ? "fr" : "en";
   return (
     <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
       <div className="border-b border-(--color-rule) px-8 py-8">
         <p className="text-[22px] leading-tight tracking-[-0.02em]">
-          {meta.title}
-          <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-            {meta.en}
+          {metaCopy.title}
+          <span
+            lang={glossLang}
+            className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)"
+          >
+            {metaCopy.gloss}
           </span>
         </p>
         <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-          {VARIABLE_COPY[layer]}
+          {metaCopy.copy}
         </p>
-        <TdOrdreBlock ordre={ordre} char={ordre.start[0]?.char ?? "n"} faceName={faceName} />
+        <TdOrdreBlock
+          ordre={ordre}
+          char={ordre.start[0]?.char ?? "n"}
+          faceName={faceName}
+          copy={orderCopy}
+        />
         {nCheck && !nCheck.ok && (
           <p className="mt-4 text-[13px] leading-relaxed text-(--color-proof)">
-            {nCheck.reason}
+            {localizeCompatibility(nCheck.reason, t)}
           </p>
         )}
         {nCheck?.ok && (
           <p className="mt-4 text-[13px] leading-relaxed">
-            n : {nCommandCount} commandes, compatibles. o : {oCheck?.ok ? "compatibles" : "—"}
-            {fromFigma ? " · masters Figma (salle 12)." : ""}
+            {t(($) => $.variableRoom.details.compatible, {
+              count: nCommandCount ?? 0,
+              o: oCheck?.ok ? t(($) => $.variableRoom.details.yes) : "—",
+              source: fromFigma ? t(($) => $.variableRoom.details.figmaSource) : "",
+            })}
           </p>
         )}
         {layer === "axe" && (
           <p className="mt-4 text-[13px] leading-relaxed">
-            Instance figée à wght {wght}. La fonte variable, c’est fontmake sur le designspace.
+            {t(($) => $.variableRoom.details.frozen, { weight: wght })}
           </p>
         )}
         {warnings.map((warning) => (
@@ -545,14 +618,28 @@ function VariableAside({
           </p>
         ))}
         <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-          {VARIABLE_COPY.honesty}
+          {t(($) => $.variableRoom.details.honesty)}
         </p>
       </div>
       <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
-        {VARIABLE_COPY.next}
+        {t(($) => $.variableRoom.details.next)}
       </p>
     </aside>
   );
+}
+
+function localizeCompatibility(
+  reason: string,
+  t: ReturnType<typeof useTranslation<"rooms">>["t"],
+): string {
+  const counts = reason.match(/\((\d+) \/ (\d+)\)/);
+  if (counts) {
+    return t(($) => $.variableRoom.status.incompatibleCount, {
+      regular: Number(counts[1]),
+      bold: Number(counts[2]),
+    });
+  }
+  return t(($) => $.variableRoom.status.incompatibleTypes);
 }
 
 function makeDemoMasters(

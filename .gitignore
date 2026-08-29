@@ -16,3 +16,4 @@ patch_escapes.cjs
 patch_escapes.js
 fix_spacing.cjs
 rename.cjs
+.playwright-cli/

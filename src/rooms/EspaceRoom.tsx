@@ -1,14 +1,14 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Face } from "../data/library";
 import {
-  ESPACE_COPY,
   ESPACE_LAYERS,
-  ESPACE_LINES,
   ESPACE_PAIRS,
   ESPACE_WORDS,
   type EspaceLayerId,
 } from "../data/espace";
 import { SubstituteBanner } from "../components/SubstituteBanner";
+import { SvgHitTarget } from "../components/SvgHitTarget";
 import {
   inkGap,
   metricLineEm,
@@ -20,6 +20,7 @@ import {
 } from "../lib/font-outline";
 
 export function EspaceRoom({ face }: { face: Face }) {
+  const { t } = useTranslation("rooms");
   const [layer, setLayer] = useState<EspaceLayerId>("approche");
   const [word, setWord] = useState<(typeof ESPACE_WORDS)[number]>("Hamburgevons");
   const [tracking, setTracking] = useState(0);
@@ -71,10 +72,10 @@ export function EspaceRoom({ face }: { face: Face }) {
         <section className="relative flex min-h-[70vh] flex-col">
           <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
             <h1 className="max-w-[18ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
-              {ESPACE_COPY.title}
+              {t(($) => $.spacing.title)}
             </h1>
             <p className="text-[11px] tracking-[0.16em] text-(--color-ink-soft) uppercase">
-              08 · Espacement
+              {t(($) => $.spacing.roomLabel)}
             </p>
           </div>
 
@@ -89,22 +90,25 @@ export function EspaceRoom({ face }: { face: Face }) {
                       setWord(w);
                       setPicked(null);
                     }}
+                    aria-pressed={word === w}
                     className="min-h-11 px-3 py-1 text-[13px]"
                     style={{
                       fontFamily: face.cssFamily,
-                      opacity: word === w ? 1 : 0.4,
+                      opacity: word === w ? 1 : 0.8,
                       boxShadow:
                         word === w
                           ? "inset 0 -2px 0 var(--color-ink)"
                           : undefined,
                     }}
                   >
-                    {w}
+                    <span lang={w === "Hamburgevons" ? "zxx" : undefined}>{w}</span>
                   </button>
                 ))}
               </div>
               <label className="flex min-w-[12rem] flex-col gap-1 text-[11px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                Interlettrage {fmtEm(tracking)}
+                {t(($) => $.spacing.controls.tracking, {
+                  value: fmtEm(tracking),
+                })}
                 <input
                   type="range"
                   min={-0.06}
@@ -113,7 +117,7 @@ export function EspaceRoom({ face }: { face: Face }) {
                   value={tracking}
                   onChange={(e) => setTracking(Number(e.target.value))}
                   className="w-full accent-(--color-ink)"
-                  aria-label="Interlettrage"
+                  aria-label={t(($) => $.spacing.controls.trackingLabel)}
                 />
               </label>
             </div>
@@ -127,10 +131,11 @@ export function EspaceRoom({ face }: { face: Face }) {
                     key={p}
                     type="button"
                     onClick={() => setPair(p)}
+                    aria-pressed={pair === p}
                     className="min-w-11 px-3 py-1 text-[28px] leading-none"
                     style={{
                       fontFamily: face.cssFamily,
-                      opacity: pair === p ? 1 : 0.4,
+                      opacity: pair === p ? 1 : 0.8,
                       boxShadow:
                         pair === p
                           ? "inset 0 -2px 0 var(--color-ink)"
@@ -158,9 +163,9 @@ export function EspaceRoom({ face }: { face: Face }) {
               >
                 {hasKern
                   ? kernOn
-                    ? "kern on"
-                    : "kern off"
-                  : "pas de kern"}
+                    ? t(($) => $.spacing.controls.kernOn)
+                    : t(($) => $.spacing.controls.kernOff)
+                  : t(($) => $.spacing.controls.noKern)}
               </button>
             </div>
           )}
@@ -168,7 +173,9 @@ export function EspaceRoom({ face }: { face: Face }) {
           {layer === "interligne" && metrics && (
             <div className="flex flex-wrap items-end justify-between gap-4 px-8 pt-6">
               <label className="flex min-w-[16rem] flex-1 flex-col gap-1 text-[11px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                Interlignage {leading.toFixed(3)} em
+                {t(($) => $.spacing.controls.leading, {
+                  value: leading.toFixed(3),
+                })}
                 <input
                   type="range"
                   min={0.9}
@@ -177,7 +184,7 @@ export function EspaceRoom({ face }: { face: Face }) {
                   value={leading}
                   onChange={(e) => setLineEm(Number(e.target.value))}
                   className="w-full accent-(--color-ink)"
-                  aria-label="Interlignage"
+                  aria-label={t(($) => $.spacing.controls.leadingLabel)}
                 />
               </label>
               <div className="flex gap-1">
@@ -194,7 +201,7 @@ export function EspaceRoom({ face }: { face: Face }) {
                 <PresetBtn
                   on={almost(leading, metric)}
                   onClick={() => setLineEm(metric)}
-                  label="métrique"
+                  label={t(($) => $.spacing.controls.metric)}
                 />
               </div>
             </div>
@@ -203,12 +210,12 @@ export function EspaceRoom({ face }: { face: Face }) {
           <div className="flex min-h-0 flex-1 flex-col justify-center px-6 py-4">
             {outline.status === "error" && (
               <p className="px-2 text-[13px] text-(--color-ink-soft)">
-                {outline.message}
+                {t(($) => $.spacing.status.fileError)}
               </p>
             )}
             {outline.status === "loading" && (
               <p className="px-2 text-[13px] text-(--color-ink-soft)">
-                Lecture du fichier…
+                {t(($) => $.spacing.status.loading)}
               </p>
             )}
             {ready && metrics && layer === "approche" && run && (
@@ -238,29 +245,32 @@ export function EspaceRoom({ face }: { face: Face }) {
           </div>
 
           <nav
-            className="flex border-t border-(--color-rule) px-2 py-2"
-            aria-label="Couches d’espacement"
+            className="grid grid-cols-2 border-t border-(--color-rule) px-2 py-2 sm:flex"
+            aria-label={t(($) => $.spacing.layerNavigation)}
           >
             {ESPACE_LAYERS.map((l) => {
               const on = l.id === layer;
+              const localized = t(($) => $.spacing.layers[l.id], {
+                returnObjects: true,
+              });
               return (
                 <button
                   key={l.id}
                   type="button"
                   onClick={() => setLayer(l.id)}
-                  aria-current={on ? "true" : undefined}
-                  className="min-h-11 flex-1 px-3 py-2 text-left"
+                  aria-pressed={on}
+                  className="min-h-11 min-w-0 px-3 py-2 text-left sm:flex-1"
                   style={{
-                    opacity: on ? 1 : 0.45,
+                    opacity: on ? 1 : 0.8,
                     boxShadow: on
                       ? "inset 0 -2px 0 var(--color-ink)"
                       : undefined,
                   }}
                 >
                   <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                    {l.en}
+                    {localized.gloss}
                   </span>
-                  <span className="block text-[13px]">{l.title}</span>
+                  <span className="block text-[13px]">{localized.title}</span>
                 </button>
               );
             })}
@@ -310,7 +320,10 @@ function EspaceAside({
   metric: number;
   leading: number;
 }) {
+  const { t, i18n } = useTranslation("rooms");
   const meta = ESPACE_LAYERS.find((item) => item.id === layer)!;
+  const metaCopy = t(($) => $.spacing.layers[meta.id], { returnObjects: true });
+  const glossLang = i18n.resolvedLanguage === "en" ? "fr" : "en";
   const collision = metrics
     ? leading + 0.001 <
       (metrics.ascent - metrics.descent) / metrics.unitsPerEm
@@ -319,58 +332,69 @@ function EspaceAside({
     <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
       <div className="border-b border-(--color-rule) px-8 py-8">
         <p className="text-[22px] leading-tight tracking-[-0.02em]">
-          {meta.title}
-          <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-            {meta.en}
+          {metaCopy.title}
+          <span
+            lang={glossLang}
+            className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)"
+          >
+            {metaCopy.gloss}
           </span>
         </p>
         <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-          {ESPACE_COPY[layer]}
+          {metaCopy.copy}
         </p>
         {layer === "approche" && selected?.outline && metrics && (
           <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink)">
-            {selected.char} · talus G{" "}
-            {fmtEm(selected.outline.leftBearing / metrics.unitsPerEm)} · talus D{" "}
-            {fmtEm(selected.outline.rightBearing / metrics.unitsPerEm)} · chasse{" "}
-            {fmtEm(selected.advance / metrics.unitsPerEm)}
+            {t(($) => $.spacing.details.glyph, {
+              char: selected.char,
+              left: fmtEm(selected.outline.leftBearing / metrics.unitsPerEm),
+              right: fmtEm(selected.outline.rightBearing / metrics.unitsPerEm),
+              advance: fmtEm(selected.advance / metrics.unitsPerEm),
+            })}
           </p>
         )}
         {layer === "approche" && tracking !== 0 && (
           <p className="mt-4 text-[13px] text-(--color-ink)">
-            Interlettrage {fmtEm(tracking)} sur chaque paire — pas une table de crénage.
+            {t(($) => $.spacing.details.tracking, { value: fmtEm(tracking) })}
           </p>
         )}
         {layer === "crenage" && metrics && (
           <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink)">
             {hasKern ? (
-              <>
-                Paire {pair} : {fmtUnits(pairDelta, metrics.unitsPerEm)}. Blanc entre
-                encres {gapRaw !== null ? fmtEm(gapRaw / metrics.unitsPerEm) : "—"}{" "}
-                sans kern
-                {gapKern !== null
-                  ? `, ${fmtEm(gapKern / metrics.unitsPerEm)} avec.`
-                  : "."}
-              </>
+              t(($) => $.spacing.details.pair, {
+                pair,
+                delta: fmtUnits(pairDelta, metrics.unitsPerEm),
+                raw: gapRaw !== null ? fmtEm(gapRaw / metrics.unitsPerEm) : "—",
+                kerned:
+                  gapKern !== null
+                    ? t(($) => $.spacing.details.pairKerned, {
+                        gap: fmtEm(gapKern / metrics.unitsPerEm),
+                      })
+                    : ".",
+              })
             ) : (
-              <>Pas de table kern dans ce fichier. La paire {pair} reste à la chasse hmtx, comme en salle 05.</>
+              t(($) => $.spacing.details.pairNoKern, { pair })
             )}
           </p>
         )}
         {layer === "interligne" && metrics && (
           <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink)">
-            Métrique {metric.toFixed(3)} em · ascent {metrics.ascent}, descent{" "}
-            {metrics.descent}, lineGap {metrics.lineGap} / {metrics.unitsPerEm}.{" "}
-            {collision
-              ? "Les descendantes croisent les ascendantes : trop serré pour du labeur."
-              : null}
+            {t(($) => $.spacing.details.leading, {
+              metric: metric.toFixed(3),
+              ascent: metrics.ascent,
+              descent: metrics.descent,
+              lineGap: metrics.lineGap,
+              units: metrics.unitsPerEm,
+              collision: collision ? t(($) => $.spacing.details.collision) : "",
+            })}
           </p>
         )}
         <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-          {ESPACE_COPY.honesty}
+          {t(($) => $.spacing.details.honesty)}
         </p>
       </div>
       <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
-        {ESPACE_COPY.next}
+        {t(($) => $.spacing.details.next)}
       </p>
     </aside>
   );
@@ -412,6 +436,7 @@ function RunStage({
   picked: number | null;
   onPick: (i: number) => void;
 }) {
+  const { t } = useTranslation("rooms");
   const pad = 80;
   const top = metrics.ascent + pad * 0.4;
   const bottom = metrics.descent - pad * 0.35;
@@ -424,8 +449,8 @@ function RunStage({
       viewBox={vb}
       className="w-full"
       overflow="visible"
-      role="img"
-      aria-label="Approches des glyphes"
+      role="group"
+      aria-label={t(($) => $.spacing.stages.runAria)}
     >
       <g transform="scale(1,-1)">
         {run.glyphs.map((g, i) => (
@@ -453,6 +478,7 @@ function GlyphCell({
   active: boolean;
   onPick: () => void;
 }) {
+  const { t } = useTranslation("rooms");
   const h = metrics.ascent - metrics.descent;
   const o = g.outline;
   const leftW = o ? Math.max(0, o.bbox.minX) : 0;
@@ -512,14 +538,14 @@ function GlyphCell({
         opacity={active ? 0.55 : 0.18}
       />
       {o && <path d={o.d} fill="currentColor" />}
-      <rect
+      <SvgHitTarget
         x={Math.min(0, o?.bbox.minX ?? 0)}
         y={metrics.descent}
         width={Math.max(g.advance, (o?.bbox.maxX ?? 0) - Math.min(0, o?.bbox.minX ?? 0), 1)}
         height={h}
-        fill="transparent"
-        className="cursor-pointer"
-        onClick={onPick}
+        label={t(($) => $.spacing.stages.selectGlyph, { char: g.char })}
+        selected={active}
+        onActivate={onPick}
       />
     </g>
   );
@@ -536,6 +562,7 @@ function KernStage({
   metrics: OutlineMetrics;
   showKern: boolean;
 }) {
+  const { t } = useTranslation("rooms");
   const first = raw.glyphs[0];
   const ghost = raw.glyphs[1];
   const live = showKern ? kerned.glyphs[1] : raw.glyphs[1];
@@ -552,7 +579,7 @@ function KernStage({
       className="w-full max-w-[44rem]"
       overflow="visible"
       role="img"
-      aria-label="Paire avec et sans crénage"
+      aria-label={t(($) => $.spacing.stages.kernAria)}
     >
       <g transform="scale(1,-1)">
         {first?.outline && (
@@ -596,11 +623,13 @@ function LeadingStage({
   lineEm: number;
   metric: number;
 }) {
+  const { t } = useTranslation("rooms");
   const m = loaded.metrics;
   const collide =
     lineEm < (m.ascent - m.descent) / m.unitsPerEm - 0.001;
   const px = 22;
   const linePx = lineEm * px;
+  const lines = t(($) => $.spacing.stages.lines, { returnObjects: true });
 
   return (
     <div className="mx-auto w-full max-w-[36rem] px-2">
@@ -616,7 +645,7 @@ function LeadingStage({
           )`,
         }}
       >
-        {ESPACE_LINES.map((line) => (
+        {lines.map((line) => (
           <p
             key={line}
             className="m-0"
@@ -632,10 +661,20 @@ function LeadingStage({
         ))}
       </div>
       <p className="mt-6 text-[12px] text-(--color-ink-soft)">
-        Corps {px} px · {linePx.toFixed(1)} px entre bases
-        {almost(lineEm, metric) ? " · métrique du fichier" : ""}
-        {almost(lineEm, 1.2) ? " · défaut CSS courant" : ""}
-        {almost(lineEm, 1) ? " · un em, trop juste" : ""}
+        {t(($) => $.spacing.stages.leading, {
+          size: px,
+          line: linePx.toFixed(1),
+          suffix:
+            (almost(lineEm, metric)
+              ? t(($) => $.spacing.stages.metricSuffix)
+              : "") +
+            (almost(lineEm, 1.2)
+              ? t(($) => $.spacing.stages.cssSuffix)
+              : "") +
+            (almost(lineEm, 1)
+              ? t(($) => $.spacing.stages.tightSuffix)
+              : ""),
+        })}
       </p>
     </div>
   );

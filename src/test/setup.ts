@@ -1,6 +1,10 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
+import { beforeEach } from "vitest";
+import { i18n, initI18n } from "../i18n/config";
+
+await initI18n("fr");
 
 class MemoryStorage implements Storage {
   readonly #values = new Map<string, string>();
@@ -44,6 +48,11 @@ Object.defineProperties(window, {
 Object.defineProperty(Element.prototype, "scrollIntoView", {
   configurable: true,
   value: vi.fn(),
+});
+
+beforeEach(async () => {
+  document.documentElement.lang = "fr";
+  await i18n.changeLanguage("fr");
 });
 
 afterEach(() => {

@@ -1,12 +1,11 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Face } from "../data/library";
 import {
   ECHELLE_BASES,
   ECHELLE_CH,
-  ECHELLE_COPY,
   ECHELLE_LAYERS,
   ECHELLE_MODES,
-  ECHELLE_PAGE,
   ECHELLE_RATIOS,
   scaleSizes,
   type EchelleLayerId,
@@ -19,7 +18,17 @@ import {
   type LoadedFace,
 } from "../lib/font-outline";
 
+const ECHELLE_RATIO_I18N_KEY = {
+  seconde: "seconde",
+  "tierce-m": "tierceM",
+  tierce: "tierceMajor",
+  quarte: "quarte",
+  quinte: "quinte",
+  or: "or",
+} as const;
+
 export function EchelleRoom({ face }: { face: Face }) {
+  const { t, i18n } = useTranslation("rooms");
   const [layer, setLayer] = useState<EchelleLayerId>("roles");
   const [mode, setMode] = useState<RoleMode>("plat");
   const [ratioId, setRatioId] = useState<(typeof ECHELLE_RATIOS)[number]["id"]>(
@@ -31,13 +40,21 @@ export function EchelleRoom({ face }: { face: Face }) {
   const outline = useFaceOutline(face.id);
   const ready = outline.status === "ready" ? outline.face : null;
   const meta = ECHELLE_LAYERS.find((l) => l.id === layer)!;
+  const metaCopy = t(($) => $.scale.layers[meta.id], { returnObjects: true });
   const ratio = ECHELLE_RATIOS.find((r) => r.id === ratioId)!;
+  const ratioCopy = t(
+    ($) => $.scale.ratios[ECHELLE_RATIO_I18N_KEY[ratio.id]],
+    { returnObjects: true },
+  );
+  const modeCopy = t(($) => $.scale.modes[mode], { returnObjects: true });
+  const bodySample = t(($) => $.scale.page.body);
+  const glossLang = i18n.resolvedLanguage === "en" ? "fr" : "en";
   const sizes = scaleSizes(base, ratio.value);
   const metric = ready ? metricLineEm(ready.metrics) : 1.3;
   const page = pageStyle(layer === "roles" ? mode : "roles", sizes, metric);
   const stats = useMemo(
-    () => (ready ? measureStats(ready, ECHELLE_PAGE.labeur, ch) : null),
-    [ready, ch],
+    () => (ready ? measureStats(ready, bodySample, ch) : null),
+    [ready, bodySample, ch],
   );
 
   return (
@@ -47,10 +64,10 @@ export function EchelleRoom({ face }: { face: Face }) {
         <section className="relative flex min-h-[70vh] flex-col">
           <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
             <h1 className="max-w-[22ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
-              {ECHELLE_COPY.title}
+              {t(($) => $.scale.title)}
             </h1>
             <p className="text-[11px] tracking-[0.16em] text-(--color-ink-soft) uppercase">
-              09 · Échelle
+              {t(($) => $.scale.roomLabel)}
             </p>
           </div>
 
@@ -68,7 +85,7 @@ export function EchelleRoom({ face }: { face: Face }) {
                     opacity: mode === m.id ? 1 : 0.5,
                   }}
                 >
-                  {m.title}
+                  {t(($) => $.scale.modes[m.id].title)}
                 </button>
               ))}
             </div>
@@ -91,7 +108,10 @@ export function EchelleRoom({ face }: { face: Face }) {
                       opacity: ratioId === r.id ? 1 : 0.5,
                     }}
                   >
-                    {r.title}
+                    {t(
+                      ($) =>
+                        $.scale.ratios[ECHELLE_RATIO_I18N_KEY[r.id]].title,
+                    )}
                     <span className="ml-2 tabular opacity-70">{r.value}</span>
                   </button>
                 ))}
@@ -119,7 +139,7 @@ export function EchelleRoom({ face }: { face: Face }) {
           {layer === "mesure" && (
             <div className="flex flex-wrap items-end justify-between gap-4 px-8 pt-6">
               <label className="flex min-w-[16rem] flex-1 flex-col gap-1 text-[11px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                Mesure {ch} ch
+                {t(($) => $.scale.controls.measure, { value: ch })}
                 <input
                   type="range"
                   min={40}
@@ -128,7 +148,7 @@ export function EchelleRoom({ face }: { face: Face }) {
                   value={ch}
                   onChange={(e) => setCh(Number(e.target.value))}
                   className="w-full accent-(--color-ink)"
-                  aria-label="Mesure en ch"
+                  aria-label={t(($) => $.scale.controls.measureLabel)}
                 />
               </label>
               <div className="flex gap-1">
@@ -162,10 +182,13 @@ export function EchelleRoom({ face }: { face: Face }) {
 
           <nav
             className="flex border-t border-(--color-rule) px-2 py-2"
-            aria-label="Couches d’échelle"
+            aria-label={t(($) => $.scale.layerNavigation)}
           >
             {ECHELLE_LAYERS.map((l) => {
               const on = l.id === layer;
+              const localized = t(($) => $.scale.layers[l.id], {
+                returnObjects: true,
+              });
               return (
                 <button
                   key={l.id}
@@ -181,9 +204,9 @@ export function EchelleRoom({ face }: { face: Face }) {
                   }}
                 >
                   <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                    {l.en}
+                    {localized.gloss}
                   </span>
-                  <span className="block text-[13px]">{l.title}</span>
+                  <span className="block text-[13px]">{localized.title}</span>
                 </button>
               );
             })}
@@ -193,51 +216,49 @@ export function EchelleRoom({ face }: { face: Face }) {
         <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
           <div className="border-b border-(--color-rule) px-8 py-8">
             <p className="text-[22px] leading-tight tracking-[-0.02em]">
-              {meta.title}
-              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-                {meta.en}
+              {metaCopy.title}
+              <span
+                lang={glossLang}
+                className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)"
+              >
+                {metaCopy.gloss}
               </span>
             </p>
             <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-              {ECHELLE_COPY[layer]}
+              {metaCopy.copy}
             </p>
             {layer === "roles" && (
               <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink)">
-                {mode === "plat" &&
-                  "Tout au corps du labeur. Une page sans voix."}
-                {mode === "zoom" &&
-                  "Les tailles suivent le rapport, l’approche et l’interlignage non. C’est un zoom."}
-                {mode === "roles" &&
-                  "Même graisse. Le titrage serre l’approche ; le labeur ouvre l’interlignage."}
+                {modeCopy.detail}
               </p>
             )}
             {layer === "rapport" && (
               <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink)">
-                {ratio.title} · {ratio.en} · {ratio.value} →{" "}
-                <span className="tabular">
-                  {fmtPx(sizes.labeur)} / {fmtPx(sizes.chapo)} /{" "}
-                  {fmtPx(sizes.titre)}
-                </span>
-                . Labeur × rapport⁰,¹,².
+                {t(($) => $.scale.details.ratio, {
+                  title: ratioCopy.title,
+                  gloss: ratioCopy.gloss,
+                  value: ratio.value,
+                  sizes: `${fmtPx(sizes.labeur)} / ${fmtPx(sizes.chapo)} / ${fmtPx(sizes.titre)}`,
+                })}
               </p>
             )}
             {layer === "mesure" && stats && (
               <p className="mt-4 text-[13px] leading-relaxed text-(--color-ink)">
-                Zéro {stats.zeroEm.toFixed(3)} em · œil moyen du labeur{" "}
-                {stats.meanEm.toFixed(3)} em. {ch} ch ≈{" "}
-                <span className="tabular">
-                  {stats.signesInCh.toFixed(0)}
-                </span>{" "}
-                signes de ce texte. Pour 66 signes,{" "}
-                <span className="tabular">{stats.chFor66.toFixed(0)} ch</span>.
+                {t(($) => $.scale.details.measure, {
+                  zero: stats.zeroEm.toFixed(3),
+                  mean: stats.meanEm.toFixed(3),
+                  ch,
+                  signs: stats.signesInCh.toFixed(0),
+                  for66: stats.chFor66.toFixed(0),
+                })}
               </p>
             )}
             <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              {ECHELLE_COPY.honesty}
+              {t(($) => $.scale.details.honesty)}
             </p>
           </div>
           <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
-            {ECHELLE_COPY.next}
+            {t(($) => $.scale.details.next)}
           </p>
         </aside>
       </div>
@@ -286,6 +307,7 @@ function PageStage({
   measureCh: number | null;
   tooWide: boolean;
 }) {
+  const { t } = useTranslation("rooms");
   const family = { fontFamily: face.cssFamily };
   return (
     <article
@@ -304,7 +326,7 @@ function PageStage({
           fontWeight: 400,
         }}
       >
-        {ECHELLE_PAGE.titre}
+        {t(($) => $.scale.page.title)}
       </h2>
       <p
         className="m-0 mt-[0.8em]"
@@ -315,7 +337,7 @@ function PageStage({
           lineHeight: page.chapo.leading,
         }}
       >
-        {ECHELLE_PAGE.chapo}
+        {t(($) => $.scale.page.deck)}
       </p>
       <p
         className="m-0 mt-[1.4em]"
@@ -332,7 +354,7 @@ function PageStage({
               : undefined,
         }}
       >
-        {ECHELLE_PAGE.labeur}
+        {t(($) => $.scale.page.body)}
       </p>
     </article>
   );

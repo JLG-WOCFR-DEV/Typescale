@@ -20,7 +20,7 @@ export type AnatomyTermId =
 export type AnatomyTerm = {
   id: AnatomyTermId;
   fr: string;
-  en: string;
+  termEn: string;
   glyphs: string;
   def: string;
   kind: "part" | "metric";
@@ -32,7 +32,7 @@ export const ANATOMY_TERMS: AnatomyTerm[] = [
   {
     id: "stem",
     fr: "Aste",
-    en: "Stem",
+    termEn: "Stem",
     glyphs: "n H d l",
     kind: "part",
     def: "Trait vertical principal. C’est l’épine du glyphe : hampe du d, jambages du n, montants du H.",
@@ -40,7 +40,7 @@ export const ANATOMY_TERMS: AnatomyTerm[] = [
   {
     id: "bowl",
     fr: "Pleine",
-    en: "Bowl",
+    termEn: "Bowl",
     glyphs: "o d b p q",
     kind: "part",
     def: "Forme courbe fermée qui enferme un contrepoinçon. L’o n’est presque que cela.",
@@ -48,7 +48,7 @@ export const ANATOMY_TERMS: AnatomyTerm[] = [
   {
     id: "counter",
     fr: "Contrepoinçon",
-    en: "Counter",
+    termEn: "Counter",
     glyphs: "o e d a g",
     kind: "part",
     def: "Espace intérieur, blanc du poinçon. Sur le fichier, c’est un contour de winding opposé — pas un dessin à part.",
@@ -56,7 +56,7 @@ export const ANATOMY_TERMS: AnatomyTerm[] = [
   {
     id: "serif",
     fr: "Empattement",
-    en: "Serif",
+    termEn: "Serif",
     glyphs: "n H",
     kind: "part",
     def: "Terminaison qui déborde de l’aste. Absent des linéales. Sur un substitut sans-serif, le terme n’a rien à montrer.",
@@ -64,7 +64,7 @@ export const ANATOMY_TERMS: AnatomyTerm[] = [
   {
     id: "shoulder",
     fr: "Épaule",
-    en: "Shoulder",
+    termEn: "Shoulder",
     glyphs: "n h m u",
     kind: "part",
     def: "Arc qui relie deux astes. Sa tension dit souvent plus que le serif sur l’origine de la face.",
@@ -72,7 +72,7 @@ export const ANATOMY_TERMS: AnatomyTerm[] = [
   {
     id: "aperture",
     fr: "Ouverture",
-    en: "Aperture",
+    termEn: "Aperture",
     glyphs: "c e s a",
     kind: "part",
     def: "Brèche du contrepoinçon vers l’extérieur. Une ouverture étroite (Helvetica) n’est pas une ouverture Frutiger.",
@@ -80,7 +80,7 @@ export const ANATOMY_TERMS: AnatomyTerm[] = [
   {
     id: "terminal",
     fr: "Terminaison",
-    en: "Terminal",
+    termEn: "Terminal",
     glyphs: "a c r f",
     kind: "part",
     def: "Fin de trait libre : goutte, bec, coupe. Ce n’est pas un serif.",
@@ -88,7 +88,7 @@ export const ANATOMY_TERMS: AnatomyTerm[] = [
   {
     id: "crossbar",
     fr: "Barre",
-    en: "Crossbar",
+    termEn: "Crossbar",
     glyphs: "e H A t f",
     kind: "part",
     def: "Trait horizontal qui traverse. Sur l’e, sa hauteur change la couleur du labeur.",
@@ -96,7 +96,7 @@ export const ANATOMY_TERMS: AnatomyTerm[] = [
   {
     id: "ear",
     fr: "Oreille",
-    en: "Ear",
+    termEn: "Ear",
     glyphs: "g",
     kind: "part",
     def: "Appendice en haut à droite du g binoculaire. Un g linéaire (Futura, beaucoup d’écrans) n’en a pas.",
@@ -104,7 +104,7 @@ export const ANATOMY_TERMS: AnatomyTerm[] = [
   {
     id: "loop",
     fr: "Boucle",
-    en: "Loop",
+    termEn: "Loop",
     glyphs: "g",
     kind: "part",
     def: "Contrebas du g binoculaire, sous la ligne de base, relié à la pleine par la liaison.",
@@ -112,7 +112,7 @@ export const ANATOMY_TERMS: AnatomyTerm[] = [
   {
     id: "tail",
     fr: "Queue",
-    en: "Tail",
+    termEn: "Tail",
     glyphs: "Q R y j",
     kind: "part",
     def: "Prolongement sous ou hors du dessin principal. Le Q didone en fait un événement ; le Q géométrique, une barre.",
@@ -120,7 +120,7 @@ export const ANATOMY_TERMS: AnatomyTerm[] = [
   {
     id: "ascender",
     fr: "Hampe",
-    en: "Ascender",
+    termEn: "Ascender",
     glyphs: "d b h k l",
     kind: "metric",
     def: "Partie qui dépasse la hauteur d’x. La ligne d’ascendantes vient de hhea / OS/2, pas d’un 0,8 em inventé.",
@@ -128,7 +128,7 @@ export const ANATOMY_TERMS: AnatomyTerm[] = [
   {
     id: "descender",
     fr: "Jambage",
-    en: "Descender",
+    termEn: "Descender",
     glyphs: "g y p q j",
     kind: "metric",
     def: "Partie sous la ligne de base. Ne pas confondre avec la queue du Q, qui peut rester au-dessus.",
@@ -136,7 +136,7 @@ export const ANATOMY_TERMS: AnatomyTerm[] = [
   {
     id: "baseline",
     fr: "Ligne de base",
-    en: "Baseline",
+    termEn: "Baseline",
     glyphs: "n",
     kind: "metric",
     def: "Ligne sur laquelle s’asseyent les lettres. y = 0 dans le fichier.",
@@ -144,7 +144,7 @@ export const ANATOMY_TERMS: AnatomyTerm[] = [
   {
     id: "xheight",
     fr: "Hauteur d’x",
-    en: "x-height",
+    termEn: "x-height",
     glyphs: "x n e",
     kind: "metric",
     def: "Hauteur des bas-de-casse sans hampe. OS/2 sxHeight, à défaut le bbox du glyphe x.",
@@ -152,7 +152,7 @@ export const ANATOMY_TERMS: AnatomyTerm[] = [
   {
     id: "capheight",
     fr: "Hauteur de capitale",
-    en: "Cap height",
+    termEn: "Cap height",
     glyphs: "H",
     kind: "metric",
     def: "Hauteur des capitales. OS/2 sCapHeight. Ce n’est pas l’ascendante : le d monte souvent plus haut que le H.",
@@ -160,7 +160,7 @@ export const ANATOMY_TERMS: AnatomyTerm[] = [
   {
     id: "sidebearing",
     fr: "Approche",
-    en: "Sidebearing",
+    termEn: "Sidebearing",
     glyphs: "n o H",
     kind: "metric",
     def: "Blanc gauche et droit du glyphe, jusqu’à la chasse (advance). Ce n’est pas le crénage, qui est une paire.",

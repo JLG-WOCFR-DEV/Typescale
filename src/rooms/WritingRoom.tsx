@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Face } from "../data/library";
 import { ERAS, type Era, type EraId } from "../data/writing";
 import { SubstituteBanner } from "../components/SubstituteBanner";
@@ -7,8 +8,14 @@ const JENSON = '"Cormorant Garamond", Georgia, serif';
 const CINZEL = 'Cinzel, "Times New Roman", serif';
 
 export function WritingRoom({ face }: { face: Face }) {
+  const { t, i18n } = useTranslation(["course", "rooms"]);
   const [eraId, setEraId] = useState<EraId>("pierre");
   const era = ERAS.find((e) => e.id === eraId)!;
+  const localizedEra = t(($) => $.writing.eras[era.id], {
+    ns: "rooms",
+    returnObjects: true,
+  });
+  const glossLang = i18n.resolvedLanguage === "en" ? "fr" : "en";
   const i = ERAS.findIndex((e) => e.id === eraId);
 
   useEffect(() => {
@@ -16,7 +23,12 @@ export function WritingRoom({ face }: { face: Face }) {
       if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) {
         return;
       }
-      if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) {
+      if (
+        e.target instanceof Element &&
+        e.target.closest(
+          "input, textarea, select, button, a[href], [contenteditable='true'], [role='slider']",
+        )
+      ) {
         return;
       }
       if (e.key === "ArrowRight") {
@@ -45,10 +57,10 @@ export function WritingRoom({ face }: { face: Face }) {
         >
           <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
             <h1 className="text-[clamp(1.75rem,3vw,2.35rem)] tracking-[-0.03em]">
-              De la pierre au romain
+              {t(($) => $.writing.title, { ns: "rooms" })}
             </h1>
             <p className="text-[11px] tracking-[0.16em] uppercase opacity-50">
-              02 · Écriture
+              {t(($) => $.writing.roomLabel, { ns: "rooms" })}
             </p>
           </div>
 
@@ -61,26 +73,30 @@ export function WritingRoom({ face }: { face: Face }) {
           <nav
             className="flex flex-wrap gap-0 border-t px-2 py-2"
             style={{ borderColor: `${era.ink}33` }}
-            aria-label="Époques"
+            aria-label={t(($) => $.writing.eraNavigation, { ns: "rooms" })}
           >
             {ERAS.map((e) => {
               const on = e.id === era.id;
+              const localized = t(($) => $.writing.eras[e.id], {
+                ns: "rooms",
+                returnObjects: true,
+              });
               return (
                 <button
                   key={e.id}
                   type="button"
                   onClick={() => setEraId(e.id)}
-                  aria-current={on ? "true" : undefined}
+                  aria-pressed={on}
                   className="min-h-11 flex-1 px-2 py-2 text-left transition-opacity"
                   style={{
-                    opacity: on ? 1 : 0.45,
+                    opacity: on ? 1 : 0.8,
                     boxShadow: on ? `inset 0 -2px 0 ${era.ink}` : undefined,
                   }}
                 >
                   <span className="block text-[10px] tracking-[0.14em] uppercase tabular">
-                    {e.year}
+                    {localized.year}
                   </span>
-                  <span className="block text-[13px]">{e.title}</span>
+                  <span className="block text-[13px]">{localized.title}</span>
                 </button>
               );
             })}
@@ -90,21 +106,41 @@ export function WritingRoom({ face }: { face: Face }) {
         <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
           <div className="border-b border-(--color-rule) px-8 py-8">
             <p className="text-[22px] leading-tight tracking-[-0.02em]">
-              {era.title}
-              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-                {era.en}
+              {localizedEra.title}
+              <span
+                lang={glossLang}
+                className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)"
+              >
+                {localizedEra.gloss}
               </span>
             </p>
             <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-              {era.body}
+              {localizedEra.body}
             </p>
             <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              {era.honesty}
+              {localizedEra.honesty}
             </p>
+            {era.source && (
+              <a
+                href={era.source.href}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-4 inline-block text-[12px] underline underline-offset-4"
+              >
+                {t(($) => $.writing.source, {
+                  ns: "rooms",
+                  label: t(($) => $.writing.eras.caroline.sourceLabel, {
+                    ns: "rooms",
+                  }),
+                })}
+              </a>
+            )}
             {era.id === "romain" && sansBreak && (
               <p className="mt-4 text-[13px] leading-relaxed">
-                {face.name} n’hérite pas de cette ligne. C’est un refus du
-                calame, pas une caroline accélérée.
+                {t(($) => $.writing.sansBreak, {
+                  ns: "rooms",
+                  faceName: t(($) => $.faces[face.id].name, { ns: "course" }),
+                })}
               </p>
             )}
           </div>
@@ -112,9 +148,7 @@ export function WritingRoom({ face }: { face: Face }) {
           <div className="flex flex-1 flex-col justify-between px-8 py-8">
             <div>
               <p className="text-[15px] leading-relaxed text-(--color-ink-soft)">
-                Notre alphabet est double. Les capitales viennent de la pierre ;
-                les bas-de-casse, de la main. Un fichier OpenType contient
-                encore les deux.
+                {t(($) => $.writing.alphabetBody, { ns: "rooms" })}
               </p>
               <div className="mt-8 flex items-baseline gap-8">
                 <p
@@ -131,11 +165,15 @@ export function WritingRoom({ face }: { face: Face }) {
                 </p>
               </div>
               <p className="mt-2 text-[11px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                Pierre · main
+                {t(($) => $.writing.stoneHand, { ns: "rooms" })}
               </p>
             </div>
             <p className="mt-8 text-[12px] text-(--color-ink-soft)">
-              Flèches gauche / droite pour parcourir. {i + 1} / {ERAS.length}.
+              {t(($) => $.writing.keyboardHint, {
+                ns: "rooms",
+                current: i + 1,
+                total: ERAS.length,
+              })}
             </p>
           </div>
         </aside>
@@ -175,11 +213,41 @@ function EraGlyph({ era, face }: { era: Era; face: Face }) {
       </p>
     );
   }
+  if (era.kind === "caroline") {
+    return <CarolineReference />;
+  }
   return (
     <div className="mx-auto aspect-[5/6] h-[min(48vh,24rem)] w-auto max-w-[22rem]">
       {era.kind === "uncial" && <UncialA />}
-      {era.kind === "caroline" && <CarolineA />}
       {era.kind === "textura" && <TexturaA />}
+    </div>
+  );
+}
+
+function CarolineReference() {
+  const { t } = useTranslation("rooms");
+  return (
+    <div
+      className="mx-auto grid w-full max-w-[32rem] grid-cols-2 border border-current text-center"
+      aria-label={t(($) => $.writing.caroline.ariaLabel)}
+    >
+      <div className="border-r border-current px-5 py-10">
+        <p className="text-[clamp(2rem,7vw,4.5rem)] leading-none">Corbie</p>
+        <p className="mt-4 text-[12px] tracking-[0.15em] uppercase">772–781</p>
+        <p className="mt-2 text-[13px] opacity-65">
+          {t(($) => $.writing.caroline.corbie)}
+        </p>
+      </div>
+      <div className="px-5 py-10">
+        <p className="text-[clamp(2rem,7vw,4.5rem)] leading-none">Tours</p>
+        <p className="mt-4 text-[12px] tracking-[0.15em] uppercase">796–845</p>
+        <p className="mt-2 text-[13px] opacity-65">
+          {t(($) => $.writing.caroline.tours)}
+        </p>
+      </div>
+      <p className="col-span-2 border-t border-current px-5 py-4 text-[12px] opacity-65">
+        {t(($) => $.writing.caroline.noFacsimile)}
+      </p>
     </div>
   );
 }
@@ -199,31 +267,6 @@ function UncialA() {
         fill="none"
         stroke="currentColor"
         strokeWidth="8"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function CarolineA() {
-  return (
-    <svg viewBox="0 0 100 120" className="h-full w-full" aria-hidden>
-      <path
-        d="M28 78 C28 52 48 44 62 52 C72 58 74 70 62 78 C48 86 28 80 28 78 Z"
-        fill="currentColor"
-      />
-      <path
-        d="M64 28 C70 28 74 34 74 42 L74 108"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="8"
-        strokeLinecap="round"
-      />
-      <path
-        d="M62 52 C78 46 86 58 78 72"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="6"
         strokeLinecap="round"
       />
     </svg>

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Face } from "../data/library";
 import {
   INK,
   INK_RGB,
   PAPER,
   PAPER_RGB,
-  RASTER_COPY,
   RASTER_GLYPHS,
   RASTER_LAYERS,
   RASTER_PX,
@@ -22,6 +22,7 @@ import {
 const FRAUNCES_VAR = '"Fraunces Variable", Fraunces, Georgia, serif';
 
 export function RasterRoom({ face }: { face: Face }) {
+  const { t, i18n } = useTranslation("rooms");
   const [layer, setLayer] = useState<RasterLayerId>("pixels");
   const [px, setPx] = useState<(typeof RASTER_PX)[number]>(11);
   const [char, setChar] = useState<(typeof RASTER_GLYPHS)[number]>("n");
@@ -29,6 +30,8 @@ export function RasterRoom({ face }: { face: Face }) {
 
   const outline = useFaceOutline(face.id);
   const meta = RASTER_LAYERS.find((l) => l.id === layer)!;
+  const metaCopy = t(($) => $.raster.layers[meta.id], { returnObjects: true });
+  const glossLang = i18n.resolvedLanguage === "en" ? "fr" : "en";
   const dark = layer !== "opsz";
 
   const stem = useMemo(() => {
@@ -54,10 +57,10 @@ export function RasterRoom({ face }: { face: Face }) {
         >
           <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
             <h1 className="max-w-[18ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
-              {RASTER_COPY.title}
+              {t(($) => $.raster.title)}
             </h1>
             <p className="text-[11px] tracking-[0.16em] uppercase opacity-50">
-              07 · Raster
+              {t(($) => $.raster.roomLabel)}
             </p>
           </div>
 
@@ -69,6 +72,8 @@ export function RasterRoom({ face }: { face: Face }) {
                     key={g}
                     type="button"
                     onClick={() => setChar(g)}
+                    aria-label={t(($) => $.raster.glyphLabel, { glyph: g })}
+                    aria-pressed={char === g}
                     className="min-w-11 px-2 py-1 text-[32px] leading-none"
                     style={{
                       fontFamily: face.cssFamily,
@@ -88,6 +93,8 @@ export function RasterRoom({ face }: { face: Face }) {
                     key={n}
                     type="button"
                     onClick={() => setPx(n)}
+                    aria-label={t(($) => $.raster.sizeLabel, { size: n })}
+                    aria-pressed={px === n}
                     className="min-h-11 px-3 py-1 text-[13px] tabular"
                     style={{
                       background:
@@ -131,7 +138,7 @@ export function RasterRoom({ face }: { face: Face }) {
                     threshold={false}
                   />
                   <figcaption className="mt-3 text-center text-[11px] tracking-[0.12em] uppercase opacity-50">
-                    Navigateur
+                    {t(($) => $.raster.labels.browser)}
                   </figcaption>
                 </figure>
                 <figure>
@@ -142,7 +149,7 @@ export function RasterRoom({ face }: { face: Face }) {
                     threshold
                   />
                   <figcaption className="mt-3 text-center text-[11px] tracking-[0.12em] uppercase opacity-50">
-                    Seuil 45 %
+                    {t(($) => $.raster.labels.threshold)}
                   </figcaption>
                 </figure>
               </div>
@@ -153,10 +160,13 @@ export function RasterRoom({ face }: { face: Face }) {
           <nav
             className="flex border-t px-2 py-2"
             style={{ borderColor: dark ? "#e6e3db33" : "var(--color-rule)" }}
-            aria-label="Couches raster"
+            aria-label={t(($) => $.raster.layerNavigation)}
           >
             {RASTER_LAYERS.map((l) => {
               const on = l.id === layer;
+              const localized = t(($) => $.raster.layers[l.id], {
+                returnObjects: true,
+              });
               return (
                 <button
                   key={l.id}
@@ -170,9 +180,9 @@ export function RasterRoom({ face }: { face: Face }) {
                   }}
                 >
                   <span className="block text-[10px] tracking-[0.14em] uppercase opacity-70">
-                    {l.en}
+                    {localized.gloss}
                   </span>
-                  <span className="block text-[13px]">{l.title}</span>
+                  <span className="block text-[13px]">{localized.title}</span>
                 </button>
               );
             })}
@@ -182,27 +192,31 @@ export function RasterRoom({ face }: { face: Face }) {
         <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
           <div className="border-b border-(--color-rule) px-8 py-8">
             <p className="text-[22px] leading-tight tracking-[-0.02em]">
-              {meta.title}
-              <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-                {meta.en}
+              {metaCopy.title}
+              <span
+                lang={glossLang}
+                className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)"
+              >
+                {metaCopy.gloss}
               </span>
             </p>
             <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-              {RASTER_COPY[layer]}
+              {metaCopy.copy}
             </p>
             {layer !== "opsz" && stem !== null && (
               <p className="mt-4 text-[13px] text-(--color-ink)">
-                Fût du n, chasse réelle :{" "}
-                <span className="tabular">{stem.toFixed(2)}</span> px CSS à{" "}
-                {px} px. Moins de deux pixels : le hinting existait pour ça.
+                {t(($) => $.raster.labels.stem, {
+                  stem: stem.toFixed(2),
+                  size: px,
+                })}
               </p>
             )}
             <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              {RASTER_COPY.honesty} dpr {dpr}.
+              {t(($) => $.raster.labels.honesty, { dpr })}
             </p>
           </div>
           <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
-            {RASTER_COPY.next}
+            {t(($) => $.raster.next)}
           </p>
         </aside>
       </div>
@@ -221,6 +235,7 @@ function PixelView({
   px: number;
   threshold: boolean;
 }) {
+  const { t } = useTranslation("rooms");
   const ref = useRef<HTMLCanvasElement>(null);
   const [err, setErr] = useState<string | null>(null);
 
@@ -238,12 +253,12 @@ function PixelView({
       })
       .catch((e: unknown) => {
         if (!cancel)
-          setErr(e instanceof Error ? e.message : "Raster impossible");
+          setErr(e instanceof Error ? e.message : t(($) => $.raster.labels.rasterError));
       });
     return () => {
       cancel = true;
     };
-  }, [family, char, px, threshold]);
+  }, [family, char, px, threshold, t]);
 
   return (
     <div>
@@ -254,7 +269,13 @@ function PixelView({
         ref={ref}
         className="max-w-full"
         style={{ imageRendering: "pixelated" }}
-        aria-label={`${char} à ${px} pixels CSS${threshold ? ", seuil" : ""}`}
+        aria-label={t(($) => $.raster.labels.canvas, {
+          char,
+          size: px,
+          threshold: threshold
+            ? t(($) => $.raster.labels.thresholdSuffix)
+            : "",
+        })}
       />
     </div>
   );
@@ -270,14 +291,16 @@ function OpszStage() {
 }
 
 function OpszRow({ px }: { px: 11 | 72 }) {
+  const { t } = useTranslation("rooms");
   return (
     <div>
       <p className="mb-3 text-[11px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-        Corps {px} px
+        {t(($) => $.raster.labels.bodySize, { size: px })}
       </p>
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <figure>
           <p
+            lang="zxx"
             className="leading-none"
             style={{
               fontFamily: FRAUNCES_VAR,
@@ -289,11 +312,12 @@ function OpszRow({ px }: { px: 11 | 72 }) {
             Hamburgevons
           </p>
           <figcaption className="mt-2 text-[12px] text-(--color-ink-soft)">
-            opsz auto ({px})
+            {t(($) => $.raster.labels.auto, { size: px })}
           </figcaption>
         </figure>
         <figure>
           <p
+            lang="zxx"
             className="leading-none"
             style={{
               fontFamily: FRAUNCES_VAR,
@@ -305,7 +329,7 @@ function OpszRow({ px }: { px: 11 | 72 }) {
             Hamburgevons
           </p>
           <figcaption className="mt-2 text-[12px] text-(--color-ink-soft)">
-            opsz 144 forcé
+            {t(($) => $.raster.labels.forced)}
           </figcaption>
         </figure>
       </div>
