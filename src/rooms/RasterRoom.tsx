@@ -72,7 +72,7 @@ export function RasterRoom({ face }: { face: Face }) {
                                 accessibleLabel: t($ => $.raster.glyphLabel, { glyph: g }),
                             }))}
                             className="flex gap-1"
-                            buttonClassName="min-w-11 px-2 py-1 text-ui-glyph-lg leading-none"
+                            buttonClassName="min-h-11 min-w-11 px-2 py-1 text-ui-glyph-lg leading-none"
                             buttonStyle={(_, selected) => ({
                                 fontFamily: face.cssFamily,
                                 color: selected

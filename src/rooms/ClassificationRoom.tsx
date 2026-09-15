@@ -324,7 +324,7 @@ function DrillView({
                                         type="button"
                                         onClick={() => onChoose(c)}
                                         disabled={shown}
-                                        className={`w-full px-3 py-2.5 text-left text-ui-body transition-colors ${
+                                        className={`min-h-11 w-full px-3 py-2.5 text-left text-ui-body transition-colors ${
                                             shown && right
                                                 ? 'bg-(--color-ink) text-(--color-paper)'
                                                 : shown && mine

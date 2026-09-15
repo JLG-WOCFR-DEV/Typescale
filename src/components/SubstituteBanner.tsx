@@ -23,14 +23,16 @@ export function SubstituteBanner({ face }: { face: Face }) {
                 <span className="font-medium tracking-wide uppercase">
                     {t($ => $.substitute.label)}
                 </span>
-                <span className="mx-2 opacity-50">/</span>
+                <span className="mx-2" aria-hidden="true">
+                    ·
+                </span>
                 {t($ => $.substitute.summary, {
                     face: t($ => $.faces[face.id].name, { ns: 'course' }),
                     rendered: face.cssFamily.split(',')[0].replace(/"/g, ''),
                     original: face.substitute.of,
                 })}
             </p>
-            <p className="hidden max-w-sm text-right text-ui-caption leading-snug opacity-80 lg:block">
+            <p className="hidden max-w-sm text-right text-ui-caption leading-snug lg:block">
                 {note}
             </p>
         </div>

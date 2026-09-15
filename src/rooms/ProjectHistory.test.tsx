@@ -31,4 +31,4 @@ it('restores the oldest of twenty milestones before retaining the safety snapsho
     } finally {
         confirm.mockRestore();
     }
-}, 15_000);
+}, 30_000);

@@ -33,12 +33,22 @@ export function ReferenceFontsDialog({
 
     useEffect(() => {
         const dialog = dialogRef.current;
+        let cancelled = false;
         returnFocusRef.current ??= document.activeElement as HTMLElement | null;
-        if (dialog && !dialog.open) {
+
+        function openWhenIdle() {
+            if (cancelled || !dialog || dialog.open) return;
+            if (document.querySelector('dialog[open]')) {
+                queueMicrotask(openWhenIdle);
+                return;
+            }
             if (dialog.showModal) dialog.showModal();
             else dialog.setAttribute('open', '');
         }
+
+        openWhenIdle();
         return () => {
+            cancelled = true;
             // Unmount removes the dialog. Calling close() here queues a close
             // event during StrictMode's effect replay and dismisses the new modal.
             returnFocusRef.current?.focus();

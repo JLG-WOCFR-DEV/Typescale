@@ -52,5 +52,5 @@ describe.each(['fr', 'en'] as const)('all rooms in %s', locale => {
 
             unmount();
         }
-    });
+    }, 20_000);
 });

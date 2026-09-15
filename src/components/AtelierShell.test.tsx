@@ -168,12 +168,12 @@ describe('AtelierShell navigation', () => {
         expect(within(navigations[0]).getByRole('group', { name: 'Horizon' })).toBeVisible();
     });
 
-    it('exposes the learning contract, evidence and source for the current room', () => {
+    it('exposes the learning contract, evidence and source for the current room', async () => {
         renderShell(<p>Contenu</p>);
 
         fireEvent.click(screen.getByText('Contrat d’apprentissage'));
 
-        expect(screen.getByRole('heading', { name: 'Objectifs' })).toBeVisible();
+        expect(await screen.findByRole('heading', { name: 'Objectifs' })).toBeVisible();
         expect(
             screen.getByText(
                 'Décrire une face à partir de formes observables plutôt que d’une impression générale.'
@@ -188,12 +188,14 @@ describe('AtelierShell navigation', () => {
         expect(screen.getByRole('button', { name: 'Exporter la progression CSV' })).toBeVisible();
     });
 
-    it('stores and resets completion independently of the active project', () => {
+    it('stores and resets completion independently of the active project', async () => {
         const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
         renderShell(<p>Contenu</p>);
         fireEvent.click(screen.getByText('Contrat d’apprentissage'));
 
-        const mark = screen.getByRole('button', { name: 'Marquer cette salle comme acquise' });
+        const mark = await screen.findByRole('button', {
+            name: 'Marquer cette salle comme acquise',
+        });
         fireEvent.click(mark);
 
         expect(
@@ -309,7 +311,9 @@ describe('AtelierShell navigation', () => {
         fireEvent.click(within(palette).getByRole('button', { name: 'Polices de référence' }));
 
         await waitFor(() => expect(palette).not.toHaveAttribute('open'));
-        expect(await screen.findByRole('dialog', { name: 'Polices de référence' })).toBeVisible();
+        expect(
+            await screen.findByRole('dialog', { name: 'Polices de référence' }, { timeout: 4000 })
+        ).toBeVisible();
     });
 
     it('opens the mobile room dialog and closes it after a selection', () => {

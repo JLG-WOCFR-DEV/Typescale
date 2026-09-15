@@ -83,20 +83,20 @@ export function SpecimenRoom({ face }: { face: Face }) {
                 className="relative overflow-hidden px-8 pb-8 pt-10"
                 style={{ background: mood.field, color: mood.type }}
             >
-                <p className="text-ui-caption tracking-[0.22em] uppercase opacity-60">
+                <p className="text-ui-caption tracking-[0.22em] uppercase">
                     {t($ => $.vox[voxKey], { ns: 'course' })} · {face.model}
                 </p>
                 <h1
-                    className="mt-4 leading-[0.82] tracking-[-0.045em]"
+                    className="mt-4 leading-[0.9] tracking-[-0.04em] [overflow-wrap:anywhere] md:leading-[0.86]"
                     style={{
                         fontFamily: face.cssFamily,
-                        fontSize: 'clamp(4.2rem, 14vw, 11rem)',
+                        fontSize: 'clamp(2.6rem, 18vw, 11rem)',
                     }}
                 >
                     {face.name}
                 </h1>
                 <p
-                    className="mt-6 max-w-2xl text-[clamp(1.4rem,3vw,2.25rem)] leading-[1.15]"
+                    className="mt-6 max-w-2xl text-[clamp(1.25rem,4.8vw,2.25rem)] leading-snug [overflow-wrap:anywhere]"
                     style={{ fontFamily: face.cssFamily }}
                 >
                     {customText || <span lang={judgment[0].lang}>{judgment[0].text}</span>}
@@ -109,7 +109,7 @@ export function SpecimenRoom({ face }: { face: Face }) {
                     style={{ background: mood.second, color: mood.secondType }}
                 >
                     <p
-                        className="text-[clamp(2.2rem,5vw,4.2rem)] leading-[0.95] tracking-[-0.03em]"
+                        className="text-[clamp(1.65rem,8vw,4.2rem)] leading-snug tracking-[-0.03em] [overflow-wrap:anywhere]"
                         style={{ fontFamily: face.cssFamily }}
                     >
                         <span lang={judgment[1]?.lang ?? 'zxx'}>
@@ -119,7 +119,7 @@ export function SpecimenRoom({ face }: { face: Face }) {
                 </div>
                 <div className="flex items-end border-t border-(--color-rule) px-8 py-10 md:border-t-0 md:border-l">
                     <p
-                        className="text-[clamp(2rem,4.5vw,3.6rem)] leading-[1.05]"
+                        className="text-[clamp(1.45rem,6.4vw,3.6rem)] leading-snug [overflow-wrap:anywhere]"
                         style={{ fontFamily: face.cssFamily }}
                     >
                         <span lang={VOICE_SAMPLE.lang}>{VOICE_SAMPLE.text}</span>

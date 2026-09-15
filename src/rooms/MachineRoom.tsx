@@ -89,12 +89,12 @@ export function MachineRoom({ face }: { face: Face }) {
         <div>
             {face.substitute && <SubstituteBanner face={face} />}
             <div className="grid min-h-[calc(100vh-2.5rem)] grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]">
-                <section className="relative flex min-h-[70vh] flex-col bg-[#2a2a28] text-[#d4cfc4]">
+                <section className="relative flex min-h-[70vh] flex-col bg-(--color-machine) text-(--color-machine-ink)">
                     <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
                         <h1 className="max-w-[18ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
                             {t($ => $.machine.title, { ns: 'rooms' })}
                         </h1>
-                        <p className="text-ui-caption tracking-[0.16em] uppercase opacity-50">
+                        <p className="machine-muted text-ui-caption tracking-[0.16em] uppercase">
                             {t($ => $.machine.roomLabel, { ns: 'rooms' })}
                         </p>
                     </div>
@@ -139,8 +139,8 @@ export function MachineRoom({ face }: { face: Face }) {
                                     }}
                                     className={`min-h-11 px-3 py-1.5 text-ui-control transition-colors ${
                                         text === s.text
-                                            ? 'bg-[#d4cfc4] text-[#2a2a28]'
-                                            : 'text-[#d4cfc4]/50 hover:text-[#d4cfc4]'
+                                            ? 'bg-(--color-machine-ink) text-(--color-machine)'
+                                            : 'machine-muted hover:text-(--color-machine-ink)'
                                     }`}
                                 >
                                     <span lang={s.id === 'ham' ? 'zxx' : undefined}>
@@ -157,7 +157,7 @@ export function MachineRoom({ face }: { face: Face }) {
                                 </button>
                             ))}
                         </div>
-                        <label className="flex min-w-[12rem] flex-1 flex-col gap-1 text-ui-caption tracking-[0.14em] uppercase opacity-60">
+                        <label className="machine-muted flex min-w-[12rem] flex-1 flex-col gap-1 text-ui-caption tracking-[0.14em] uppercase">
                             {t($ => $.machine.labels.input, { ns: 'rooms' })}
                             <input
                                 value={text}
@@ -170,7 +170,7 @@ export function MachineRoom({ face }: { face: Face }) {
                                     setText(next);
                                     setPicked(null);
                                 }}
-                                className="border-0 border-b border-current bg-transparent py-1 text-ui-input tracking-normal text-[#d4cfc4] outline-none md:text-ui-body"
+                                className="border-0 border-b border-current bg-transparent py-1 text-ui-input tracking-normal outline-none md:text-ui-body"
                                 style={{ fontFamily: courier.cssFamily }}
                             />
                         </label>
@@ -268,9 +268,11 @@ function AdvanceLine({
     const { t } = useTranslation('rooms');
     return (
         <div>
-            <p className="mb-3 text-ui-caption tracking-[0.16em] uppercase opacity-45">{label}</p>
+            <p className="machine-muted mb-3 text-ui-caption tracking-[0.16em] uppercase">
+                {label}
+            </p>
             {!cells ? (
-                <p className="text-ui-control opacity-50">{t($ => $.machine.status.loading)}</p>
+                <p className="machine-muted text-ui-control">{t($ => $.machine.status.loading)}</p>
             ) : (
                 <div className="flex overflow-x-auto">
                     {cells.map((c, i) => {
@@ -287,17 +289,20 @@ function AdvanceLine({
                                         c.char === ' ' ? t($ => $.machine.labels.space) : c.char,
                                     advance: c.advance,
                                 })}
-                                className="relative shrink-0 text-left leading-none"
+                                className={`relative shrink-0 text-left leading-none ${
+                                    picked !== null && !on ? 'machine-muted' : ''
+                                }`}
                                 style={{
                                     width: Math.max(w, 2),
                                     height: em * 1.45,
                                     fontFamily: family,
                                     fontSize: em,
                                     boxShadow: on
-                                        ? 'inset 0 0 0 1px #d4cfc4'
-                                        : 'inset 0 0 0 1px rgb(212 207 196 / 0.65)',
-                                    background: on ? 'rgb(212 207 196 / 0.1)' : undefined,
-                                    opacity: picked === null || on ? 1 : 0.5,
+                                        ? 'inset 0 0 0 1px var(--color-machine-ink)'
+                                        : 'inset 0 0 0 1px color-mix(in srgb, var(--color-machine-ink) 74%, var(--color-machine))',
+                                    background: on
+                                        ? 'color-mix(in srgb, var(--color-machine-ink) 12%, transparent)'
+                                        : undefined,
                                 }}
                             >
                                 <span

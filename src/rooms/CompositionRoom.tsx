@@ -165,7 +165,7 @@ export function CompositionRoom({ face }: { face: Face }) {
                         />
                     )}
 
-                    <div className="flex min-h-0 flex-1 flex-col justify-center px-6 py-6">
+                    <div className="flex min-h-0 min-w-0 flex-1 flex-col justify-center gap-6 px-6 py-6">
                         {layer === 'langues' ? (
                             <LanguesStage
                                 cssFamily={face.cssFamily}
@@ -184,7 +184,7 @@ export function CompositionRoom({ face }: { face: Face }) {
                         )}
                         {layer === 'noms' && (
                             <p
-                                className="mx-auto mt-8 max-w-[40rem] text-[clamp(1.8rem,5vw,3rem)] leading-none tracking-[-0.03em]"
+                                className="mx-auto mt-0 max-w-[40rem] text-[clamp(1.35rem,4.5vw,3rem)] leading-snug tracking-[-0.03em] [overflow-wrap:anywhere]"
                                 style={{ fontFamily: face.cssFamily }}
                                 lang="fr"
                             >
@@ -194,7 +194,7 @@ export function CompositionRoom({ face }: { face: Face }) {
                         )}
                         {layer === 'guillemets' && quoteId === 'fr' && (
                             <p
-                                className="mx-auto mt-8 max-w-[36rem] text-[1.25rem] leading-snug"
+                                className="mx-auto mt-0 max-w-[36rem] text-[clamp(1.1rem,4vw,1.25rem)] leading-snug [overflow-wrap:anywhere]"
                                 style={{ fontFamily: face.cssFamily }}
                                 lang="fr"
                             >
@@ -225,9 +225,10 @@ export function CompositionRoom({ face }: { face: Face }) {
                                     type="button"
                                     onClick={() => setLayer(l.id)}
                                     aria-current={on ? 'true' : undefined}
-                                    className="min-h-11 min-w-0 px-2 py-2 text-left sm:flex-1 sm:px-3"
+                                    className={`min-h-11 min-w-0 px-2 py-2 text-left sm:flex-1 sm:px-3 ${
+                                        on ? 'text-(--color-ink)' : 'text-(--color-ink-muted)'
+                                    }`}
                                     style={{
-                                        opacity: on ? 1 : 0.45,
                                         boxShadow: on
                                             ? 'inset 0 -2px 0 var(--color-ink)'
                                             : undefined,
@@ -421,7 +422,7 @@ function VisibleLine({
             className={
                 compact
                     ? 'block whitespace-pre-wrap text-[clamp(1.15rem,2.4vw,1.55rem)] leading-[1.4]'
-                    : 'mx-auto block max-w-[40rem] whitespace-pre-wrap text-[clamp(1.5rem,3.4vw,2.15rem)] leading-[1.35]'
+                    : 'mx-auto block max-w-[40rem] min-w-0 whitespace-pre-wrap text-[clamp(1.25rem,4.8vw,2.15rem)] leading-[1.45] [overflow-wrap:anywhere]'
             }
             style={{ fontFamily: cssFamily }}
             lang={lang}
@@ -510,7 +511,7 @@ function LanguesStage({
 function HtmlCode({ source }: { source: string }) {
     return (
         <ScrollableCode
-            className="mx-auto mt-8 w-full max-w-[40rem] overflow-x-auto text-ui-meta leading-relaxed text-(--color-ink-soft)"
+            className="mx-auto mt-0 w-full min-w-0 max-w-[40rem] overflow-x-auto border border-(--color-rule) px-3 py-3 text-ui-meta leading-relaxed text-(--color-ink-soft)"
             style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}
         >
             {source}
@@ -521,7 +522,7 @@ function HtmlCode({ source }: { source: string }) {
 function Legend() {
     const { t } = useTranslation('rooms');
     return (
-        <ul className="mx-auto mt-10 flex flex-wrap gap-x-6 gap-y-2 text-ui-meta text-(--color-ink-soft)">
+        <ul className="mx-auto mt-0 flex flex-wrap gap-x-6 gap-y-2 text-ui-meta text-(--color-ink-soft)">
             {SPACES.map(s => {
                 const ink = SPACE_INK[s.id];
                 return (

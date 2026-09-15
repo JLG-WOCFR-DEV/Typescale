@@ -1,0 +1,119 @@
+{
+    "schemaVersion": 2,
+    "generatedAt": "2026-09-15T11:10:00Z",
+    "title": "Design System: Atelier",
+    "extensions": {
+        "colorMeta": {
+            "paper": {
+                "role": "neutral",
+                "displayName": "Papier d’épreuve",
+                "canonical": "#e6e3db"
+            },
+            "ink": {
+                "role": "neutral",
+                "displayName": "Encre",
+                "canonical": "#12110e"
+            },
+            "proof": {
+                "role": "primary",
+                "displayName": "Rouge d’épreuve",
+                "canonical": "#c41e3a"
+            },
+            "machine": {
+                "role": "neutral",
+                "displayName": "Selectric",
+                "canonical": "#2a2a28"
+            }
+        },
+        "typographyMeta": {
+            "display": { "displayName": "Titre de salle", "purpose": "H1 de chaque salle, Plex, pas la face du cours." },
+            "label": { "displayName": "Label", "purpose": "Groupes et légendes uppercase trackées." }
+        },
+        "shadows": [],
+        "motion": [
+            {
+                "name": "era-swap",
+                "value": "280ms cubic-bezier(0.23, 1, 0.32, 1)",
+                "purpose": "Changement d’ère dans Écriture, derrière prefers-reduced-motion: no-preference."
+            }
+        ],
+        "breakpoints": [
+            { "name": "md", "value": "768px" },
+            { "name": "lg", "value": "1024px" }
+        ]
+    },
+    "components": [
+        {
+            "name": "Quiet control",
+            "kind": "button",
+            "refersTo": "button-quiet",
+            "description": "Contrôle d’atelier, rectangle, 44px de haut.",
+            "html": "<button class=\"ds-btn-quiet\" type=\"button\">Salles</button>",
+            "css": ".ds-btn-quiet { min-height: 44px; padding: 8px 16px; border: 1px solid var(--color-rule); background: transparent; color: var(--color-ink); font-family: var(--font-ui); font-size: 0.875rem; } .ds-btn-quiet:hover { color: var(--color-ink); } .ds-btn-quiet:focus-visible { outline: 2px solid var(--color-paper); outline-offset: 2px; box-shadow: 0 0 0 4px var(--color-ink); }"
+        },
+        {
+            "name": "Current room",
+            "kind": "nav",
+            "refersTo": "nav-item-current",
+            "description": "Salle active : fond encre, texte papier.",
+            "html": "<button class=\"ds-nav-current\" type=\"button\">00 Spécimen</button>",
+            "css": ".ds-nav-current { display: flex; min-height: 44px; width: 100%; align-items: center; padding: 0 16px; border: 0; background: var(--color-ink); color: var(--color-paper); font-family: var(--font-ui); text-align: left; }"
+        },
+        {
+            "name": "Line input",
+            "kind": "input",
+            "refersTo": "input-line",
+            "description": "Champ souligné, pas de boîte.",
+            "html": "<label class=\"ds-field\">Face du cours<input class=\"ds-input\" type=\"text\" /></label>",
+            "css": ".ds-field { display: flex; flex-direction: column; gap: 8px; font-family: var(--font-ui); font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-ink-soft); } .ds-input { min-height: 44px; border: 0; border-bottom: 1px solid var(--color-ink); background: transparent; color: var(--color-ink); font-size: 1rem; } .ds-input:focus-visible { outline: 2px solid var(--color-paper); outline-offset: 2px; box-shadow: 0 0 0 4px var(--color-ink); }"
+        },
+        {
+            "name": "Substitute banner",
+            "kind": "custom",
+            "refersTo": "button-on-proof",
+            "description": "Ruban d’épreuve, texte papier opaque.",
+            "html": "<div class=\"ds-proof\">Substitut · La police Garamond du cours n’est pas chargée.</div>",
+            "css": ".ds-proof { background: var(--color-proof); color: var(--color-paper); padding: 10px 32px; font-family: var(--font-ui); font-size: 0.8125rem; line-height: 1.35; }"
+        },
+        {
+            "name": "Machine canvas",
+            "kind": "custom",
+            "refersTo": "machine",
+            "description": "Canevas Selectric, inactifs sans alpha.",
+            "html": "<section class=\"ds-machine\"><h1>Machine</h1><button class=\"ds-machine-idle\" type=\"button\">Ham</button></section>",
+            "css": ".ds-machine { background: var(--color-machine); color: var(--color-machine-ink); padding: 32px; font-family: var(--font-ui); } .ds-machine-idle { min-height: 44px; border: 0; background: transparent; color: color-mix(in srgb, var(--color-machine-ink) 74%, var(--color-machine)); font-size: 0.875rem; }"
+        }
+    ],
+    "narrative": {
+        "northStar": "La salle d’épreuve",
+        "overview": "L’interface se comporte comme une feuille d’atelier : papier chaud, encre presque noire, rouge de correction pour ce qui n’est pas la face du cours. Rien n’est arrondi. Les salles sont numérotées parce que le parcours est un cours, pas un tableau de bord.\n\nL’UI parle IBM Plex Sans. Les faces enseignées n’apparaissent que dans le spécimen, jamais dans le chrome. Un canevas pédagogique peut garder sa propre palette ; le chrome autour suit les tokens papier / encre / preuve.",
+        "keyCharacteristics": [
+            "Papier et encre comme couple unique de surface",
+            "Rouge d’épreuve réservé à l’exception",
+            "Coins à 0, filets 1px, pas d’ombre",
+            "Cible tactile 44px",
+            "Thème sombre et forced-colors"
+        ],
+        "rules": [
+            { "name": "The Proof Rule", "body": "Le rouge n’apparaît que pour une exception pédagogique ou un focus.", "section": "colors" },
+            { "name": "The Canvas Rule", "body": "Un canevas d’enseignement peut ignorer le thème OS. Le chrome utilise --color-*.", "section": "colors" },
+            { "name": "The No-Alpha Rule", "body": "L’état inactif est une couleur de token, jamais opacity sur du texte.", "section": "colors" },
+            { "name": "The Two-Voices Rule", "body": "Plex pour l’UI. La face du cours uniquement dans le spécimen.", "section": "typography" },
+            { "name": "The Tracking Floor", "body": "Tracking d’affichage ≥ −0.04em.", "section": "typography" },
+            { "name": "The Flat-By-Default Rule", "body": "Ni ombre, ni blur de chrome hors motion gated.", "section": "elevation" }
+        ],
+        "dos": [
+            "Do garder le papier et l’encre comme couple de surface, y compris en sombre.",
+            "Do charger Plex + Garamond en critique ; les autres faces à la demande de la salle.",
+            "Do numéroter les salles : le numéro porte l’ordre du cours.",
+            "Do séparer canevas pédagogique et chrome par la Canvas Rule."
+        ],
+        "donts": [
+            "Don't arrondir un bouton, une carte ou un champ.",
+            "Don't mettre Inter / Fraunces / une face de cours dans le chrome.",
+            "Don't fader du texte avec opacity pour dire « inactif ».",
+            "Don't utiliser le rouge d’épreuve comme fond de page.",
+            "Don't animer width / height hors de la salle Échelle, et jamais sous prefers-reduced-motion."
+        ]
+    }
+}

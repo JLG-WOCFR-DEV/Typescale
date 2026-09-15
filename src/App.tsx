@@ -7,6 +7,7 @@ import { RoomErrorBoundary } from './components/RoomErrorBoundary';
 import { ROOM_BY_ID, ROOMS, type RoomComponent, type RoomId } from './rooms/registry';
 import { italicFileId } from './data/font-files';
 import { retryFaceOutline } from './lib/font-outline';
+import { useCourseFonts } from './lib/course-fonts';
 import { referenceFace, useReferenceFonts } from './lib/reference-fonts';
 
 function lazyRoom(loader: (typeof ROOMS)[number]['load']) {
@@ -38,6 +39,7 @@ export function App() {
     const [{ room, faceId }, setPlace] = useState(initialPlace);
     const [roomAttempts, setRoomAttempts] = useState<Partial<Record<RoomId, number>>>({});
     const { fonts } = useReferenceFonts();
+    useCourseFonts(room, faceId);
     const face = useMemo(
         () => referenceFace(FACES.find(f => f.id === faceId) ?? FACES[0], fonts),
         [faceId, fonts]

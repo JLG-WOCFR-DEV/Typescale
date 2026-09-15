@@ -43,7 +43,7 @@ export function DuctusRoom({ face }: { face: Face }) {
                         <h1 className="max-w-[16ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
                             {t($ => $.ductus.title, { ns: 'rooms' })}
                         </h1>
-                        <p className="text-ui-caption tracking-[0.16em] uppercase opacity-50">
+                        <p className="text-ui-caption tracking-[0.16em] text-(--color-paper-soft) uppercase">
                             {t($ => $.ductus.roomLabel, { ns: 'rooms' })}
                         </p>
                     </div>
@@ -81,7 +81,7 @@ export function DuctusRoom({ face }: { face: Face }) {
                             }))}
                             className="flex gap-2"
                             buttonClassName={(_, selected) =>
-                                `min-w-11 px-3 py-1 text-ui-glyph-sm leading-none transition-colors ${
+                                `min-h-11 min-w-11 px-3 py-1 text-ui-glyph-sm leading-none transition-colors ${
                                     selected
                                         ? 'bg-(--color-paper) text-(--color-ink)'
                                         : 'text-(--color-paper-soft) hover:text-(--color-paper)'
@@ -210,7 +210,7 @@ function NibMark({ angle }: { angle: number | null }) {
     const { t } = useTranslation('rooms');
     if (angle === null) return null;
     return (
-        <p className="pointer-events-none absolute right-8 top-24 text-ui-caption tracking-[0.14em] uppercase opacity-40">
+        <p className="pointer-events-none absolute right-8 top-24 text-ui-caption tracking-[0.14em] text-(--color-paper-soft) uppercase">
             {t($ => $.ductus.controls.nib)} {angle}°
         </p>
     );
@@ -249,14 +249,14 @@ function NibControl({
                 <button
                     type="button"
                     onClick={() => onEven(false)}
-                    className={`px-2 py-1 ${even ? 'opacity-40' : 'bg-(--color-paper) text-(--color-ink)'}`}
+                    className={`min-h-11 px-3 py-1 ${even ? 'text-(--color-paper-soft)' : 'bg-(--color-paper) text-(--color-ink)'}`}
                 >
                     {t($ => $.ductus.controls.nib)}
                 </button>
                 <button
                     type="button"
                     onClick={() => onEven(true)}
-                    className={`px-2 py-1 ${even ? 'bg-(--color-paper) text-(--color-ink)' : 'opacity-40'}`}
+                    className={`min-h-11 px-3 py-1 ${even ? 'bg-(--color-paper) text-(--color-ink)' : 'text-(--color-paper-soft)'}`}
                 >
                     {t($ => $.ductus.controls.evenStroke)}
                 </button>
@@ -299,7 +299,7 @@ function NibControl({
                     }}
                 />
             </div>
-            <label className="flex flex-col gap-1 text-ui-caption tracking-[0.12em] uppercase opacity-70">
+            <label className="flex flex-col gap-1 text-ui-caption tracking-[0.12em] text-(--color-paper-soft) uppercase">
                 {t($ => $.ductus.controls.angle)}
                 <input
                     type="range"

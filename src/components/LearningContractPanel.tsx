@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
 import {
@@ -16,6 +16,8 @@ export function LearningContractPanel({ room, face }: { room: RoomId; face: Face
     const definition = ROOM_BY_ID[room];
     const { contract } = definition;
     const progress = useLearningProgress(face.id);
+    const detailsRef = useRef<HTMLDetailsElement>(null);
+    const [open, setOpen] = useState(false);
     const completed = progress.completed.has(room);
     const group = t($ => $.groups[contract.group], { ns: 'learning' });
     const level = t($ => $.levels[contract.level], { ns: 'learning' });
@@ -33,12 +35,21 @@ export function LearningContractPanel({ room, face }: { room: RoomId; face: Face
             aria-labelledby={titleId}
             className="border-b border-(--color-rule) bg-(--color-paper-2)"
         >
-            <details className="group mx-auto max-w-[92rem] px-5 py-3 md:px-8">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-ink)">
-                    <span id={titleId} className="text-ui-control font-medium">
+            <details
+                ref={detailsRef}
+                className="course-contract group mx-auto max-w-[92rem] px-5 py-3 md:px-8"
+                onToggle={event => setOpen(event.currentTarget.open)}
+            >
+                <summary
+                    className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-ink)"
+                    onClick={() => {
+                        queueMicrotask(() => setOpen(Boolean(detailsRef.current?.open)));
+                    }}
+                >
+                    <span id={titleId} className="min-w-0 shrink-0 text-ui-control font-medium">
                         {t($ => $.panel.title, { ns: 'learning' })}
                     </span>
-                    <span className="text-right text-ui-caption leading-snug text-(--color-ink-soft)">
+                    <span className="min-w-0 truncate text-right text-ui-caption leading-snug text-(--color-ink-soft)">
                         {t($ => $.panel.summary, {
                             ns: 'learning',
                             group,
@@ -50,7 +61,11 @@ export function LearningContractPanel({ room, face }: { room: RoomId; face: Face
                     </span>
                 </summary>
 
-                <div className="grid gap-6 border-t border-(--color-rule) pt-5 pb-3 text-ui-control leading-relaxed md:grid-cols-2 xl:grid-cols-4">
+                <div
+                    hidden={!open}
+                    inert={!open}
+                    className="grid gap-6 border-t border-(--color-rule) pt-5 pb-3 text-ui-control leading-relaxed md:grid-cols-2 xl:grid-cols-4"
+                >
                     <div className="flex flex-wrap items-center gap-2 md:col-span-2 xl:col-span-4">
                         <p className="w-full text-ui-meta text-(--color-ink-soft)" role="status">
                             {t($ => $.panel.progress, {

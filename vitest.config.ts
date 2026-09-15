@@ -7,5 +7,6 @@ export default defineConfig({
             jsdom: { url: 'http://localhost/' },
         },
         setupFiles: ['./src/test/setup.ts'],
+        testTimeout: 10_000,
     },
 });

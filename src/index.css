@@ -5,49 +5,6 @@
 @import '@fontsource/eb-garamond/latin-400.css';
 @import '@fontsource/eb-garamond/latin-400-italic.css';
 @import '@fontsource/eb-garamond/latin-700.css';
-@import '@fontsource/cormorant-garamond/latin-500.css';
-@import '@fontsource/cormorant-garamond/latin-500-italic.css';
-@import '@fontsource/cormorant-garamond/latin-700.css';
-@import '@fontsource/libre-baskerville/latin-400.css';
-@import '@fontsource/libre-baskerville/latin-400-italic.css';
-@import '@fontsource/libre-baskerville/latin-700.css';
-@import '@fontsource/source-serif-4/latin-400.css';
-@import '@fontsource/source-serif-4/latin-400-italic.css';
-@import '@fontsource/source-serif-4/latin-700.css';
-@import '@fontsource/bodoni-moda/latin-400.css';
-@import '@fontsource/bodoni-moda/latin-400-italic.css';
-@import '@fontsource/bodoni-moda/latin-700.css';
-@import '@fontsource/roboto-slab/latin-400.css';
-@import '@fontsource/roboto-slab/latin-700.css';
-@import '@fontsource/libre-franklin/latin-400.css';
-@import '@fontsource/libre-franklin/latin-400-italic.css';
-@import '@fontsource/libre-franklin/latin-700.css';
-@import '@fontsource/jost/latin-400.css';
-@import '@fontsource/jost/latin-400-italic.css';
-@import '@fontsource/jost/latin-700.css';
-@import '@fontsource/inter/latin-400.css';
-@import '@fontsource/inter/latin-400-italic.css';
-@import '@fontsource/inter/latin-700.css';
-@import '@fontsource/source-sans-3/latin-400.css';
-@import '@fontsource/source-sans-3/latin-400-italic.css';
-@import '@fontsource/source-sans-3/latin-700.css';
-@import '@fontsource/courier-prime/latin-400.css';
-@import '@fontsource/courier-prime/latin-400-italic.css';
-@import '@fontsource/courier-prime/latin-700.css';
-@import '@fontsource/fraunces/latin-400.css';
-@import '@fontsource/fraunces/latin-400-italic.css';
-@import '@fontsource/fraunces/latin-700.css';
-@import '@fontsource/cinzel/latin-400.css';
-@import '@fontsource/cinzel/latin-700.css';
-
-@font-face {
-    font-family: 'Fraunces Variable';
-    font-style: normal;
-    font-display: swap;
-    font-weight: 100 900;
-    src: url('@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2')
-        format('woff2-variations');
-}
 
 @theme {
     --font-ui: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
@@ -88,6 +45,8 @@
     --color-rule: #12110e33;
     --color-proof: #c41e3a;
     --color-proof-dim: #9a1730;
+    --color-machine: #2a2a28;
+    --color-machine-ink: #d4cfc4;
 }
 
 html {
@@ -157,6 +116,16 @@ svg [role='button']:focus-visible {
     transform-box: fill-box;
 }
 
+/* Chrome hides closed <details> via ::details-content + content-visibility,
+   which still reports geometry to hit-testing tools. Force a real display:none. */
+.course-contract:not([open]) > :not(summary) {
+    display: none !important;
+}
+
+.machine-muted {
+    color: color-mix(in srgb, var(--color-machine-ink) 74%, var(--color-machine));
+}
+
 @media (prefers-reduced-motion: no-preference) {
     .era-swap {
         animation: era-swap 280ms cubic-bezier(0.23, 1, 0.32, 1) both;
@@ -223,6 +192,8 @@ svg [role='button']:focus-visible {
         --color-rule: GrayText;
         --color-proof: Mark;
         --color-proof-dim: Mark;
+        --color-machine: Canvas;
+        --color-machine-ink: CanvasText;
     }
 
     .mobile-room-dialog::backdrop {

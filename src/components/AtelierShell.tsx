@@ -68,6 +68,7 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, children }: P
     const previousRoomRef = useRef(room);
     const focusMainAfterRoomChangeRef = useRef(false);
     const restoreMobileTriggerRef = useRef(true);
+    const pendingReferenceFontsRef = useRef(false);
     const currentRoom = ROOM_BY_ID[room];
     const currentRoomTitle = t($ => $.rooms[currentRoom.id].title, { ns: 'course' });
     const learningProgress = useLearningProgress(face.id);
@@ -96,16 +97,26 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, children }: P
                 return;
             }
             if (command === 'openReferenceFonts') {
-                setCommandDialogMode(null);
-                setFontsOpen(true);
+                if (commandDialogMode) {
+                    pendingReferenceFontsRef.current = true;
+                    setCommandDialogMode(null);
+                } else {
+                    setFontsOpen(true);
+                }
                 return;
             }
             focusMainAfterRoomChangeRef.current = true;
             setCommandDialogMode(null);
             onStep(command === 'previousRoom' ? -1 : 1);
         },
-        [onStep, redo, undo]
+        [commandDialogMode, onStep, redo, undo]
     );
+
+    useEffect(() => {
+        if (commandDialogMode !== null || !pendingReferenceFontsRef.current) return;
+        pendingReferenceFontsRef.current = false;
+        setFontsOpen(true);
+    }, [commandDialogMode]);
 
     useEffect(() => {
         function onKey(e: KeyboardEvent) {
@@ -196,7 +207,7 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, children }: P
                         {t($ => $.brand.mobile)}
                     </p>
                     <p className="truncate text-ui-control font-medium">
-                        <span className="mr-2 tabular text-ui-caption opacity-55">
+                        <span className="mr-2 tabular text-ui-caption text-(--color-ink-muted)">
                             {currentRoom.num}
                         </span>
                         {currentRoomTitle}
@@ -312,10 +323,10 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, children }: P
                 <button
                     type="button"
                     onClick={() => setCommandDialogMode('help')}
-                    className="min-h-11 border-t border-(--color-rule) px-4 text-left text-ui-meta text-(--color-ink-soft) hover:text-(--color-ink)"
+                    className="flex min-h-11 min-w-0 items-center gap-3 border-t border-(--color-rule) px-4 text-left text-ui-meta text-(--color-ink-soft) hover:text-(--color-ink)"
                 >
-                    <span className="mr-3 font-medium text-(--color-ink)">?</span>
-                    {t($ => $.commands.openHelp)}
+                    <span className="shrink-0 font-medium text-(--color-ink)">?</span>
+                    <span className="min-w-0 truncate">{t($ => $.commands.openHelp)}</span>
                 </button>
                 <FacePicker
                     id="course-face"
