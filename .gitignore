@@ -17,3 +17,8 @@ patch_escapes.js
 fix_spacing.cjs
 rename.cjs
 .playwright-cli/
+output/
+.audit/**/*.jpg
+.audit/**/*.png
+.audit/**/*.html
+
