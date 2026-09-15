@@ -1,6 +1,6 @@
 # Roadmap FR / EN
 
-## État d’implémentation — 29 août 2026
+## État d’implémentation — 30 août 2026
 
 - **I0 à I5 réalisés dans le working tree** : inventaire, renommage de `en` en `termEn`, runtime i18next, résolution de langue, catalogues typés, shell, composants partagés, les 20 salles et les artefacts humains FR/EN.
 - Le sélecteur FR/EN conserve la salle, la face, le contenu monté et le focus ; `?lang=` reste partageable et la préférence est locale.
@@ -9,11 +9,13 @@
 - Les exports de séance, checklist, kit Figma, paquet UFO/Fontra et HTML d’épreuve suivent désormais la langue de l’interface sans localiser les formats machine. Le kit Figma peut aussi produire les documents humains en français, en anglais ou dans les deux langues.
 - **I6 automatisable réalisé** : pseudo-locale `en-XA`, smoke test des 20 salles en FR et EN, contrôle des noms accessibles, navigation clavier des contrôles SVG, focus visible et matrice navigateur stricte.
 - La matrice navigateur passe sur **20/20 salles anglaises à 320 px** et **20/20 salles pseudo-localisées à 390 px**, sans débordement horizontal ni erreur console. Les captures desktop 1440 px, menu mobile 390 px et zoom 200 % ne montrent ni contrôle tronqué ni débordement.
-- Contrôles verts : lint strict, **69 tests sur 18 fichiers**, typecheck et build de production. React Doctor : **95/100**, sans erreur et avec cinq avertissements de découpage de grands composants déjà identifiés comme dette de maintenabilité.
+- Contrôles verts : formatage oxfmt, oxlint et règles ESLint complémentaires, **86 tests sur 20 fichiers**, typecheck et build de production. React Doctor : **100/100**, sans diagnostic après suppression des exports morts et découpage des grands composants.
 - **I6 reste à valider humainement** : relecture par une personne anglophone maîtrisant la typographie, puis parcours réel VoiceOver/Safari et NVDA/Chrome ou Firefox. Le sélecteur public reste donc protégé par le flag de preview.
-- Portly 0.1.12 reste inutilisable localement à cause de sa signature macOS invalide. Cela ne bloque plus la QA : le build statique a été testé sans serveur via interception locale Playwright. Résultats et captures : [QA FR/EN](./.audit/app-review-2026-08-29/I18N-QA.md).
+- Portly 0.1.12 est de nouveau opérationnel depuis le 3 septembre : `Typescale_like/dev` est sain sur le port 1420. Le blocage reproduit venait des permissions du bac à sable Codex ; il ne justifie pas une réinstallation ni une modification de signature. La première QA statique utilisait une interception locale Playwright : [QA FR/EN](./.audit/app-review-2026-08-29/I18N-QA.md).
 
-Mise à jour : 29 août 2026.
+Mise à jour : 30 août 2026.
+
+Complément du 3 septembre : la reprise Portly, les corrections multi-projets et une nouvelle matrice mobile FR/EN de 40 vues sont détaillées dans le [bilan de QA des projets](./.audit/app-review-2026-08-29/PORTLY-PROJECTS-QA.md), avec l’état courant des tests et de React Doctor.
 
 ## Objectif
 
@@ -48,9 +50,9 @@ La baseline technique au démarrage de cette roadmap est verte : lint, typecheck
 ### 1. Deux axes de langue séparés
 
 ```ts
-type UiLocale = "fr" | "en";
-type IntlLocale = "fr-FR" | "en-GB";
-type ExerciseLanguage = "fr" | "en" | "es" | "it" | "de" | "la" | "zxx";
+type UiLocale = 'fr' | 'en';
+type IntlLocale = 'fr-FR' | 'en-GB';
+type ExerciseLanguage = 'fr' | 'en' | 'es' | 'it' | 'de' | 'la' | 'zxx';
 ```
 
 `UiLocale` pilote :
@@ -114,12 +116,10 @@ Commencer avec ces quatre namespaces. Découper ensuite `rooms` par salle unique
 Le français est la forme canonique pendant la migration. L’anglais doit satisfaire exactement la même structure :
 
 ```ts
-type LocaleShape<T> = T extends string
-  ? string
-  : { [K in keyof T]: LocaleShape<T[K]> };
+type LocaleShape<T> = T extends string ? string : { [K in keyof T]: LocaleShape<T[K]> };
 
 export const en = {
-  // …
+    // …
 } satisfies LocaleShape<typeof fr>;
 ```
 
@@ -172,11 +172,11 @@ La préférence vit dans un schéma indépendant des brouillons :
 
 ```ts
 type PreferencesV1 = {
-  version: 1;
-  locale: UiLocale;
+    version: 1;
+    locale: UiLocale;
 };
 
-const PREFERENCES_KEY = "atelier.preferences.v1";
+const PREFERENCES_KEY = 'atelier.preferences.v1';
 ```
 
 L’écriture est protégée par `try/catch`. En cas d’échec, la langue reste active en mémoire.
@@ -245,23 +245,23 @@ Comportement requis :
 
 Le glossaire doit être validé avant la traduction des salles. Termes prioritaires :
 
-| Français | Anglais à valider |
-| --- | --- |
+| Français                   | Anglais à valider                            |
+| -------------------------- | -------------------------------------------- |
 | police / fonte / caractère | `font`, `typeface`, `type` selon le contexte |
-| approche / talus | `spacing`, `sidebearing` |
-| chasse | `advance width` |
-| crénage | `kerning` |
-| interlettrage | `tracking`, `letter-spacing` |
-| interlignage | `leading`, `line-height` |
-| cadran | `em square` |
-| corps | `type size`, `point size` |
-| graisse | `weight` |
-| labeur / titrage | `text type`, `display type` |
-| romain | `roman`, `upright` |
-| panse / contrepoinçon | `bowl`, `counter` |
-| plein / délié | `thick stroke`, `thin stroke` |
-| épreuve | `proof` |
-| appariement | `type pairing` |
+| approche / talus           | `spacing`, `sidebearing`                     |
+| chasse                     | `advance width`                              |
+| crénage                    | `kerning`                                    |
+| interlettrage              | `tracking`, `letter-spacing`                 |
+| interlignage               | `leading`, `line-height`                     |
+| cadran                     | `em square`                                  |
+| corps                      | `type size`, `point size`                    |
+| graisse                    | `weight`                                     |
+| labeur / titrage           | `text type`, `display type`                  |
+| romain                     | `roman`, `upright`                           |
+| panse / contrepoinçon      | `bowl`, `counter`                            |
+| plein / délié              | `thick stroke`, `thin stroke`                |
+| épreuve                    | `proof`                                      |
+| appariement                | `type pairing`                               |
 
 Les classes Vox conservent leur terme historique français avec une équivalence anglaise, au lieu d’être remplacées silencieusement.
 
@@ -294,16 +294,16 @@ Les estimations suivent la convention du `ROADMAP.md` :
 
 Elles sont exprimées en jours-personne, hors attente externe.
 
-| Lot | Résultat | LUNA | SOL | Sortie publique |
-| --- | --- | ---: | ---: | --- |
-| I0 — cadrage | inventaire, taxonomie et glossaire validé | 2–3 j | 0,5–1 j | non |
-| I1 — socle invisible | runtime, types, résolution, préférence et tests | 0,5–1 j | 2–3 j | non |
-| I2 — shell | navigation, composants partagés et métadonnées | 1–2 j | 2–3 j | preview interne |
-| I3 — pilote vertical | Spécimen, Fonte et Composition en FR/EN | 1,5–3 j | 2–3 j | preview interne |
-| I4A — salles 01–10 | dix salles pédagogiques migrées | 3–5 j | 3–4 j | non |
-| I4B — salles 11–19 | sept salles restantes migrées | 3–5 j | 3–4 j | non |
-| I5 — exports | documents, HTML, paquets et plugin bilingues | 2–4 j | 2–4 j | non |
-| I6 — QA et ouverture | relecture, pseudo-locale, a11y et activation | 2–3 j | 2–4 j | oui |
+| Lot                  | Résultat                                        |    LUNA |     SOL | Sortie publique |
+| -------------------- | ----------------------------------------------- | ------: | ------: | --------------- |
+| I0 — cadrage         | inventaire, taxonomie et glossaire validé       |   2–3 j | 0,5–1 j | non             |
+| I1 — socle invisible | runtime, types, résolution, préférence et tests | 0,5–1 j |   2–3 j | non             |
+| I2 — shell           | navigation, composants partagés et métadonnées  |   1–2 j |   2–3 j | preview interne |
+| I3 — pilote vertical | Spécimen, Fonte et Composition en FR/EN         | 1,5–3 j |   2–3 j | preview interne |
+| I4A — salles 01–10   | dix salles pédagogiques migrées                 |   3–5 j |   3–4 j | non             |
+| I4B — salles 11–19   | sept salles restantes migrées                   |   3–5 j |   3–4 j | non             |
+| I5 — exports         | documents, HTML, paquets et plugin bilingues    |   2–4 j |   2–4 j | non             |
+| I6 — QA et ouverture | relecture, pseudo-locale, a11y et activation    |   2–3 j |   2–4 j | oui             |
 
 Total réaliste : **LUNA 15–26 j · SOL 16–26 j**. Les deux flux peuvent travailler en parallèle. Le pilote technique `I1 → I3`, sans tous les exports, représente environ **6–10 jours-personne SOL** auxquels s’ajoutent la traduction et la validation éditoriale.
 
@@ -425,7 +425,7 @@ Acceptation :
 Ajouter un choix :
 
 ```ts
-type ExportLocale = UiLocale | "bilingual";
+type ExportLocale = UiLocale | 'bilingual';
 ```
 
 Par défaut, un export humain suit la langue de l’interface. Le kit de cours peut proposer Français, English ou Bilingue.
@@ -532,19 +532,19 @@ Goldens FR et EN pour séance, checklist, README Figma, HTML d’épreuve et REA
 
 ## Risques et parades
 
-| Risque | Parade |
-| --- | --- |
-| Traduire le sujet au lieu de l’interface | séparer `UiLocale` et `ExerciseLanguage` dès I0 |
-| Réutiliser aveuglément les champs `en` | les renommer avant la migration et valider leur sens |
-| Fallback français masquant des trous | anglais sous preview jusqu’à 100 % de couverture publiée |
-| Perte d’état au basculement | ne jamais mettre la locale dans `RoomView key` ou les clés de brouillon |
-| Décimales localisées dans les formats | formateurs UI séparés des sérialiseurs machine |
-| Faux amis typographiques | glossaire validé et relecture spécialisée |
-| Phrases impossibles à traduire | phrases complètes avec interpolation, sans concaténation |
-| Débordements | pseudo-locale, mobile et zoom 200 % dans I6 |
-| ARIA ou erreurs oubliés | inventaire séparé et recherche CI des chaînes visibles |
-| Plugin divergent du produit | catalogue partagé ou généré depuis la même source |
-| Charge éditoriale sous-estimée | planifier 7 000–8 000 mots et une relecture humaine dédiée |
+| Risque                                   | Parade                                                                  |
+| ---------------------------------------- | ----------------------------------------------------------------------- |
+| Traduire le sujet au lieu de l’interface | séparer `UiLocale` et `ExerciseLanguage` dès I0                         |
+| Réutiliser aveuglément les champs `en`   | les renommer avant la migration et valider leur sens                    |
+| Fallback français masquant des trous     | anglais sous preview jusqu’à 100 % de couverture publiée                |
+| Perte d’état au basculement              | ne jamais mettre la locale dans `RoomView key` ou les clés de brouillon |
+| Décimales localisées dans les formats    | formateurs UI séparés des sérialiseurs machine                          |
+| Faux amis typographiques                 | glossaire validé et relecture spécialisée                               |
+| Phrases impossibles à traduire           | phrases complètes avec interpolation, sans concaténation                |
+| Débordements                             | pseudo-locale, mobile et zoom 200 % dans I6                             |
+| ARIA ou erreurs oubliés                  | inventaire séparé et recherche CI des chaînes visibles                  |
+| Plugin divergent du produit              | catalogue partagé ou généré depuis la même source                       |
+| Charge éditoriale sous-estimée           | planifier 7 000–8 000 mots et une relecture humaine dédiée              |
 
 ## Définition de fini
 
