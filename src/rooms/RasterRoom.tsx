@@ -156,11 +156,20 @@ export function RasterRoom({ face }: { face: Face }) {
                                 aria-current={on ? 'true' : undefined}
                                 className="min-h-11 flex-1 px-3 py-2 text-left"
                                 style={{
-                                    opacity: on ? 1 : 0.45,
+                                    color: on
+                                        ? dark
+                                            ? '#e6e3db'
+                                            : '#12110e'
+                                        : dark
+                                          ? '#b9b5ac'
+                                          : '#625e56',
                                     boxShadow: on ? 'inset 0 -2px 0 currentColor' : undefined,
                                 }}
                             >
-                                <span className="block text-ui-caption tracking-[0.14em] uppercase opacity-70">
+                                <span
+                                    className="block text-ui-caption tracking-[0.14em] uppercase"
+                                    style={{ color: dark ? '#b9b5ac' : '#625e56' }}
+                                >
                                     {localized.gloss}
                                 </span>
                                 <span className="block text-ui-control">{localized.title}</span>
@@ -240,7 +249,11 @@ function PixelView({
 
     return (
         <div>
-            {err && <p className="text-ui-control opacity-60">{err}</p>}
+            {err && (
+                <p className="text-ui-control" style={{ color: '#b9b5ac' }}>
+                    {err}
+                </p>
+            )}
             <canvas
                 ref={ref}
                 className="max-w-full"

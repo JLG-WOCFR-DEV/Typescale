@@ -222,7 +222,7 @@ function EraGlyph({ era, face }: { era: Era; face: Face }) {
         );
     }
     if (era.kind === 'caroline') {
-        return <CarolineReference />;
+        return <CarolineReference muted={`color-mix(in srgb, ${era.ink} 72%, ${era.field})`} />;
     }
     return (
         <div className="mx-auto aspect-[5/6] h-[min(48vh,24rem)] w-auto max-w-[22rem]">
@@ -232,7 +232,7 @@ function EraGlyph({ era, face }: { era: Era; face: Face }) {
     );
 }
 
-function CarolineReference() {
+function CarolineReference({ muted }: { muted: string }) {
     const { t } = useTranslation('rooms');
     return (
         <div
@@ -242,18 +242,21 @@ function CarolineReference() {
             <div className="border-r border-current px-5 py-10">
                 <p className="text-[clamp(2rem,7vw,4.5rem)] leading-none">Corbie</p>
                 <p className="mt-4 text-ui-meta tracking-[0.15em] uppercase">772–781</p>
-                <p className="mt-2 text-ui-control opacity-65">
+                <p className="mt-2 text-ui-control" style={{ color: muted }}>
                     {t($ => $.writing.caroline.corbie)}
                 </p>
             </div>
             <div className="px-5 py-10">
                 <p className="text-[clamp(2rem,7vw,4.5rem)] leading-none">Tours</p>
                 <p className="mt-4 text-ui-meta tracking-[0.15em] uppercase">796–845</p>
-                <p className="mt-2 text-ui-control opacity-65">
+                <p className="mt-2 text-ui-control" style={{ color: muted }}>
                     {t($ => $.writing.caroline.tours)}
                 </p>
             </div>
-            <p className="col-span-2 border-t border-current px-5 py-4 text-ui-meta opacity-65">
+            <p
+                className="col-span-2 border-t border-current px-5 py-4 text-ui-meta"
+                style={{ color: muted }}
+            >
                 {t($ => $.writing.caroline.noFacsimile)}
             </p>
         </div>

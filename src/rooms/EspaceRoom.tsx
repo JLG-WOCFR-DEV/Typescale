@@ -76,7 +76,10 @@ export function EspaceRoom({ face }: { face: Face }) {
                                     className="min-h-11 px-3 py-1 text-ui-control"
                                     style={{
                                         fontFamily: face.cssFamily,
-                                        opacity: !customWord && word === w ? 1 : 0.8,
+                                        color:
+                                            !customWord && word === w
+                                                ? 'var(--color-ink)'
+                                                : 'var(--color-ink-muted)',
                                         boxShadow:
                                             !customWord && word === w
                                                 ? 'inset 0 -2px 0 var(--color-ink)'
@@ -132,7 +135,10 @@ export function EspaceRoom({ face }: { face: Face }) {
                                     className="min-w-11 px-3 py-1 text-ui-glyph-sm leading-none"
                                     style={{
                                         fontFamily: face.cssFamily,
-                                        opacity: pair === p ? 1 : 0.8,
+                                        color:
+                                            pair === p
+                                                ? 'var(--color-ink)'
+                                                : 'var(--color-ink-muted)',
                                         boxShadow:
                                             pair === p
                                                 ? 'inset 0 -2px 0 var(--color-ink)'
@@ -147,7 +153,7 @@ export function EspaceRoom({ face }: { face: Face }) {
                             type="button"
                             onClick={() => setKernOn(v => !v)}
                             disabled={!hasKern}
-                            className="min-h-11 px-4 text-ui-control disabled:opacity-40"
+                            className="min-h-11 px-4 text-ui-control disabled:cursor-not-allowed disabled:text-(--color-ink-muted)"
                             style={{
                                 background: kernOn && hasKern ? 'var(--color-ink)' : undefined,
                                 color: kernOn && hasKern ? 'var(--color-paper)' : undefined,

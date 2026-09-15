@@ -89,6 +89,16 @@ describe('AnatomyViewport', () => {
         );
     }
 
+    it('keeps the zoom-out control readable when it is disabled', () => {
+        renderViewport();
+        const zoomOut = screen.getByRole('button', { name: 'Réduire' });
+        fireEvent.click(zoomOut);
+        fireEvent.click(zoomOut);
+        expect(zoomOut).toBeDisabled();
+        expect(zoomOut.className).not.toMatch(/opacity-/);
+        expect(zoomOut.className).toMatch(/ink-muted/);
+    });
+
     it('exposes a labelled region and keeps arrow-key panning', () => {
         renderViewport();
         expect(screen.queryByRole('application')).not.toBeInTheDocument();

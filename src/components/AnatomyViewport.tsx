@@ -378,7 +378,7 @@ function ZoomControls({
 }) {
     const { t } = useTranslation('rooms');
     const buttonClass =
-        'min-h-11 min-w-11 px-3 text-ui-control transition-colors hover:bg-(--color-paper-2) disabled:cursor-default disabled:opacity-35';
+        'min-h-11 min-w-11 px-3 text-ui-control transition-colors hover:bg-(--color-paper-2) disabled:cursor-default disabled:text-(--color-ink-muted) disabled:hover:bg-transparent';
     return (
         <div
             role="group"

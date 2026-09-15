@@ -92,7 +92,7 @@ export function FonteProjectManager({ faceId }: { faceId: string }) {
                         );
                         setCapacityError(!created);
                     }}
-                    className="min-h-11 px-3 text-ui-meta disabled:opacity-50"
+                    className="min-h-11 px-3 text-ui-meta disabled:cursor-not-allowed disabled:text-(--color-ink-muted)"
                     style={{ boxShadow: 'inset 0 0 0 1px var(--color-rule)' }}
                 >
                     {t($ => $.fonte.project.create)}
@@ -108,7 +108,7 @@ export function FonteProjectManager({ faceId }: { faceId: string }) {
                         setCapacityError(!copyId);
                         if (copyId) void duplicateProjectAssets(projectId, copyId);
                     }}
-                    className="min-h-11 px-3 text-ui-meta disabled:opacity-50"
+                    className="min-h-11 px-3 text-ui-meta disabled:cursor-not-allowed disabled:text-(--color-ink-muted)"
                     style={{ boxShadow: 'inset 0 0 0 1px var(--color-rule)' }}
                 >
                     {t($ => $.fonte.project.duplicate)}

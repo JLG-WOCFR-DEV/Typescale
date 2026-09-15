@@ -335,6 +335,17 @@ describe('AtelierShell navigation', () => {
         expect(workspace.projects[0].settings['specimen.text']).toBe('Version A');
     });
 
+    it('marks redo as disabled without fading the control', () => {
+        renderShell(<p>Contenu</p>);
+        fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+        const redo = screen.getByRole('button', {
+            name: 'Rétablir la dernière modification du projet',
+        });
+        expect(redo).toBeDisabled();
+        expect(redo.className).not.toMatch(/opacity-/);
+        expect(redo.className).toMatch(/ink-muted/);
+    });
+
     it('opens the global command palette from a field and navigates to a filtered room', async () => {
         const onRoom = vi.fn();
         render(

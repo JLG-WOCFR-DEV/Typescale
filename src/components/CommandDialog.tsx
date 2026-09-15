@@ -126,7 +126,7 @@ export function CommandDialog({ mode, room, onRoom, onCommand, disabledCommands,
                                         type="button"
                                         disabled={disabledCommands.has(command.id)}
                                         onClick={() => onCommand(command.id)}
-                                        className="flex min-h-11 items-center justify-between gap-4 border border-(--color-rule) px-3 text-left text-ui-control disabled:cursor-not-allowed disabled:opacity-40"
+                                        className="flex min-h-11 items-center justify-between gap-4 border border-(--color-rule) px-3 text-left text-ui-control disabled:cursor-not-allowed disabled:text-(--color-ink-muted) disabled:[&_kbd]:text-(--color-ink-muted)"
                                     >
                                         <span>{t($ => $.commands.items[command.id])}</span>
                                         <kbd

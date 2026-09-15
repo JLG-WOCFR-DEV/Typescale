@@ -180,7 +180,7 @@ export function ReferenceFontsDialog({
                 }}
                 onDragLeave={() => setDragging(false)}
                 onDrop={drop}
-                className={`mt-5 flex min-h-36 w-full flex-col items-center justify-center gap-2 border-2 border-dashed px-5 py-6 text-center disabled:opacity-60 ${dragging ? 'border-(--color-proof) bg-(--color-paper-2)' : 'border-(--color-rule)'}`}
+                className={`mt-5 flex min-h-36 w-full flex-col items-center justify-center gap-2 border-2 border-dashed px-5 py-6 text-center disabled:cursor-not-allowed disabled:text-(--color-ink-muted) ${dragging ? 'border-(--color-proof) bg-(--color-paper-2)' : 'border-(--color-rule)'}`}
             >
                 <span className="text-ui-heading">{t($ => $.referenceFonts.drop)}</span>
                 <span className="text-ui-meta text-(--color-ink-soft)">
