@@ -31,7 +31,9 @@ export function TdOrdreBlock({
                         <li
                             key={step.char}
                             className="grid grid-cols-[1.5rem_1.5rem_1fr] gap-x-2 text-ui-control leading-snug"
-                            style={{ opacity: on ? 1 : 0.55 }}
+                            style={{
+                                color: on ? 'var(--color-ink)' : 'var(--color-ink-muted)',
+                            }}
                         >
                             <span className="tabular text-(--color-proof-text)">{i + 1}</span>
                             <span>{step.char}</span>

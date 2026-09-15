@@ -137,7 +137,7 @@ export function ItaliqueRoom({ face }: { face: Face }) {
                                 aria-current={on ? 'true' : undefined}
                                 className="min-h-11 flex-1 px-3 py-2 text-left"
                                 style={{
-                                    opacity: on ? 1 : 0.45,
+                                    color: on ? 'var(--color-ink)' : 'var(--color-ink-muted)',
                                     boxShadow: on ? 'inset 0 -2px 0 var(--color-ink)' : undefined,
                                 }}
                             >
@@ -170,7 +170,12 @@ export function ItaliqueRoom({ face }: { face: Face }) {
                             <li
                                 key={s.char}
                                 className="grid grid-cols-[1.5rem_1.5rem_1fr] gap-x-2 text-ui-control leading-snug"
-                                style={{ opacity: s.char === char ? 1 : 0.55 }}
+                                style={{
+                                    color:
+                                        s.char === char
+                                            ? 'var(--color-ink)'
+                                            : 'var(--color-ink-muted)',
+                                }}
                             >
                                 <span className="tabular text-(--color-proof-text)">{i + 1}</span>
                                 <span

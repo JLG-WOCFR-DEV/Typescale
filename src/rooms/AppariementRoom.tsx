@@ -98,8 +98,7 @@ export function AppariementRoom({ face }: { face: Face }) {
                                                 color:
                                                     partnerId === id
                                                         ? 'var(--color-paper)'
-                                                        : undefined,
-                                                opacity: partnerId === id ? 1 : 0.5,
+                                                        : 'var(--color-ink-muted)',
                                             }}
                                         >
                                             {t($ => $.faces[f.id].name, { ns: 'course' })}
@@ -192,8 +191,7 @@ export function AppariementRoom({ face }: { face: Face }) {
                                         color:
                                             trapId === trapOption.id
                                                 ? 'var(--color-paper)'
-                                                : undefined,
-                                        opacity: trapId === trapOption.id ? 1 : 0.5,
+                                                : 'var(--color-ink-muted)',
                                     }}
                                 >
                                     {t(
@@ -267,7 +265,7 @@ export function AppariementRoom({ face }: { face: Face }) {
                                     aria-current={on ? 'true' : undefined}
                                     className="min-h-11 flex-1 px-3 py-2 text-left"
                                     style={{
-                                        opacity: on ? 1 : 0.45,
+                                        color: on ? 'var(--color-ink)' : 'var(--color-ink-muted)',
                                         boxShadow: on
                                             ? 'inset 0 -2px 0 var(--color-ink)'
                                             : undefined,

@@ -303,8 +303,9 @@ export function EpreuveRoom({ face }: { face: Face }) {
                                         className="min-h-11 px-4 text-ui-control"
                                         style={{
                                             background: on ? 'var(--color-ink)' : undefined,
-                                            color: on ? 'var(--color-paper)' : undefined,
-                                            opacity: on ? 1 : off ? 0.28 : 0.5,
+                                            color: on
+                                                ? 'var(--color-paper)'
+                                                : 'var(--color-ink-muted)',
                                         }}
                                     >
                                         {label}
@@ -406,7 +407,7 @@ export function EpreuveRoom({ face }: { face: Face }) {
                                     aria-pressed={on}
                                     className="min-h-11 min-w-0 px-3 py-2 text-left sm:flex-1"
                                     style={{
-                                        opacity: on ? 1 : 0.8,
+                                        color: on ? 'var(--color-ink)' : 'var(--color-ink-muted)',
                                         boxShadow: on
                                             ? 'inset 0 -2px 0 var(--color-ink)'
                                             : undefined,

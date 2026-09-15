@@ -483,8 +483,9 @@ function LanguesStage({
                         key={l.id}
                         type="button"
                         onClick={() => onPick(l.id)}
-                        className="flex w-full cursor-pointer items-baseline gap-4 border-0 bg-transparent p-0 text-left"
-                        style={{ opacity: on ? 1 : 0.38 }}
+                        className={`flex w-full cursor-pointer items-baseline gap-4 border-0 bg-transparent p-0 text-left ${
+                            on ? 'text-(--color-ink)' : 'text-(--color-ink-muted)'
+                        }`}
                     >
                         <span
                             className="w-8 shrink-0 text-ui-caption tracking-[0.12em] text-(--color-ink-soft) uppercase"

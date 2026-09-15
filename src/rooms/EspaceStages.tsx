@@ -29,8 +29,7 @@ export function PresetBtn({
             className="min-h-11 px-3 text-ui-control"
             style={{
                 background: on ? 'var(--color-ink)' : undefined,
-                color: on ? 'var(--color-paper)' : undefined,
-                opacity: on ? 1 : 0.55,
+                color: on ? 'var(--color-paper)' : 'var(--color-ink-muted)',
             }}
         >
             {label}
