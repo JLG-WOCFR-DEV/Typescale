@@ -1,174 +1,315 @@
-import { useCallback, useState } from "react";
-import type { TdGlyph } from "./td-outline";
+import {
+    useCallback,
+    useLayoutEffect,
+    useSyncExternalStore,
+    type Dispatch,
+    type SetStateAction,
+} from 'react';
+import {
+    canCreateProject as workspaceCanCreateProject,
+    createProject,
+    createProjectRevision,
+    deleteProject,
+    duplicateProject,
+    ensureProject,
+    getActiveProject,
+    getWorkspaceSnapshot,
+    importPortableProject,
+    patchActiveProject,
+    portableProject,
+    projectHistoryStatus,
+    projectsForFace,
+    redoProjectChange,
+    restoreProjectRevision,
+    setActiveProject,
+    setProjectSetting,
+    subscribeWorkspace,
+    undoProjectChange,
+    type AtelierProject,
+    type ProjectRevision,
+    type ProjectSetting,
+    type PortableAtelierProject,
+    type WorkspaceStorageStatus,
+} from './project-workspace';
+import type { TdGlyph } from './td-outline';
 
-const KEY_PREFIX = "atelier-td-font-v3:";
-export const DEFAULT_FAMILY_NAME = "Atelier TD";
-export type DraftStorageStatus = "saved" | "memory";
+export const DEFAULT_FAMILY_NAME = 'Atelier TD';
+export type DraftStorageStatus = WorkspaceStorageStatus;
 
 export type TdDraft = {
-  faceId: string;
-  familyName: string;
-  glyphs: TdGlyph[];
-  bold: TdGlyph[];
+    faceId: string;
+    familyName: string;
+    glyphs: TdGlyph[];
+    bold: TdGlyph[];
 };
 
-function keyFor(faceId: string): string {
-  return `${KEY_PREFIX}${encodeURIComponent(faceId)}`;
-}
-
-function isGlyph(value: unknown): value is TdGlyph {
-  if (!value || typeof value !== "object") return false;
-  const glyph = value as Partial<TdGlyph>;
-  return (
-    typeof glyph.char === "string" &&
-    [...glyph.char].length === 1 &&
-    typeof glyph.advance === "number" &&
-    Number.isFinite(glyph.advance) &&
-    glyph.advance > 0 &&
-    Array.isArray(glyph.commands) &&
-    (glyph.source === "figma" || glyph.source === "construction")
-  );
-}
-
-function read(faceId: string): TdDraft | null {
-  try {
-    const raw = localStorage.getItem(keyFor(faceId));
-    if (!raw) return null;
-    const value: unknown = JSON.parse(raw);
-    if (!value || typeof value !== "object") return null;
-    const draft = value as Partial<TdDraft>;
-    if (
-      draft.faceId !== faceId ||
-      typeof draft.familyName !== "string" ||
-      !Array.isArray(draft.glyphs) ||
-      !draft.glyphs.every(isGlyph) ||
-      (draft.bold !== undefined &&
-        (!Array.isArray(draft.bold) || !draft.bold.every(isGlyph)))
-    ) {
-      return null;
-    }
-    return {
-      faceId,
-      familyName: draft.familyName,
-      glyphs: draft.glyphs,
-      bold: draft.bold ?? [],
-    };
-  } catch {
-    return null;
-  }
-}
-
-function write(draft: TdDraft): boolean {
-  try {
-    localStorage.setItem(keyFor(draft.faceId), JSON.stringify(draft));
-    return true;
-  } catch {
-    // Le TD reste utilisable en mémoire si le stockage est indisponible ou plein.
-    return false;
-  }
-}
+export type ProjectSummary = Pick<AtelierProject, 'id' | 'familyName' | 'createdAt' | 'updatedAt'>;
 
 export function effectiveFamilyName(value: string): string {
-  return value.trim().replace(/\s+/g, " ") || DEFAULT_FAMILY_NAME;
+    return value.trim().replace(/\s+/g, ' ') || DEFAULT_FAMILY_NAME;
 }
 
 export function projectFileStem(value: string): string {
-  return effectiveFamilyName(value)
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-zA-Z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "") || "Atelier-TD";
+    return (
+        effectiveFamilyName(value)
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-zA-Z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '') || 'Atelier-TD'
+    );
+}
+
+function pendingProject(faceId: string): AtelierProject {
+    return {
+        id: `pending:${faceId}`,
+        faceId,
+        familyName: DEFAULT_FAMILY_NAME,
+        createdAt: 0,
+        updatedAt: 0,
+        glyphs: [],
+        bold: [],
+        settings: {},
+        revisions: [],
+    };
+}
+
+function emptyPortable(faceId: string): PortableAtelierProject {
+    return {
+        format: 'atelier-project-v1',
+        sourceFaceId: faceId,
+        familyName: DEFAULT_FAMILY_NAME,
+        glyphs: [],
+        bold: [],
+        settings: {},
+        revisions: [],
+    };
+}
+
+function useFaceProject(faceId: string): AtelierProject {
+    useLayoutEffect(() => {
+        ensureProject(faceId, DEFAULT_FAMILY_NAME);
+    }, [faceId]);
+    const state = useSyncExternalStore(
+        subscribeWorkspace,
+        getWorkspaceSnapshot,
+        getWorkspaceSnapshot
+    );
+    return (
+        state.workspace.projects.find(
+            item => item.id === state.workspace.activeByFace[faceId] && item.faceId === faceId
+        ) ??
+        getActiveProject(faceId) ??
+        pendingProject(faceId)
+    );
+}
+
+function activeProject(faceId: string): AtelierProject {
+    return getActiveProject(faceId) ?? ensureProject(faceId, DEFAULT_FAMILY_NAME);
 }
 
 export function useTdDraft(faceId: string): {
-  familyName: string;
-  glyphs: TdGlyph[];
-  bold: TdGlyph[];
-  storageStatus: DraftStorageStatus;
-  setFamilyName: (familyName: string) => void;
-  upsert: (glyph: TdGlyph) => void;
-  upsertMany: (list: TdGlyph[]) => void;
-  setMasters: (regular: TdGlyph[], bold: TdGlyph[], familyName?: string) => void;
-  remove: (char: string) => void;
-  clear: () => void;
+    projectId: string;
+    projects: ProjectSummary[];
+    revisions: ProjectRevision[];
+    familyName: string;
+    glyphs: TdGlyph[];
+    bold: TdGlyph[];
+    storageStatus: DraftStorageStatus;
+    projectBackup: PortableAtelierProject;
+    setFamilyName: (familyName: string) => void;
+    selectProject: (projectId: string) => void;
+    createProject: (familyName: string) => string | null;
+    duplicateProject: (familyName: string) => string | null;
+    deleteProject: (fallbackFamilyName: string) => string | null;
+    createRevision: (label: string) => ProjectRevision | null;
+    restoreRevision: (revisionId: string, safetyLabel?: string) => boolean;
+    importProject: (project: PortableAtelierProject) => string | null;
+    canCreateProject: boolean;
+    upsert: (glyph: TdGlyph) => void;
+    upsertMany: (list: TdGlyph[]) => void;
+    setMasters: (regular: TdGlyph[], bold: TdGlyph[], familyName?: string) => void;
+    remove: (char: string) => void;
+    clear: () => void;
+    canUndo: boolean;
+    canRedo: boolean;
+    undo: () => boolean;
+    redo: () => boolean;
 } {
-  const initial = useState(() => read(faceId));
-  const [familyName, setFamilyNameState] = useState(
-    () => initial[0]?.familyName ?? DEFAULT_FAMILY_NAME,
-  );
-  const [glyphs, setGlyphs] = useState<TdGlyph[]>(
-    () => initial[0]?.glyphs ?? [],
-  );
-  const [bold, setBold] = useState<TdGlyph[]>(() => initial[0]?.bold ?? []);
-  const [storageStatus, setStorageStatus] = useState<DraftStorageStatus>("saved");
+    const project = useFaceProject(faceId);
+    const state = useSyncExternalStore(
+        subscribeWorkspace,
+        getWorkspaceSnapshot,
+        getWorkspaceSnapshot
+    );
+    const projects = projectsForFace(faceId).map(({ id, familyName, createdAt, updatedAt }) => ({
+        id,
+        familyName,
+        createdAt,
+        updatedAt,
+    }));
 
-  const persist = useCallback(
-    (next: TdGlyph[], nextBold: TdGlyph[], nextFamilyName = familyName) => {
-      const safeFamilyName = nextFamilyName.slice(0, 200);
-      setFamilyNameState(safeFamilyName);
-      setGlyphs(next);
-      setBold(nextBold);
-      const saved = write({
-        faceId,
-        familyName: safeFamilyName,
-        glyphs: next,
-        bold: nextBold,
-      });
-      setStorageStatus(saved ? "saved" : "memory");
-    },
-    [faceId, familyName],
-  );
+    const setFamilyName = useCallback(
+        (familyName: string) =>
+            patchActiveProject(faceId, { familyName }, { mergeKey: 'familyName' }),
+        [faceId]
+    );
+    const select = useCallback(
+        (projectId: string) => setActiveProject(faceId, projectId),
+        [faceId]
+    );
+    const create = useCallback(
+        (familyName: string) => createProject(faceId, familyName)?.id ?? null,
+        [faceId]
+    );
+    const duplicate = useCallback(
+        (familyName: string) => duplicateProject(project.id, familyName)?.id ?? null,
+        [project.id]
+    );
+    const removeProject = useCallback(
+        (fallbackFamilyName: string) => deleteProject(project.id, fallbackFamilyName),
+        [project.id]
+    );
+    const createRevision = useCallback(
+        (label: string) => createProjectRevision(project.id, label),
+        [project.id]
+    );
+    const restoreRevision = useCallback(
+        (revisionId: string, safetyLabel?: string) =>
+            restoreProjectRevision(project.id, revisionId, safetyLabel),
+        [project.id]
+    );
+    const importProject = useCallback(
+        (portable: PortableAtelierProject) => importPortableProject(faceId, portable)?.id ?? null,
+        [faceId]
+    );
+    const persist = useCallback(
+        (glyphs: TdGlyph[], bold: TdGlyph[], familyName?: string) =>
+            patchActiveProject(faceId, {
+                glyphs,
+                bold,
+                ...(familyName === undefined ? {} : { familyName }),
+            }),
+        [faceId]
+    );
+    const upsert = useCallback(
+        (glyph: TdGlyph) => {
+            persist(
+                [...project.glyphs.filter(item => item.char !== glyph.char), glyph],
+                project.bold
+            );
+        },
+        [persist, project.bold, project.glyphs]
+    );
+    const upsertMany = useCallback(
+        (list: TdGlyph[]) => {
+            const map = new Map(project.glyphs.map(glyph => [glyph.char, glyph]));
+            for (const glyph of list) map.set(glyph.char, glyph);
+            persist([...map.values()], project.bold);
+        },
+        [persist, project.bold, project.glyphs]
+    );
+    const setMasters = useCallback(
+        (regular: TdGlyph[], bold: TdGlyph[], familyName?: string) =>
+            persist(regular, bold, familyName),
+        [persist]
+    );
+    const remove = useCallback(
+        (char: string) =>
+            persist(
+                project.glyphs.filter(glyph => glyph.char !== char),
+                project.bold.filter(glyph => glyph.char !== char)
+            ),
+        [persist, project.bold, project.glyphs]
+    );
+    const clear = useCallback(() => persist([], []), [persist]);
+    const historyStatus = projectHistoryStatus(project.id);
+    const undo = useCallback(() => undoProjectChange(project.id), [project.id]);
+    const redo = useCallback(() => redoProjectChange(project.id), [project.id]);
 
-  const setFamilyName = useCallback(
-    (nextFamilyName: string) => persist(glyphs, bold, nextFamilyName),
-    [glyphs, bold, persist],
-  );
+    return {
+        projectId: project.id,
+        projects,
+        revisions: project.revisions,
+        familyName: project.familyName,
+        glyphs: project.glyphs,
+        bold: project.bold,
+        storageStatus: state.storageStatus,
+        projectBackup: portableProject(project.id) ?? emptyPortable(faceId),
+        setFamilyName,
+        selectProject: select,
+        createProject: create,
+        duplicateProject: duplicate,
+        deleteProject: removeProject,
+        createRevision,
+        restoreRevision,
+        importProject,
+        canCreateProject: workspaceCanCreateProject(),
+        upsert,
+        upsertMany,
+        setMasters,
+        remove,
+        clear,
+        ...historyStatus,
+        undo,
+        redo,
+    };
+}
 
-  const upsert = useCallback(
-    (glyph: TdGlyph) => {
-      persist([...glyphs.filter((g) => g.char !== glyph.char), glyph], bold);
-    },
-    [glyphs, bold, persist],
-  );
+export function useProjectHistory(faceId: string): {
+    canUndo: boolean;
+    canRedo: boolean;
+    undo: () => boolean;
+    redo: () => boolean;
+} {
+    const project = useFaceProject(faceId);
+    const status = projectHistoryStatus(project.id);
+    return {
+        ...status,
+        undo: useCallback(() => undoProjectChange(project.id), [project.id]),
+        redo: useCallback(() => redoProjectChange(project.id), [project.id]),
+    };
+}
 
-  const upsertMany = useCallback(
-    (list: TdGlyph[]) => {
-      const map = new Map(glyphs.map((g) => [g.char, g]));
-      for (const g of list) map.set(g.char, g);
-      persist([...map.values()], bold);
-    },
-    [glyphs, bold, persist],
-  );
+function isSamePrimitiveType(value: ProjectSetting | undefined, fallback: ProjectSetting): boolean {
+    return value === null ? fallback === null : typeof value === typeof fallback;
+}
 
-  const setMasters = useCallback(
-    (regular: TdGlyph[], nextBold: TdGlyph[], nextFamilyName?: string) => {
-      persist(regular, nextBold, nextFamilyName);
-    },
-    [persist],
-  );
-
-  const remove = useCallback(
-    (char: string) => {
-      persist(
-        glyphs.filter((g) => g.char !== char),
-        bold.filter((g) => g.char !== char),
-      );
-    },
-    [glyphs, bold, persist],
-  );
-
-  const clear = useCallback(() => persist([], []), [persist]);
-
-  return {
-    familyName,
-    glyphs,
-    bold,
-    storageStatus,
-    setFamilyName,
-    upsert,
-    upsertMany,
-    setMasters,
-    remove,
-    clear,
-  };
+export function useProjectSetting(
+    faceId: string,
+    key: string,
+    fallback: string
+): [string, Dispatch<SetStateAction<string>>];
+export function useProjectSetting(
+    faceId: string,
+    key: string,
+    fallback: number
+): [number, Dispatch<SetStateAction<number>>];
+export function useProjectSetting(
+    faceId: string,
+    key: string,
+    fallback: boolean
+): [boolean, Dispatch<SetStateAction<boolean>>];
+export function useProjectSetting<T extends ProjectSetting>(
+    faceId: string,
+    key: string,
+    fallback: T
+): [T, Dispatch<SetStateAction<T>>];
+export function useProjectSetting<T extends ProjectSetting>(
+    faceId: string,
+    key: string,
+    fallback: T
+): [T, Dispatch<SetStateAction<T>>] {
+    const project = useFaceProject(faceId);
+    const stored = project.settings[key];
+    const value = (isSamePrimitiveType(stored, fallback) ? stored : fallback) as T;
+    const setValue = useCallback<Dispatch<SetStateAction<T>>>(
+        action => {
+            const latest = activeProject(faceId).settings[key];
+            const currentValue = (isSamePrimitiveType(latest, fallback) ? latest : fallback) as T;
+            const next = typeof action === 'function' ? action(currentValue) : action;
+            setProjectSetting(faceId, key, next);
+        },
+        [faceId, fallback, key]
+    );
+    return [value, setValue];
 }

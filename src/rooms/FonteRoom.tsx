@@ -1,824 +1,841 @@
-import { useMemo, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
-import type { Face } from "../data/library";
-import { FONTE_LAYERS, type FonteLayerId } from "../data/fonte";
+import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { Face } from '../data/library';
+import { FONTE_LAYERS, type FonteLayerId } from '../data/fonte';
+import { groupOfChar, groupsWithStart, type CharsetGroupId } from '../data/charset-fr';
+import { ordreFor, proofWord, startChars } from '../data/td-ordre';
+import { FaceLoadError } from '../components/FaceLoadError';
+import { CharsetPicker } from '../components/CharsetPicker';
+import { RoomAside, RoomFrame, RoomStage } from '../components/RoomFrame';
+import { TdOrdreBlock, TdWord, type TdOrdreCopy } from '../components/TdOrdreBlock';
+import { GlyphStage, MetricLines } from '../components/GlyphStage';
+import { FonteProjectManager } from './FonteProjectManager';
+import { useFaceOutline, type GlyphOutline, type OutlineMetrics } from '../lib/font-outline';
+import { useCompiledFace } from '../lib/compile-font';
 import {
-  groupOfChar,
-  groupsWithStart,
-  type CharsetGroupId,
-} from "../data/charset-fr";
-import { ordreFor, proofWord, startChars } from "../data/td-ordre";
-import { SubstituteBanner } from "../components/SubstituteBanner";
-import { CharsetPicker } from "../components/CharsetPicker";
-import {
-  TdOrdreBlock,
-  TdWord,
-  type TdOrdreCopy,
-} from "../components/TdOrdreBlock";
-import { GlyphStage, MetricLines } from "../components/GlyphStage";
-import {
-  findStems,
-  stemWidthsAt,
-  useFaceOutline,
-  type GlyphOutline,
-  type OutlineMetrics,
-} from "../lib/font-outline";
-import { compileTtf, ttfBlob, useCompiledFace } from "../lib/compile-font";
-import {
-  DEFAULT_FAMILY_NAME,
-  effectiveFamilyName,
-  projectFileStem,
-  useTdDraft,
-} from "../lib/td-draft";
-import {
-  constructionN,
-  constructionO,
-  outlineFromCommands,
-  stemGuess,
-  type TdGlyph,
-} from "../lib/td-outline";
-import {
-  designspaceXml,
-  fontmakePython,
-  fontmakeReadme,
-  ufoFiles,
-  withCoreGlyphs,
-} from "../lib/ufo";
-import { glyphsFromBundle, parseAtelierBundle } from "../lib/atelier-bundle";
-import { importSvgGlyph, svgFromClipboard } from "../lib/svg-path";
-import { downloadBlob, zipStore } from "../lib/zip-store";
+    DEFAULT_FAMILY_NAME,
+    effectiveFamilyName,
+    projectFileStem,
+    useProjectSetting,
+    useTdDraft,
+    type DraftStorageStatus,
+} from '../lib/td-draft';
+import { parseAtelierBundle } from '../lib/atelier-bundle';
+import { constructionMasters } from '../lib/fonte-construction';
+import { createProjectDownloads } from '../lib/fonte-exports';
+import { ingestFonteText, splitFonteImportWarning } from '../lib/fonte-ingest';
+import { MAX_TEXT_IMPORT_BYTES, mebibytes } from '../lib/import-limits';
+import { MAX_PROJECTS, parsePortableProject } from '../lib/project-workspace';
+import { outlineFromCommands, type TdGlyph } from '../lib/td-outline';
+import { withCoreGlyphs } from '../lib/ufo';
+import { svgFromClipboard } from '../lib/svg-path';
+import { liveFontFaceCss } from '../lib/webfont-face';
 
 const FALLBACK_METRICS: OutlineMetrics = {
-  unitsPerEm: 1000,
-  ascent: 800,
-  descent: -200,
-  capHeight: 700,
-  xHeight: 500,
-  lineGap: 0,
-  familyName: DEFAULT_FAMILY_NAME,
-  capFromOs2: false,
-  xFromOs2: false,
+    unitsPerEm: 1000,
+    ascent: 800,
+    descent: -200,
+    capHeight: 700,
+    xHeight: 500,
+    lineGap: 0,
+    familyName: DEFAULT_FAMILY_NAME,
+    capFromOs2: false,
+    xFromOs2: false,
 };
 
 export function FonteRoom({ face }: { face: Face }) {
-  const { t, i18n } = useTranslation(["course", "rooms"]);
-  const artifactLocale = i18n.resolvedLanguage === "en" ? "en" : "fr";
-  const [layer, setLayer] = useState<FonteLayerId>("importer");
-  const [char, setChar] = useState(() => startChars(face)[0] ?? "n");
-  const [group, setGroup] = useState<CharsetGroupId>("noyau");
-  const ordre = ordreFor(face);
-  const orderCopy = t(($) => $.fonte.orders[face.id], {
-    ns: "rooms",
-    returnObjects: true,
-  });
-  const steps = startChars(face);
-  const groups = groupsWithStart(steps);
-  const [warn, setWarn] = useState<string[]>([]);
-  const [drag, setDrag] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
+    const { t, i18n } = useTranslation(['course', 'rooms']);
+    const artifactLocale = i18n.resolvedLanguage === 'en' ? 'en' : 'fr';
+    const [layer, setLayer] = useProjectSetting<FonteLayerId>(face.id, 'font.layer', 'importer');
+    const [char, setChar] = useProjectSetting(face.id, 'font.char', startChars(face)[0] ?? 'n');
+    const [group, setGroup] = useProjectSetting<CharsetGroupId>(face.id, 'font.group', 'noyau');
+    const ordre = ordreFor(face);
+    const orderCopy = t($ => $.fonte.orders[face.id], {
+        ns: 'rooms',
+        returnObjects: true,
+    });
+    const steps = startChars(face);
+    const groups = groupsWithStart(steps);
+    const [warn, setWarn] = useState<string[]>([]);
+    const [drag, setDrag] = useState(false);
+    const fileRef = useRef<HTMLInputElement>(null);
 
-  const outline = useFaceOutline(face.id);
-  const ready = outline.status === "ready" ? outline.face : null;
-  const metrics = ready?.metrics ?? null;
-  const course = ready ? ready.glyph(char) : null;
-  const {
-    familyName,
+    const outline = useFaceOutline(face.id);
+    const ready = outline.status === 'ready' ? outline.face : null;
+    const metrics = ready?.metrics ?? null;
+    const course = ready ? ready.glyph(char) : null;
+    const {
+        projectBackup,
+        familyName,
+        glyphs,
+        bold,
+        storageStatus,
+        setFamilyName,
+        upsert,
+        upsertMany,
+        setMasters,
+        importProject,
+        remove,
+        clear,
+    } = useTdDraft(face.id);
+    const projectFamily = effectiveFamilyName(familyName);
+    const projectStem = projectFileStem(familyName);
+    const [copied, copyCmd] = useCopyCommand(projectStem);
+    const current = glyphs.find(g => g.char === char) ?? null;
+    const stageGlyph = useMemo(() => {
+        if (current) return outlineFromCommands(char, current.commands, current.advance);
+        return course;
+    }, [current, char, course]);
+
+    const fontUrl = useCompiledFace(
+        metrics,
+        { familyName: projectFamily, styleName: 'Regular', weightClass: 400 },
+        glyphs
+    );
+    const downloads = createProjectDownloads({
+        metrics,
+        glyphs,
+        bold,
+        projectFamily,
+        projectStem,
+        artifactLocale,
+        projectBackup,
+    });
+
+    function localizeImportWarning(warning: string): string {
+        const { prefix, raw, id } = splitFonteImportWarning(warning);
+        const localized = id ? t($ => $.fonte.status[id], { ns: 'rooms' }) : raw;
+        return `${prefix}${localized}`;
+    }
+
+    function ingest(text: string) {
+        const result = ingestFonteText({
+            text,
+            faceId: face.id,
+            char,
+            metrics,
+            courseAdvance: course?.advanceWidth ?? null,
+        });
+        if (!result) return;
+        if (result.type === 'empty-figma') {
+            setWarn([t($ => $.fonte.status.emptyFigma, { ns: 'rooms' })]);
+            return;
+        }
+        if (result.type === 'face-mismatch') {
+            setWarn([
+                t($ => $.fonte.status.projectFaceMismatch, {
+                    ns: 'rooms',
+                    face: result.sourceFaceId,
+                }),
+            ]);
+            return;
+        }
+        if (result.type === 'project') {
+            if (!importProject(result.project)) {
+                setWarn([t($ => $.fonte.status.workspaceFull, { ns: 'rooms', max: MAX_PROJECTS })]);
+                return;
+            }
+            setWarn([]);
+            if (result.firstChar) {
+                setChar(result.firstChar);
+                setGroup(groupOfChar(result.firstChar, startChars(face)));
+            }
+            return;
+        }
+        if (result.type === 'bundle') {
+            setWarn(result.warnings.map(localizeImportWarning));
+            if (!result.regular.length && !result.bold.length) return;
+            setMasters(
+                result.regular.length ? result.regular : glyphs,
+                result.bold,
+                result.familyName
+            );
+            if (result.firstChar) {
+                setChar(result.firstChar);
+                setGroup(groupOfChar(result.firstChar, startChars(face)));
+            }
+            return;
+        }
+        setWarn(result.warnings.map(localizeImportWarning));
+        if (result.glyph) upsert(result.glyph);
+    }
+
+    function onPaste(e: React.ClipboardEvent) {
+        const text = e.clipboardData.getData('text/plain');
+        if (parsePortableProject(text) || parseAtelierBundle(text)) {
+            e.preventDefault();
+            ingest(text);
+            return;
+        }
+        const svg = svgFromClipboard(e.nativeEvent);
+        if (!svg) return;
+        e.preventDefault();
+        ingest(svg);
+    }
+
+    function onDrop(e: React.DragEvent) {
+        e.preventDefault();
+        setDrag(false);
+        const file = e.dataTransfer.files[0];
+        if (!file) {
+            const text = e.dataTransfer.getData('text/plain');
+            if (text.includes('<svg') || parsePortableProject(text) || parseAtelierBundle(text))
+                ingest(text);
+            return;
+        }
+        void importFile(file);
+    }
+
+    function insertConstruction() {
+        if (!metrics || !ready) return;
+        upsertMany(constructionMasters(ready.glyph('n'), ready.glyph('o'), metrics));
+        setChar('n');
+        setWarn([]);
+    }
+
+    async function importFile(file: File) {
+        if (file.size > MAX_TEXT_IMPORT_BYTES) {
+            setWarn([
+                t($ => $.fonte.status.fileTooLarge, {
+                    ns: 'rooms',
+                    max: mebibytes(MAX_TEXT_IMPORT_BYTES),
+                }),
+            ]);
+            return;
+        }
+        try {
+            ingest(await file.text());
+        } catch {
+            setWarn([t($ => $.fonte.status.unreadableFile, { ns: 'rooms' })]);
+        }
+    }
+
+    return (
+        <RoomFrame face={face}>
+            <RoomStage>
+                <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
+                    <h1 className="max-w-[20ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
+                        {t($ => $.fonte.title, { ns: 'rooms' })}
+                    </h1>
+                    <p className="text-ui-caption tracking-[0.16em] text-(--color-ink-soft) uppercase">
+                        {t($ => $.fonte.roomLabel, { ns: 'rooms' })}
+                    </p>
+                </div>
+
+                <FonteControls
+                    face={face}
+                    group={group}
+                    char={char}
+                    onGroup={setGroup}
+                    onChar={setChar}
+                    glyphs={glyphs}
+                    bold={bold}
+                    groups={groups}
+                    steps={steps}
+                    layer={layer}
+                    fileRef={fileRef}
+                    onImport={importFile}
+                    onConstruct={insertConstruction}
+                    current={current}
+                    onRemove={remove}
+                    onDownloadUfo={downloads.ufo}
+                    onDownloadTtf={downloads.ttf}
+                />
+
+                <FonteStage
+                    outlineStatus={outline.status}
+                    onRetryOutline={outline.status === 'error' ? outline.retry : undefined}
+                    faceName={t($ => $.faces[face.id].name, { ns: 'course' })}
+                    cssFamily={face.cssFamily}
+                    projectStem={projectStem}
+                    layer={layer}
+                    fontUrl={fontUrl}
+                    proof={proofWord(
+                        ordre,
+                        glyphs.map(glyph => glyph.char)
+                    )}
+                    orderWord={ordre.word}
+                    orderNote={orderCopy.wordNote}
+                    metrics={metrics}
+                    stageGlyph={stageGlyph}
+                    current={current}
+                    glyphs={glyphs}
+                    bold={bold}
+                    drag={drag}
+                    onPaste={onPaste}
+                    onDragOver={event => {
+                        event.preventDefault();
+                        setDrag(true);
+                    }}
+                    onDragLeave={() => setDrag(false)}
+                    onDrop={onDrop}
+                />
+
+                <FonteLayerNav layer={layer} onLayer={setLayer} />
+            </RoomStage>
+
+            <FonteAside
+                faceId={face.id}
+                layer={layer}
+                ordre={ordre}
+                orderCopy={orderCopy}
+                char={char}
+                faceName={t($ => $.faces[face.id].name, { ns: 'course' })}
+                current={current}
+                warnings={warn}
+                copied={copied}
+                onCopyCommand={copyCmd}
+                glyphs={glyphs}
+                bold={bold}
+                familyName={familyName}
+                storageStatus={storageStatus}
+                onFamilyName={setFamilyName}
+                onDownloadProject={downloads.project}
+                onClear={() => {
+                    if (window.confirm(t($ => $.fonte.project.clearConfirm, { ns: 'rooms' })))
+                        clear();
+                }}
+            />
+        </RoomFrame>
+    );
+}
+
+function useCopyCommand(projectStem: string): readonly [boolean, () => Promise<void>] {
+    const [copied, setCopied] = useState(false);
+
+    async function copyCommand() {
+        try {
+            await navigator.clipboard.writeText(
+                `fontmake -u ${projectStem}-Regular.ufo -o ttf --output-dir build`
+            );
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 2000);
+        } catch {
+            /* Le bouton reste simplement dans son état initial. */
+        }
+    }
+
+    return [copied, copyCommand] as const;
+}
+
+function FonteStage({
+    outlineStatus,
+    onRetryOutline,
+    faceName,
+    cssFamily,
+    projectStem,
+    layer,
+    fontUrl,
+    proof,
+    orderWord,
+    orderNote,
+    metrics,
+    stageGlyph,
+    current,
     glyphs,
     bold,
-    storageStatus,
-    setFamilyName,
-    upsert,
-    upsertMany,
-    setMasters,
-    remove,
-    clear,
-  } = useTdDraft(face.id);
-  const projectFamily = effectiveFamilyName(familyName);
-  const projectStem = projectFileStem(familyName);
-  const current = glyphs.find((g) => g.char === char) ?? null;
-  const stageGlyph = useMemo(() => {
-    if (current) return outlineFromCommands(char, current.commands, current.advance);
-    return course;
-  }, [current, char, course]);
+    drag,
+    onPaste,
+    onDragOver,
+    onDragLeave,
+    onDrop,
+}: {
+    outlineStatus: 'loading' | 'ready' | 'error';
+    onRetryOutline?: () => void;
+    faceName: string;
+    cssFamily: string;
+    projectStem: string;
+    layer: FonteLayerId;
+    fontUrl: string | null;
+    proof: string;
+    orderWord: string;
+    orderNote: string;
+    metrics: OutlineMetrics | null;
+    stageGlyph: GlyphOutline | null;
+    current: TdGlyph | null;
+    glyphs: TdGlyph[];
+    bold: TdGlyph[];
+    drag: boolean;
+    onPaste: React.ClipboardEventHandler<HTMLDivElement>;
+    onDragOver: React.DragEventHandler<HTMLDivElement>;
+    onDragLeave: React.DragEventHandler<HTMLDivElement>;
+    onDrop: React.DragEventHandler<HTMLDivElement>;
+}) {
+    const { t } = useTranslation('rooms');
 
-  const fontUrl = useCompiledFace(
-    metrics,
-    { familyName: projectFamily, styleName: "Regular", weightClass: 400 },
-    glyphs,
-  );
-
-  function ingest(text: string) {
-    if (!metrics) return;
-    if (text.includes("atelier-td-figma-v1")) {
-      setWarn([t(($) => $.fonte.status.emptyFigma, { ns: "rooms" })]);
-      return;
-    }
-    const bundle = parseAtelierBundle(text);
-    if (bundle) {
-      const reg = glyphsFromBundle(bundle, metrics, "regular");
-      const bld = glyphsFromBundle(bundle, metrics, "bold");
-      setWarn([...reg.warnings, ...bld.warnings].map(localizeImportWarning));
-      if (!reg.glyphs.length && !bld.glyphs.length) return;
-      setMasters(reg.glyphs.length ? reg.glyphs : glyphs, bld.glyphs, bundle.familyName);
-      const first = (reg.glyphs[0] ?? bld.glyphs[0])?.char;
-      if (first) {
-        setChar(first);
-        setGroup(groupOfChar(first, startChars(face)));
-      }
-      return;
-    }
-    const advance = course?.advanceWidth ?? metrics.unitsPerEm * 0.5;
-    const got = importSvgGlyph(text, metrics, advance);
-    setWarn(got.warnings.map(localizeImportWarning));
-    if (!got.commands.length) return;
-    upsert({
-      char,
-      advance,
-      commands: got.commands,
-      source: "figma",
-    });
-  }
-
-  function localizeImportWarning(warning: string): string {
-    const prefix = warning.match(/^(.*? : )(.*)$/);
-    const raw = prefix?.[2] ?? warning;
-    const localized =
-      raw === "SVG illisible."
-        ? t(($) => $.fonte.status.svgUnreadable, { ns: "rooms" })
-        : raw === "Un trait sans aplat a été ignoré. Le glyphe se dessine en aplats."
-          ? t(($) => $.fonte.status.strokeIgnored, { ns: "rooms" })
-          : raw ===
-              "C’est le fantôme du cadran, pas votre dessin. Dessinez par-dessus dans Figma, puis collez le calque du n."
-            ? t(($) => $.fonte.status.ghostIgnored, { ns: "rooms" })
-            : raw ===
-                "Aucun contour rempli. Exportez le calque du glyphe, pas seulement les guides."
-              ? t(($) => $.fonte.status.noFilledContour, { ns: "rooms" })
-              : raw;
-    return `${prefix?.[1] ?? ""}${localized}`;
-  }
-
-  function onPaste(e: React.ClipboardEvent) {
-    const text = e.clipboardData.getData("text/plain");
-    if (parseAtelierBundle(text)) {
-      e.preventDefault();
-      ingest(text);
-      return;
-    }
-    const svg = svgFromClipboard(e.nativeEvent);
-    if (!svg) return;
-    e.preventDefault();
-    ingest(svg);
-  }
-
-  function onDrop(e: React.DragEvent) {
-    e.preventDefault();
-    setDrag(false);
-    const file = e.dataTransfer.files[0];
-    if (!file) {
-      const text = e.dataTransfer.getData("text/plain");
-      if (text.includes("<svg") || parseAtelierBundle(text)) ingest(text);
-      return;
-    }
-    void file.text().then(ingest);
-  }
-
-  function insertConstruction() {
-    if (!metrics || !ready) return;
-    const nOutline = ready.glyph("n");
-    const oOutline = ready.glyph("o");
-    const nAdv = nOutline?.advanceWidth ?? metrics.unitsPerEm * 0.5;
-    const oAdv = oOutline?.advanceWidth ?? Math.round(nAdv * 1.05);
-    const stem = stemFromCourse(nOutline, metrics, nAdv);
-    const xh = metrics.xHeight;
-    upsertMany([
-      {
-        char: "n",
-        advance: nAdv,
-        commands: constructionN({ stem, advance: nAdv, xHeight: xh }),
-        source: "construction",
-      },
-      {
-        char: "o",
-        advance: oAdv,
-        commands: constructionO({ stem, advance: oAdv, xHeight: xh }),
-        source: "construction",
-      },
-    ]);
-    setChar("n");
-    setWarn([]);
-  }
-
-  function downloadUfo() {
-    if (!metrics) return;
-    const files = [
-      ...ufoFiles(
-        "Atelier-Regular.ufo",
-        metrics,
-        { familyName: projectFamily, styleName: "Regular", weightClass: 400 },
-        withCoreGlyphs(metrics, glyphs),
-      ),
-    ];
-    if (bold.length) {
-      files.push(
-        ...ufoFiles(
-          "Atelier-Bold.ufo",
-          metrics,
-          { familyName: projectFamily, styleName: "Bold", weightClass: 700 },
-          withCoreGlyphs(metrics, bold),
-        ),
-        { name: "Atelier.designspace", text: designspaceXml(projectFamily) },
-      );
-    }
-    files.push(
-      {
-        name: artifactLocale === "en" ? "READ-ME.txt" : "LIRE.txt",
-        text: fontmakeReadme(artifactLocale),
-      },
-      { name: "make_font.py", text: fontmakePython(artifactLocale) },
-    );
-    downloadBlob(
-      zipStore(files),
-      bold.length ? `${projectStem}-fontra.zip` : `${projectStem}-ufo.zip`,
-    );
-  }
-
-  function downloadTtf() {
-    if (!metrics || !glyphs.length) return;
-    const buf = compileTtf(
-      metrics,
-      { familyName: projectFamily, styleName: "Regular", weightClass: 400 },
-      glyphs,
-    );
-    downloadBlob(ttfBlob(buf), `${projectStem}-Regular.ttf`);
-  }
-
-  async function copyCmd() {
-    try {
-      await navigator.clipboard.writeText("fontmake -u Atelier-Regular.ufo -o ttf --output-dir build");
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* ignore */
-    }
-  }
-
-  async function importFile(file: File) {
-    try {
-      ingest(await file.text());
-    } catch {
-      setWarn([t(($) => $.fonte.status.unreadableFile, { ns: "rooms" })]);
-    }
-  }
-
-  return (
-    <div>
-      <SubstituteBanner face={face} />
-      <div className="grid min-h-[calc(100vh-2.5rem)] grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]">
-        <section className="relative flex min-h-[70vh] flex-col">
-          <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
-            <h1 className="max-w-[20ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
-              {t(($) => $.fonte.title, { ns: "rooms" })}
-            </h1>
-            <p className="text-[11px] tracking-[0.16em] text-(--color-ink-soft) uppercase">
-              {t(($) => $.fonte.roomLabel, { ns: "rooms" })}
-            </p>
-          </div>
-
-          <FonteControls
-            face={face}
-            group={group}
-            char={char}
-            onGroup={setGroup}
-            onChar={setChar}
-            glyphs={glyphs}
-            bold={bold}
-            groups={groups}
-            steps={steps}
-            layer={layer}
-            fileRef={fileRef}
-            onImport={importFile}
-            onConstruct={insertConstruction}
-            current={current}
-            onRemove={remove}
-            onDownloadUfo={downloadUfo}
-            onDownloadTtf={downloadTtf}
-          />
-
-          <div
+    return (
+        <div
             className="flex min-h-0 flex-1 flex-col justify-center px-6 py-4"
             onPaste={onPaste}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDrag(true);
-            }}
-            onDragLeave={() => setDrag(false)}
+            onDragOver={onDragOver}
+            onDragLeave={onDragLeave}
             onDrop={onDrop}
-          >
-            {outline.status === "error" && (
-              <p className="px-2 text-[13px] text-(--color-ink-soft)">
-                {t(($) => $.fonte.status.outlineError, {
-                  ns: "rooms",
-                  face: t(($) => $.faces[face.id].name, { ns: "course" }),
-                })}
-              </p>
+        >
+            {outlineStatus === 'error' && onRetryOutline && (
+                <FaceLoadError
+                    className="px-2"
+                    message={t($ => $.fonte.status.outlineError, { face: faceName })}
+                    onRetry={onRetryOutline}
+                />
             )}
-            {layer === "compile" && fontUrl ? (
-              <Proof
-                url={fontUrl}
-                word={proofWord(
-                  ordre,
-                  glyphs.map((g) => g.char),
-                )}
-                note={orderCopy.wordNote}
-              />
-            ) : layer === "compile" && !glyphs.length ? (
-              <p className="px-2 text-[13px] text-(--color-ink-soft)">
-                {t(($) => $.fonte.status.noGlyph, { ns: "rooms" })}
-              </p>
-            ) : layer === "ufo" ? (
-              <UfoPreview metrics={metrics} glyphs={glyphs} bold={bold} />
+            {layer === 'compile' && fontUrl ? (
+                <Proof url={fontUrl} word={proof} note={orderNote} />
+            ) : layer === 'compile' && !glyphs.length ? (
+                <p className="px-2 text-ui-control text-(--color-ink-soft)">
+                    {t($ => $.fonte.status.noGlyph)}
+                </p>
+            ) : layer === 'ufo' ? (
+                <UfoPreview
+                    metrics={metrics}
+                    glyphs={glyphs}
+                    bold={bold}
+                    projectStem={projectStem}
+                />
             ) : stageGlyph && metrics ? (
-              <div
-                className="relative"
-                style={{
-                  outline: drag ? "2px solid var(--color-ink)" : undefined,
-                  outlineOffset: 8,
-                }}
-              >
-                <Cadran
-                  glyph={stageGlyph}
-                  metrics={metrics}
-                  drawn={!!current}
-                />
-                <TdWord
-                  word={ordre.word}
-                  cssFamily={face.cssFamily}
-                  note={orderCopy.wordNote}
-                />
-              </div>
+                <div
+                    className="relative"
+                    style={{
+                        outline: drag ? '2px solid var(--color-ink)' : undefined,
+                        outlineOffset: 8,
+                    }}
+                >
+                    <Cadran glyph={stageGlyph} metrics={metrics} drawn={!!current} />
+                    <TdWord word={orderWord} cssFamily={cssFamily} note={orderNote} />
+                </div>
             ) : (
-              <p className="px-2 text-[13px] text-(--color-ink-soft)">
-                {outline.status === "loading"
-                  ? t(($) => $.fonte.status.reading, { ns: "rooms" })
-                  : t(($) => $.fonte.status.pasteSvg, { ns: "rooms" })}
-              </p>
+                <p className="px-2 text-ui-control text-(--color-ink-soft)">
+                    {outlineStatus === 'loading'
+                        ? t($ => $.fonte.status.reading)
+                        : t($ => $.fonte.status.pasteSvg)}
+                </p>
             )}
-          </div>
-
-          <FonteLayerNav layer={layer} onLayer={setLayer} />
-        </section>
-
-        <FonteAside
-          layer={layer}
-          ordre={ordre}
-          orderCopy={orderCopy}
-          char={char}
-          faceName={t(($) => $.faces[face.id].name, { ns: "course" })}
-          current={current}
-          warnings={warn}
-          copied={copied}
-          onCopyCommand={copyCmd}
-          glyphs={glyphs}
-          bold={bold}
-          familyName={familyName}
-          storageStatus={storageStatus}
-          onFamilyName={setFamilyName}
-          onClear={() => {
-            if (window.confirm(t(($) => $.fonte.project.clearConfirm, { ns: "rooms" }))) clear();
-          }}
-        />
-      </div>
-    </div>
-  );
+        </div>
+    );
 }
 
 function FonteLayerNav({
-  layer,
-  onLayer,
+    layer,
+    onLayer,
 }: {
-  layer: FonteLayerId;
-  onLayer: (layer: FonteLayerId) => void;
+    layer: FonteLayerId;
+    onLayer: (layer: FonteLayerId) => void;
 }) {
-  const { t } = useTranslation("rooms");
-  return (
-    <nav
-      className="flex border-t border-(--color-rule) px-2 py-2"
-      aria-label={t(($) => $.fonte.layerNavigation)}
-    >
-      {FONTE_LAYERS.map((item) => {
-        const active = item.id === layer;
-        return (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => onLayer(item.id)}
-            aria-pressed={active}
-            className="min-h-11 flex-1 px-3 py-2 text-left"
-            style={{
-              opacity: active ? 1 : 0.8,
-              boxShadow: active
-                ? "inset 0 -2px 0 var(--color-ink)"
-                : undefined,
-            }}
-          >
-            <span className="block text-[10px] tracking-[0.14em] text-(--color-ink-soft) uppercase">
-              {t(($) => $.fonte.layers[item.id].gloss)}
-            </span>
-            <span className="block text-[13px]">
-              {t(($) => $.fonte.layers[item.id].title)}
-            </span>
-          </button>
-        );
-      })}
-    </nav>
-  );
+    const { t } = useTranslation('rooms');
+    return (
+        <nav
+            className="flex border-t border-(--color-rule) px-2 py-2"
+            aria-label={t($ => $.fonte.layerNavigation)}
+        >
+            {FONTE_LAYERS.map(item => {
+                const active = item.id === layer;
+                return (
+                    <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => onLayer(item.id)}
+                        aria-pressed={active}
+                        className="min-h-11 flex-1 px-3 py-2 text-left"
+                        style={{
+                            opacity: active ? 1 : 0.8,
+                            boxShadow: active ? 'inset 0 -2px 0 var(--color-ink)' : undefined,
+                        }}
+                    >
+                        <span className="block text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase">
+                            {t($ => $.fonte.layers[item.id].gloss)}
+                        </span>
+                        <span className="block text-ui-control">
+                            {t($ => $.fonte.layers[item.id].title)}
+                        </span>
+                    </button>
+                );
+            })}
+        </nav>
+    );
 }
 
 function FonteControls({
-  face,
-  group,
-  char,
-  onGroup,
-  onChar,
-  glyphs,
-  bold,
-  groups,
-  steps,
-  layer,
-  fileRef,
-  onImport,
-  onConstruct,
-  current,
-  onRemove,
-  onDownloadUfo,
-  onDownloadTtf,
+    face,
+    group,
+    char,
+    onGroup,
+    onChar,
+    glyphs,
+    bold,
+    groups,
+    steps,
+    layer,
+    fileRef,
+    onImport,
+    onConstruct,
+    current,
+    onRemove,
+    onDownloadUfo,
+    onDownloadTtf,
 }: {
-  face: Face;
-  group: CharsetGroupId;
-  char: string;
-  onGroup: (group: CharsetGroupId) => void;
-  onChar: (char: string) => void;
-  glyphs: TdGlyph[];
-  bold: TdGlyph[];
-  groups: ReturnType<typeof groupsWithStart>;
-  steps: string[];
-  layer: FonteLayerId;
-  fileRef: React.RefObject<HTMLInputElement | null>;
-  onImport: (file: File) => Promise<void>;
-  onConstruct: () => void;
-  current: TdGlyph | null;
-  onRemove: (char: string) => void;
-  onDownloadUfo: () => void;
-  onDownloadTtf: () => void;
+    face: Face;
+    group: CharsetGroupId;
+    char: string;
+    onGroup: (group: CharsetGroupId) => void;
+    onChar: (char: string) => void;
+    glyphs: TdGlyph[];
+    bold: TdGlyph[];
+    groups: ReturnType<typeof groupsWithStart>;
+    steps: string[];
+    layer: FonteLayerId;
+    fileRef: React.RefObject<HTMLInputElement | null>;
+    onImport: (file: File) => Promise<void>;
+    onConstruct: () => void;
+    current: TdGlyph | null;
+    onRemove: (char: string) => void;
+    onDownloadUfo: () => void;
+    onDownloadTtf: () => void;
 }) {
-  const { t } = useTranslation("rooms");
-  return (
-    <div className="flex flex-col gap-3 px-8 pt-6">
-      <CharsetPicker
-        cssFamily={face.cssFamily}
-        group={group}
-        char={char}
-        onGroup={onGroup}
-        onChar={onChar}
-        marks={new Set(glyphs.map((glyph) => glyph.char))}
-        groups={groups}
-        steps={steps}
-      />
-      <div className="flex flex-wrap gap-1">
-        {layer === "importer" && (
-          <>
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              className="min-h-11 px-4 text-[13px]"
-              style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
-            >
-              {t(($) => $.fonte.controls.open)}
-            </button>
-            <button
-              type="button"
-              onClick={onConstruct}
-              className="min-h-11 px-4 text-[13px]"
-              style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
-            >
-              {t(($) => $.fonte.controls.construct)}
-            </button>
-            {current && (
-              <button
-                type="button"
-                onClick={() => onRemove(char)}
-                className="min-h-11 px-4 text-[13px] text-(--color-proof)"
-              >
-                {t(($) => $.fonte.controls.remove, { char })}
-              </button>
-            )}
-          </>
-        )}
-        {layer === "ufo" && (
-          <button
-            type="button"
-            onClick={onDownloadUfo}
-            disabled={!glyphs.length}
-            className="min-h-11 px-4 text-[13px]"
-            style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
-          >
-            {bold.length
-              ? t(($) => $.fonte.controls.fontraPackage)
-              : t(($) => $.fonte.controls.downloadUfo)}
-          </button>
-        )}
-        {layer === "compile" && (
-          <>
-            {!glyphs.length && (
-              <button
-                type="button"
-                onClick={onConstruct}
-                className="min-h-11 px-4 text-[13px]"
-                style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
-              >
-                {t(($) => $.fonte.controls.construct)}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onDownloadTtf}
-              disabled={!glyphs.length}
-              className="min-h-11 px-4 text-[13px]"
-              style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
-            >
-              {t(($) => $.fonte.controls.downloadTtf)}
-            </button>
-          </>
-        )}
-      </div>
-      <input
-        ref={fileRef}
-        type="file"
-        accept=".svg,.json,image/svg+xml,application/json"
-        className="hidden"
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file) void onImport(file);
-          event.target.value = "";
-        }}
-      />
-    </div>
-  );
+    const { t } = useTranslation('rooms');
+    return (
+        <div className="flex flex-col gap-3 px-8 pt-6">
+            <CharsetPicker
+                cssFamily={face.cssFamily}
+                group={group}
+                char={char}
+                onGroup={onGroup}
+                onChar={onChar}
+                marks={new Set(glyphs.map(glyph => glyph.char))}
+                groups={groups}
+                steps={steps}
+            />
+            <div className="flex flex-wrap gap-1">
+                {layer === 'importer' && (
+                    <>
+                        <button
+                            type="button"
+                            onClick={() => fileRef.current?.click()}
+                            className="min-h-11 px-4 text-ui-control"
+                            style={{ background: 'var(--color-ink)', color: 'var(--color-paper)' }}
+                        >
+                            {t($ => $.fonte.controls.open)}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={onConstruct}
+                            className="min-h-11 px-4 text-ui-control"
+                            style={{ boxShadow: 'inset 0 0 0 1px var(--color-rule)' }}
+                        >
+                            {t($ => $.fonte.controls.construct)}
+                        </button>
+                        {current && (
+                            <button
+                                type="button"
+                                onClick={() => onRemove(char)}
+                                className="min-h-11 px-4 text-ui-control text-(--color-proof)"
+                            >
+                                {t($ => $.fonte.controls.remove, { char })}
+                            </button>
+                        )}
+                    </>
+                )}
+                {layer === 'ufo' && (
+                    <button
+                        type="button"
+                        onClick={onDownloadUfo}
+                        disabled={!glyphs.length}
+                        className="min-h-11 px-4 text-ui-control"
+                        style={{ background: 'var(--color-ink)', color: 'var(--color-paper)' }}
+                    >
+                        {bold.length
+                            ? t($ => $.fonte.controls.fontraPackage)
+                            : t($ => $.fonte.controls.downloadUfo)}
+                    </button>
+                )}
+                {layer === 'compile' && (
+                    <>
+                        {!glyphs.length && (
+                            <button
+                                type="button"
+                                onClick={onConstruct}
+                                className="min-h-11 px-4 text-ui-control"
+                                style={{ boxShadow: 'inset 0 0 0 1px var(--color-rule)' }}
+                            >
+                                {t($ => $.fonte.controls.construct)}
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            onClick={onDownloadTtf}
+                            disabled={!glyphs.length}
+                            className="min-h-11 px-4 text-ui-control"
+                            style={{ background: 'var(--color-ink)', color: 'var(--color-paper)' }}
+                        >
+                            {t($ => $.fonte.controls.downloadTtf)}
+                        </button>
+                    </>
+                )}
+            </div>
+            <input
+                ref={fileRef}
+                type="file"
+                accept=".svg,.json,image/svg+xml,application/json"
+                className="hidden"
+                onChange={event => {
+                    const file = event.target.files?.[0];
+                    if (file) void onImport(file);
+                    event.target.value = '';
+                }}
+            />
+        </div>
+    );
 }
 
 function FonteAside({
-  layer,
-  ordre,
-  orderCopy,
-  char,
-  faceName,
-  current,
-  warnings,
-  copied,
-  onCopyCommand,
-  glyphs,
-  bold,
-  familyName,
-  storageStatus,
-  onFamilyName,
-  onClear,
+    faceId,
+    layer,
+    ordre,
+    orderCopy,
+    char,
+    faceName,
+    current,
+    warnings,
+    copied,
+    onCopyCommand,
+    glyphs,
+    bold,
+    familyName,
+    storageStatus,
+    onFamilyName,
+    onDownloadProject,
+    onClear,
 }: {
-  layer: FonteLayerId;
-  ordre: ReturnType<typeof ordreFor>;
-  orderCopy: TdOrdreCopy;
-  char: string;
-  faceName: string;
-  current: TdGlyph | null;
-  warnings: string[];
-  copied: boolean;
-  onCopyCommand: () => Promise<void>;
-  glyphs: TdGlyph[];
-  bold: TdGlyph[];
-  familyName: string;
-  storageStatus: "saved" | "memory";
-  onFamilyName: (familyName: string) => void;
-  onClear: () => void;
+    faceId: string;
+    layer: FonteLayerId;
+    ordre: ReturnType<typeof ordreFor>;
+    orderCopy: TdOrdreCopy;
+    char: string;
+    faceName: string;
+    current: TdGlyph | null;
+    warnings: string[];
+    copied: boolean;
+    onCopyCommand: () => Promise<void>;
+    glyphs: TdGlyph[];
+    bold: TdGlyph[];
+    familyName: string;
+    storageStatus: DraftStorageStatus;
+    onFamilyName: (familyName: string) => void;
+    onDownloadProject: () => void;
+    onClear: () => void;
 }) {
-  const { t } = useTranslation("rooms");
-  const meta = FONTE_LAYERS.find((item) => item.id === layer)!;
-  return (
-    <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
-      <div className="border-b border-(--color-rule) px-8 py-8">
-        <label
-          htmlFor="td-family-name"
-          className="block text-[10px] tracking-[0.16em] text-(--color-ink-soft) uppercase"
-        >
-          {t(($) => $.fonte.project.familyName)}
-        </label>
-        <input
-          id="td-family-name"
-          value={familyName}
-          maxLength={200}
-          onChange={(event) => onFamilyName(event.target.value)}
-          className="mt-2 min-h-11 w-full border-0 border-b border-(--color-ink) bg-transparent py-2 text-[16px] outline-none"
-        />
-        <p
-          role="status"
-          className={`mt-2 text-[11px] ${
-            storageStatus === "saved" ? "text-(--color-ink-soft)" : "text-(--color-proof)"
-          }`}
-        >
-          {storageStatus === "saved"
-            ? t(($) => $.fonte.status.saved)
-            : t(($) => $.fonte.status.memory)}
-        </p>
-        <p className="text-[22px] leading-tight tracking-[-0.02em]">
-          {t(($) => $.fonte.layers[meta.id].title)}
-          <span className="ml-2 text-[13px] tracking-normal text-(--color-ink-soft)">
-            {t(($) => $.fonte.layers[meta.id].gloss)}
-          </span>
-        </p>
-        <p className="mt-4 text-[15px] leading-relaxed text-(--color-ink-soft)">
-          {t(($) => $.fonte.layers[layer].copy)}
-        </p>
-        <TdOrdreBlock
-          ordre={ordre}
-          char={char}
-          faceName={faceName}
-          copy={orderCopy}
-        />
-        {layer === "importer" && (
-          <>
-            <ol className="mt-4 space-y-1 text-[12px] leading-relaxed text-(--color-ink-soft)">
-              {ordre.start.map((step) => (
-                <li key={step.char}>{step.char} Regular · Bold</li>
-              ))}
-              <li>{t(($) => $.fonte.aside.pipeline)}</li>
-            </ol>
-            <p className="mt-4 text-[13px] leading-relaxed">
-              {current
-                ? current.source === "figma"
-                  ? t(($) => $.fonte.status.imported, {
-                      char,
-                      count: current.commands.length,
-                    })
-                  : t(($) => $.fonte.status.constructed, { char })
-                : t(($) => $.fonte.status.dropHint)}
+    const { t } = useTranslation('rooms');
+    const meta = FONTE_LAYERS.find(item => item.id === layer)!;
+    const hasGlyphs = glyphs.length > 0 || bold.length > 0;
+    return (
+        <RoomAside>
+            <FonteProjectManager faceId={faceId} />
+            <div className="border-b border-(--color-rule) px-8 py-8">
+                <label
+                    htmlFor="td-family-name"
+                    className="block text-ui-caption tracking-[0.16em] text-(--color-ink-soft) uppercase"
+                >
+                    {t($ => $.fonte.project.familyName)}
+                </label>
+                <input
+                    id="td-family-name"
+                    value={familyName}
+                    maxLength={200}
+                    onChange={event => onFamilyName(event.target.value)}
+                    aria-describedby="td-storage-status"
+                    className="mt-2 min-h-11 w-full border-0 border-b border-(--color-ink) bg-transparent py-2 text-ui-input outline-none"
+                />
+                <p
+                    id="td-storage-status"
+                    role={storageStatus === 'saved' ? 'status' : 'alert'}
+                    className={`mt-2 text-ui-caption ${
+                        storageStatus === 'saved'
+                            ? 'text-(--color-ink-soft)'
+                            : 'text-(--color-proof)'
+                    }`}
+                >
+                    {storageStatus === 'saved'
+                        ? t($ => $.fonte.status.saved)
+                        : storageStatus === 'recovered'
+                          ? t($ => $.fonte.status.recovered)
+                          : t($ => $.fonte.status.memory)}
+                </p>
+                <p className="text-ui-section leading-tight tracking-[-0.02em]">
+                    {t($ => $.fonte.layers[meta.id].title)}
+                    <span className="ml-2 text-ui-control tracking-normal text-(--color-ink-soft)">
+                        {t($ => $.fonte.layers[meta.id].gloss)}
+                    </span>
+                </p>
+                <p className="mt-4 text-ui-body leading-relaxed text-(--color-ink-soft)">
+                    {t($ => $.fonte.layers[layer].copy)}
+                </p>
+                <TdOrdreBlock ordre={ordre} char={char} faceName={faceName} copy={orderCopy} />
+                {layer === 'importer' && (
+                    <>
+                        <ol className="mt-4 space-y-1 text-ui-meta leading-relaxed text-(--color-ink-soft)">
+                            {ordre.start.map(step => (
+                                <li key={step.char}>{step.char} Regular · Bold</li>
+                            ))}
+                            <li>{t($ => $.fonte.aside.pipeline)}</li>
+                        </ol>
+                        <p className="mt-4 text-ui-control leading-relaxed">
+                            {current
+                                ? current.source === 'figma'
+                                    ? t($ => $.fonte.status.imported, {
+                                          char,
+                                          count: current.commands.length,
+                                      })
+                                    : t($ => $.fonte.status.constructed, { char })
+                                : t($ => $.fonte.status.dropHint)}
+                        </p>
+                    </>
+                )}
+                {warnings.map(warning => (
+                    <p
+                        key={warning}
+                        role="alert"
+                        className="mt-3 text-ui-control leading-relaxed text-(--color-proof)"
+                    >
+                        {warning}
+                    </p>
+                ))}
+                {layer === 'ufo' && (
+                    <button
+                        type="button"
+                        onClick={() => void onCopyCommand()}
+                        className="mt-4 min-h-11 px-4 text-ui-control"
+                        style={{ boxShadow: 'inset 0 0 0 1px var(--color-rule)' }}
+                    >
+                        {copied ? t($ => $.fonte.aside.copied) : t($ => $.fonte.aside.copyCommand)}
+                    </button>
+                )}
+                {hasGlyphs && (
+                    <div className="mt-4 text-ui-meta text-(--color-ink-soft)">
+                        <p>
+                            {glyphs.length
+                                ? `Regular ${glyphs.map(glyph => glyph.char).join(' · ')}`
+                                : ''}
+                            {glyphs.length && bold.length ? ' · ' : ''}
+                            {bold.length ? `Bold ${bold.map(glyph => glyph.char).join(' · ')}` : ''}
+                            <button type="button" onClick={onClear} className="ml-3 underline">
+                                {t($ => $.fonte.aside.clear)}
+                            </button>
+                        </p>
+                    </div>
+                )}
+                <button
+                    type="button"
+                    onClick={onDownloadProject}
+                    className="mt-3 min-h-11 px-4 text-ui-control"
+                    style={{ boxShadow: 'inset 0 0 0 1px var(--color-rule)' }}
+                >
+                    {t($ => $.fonte.project.download)}
+                </button>
+                <p className="mt-4 text-ui-meta leading-relaxed text-(--color-ink-soft)">
+                    {t($ => $.fonte.aside.honesty)}
+                </p>
+            </div>
+            <p className="px-8 py-8 text-ui-meta leading-relaxed text-(--color-ink-soft)">
+                {t($ => $.fonte.aside.next)}
             </p>
-          </>
-        )}
-        {warnings.map((warning) => (
-          <p
-            key={warning}
-            role="alert"
-            className="mt-3 text-[13px] leading-relaxed text-(--color-proof)"
-          >
-            {warning}
-          </p>
-        ))}
-        {layer === "ufo" && (
-          <button
-            type="button"
-            onClick={() => void onCopyCommand()}
-            className="mt-4 min-h-11 px-4 text-[13px]"
-            style={{ boxShadow: "inset 0 0 0 1px var(--color-rule)" }}
-          >
-            {copied
-              ? t(($) => $.fonte.aside.copied)
-              : t(($) => $.fonte.aside.copyCommand)}
-          </button>
-        )}
-        {glyphs.length > 0 && (
-          <p className="mt-4 text-[12px] text-(--color-ink-soft)">
-            Regular {glyphs.map((glyph) => glyph.char).join(" · ")}
-            {bold.length ? ` · Bold ${bold.map((glyph) => glyph.char).join(" · ")}` : ""}
-            <button type="button" onClick={onClear} className="ml-3 underline">
-              {t(($) => $.fonte.aside.clear)}
-            </button>
-          </p>
-        )}
-        <p className="mt-4 text-[12px] leading-relaxed text-(--color-ink-soft)">
-          {t(($) => $.fonte.aside.honesty)}
-        </p>
-      </div>
-      <p className="px-8 py-8 text-[12px] leading-relaxed text-(--color-ink-soft)">
-        {t(($) => $.fonte.aside.next)}
-      </p>
-    </aside>
-  );
-}
-
-function stemFromCourse(
-  glyph: GlyphOutline | null,
-  metrics: OutlineMetrics,
-  advance: number,
-): number {
-  if (!glyph) return stemGuess(metrics, advance);
-  const widths = stemWidthsAt(glyph, metrics.xHeight * 0.52);
-  const stems = findStems(glyph, metrics.xHeight * 0.35, metrics.xHeight * 0.75);
-  if (widths[0]) return widths[0];
-  if (stems[0]) return stems[0].maxX - stems[0].minX;
-  return stemGuess(metrics, advance);
+        </RoomAside>
+    );
 }
 
 function Cadran({
-  glyph,
-  metrics,
-  drawn,
+    glyph,
+    metrics,
+    drawn,
 }: {
-  glyph: GlyphOutline;
-  metrics: OutlineMetrics;
-  drawn: boolean;
+    glyph: GlyphOutline;
+    metrics: OutlineMetrics;
+    drawn: boolean;
 }) {
-  return (
-    <GlyphStage
-      glyph={glyph}
-      metrics={metrics}
-      className="mx-auto h-[min(58vh,28rem)] w-full max-w-[40rem]"
-    >
-      <MetricLines glyph={glyph} metrics={metrics} />
-      <g transform="scale(1,-1)">
-        <path
-          d={glyph.d}
-          fill="currentColor"
-          fillOpacity={drawn ? 0.88 : 0.1}
-        />
-      </g>
-    </GlyphStage>
-  );
+    return (
+        <GlyphStage
+            glyph={glyph}
+            metrics={metrics}
+            className="mx-auto h-[min(58vh,28rem)] w-full max-w-[40rem]"
+        >
+            <MetricLines glyph={glyph} metrics={metrics} />
+            <g transform="scale(1,-1)">
+                <path d={glyph.d} fill="currentColor" fillOpacity={drawn ? 0.88 : 0.1} />
+            </g>
+        </GlyphStage>
+    );
 }
 
-function Proof({
-  url,
-  word,
-  note,
-}: {
-  url: string;
-  word: string;
-  note: string;
-}) {
-  const { t } = useTranslation("rooms");
-  return (
-    <div className="px-2">
-      <style>{`@font-face{font-family:'Atelier TD Live';src:url('${url}') format('truetype');}`}</style>
-      <p
-        className="text-[clamp(2.4rem,7vw,4.5rem)] leading-none tracking-[-0.03em]"
-        style={{ fontFamily: "'Atelier TD Live', IBM Plex Sans, sans-serif" }}
-      >
-        {word}
-      </p>
-      <p className="mt-3 text-[13px] text-(--color-ink-soft)">{note}</p>
-      <p className="mt-2 text-[12px] text-(--color-ink-soft)">
-        {t(($) => $.fonte.proof.missing)}
-      </p>
-    </div>
-  );
+function Proof({ url, word, note }: { url: string; word: string; note: string }) {
+    const { t } = useTranslation('rooms');
+    return (
+        <div className="px-2">
+            <style>{liveFontFaceCss('Atelier TD Live', url)}</style>
+            <p
+                className="text-[clamp(2.4rem,7vw,4.5rem)] leading-none tracking-[-0.03em]"
+                style={{ fontFamily: "'Atelier TD Live', IBM Plex Sans, sans-serif" }}
+            >
+                {word}
+            </p>
+            <p className="mt-3 text-ui-control text-(--color-ink-soft)">{note}</p>
+            <p className="mt-2 text-ui-meta text-(--color-ink-soft)">
+                {t($ => $.fonte.proof.missing)}
+            </p>
+        </div>
+    );
 }
 
 function UfoPreview({
-  metrics,
-  glyphs,
-  bold,
+    metrics,
+    glyphs,
+    bold,
+    projectStem,
 }: {
-  metrics: OutlineMetrics | null;
-  glyphs: TdGlyph[];
-  bold: TdGlyph[];
+    metrics: OutlineMetrics | null;
+    glyphs: TdGlyph[];
+    bold: TdGlyph[];
+    projectStem: string;
 }) {
-  const { t } = useTranslation("rooms");
-  const n = glyphs.find((g) => g.char === "n");
-  const snippet = n
-    ? t(($) => $.fonte.ufo.commandCount, {
-        count: n.commands.length,
-        advance: Math.round(n.advance),
-      })
-    : t(($) => $.fonte.ufo.noN);
-  const m = metrics ?? FALLBACK_METRICS;
-  return (
-    <div className="px-2 font-[ui-monospace,monospace] text-[13px] leading-relaxed">
-      {bold.length ? <p>Atelier.designspace</p> : null}
-      <p>Atelier-Regular.ufo/</p>
-      <p className="pl-4 text-(--color-ink-soft)">
-        fontinfo.plist
-        {metrics ? ` · UPM ${metrics.unitsPerEm}` : ""}
-      </p>
-      <p className="pl-4">glyphs/</p>
-      {withCoreGlyphs(m, glyphs).map((g) => (
-        <p key={`r-${g.char}`} className="pl-8">
-          {g.char === ".notdef" ? "_notdef.glif" : g.char === " " ? "space.glif" : `${g.char}.glif`}
-        </p>
-      ))}
-      {bold.length ? (
-        <>
-          <p className="mt-4">Atelier-Bold.ufo/</p>
-          <p className="pl-4">glyphs/</p>
-          {withCoreGlyphs(m, bold).map((g) => (
-            <p key={`b-${g.char}`} className="pl-8">
-              {g.char === ".notdef"
-                ? "_notdef.glif"
-                : g.char === " "
-                  ? "space.glif"
-                  : `${g.char}.glif`}
+    const { t } = useTranslation('rooms');
+    const n = glyphs.find(g => g.char === 'n');
+    const snippet = n
+        ? t($ => $.fonte.ufo.commandCount, {
+              count: n.commands.length,
+              advance: Math.round(n.advance),
+          })
+        : t($ => $.fonte.ufo.noN);
+    const m = metrics ?? FALLBACK_METRICS;
+    return (
+        <div className="px-2 font-[ui-monospace,monospace] text-ui-control leading-relaxed">
+            {bold.length ? <p>{projectStem}.designspace</p> : null}
+            <p>{projectStem}-Regular.ufo/</p>
+            <p className="pl-4 text-(--color-ink-soft)">
+                fontinfo.plist
+                {metrics ? ` · UPM ${metrics.unitsPerEm}` : ''}
             </p>
-          ))}
-        </>
-      ) : null}
-      <p className="mt-6 text-[13px] font-[family-name:var(--font-ui)]">{snippet}</p>
-    </div>
-  );
+            <p className="pl-4">glyphs/</p>
+            {withCoreGlyphs(m, glyphs).map(g => (
+                <p key={`r-${g.char}`} className="pl-8">
+                    {g.char === '.notdef'
+                        ? '_notdef.glif'
+                        : g.char === ' '
+                          ? 'space.glif'
+                          : `${g.char}.glif`}
+                </p>
+            ))}
+            {bold.length ? (
+                <>
+                    <p className="mt-4">{projectStem}-Bold.ufo/</p>
+                    <p className="pl-4">glyphs/</p>
+                    {withCoreGlyphs(m, bold).map(g => (
+                        <p key={`b-${g.char}`} className="pl-8">
+                            {g.char === '.notdef'
+                                ? '_notdef.glif'
+                                : g.char === ' '
+                                  ? 'space.glif'
+                                  : `${g.char}.glif`}
+                        </p>
+                    ))}
+                </>
+            ) : null}
+            <p className="mt-6 text-ui-control font-[family-name:var(--font-ui)]">{snippet}</p>
+        </div>
+    );
 }

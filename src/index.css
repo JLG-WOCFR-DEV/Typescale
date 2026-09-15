@@ -1,146 +1,231 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-@import "@fontsource/ibm-plex-sans/400.css";
-@import "@fontsource/ibm-plex-sans/500.css";
-@import "@fontsource/eb-garamond/400.css";
-@import "@fontsource/eb-garamond/400-italic.css";
-@import "@fontsource/eb-garamond/700.css";
-@import "@fontsource/cormorant-garamond/500.css";
-@import "@fontsource/cormorant-garamond/500-italic.css";
-@import "@fontsource/cormorant-garamond/700.css";
-@import "@fontsource/libre-baskerville/400.css";
-@import "@fontsource/libre-baskerville/400-italic.css";
-@import "@fontsource/libre-baskerville/700.css";
-@import "@fontsource/source-serif-4/400.css";
-@import "@fontsource/source-serif-4/400-italic.css";
-@import "@fontsource/source-serif-4/700.css";
-@import "@fontsource/bodoni-moda/400.css";
-@import "@fontsource/bodoni-moda/400-italic.css";
-@import "@fontsource/bodoni-moda/700.css";
-@import "@fontsource/roboto-slab/400.css";
-@import "@fontsource/roboto-slab/700.css";
-@import "@fontsource/libre-franklin/400.css";
-@import "@fontsource/libre-franklin/400-italic.css";
-@import "@fontsource/libre-franklin/700.css";
-@import "@fontsource/jost/400.css";
-@import "@fontsource/jost/400-italic.css";
-@import "@fontsource/jost/700.css";
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/400-italic.css";
-@import "@fontsource/inter/700.css";
-@import "@fontsource/source-sans-3/400.css";
-@import "@fontsource/source-sans-3/400-italic.css";
-@import "@fontsource/source-sans-3/700.css";
-@import "@fontsource/courier-prime/400.css";
-@import "@fontsource/courier-prime/400-italic.css";
-@import "@fontsource/courier-prime/700.css";
-@import "@fontsource/fraunces/400.css";
-@import "@fontsource/fraunces/400-italic.css";
-@import "@fontsource/fraunces/700.css";
-@import "@fontsource/cinzel/400.css";
-@import "@fontsource/cinzel/700.css";
-@import "@fontsource-variable/fraunces/full.css";
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/eb-garamond/latin-400.css';
+@import '@fontsource/eb-garamond/latin-400-italic.css';
+@import '@fontsource/eb-garamond/latin-700.css';
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/cormorant-garamond/latin-500-italic.css';
+@import '@fontsource/cormorant-garamond/latin-700.css';
+@import '@fontsource/libre-baskerville/latin-400.css';
+@import '@fontsource/libre-baskerville/latin-400-italic.css';
+@import '@fontsource/libre-baskerville/latin-700.css';
+@import '@fontsource/source-serif-4/latin-400.css';
+@import '@fontsource/source-serif-4/latin-400-italic.css';
+@import '@fontsource/source-serif-4/latin-700.css';
+@import '@fontsource/bodoni-moda/latin-400.css';
+@import '@fontsource/bodoni-moda/latin-400-italic.css';
+@import '@fontsource/bodoni-moda/latin-700.css';
+@import '@fontsource/roboto-slab/latin-400.css';
+@import '@fontsource/roboto-slab/latin-700.css';
+@import '@fontsource/libre-franklin/latin-400.css';
+@import '@fontsource/libre-franklin/latin-400-italic.css';
+@import '@fontsource/libre-franklin/latin-700.css';
+@import '@fontsource/jost/latin-400.css';
+@import '@fontsource/jost/latin-400-italic.css';
+@import '@fontsource/jost/latin-700.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-400-italic.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/source-sans-3/latin-400.css';
+@import '@fontsource/source-sans-3/latin-400-italic.css';
+@import '@fontsource/source-sans-3/latin-700.css';
+@import '@fontsource/courier-prime/latin-400.css';
+@import '@fontsource/courier-prime/latin-400-italic.css';
+@import '@fontsource/courier-prime/latin-700.css';
+@import '@fontsource/fraunces/latin-400.css';
+@import '@fontsource/fraunces/latin-400-italic.css';
+@import '@fontsource/fraunces/latin-700.css';
+@import '@fontsource/cinzel/latin-400.css';
+@import '@fontsource/cinzel/latin-700.css';
+
+@font-face {
+    font-family: 'Fraunces Variable';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url('@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2')
+        format('woff2-variations');
+}
 
 @theme {
-  --font-ui: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --color-paper: #e6e3db;
-  --color-paper-2: #dcd8cf;
-  --color-ink: #12110e;
-  --color-ink-soft: #3c3933;
-  --color-rule: #12110e33;
-  --color-proof: #c41e3a;
-  --color-proof-dim: #9a1730;
+    --font-ui: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    --text-ui-micro: 0.6875rem;
+    --text-ui-micro--line-height: 1rem;
+    --text-ui-caption: 0.75rem;
+    --text-ui-caption--line-height: 1.125rem;
+    --text-ui-meta: 0.8125rem;
+    --text-ui-meta--line-height: 1.25rem;
+    --text-ui-control: 0.875rem;
+    --text-ui-control--line-height: 1.25rem;
+    --text-ui-body: 0.9375rem;
+    --text-ui-body--line-height: 1.5rem;
+    --text-ui-input: 1rem;
+    --text-ui-input--line-height: 1.5rem;
+    --text-ui-heading: 1.0625rem;
+    --text-ui-heading--line-height: 1.5rem;
+    --text-ui-lead: 1.125rem;
+    --text-ui-lead--line-height: 1.625rem;
+    --text-ui-emphasis: 1.1875rem;
+    --text-ui-emphasis--line-height: 1.625rem;
+    --text-ui-section: 1.375rem;
+    --text-ui-section--line-height: 1.75rem;
+    --text-ui-glyph-sm: 1.75rem;
+    --text-ui-glyph-sm--line-height: 1;
+    --text-ui-glyph-md: 1.875rem;
+    --text-ui-glyph-md--line-height: 1;
+    --text-ui-glyph-lg: 2rem;
+    --text-ui-glyph-lg--line-height: 1;
+    --text-ui-display: 2.625rem;
+    --text-ui-display--line-height: 1;
+    --color-paper: #e6e3db;
+    --color-paper-2: #dcd8cf;
+    --color-ink: #12110e;
+    --color-ink-soft: #3c3933;
+    --color-ink-muted: #625e56;
+    --color-paper-soft: #b9b5ac;
+    --color-rule: #12110e33;
+    --color-proof: #c41e3a;
+    --color-proof-dim: #9a1730;
+}
+
+html {
+    color-scheme: light dark;
 }
 
 html,
 body,
 #root {
-  min-height: 100%;
+    min-height: 100%;
 }
 
 body {
-  margin: 0;
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-ui);
-  font-size: 14px;
-  line-height: 1.45;
-  -webkit-font-smoothing: antialiased;
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Prevent mobile browsers from zooming focused text controls while preserving
+   the denser desktop control scale. */
+@media (max-width: 47.999rem) {
+    input:not([type='range']):not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+        font-size: var(--text-ui-input);
+    }
 }
 
 ::selection {
-  background: var(--color-ink);
-  color: var(--color-paper);
+    background: var(--color-ink);
+    color: var(--color-paper);
 }
 
 .tabular {
-  font-variant-numeric: tabular-nums;
+    font-variant-numeric: tabular-nums;
 }
 
 button:focus-visible,
 select:focus-visible,
 input:focus-visible,
 [href]:focus-visible,
-[role="slider"]:focus-visible {
-  outline: 2px solid var(--color-paper);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 4px var(--color-ink);
+[role='slider']:focus-visible {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--color-ink);
 }
 
-svg [role="button"]:focus-visible {
-  outline: 3px solid var(--color-proof);
-  outline-offset: 6px;
+svg [role='button']:focus-visible {
+    outline: 3px solid var(--color-proof);
+    outline-offset: 6px;
 }
 
 .mobile-course-bar,
 .mobile-room-dialog {
-  padding-top: env(safe-area-inset-top);
+    padding-top: env(safe-area-inset-top);
 }
 
 .mobile-room-dialog::backdrop {
-  background: #12110e99;
+    background: color-mix(in srgb, var(--color-ink) 60%, transparent);
 }
 
 .ribbon-draw {
-  transform-box: fill-box;
+    transform-box: fill-box;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .era-swap {
-    animation: era-swap 280ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  }
-
-  @keyframes era-swap {
-    from {
-      opacity: 0;
-      filter: blur(4px);
+    .era-swap {
+        animation: era-swap 280ms cubic-bezier(0.23, 1, 0.32, 1) both;
     }
-    to {
-      opacity: 1;
-      filter: blur(0);
-    }
-  }
 
-  .ribbon-draw {
-    animation: ribbon-reveal 900ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  }
-
-  .echelle-page h2,
-  .echelle-page p {
-    transition:
-      font-size 420ms cubic-bezier(0.16, 1, 0.3, 1),
-      letter-spacing 420ms cubic-bezier(0.16, 1, 0.3, 1),
-      line-height 420ms cubic-bezier(0.16, 1, 0.3, 1),
-      max-width 420ms cubic-bezier(0.16, 1, 0.3, 1),
-      color 280ms ease;
-  }
-
-  @keyframes ribbon-reveal {
-    from {
-      clip-path: inset(0 100% 0 0);
+    @keyframes era-swap {
+        from {
+            opacity: 0;
+            filter: blur(4px);
+        }
+        to {
+            opacity: 1;
+            filter: blur(0);
+        }
     }
-    to {
-      clip-path: inset(0 0 0 0);
+
+    .ribbon-draw {
+        animation: ribbon-reveal 900ms cubic-bezier(0.23, 1, 0.32, 1) both;
     }
-  }
+
+    .echelle-page h2,
+    .echelle-page p {
+        transition:
+            font-size 420ms cubic-bezier(0.16, 1, 0.3, 1),
+            letter-spacing 420ms cubic-bezier(0.16, 1, 0.3, 1),
+            line-height 420ms cubic-bezier(0.16, 1, 0.3, 1),
+            max-width 420ms cubic-bezier(0.16, 1, 0.3, 1),
+            color 280ms ease;
+    }
+
+    @keyframes ribbon-reveal {
+        from {
+            clip-path: inset(0 100% 0 0);
+        }
+        to {
+            clip-path: inset(0 0 0 0);
+        }
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --color-paper: #1a1814;
+        --color-paper-2: #221f1a;
+        --color-ink: #f1ece3;
+        --color-ink-soft: #c9c3b6;
+        --color-ink-muted: #b7b1a4;
+        --color-paper-soft: #6f6b62;
+        --color-rule: #f1ece333;
+        --color-proof: #e85d6c;
+        --color-proof-dim: #c94b5a;
+    }
+}
+
+@media (forced-colors: active) {
+    :root {
+        --color-paper: Canvas;
+        --color-paper-2: Canvas;
+        --color-ink: CanvasText;
+        --color-ink-soft: CanvasText;
+        --color-ink-muted: GrayText;
+        --color-paper-soft: GrayText;
+        --color-rule: GrayText;
+        --color-proof: Mark;
+        --color-proof-dim: Mark;
+    }
+
+    .mobile-room-dialog::backdrop {
+        background: Canvas;
+    }
 }

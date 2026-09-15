@@ -1,19 +1,18 @@
-import type { LocaleShape } from "../../catalog-shape";
-import { exportsFr } from "../fr/exports";
+import type { LocaleShape } from '../../catalog-shape';
+import { exportsFr } from '../fr/exports';
 
 export const exportsEn = {
-  localeName: "English",
-  localePicker: {
-    label: "Document language",
-    fr: "Français",
-    en: "English",
-    bilingual: "Français + English",
-  },
-  session: {
-    substitute:
-      "Substitute: {{cssName}} — not {{substituteOf}}.\n{{note}}\n",
-    file: "File: {{cssName}}.\n",
-    template: `Type workshop — {{faceName}} session
+    localeName: 'English',
+    localePicker: {
+        label: 'Document language',
+        fr: 'Français',
+        en: 'English',
+        bilingual: 'Français + English',
+    },
+    session: {
+        substitute: 'Substitute: {{cssName}} — not {{substituteOf}}.\n{{note}}\n',
+        file: 'File: {{cssName}}.\n',
+        template: `Type workshop — {{faceName}} session
 Suggested duration: 3 hours. Contemporary Publishing MA.
 
 {{substitute}}
@@ -50,24 +49,24 @@ Fontra checklist
 Rooms
    11 Figma  ·  12 Font  ·  13 Variable  ·  14 Italic  ·  15 Proof  ·  16 Composition  ·  17 Sidebearings  ·  18 Optical size  ·  19 Neural
 `,
-  },
-  checklist: {
-    template: `Workshop checklist
+    },
+    checklist: {
+        template: `Workshop checklist
 {{regularRows}}
 {{boldRows}}
 [ ] atelier.json exported
 [ ] Fontra interpolation checked
 [ ] TTF installed
 `,
-    bold: "[ ] {{index}}. {{char}} Bold (matching points)",
-  },
-  figmaReadme: {
-    references: `
+        bold: '[ ] {{index}}. {{char}} Bold (matching points)',
+    },
+    figmaReadme: {
+        references: `
 Begin in this order: {{references}}
   Then: {{derive}}
   Proof word: {{word}} ({{wordNote}})
 `,
-    template: `Atelier TD — French character set
+        template: `Atelier TD — French character set
 {{references}}
 Figma
   1. Plugins → Development → Import figma-plugin/manifest.json
@@ -84,9 +83,9 @@ UPM {{upm}}. Substitute: {{familyName}}.
 
 Fontra Pak: https://fontra.xyz → drop Atelier.designspace → Export TTF.
 `,
-  },
-  fontmake: {
-    readme: `Atelier TD — UFO sources
+    },
+    fontmake: {
+        readme: `Atelier TD — UFO sources
 
 Pipeline (one Figma → Fontra → TTF export):
 
@@ -94,20 +93,20 @@ Pipeline (one Figma → Fontra → TTF export):
               in the Reference tab, followed by the French character set.
               Regular + Bold with matching points
   2. Export   Atelier TD plugin → atelier.json → room 12
-  3. Source   this folder: UFO + Atelier.designspace
-  4. Validate Fontra Pak: drop Atelier.designspace
+  3. Source   this folder: UFO + {{stem}}.designspace
+  4. Validate Fontra Pak: drop {{stem}}.designspace
               https://fontra.xyz  (macOS and Windows)
   5. Font     In Fontra Pak: Export → TTF (or OTF)
               The TTF installs on Windows and macOS.
 
 Without Fontra, from the command line:
-  fontmake -u Atelier-Regular.ufo -o ttf --output-dir build
-  fontmake -m Atelier.designspace -o variable --output-path Atelier-VF.ttf
+  fontmake -u {{stem}}-Regular.ufo -o ttf --output-dir build
+  fontmake -m {{stem}}.designspace -o variable --output-path {{stem}}-VF.ttf
   pip install fontmake
 
 Fontra’s shaper previews text. It does not draw the letters.
 `,
-    pythonMissing: "fontmake is not installed. pip install fontmake",
-    pythonNoSource: "Neither Atelier.designspace nor Atelier-Regular.ufo was found",
-  },
+        pythonMissing: 'fontmake is not installed. pip install fontmake',
+        pythonNoSource: 'Neither {{stem}}.designspace nor {{stem}}-Regular.ufo was found',
+    },
 } as const satisfies LocaleShape<typeof exportsFr>;

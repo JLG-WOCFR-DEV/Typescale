@@ -1,101 +1,108 @@
-import { Font, Glyph, Path } from "opentype.js";
-import { useEffect, useState } from "react";
-import type { PathCommand } from "fontkit";
-import type { OutlineMetrics } from "./font-outline";
-import { withCoreGlyphs, type UfoStyle } from "./ufo";
-import type { TdGlyph } from "./td-outline";
+import { useEffect, useState } from 'react';
+import type { OutlineMetrics } from './font-outline';
+import type { CompileFontRequest, CompileFontResponse } from './compile-font-protocol';
+import type { TdGlyph } from './td-outline';
+import type { UfoStyle } from './ufo';
 
-function toPath(commands: PathCommand[]): Path {
-  const p = new Path();
-  for (const c of commands) {
-    const a = c.args;
-    switch (c.command) {
-      case "moveTo":
-        p.moveTo(a[0], a[1]);
-        break;
-      case "lineTo":
-        p.lineTo(a[0], a[1]);
-        break;
-      case "quadraticCurveTo":
-        p.quadraticCurveTo(a[0], a[1], a[2], a[3]);
-        break;
-      case "bezierCurveTo":
-        p.bezierCurveTo(a[0], a[1], a[2], a[3], a[4], a[5]);
-        break;
-      case "closePath":
-        p.closePath();
-        break;
+export const COMPILE_DEBOUNCE_MS = 120;
+
+let requestSequence = 0;
+
+function abortError(): DOMException {
+    return new DOMException('Compilation annulée', 'AbortError');
+}
+
+function workerUnavailableError(): Error {
+    return new Error('La compilation requiert un navigateur compatible avec les Web Workers.');
+}
+
+export function compileTtfAsync(
+    metrics: OutlineMetrics,
+    style: UfoStyle,
+    glyphs: TdGlyph[],
+    options: { signal?: AbortSignal } = {}
+): Promise<ArrayBuffer> {
+    const { signal } = options;
+    if (signal?.aborted) return Promise.reject(abortError());
+
+    if (typeof Worker === 'undefined') return Promise.reject(workerUnavailableError());
+
+    let worker: Worker;
+    try {
+        worker = new Worker(new URL('./font.worker.ts', import.meta.url), {
+            type: 'module',
+            name: 'atelier-compile-font',
+        });
+    } catch {
+        return Promise.reject(workerUnavailableError());
     }
-  }
-  return p;
-}
+    const id = ++requestSequence;
+    const request: CompileFontRequest = { kind: 'compile', id, metrics, style, glyphs };
 
-function psName(family: string, style: string): string {
-  return `${family.replace(/\s+/g, "")}-${style.replace(/\s+/g, "")}`;
-}
+    return new Promise((resolve, reject) => {
+        let settled = false;
+        const finish = (callback: () => void) => {
+            if (settled) return;
+            settled = true;
+            signal?.removeEventListener('abort', onAbort);
+            worker.terminate();
+            callback();
+        };
+        const onAbort = () => finish(() => reject(abortError()));
 
-export function compileTtf(
-  metrics: OutlineMetrics,
-  style: UfoStyle,
-  glyphs: TdGlyph[],
-): ArrayBuffer {
-  const desc = metrics.descent < 0 ? metrics.descent : -metrics.descent;
-  const all = withCoreGlyphs(metrics, glyphs);
-  const otGlyphs = all.map((g, index) => {
-    const name =
-      g.char === ".notdef" ? ".notdef" : g.char === " " ? "space" : g.char;
-    const unicode =
-      g.char === ".notdef" ? undefined : g.char.codePointAt(0);
-    return new Glyph({
-      index,
-      name,
-      unicode,
-      advanceWidth: Math.round(g.advance),
-      path: toPath(g.commands),
+        worker.addEventListener('message', (event: MessageEvent<CompileFontResponse>) => {
+            const response = event.data;
+            if (response.kind !== 'compile' || response.id !== id) return;
+            if (response.ok) finish(() => resolve(response.buffer));
+            else finish(() => reject(new Error(response.message)));
+        });
+        worker.addEventListener('error', () => {
+            finish(() => reject(workerUnavailableError()));
+        });
+        signal?.addEventListener('abort', onAbort, { once: true });
+        worker.postMessage(request);
     });
-  });
-
-  const font = new Font({
-    familyName: style.familyName,
-    styleName: style.styleName,
-    unitsPerEm: metrics.unitsPerEm,
-    ascender: Math.round(metrics.ascent),
-    descender: Math.round(desc),
-    glyphs: otGlyphs,
-    designer: "Atelier TD",
-    license: "Travail d’étudiant — pas une fonte de fonderie.",
-    description:
-      "Quelques glyphes, pas de GPOS. Compile de démonstration (opentype.js).",
-    version: "0.1",
-    postScriptName: psName(style.familyName, style.styleName),
-  });
-  return font.toArrayBuffer();
 }
 
-export function ttfBlob(buf: ArrayBuffer): Blob {
-  return new Blob([buf], { type: "font/ttf" });
+export function ttfBlob(buffer: ArrayBuffer): Blob {
+    return new Blob([buffer], { type: 'font/ttf' });
 }
 
 export function useCompiledFace(
-  metrics: OutlineMetrics | null,
-  style: UfoStyle,
-  glyphs: TdGlyph[],
+    metrics: OutlineMetrics | null,
+    style: UfoStyle,
+    glyphs: TdGlyph[]
 ) {
-  const [url, setUrl] = useState<string | null>(null);
-  const { familyName, styleName, weightClass } = style;
-  useEffect(() => {
-    if (!metrics || !glyphs.length) {
-      setUrl(null);
-      return;
-    }
-    const buf = compileTtf(
-      metrics,
-      { familyName, styleName, weightClass },
-      glyphs,
-    );
-    const next = URL.createObjectURL(ttfBlob(buf));
-    setUrl(next);
-    return () => URL.revokeObjectURL(next);
-  }, [metrics, glyphs, familyName, styleName, weightClass]);
-  return url;
+    const [url, setUrl] = useState<string | null>(null);
+    const { familyName, styleName, weightClass } = style;
+
+    useEffect(() => {
+        setUrl(null);
+        if (!metrics || !glyphs.length) return;
+
+        const controller = new AbortController();
+        let objectUrl: string | null = null;
+        const timer = window.setTimeout(() => {
+            void compileTtfAsync(metrics, { familyName, styleName, weightClass }, glyphs, {
+                signal: controller.signal,
+            })
+                .then(buffer => {
+                    if (controller.signal.aborted) return;
+                    objectUrl = URL.createObjectURL(ttfBlob(buffer));
+                    setUrl(objectUrl);
+                })
+                .catch(error => {
+                    if (error instanceof DOMException && error.name === 'AbortError') return;
+                    console.error('Compilation de la fonte impossible', error);
+                });
+        }, COMPILE_DEBOUNCE_MS);
+
+        return () => {
+            window.clearTimeout(timer);
+            controller.abort();
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+        };
+    }, [metrics, glyphs, familyName, styleName, weightClass]);
+
+    return url;
 }

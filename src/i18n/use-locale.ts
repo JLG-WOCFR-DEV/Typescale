@@ -1,50 +1,52 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ensureLocaleResources } from './config';
 import {
-  localeFromSearch,
-  localeSearch,
-  normalizeLocale,
-  writeLocalePreference,
-  type UiLocale,
-} from "./locale";
+    localeFromSearch,
+    localeSearch,
+    normalizeLocale,
+    writeLocalePreference,
+    type UiLocale,
+} from './locale';
 
 export function useLocaleController() {
-  const { i18n } = useTranslation();
-  const [announcement, setAnnouncement] = useState("");
-  const locale = normalizeLocale(i18n.resolvedLanguage ?? i18n.language) ?? "fr";
+    const { i18n } = useTranslation();
+    const [announcement, setAnnouncement] = useState('');
+    const locale = normalizeLocale(i18n.resolvedLanguage ?? i18n.language) ?? 'fr';
 
-  const hrefFor = useCallback(
-    (next: UiLocale) => `${localeSearch(next, window.location.search)}${window.location.hash}`,
-    [],
-  );
+    const hrefFor = useCallback(
+        (next: UiLocale) => `${localeSearch(next, window.location.search)}${window.location.hash}`,
+        []
+    );
 
-  const selectLocale = useCallback(
-    async (next: UiLocale) => {
-      if (next === locale) return;
-      document.documentElement.lang = next;
-      writeLocalePreference(window.localStorage, next);
-      history.replaceState(null, "", hrefFor(next));
-      await i18n.changeLanguage(next);
-      setAnnouncement(
-        i18n.getFixedT(next, "common")(($) => $.language.changed),
-      );
-    },
-    [hrefFor, i18n, locale],
-  );
+    const selectLocale = useCallback(
+        async (next: UiLocale) => {
+            if (next === locale) return;
+            writeLocalePreference(window.localStorage, next);
+            await ensureLocaleResources(next);
+            await i18n.changeLanguage(next);
+            document.documentElement.lang = next;
+            history.replaceState(null, '', hrefFor(next));
+            setAnnouncement(i18n.getFixedT(next, 'common')($ => $.language.changed));
+        },
+        [hrefFor, i18n, locale]
+    );
 
-  useEffect(() => {
-    const onPopState = () => {
-      const explicit = localeFromSearch(window.location.search);
-      if (!explicit || explicit === normalizeLocale(i18n.resolvedLanguage)) return;
-      document.documentElement.lang = explicit;
-      void i18n.changeLanguage(explicit);
-    };
-    window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
-  }, [i18n]);
+    useEffect(() => {
+        const onPopState = () => {
+            const explicit = localeFromSearch(window.location.search);
+            if (!explicit || explicit === normalizeLocale(i18n.resolvedLanguage)) return;
+            void ensureLocaleResources(explicit).then(async () => {
+                await i18n.changeLanguage(explicit);
+                document.documentElement.lang = explicit;
+            });
+        };
+        window.addEventListener('popstate', onPopState);
+        return () => window.removeEventListener('popstate', onPopState);
+    }, [i18n]);
 
-  return useMemo(
-    () => ({ locale, selectLocale, hrefFor, announcement }),
-    [announcement, hrefFor, locale, selectLocale],
-  );
+    return useMemo(
+        () => ({ locale, selectLocale, hrefFor, announcement }),
+        [announcement, hrefFor, locale, selectLocale]
+    );
 }

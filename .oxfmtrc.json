@@ -1,0 +1,20 @@
+{
+    "$schema": "./node_modules/oxfmt/configuration_schema.json",
+    "printWidth": 100,
+    "tabWidth": 4,
+    "useTabs": false,
+    "semi": true,
+    "singleQuote": true,
+    "trailingComma": "es5",
+    "bracketSpacing": true,
+    "arrowParens": "avoid",
+    "endOfLine": "lf",
+    "sortPackageJson": false,
+    "ignorePatterns": [
+        ".impeccable/**",
+        "output/playwright/i18n-qa/*.js",
+        "output/playwright/project-qa/*.cjs",
+        "output/playwright/project-qa/*.json",
+        "output/playwright/webfont-qa/**"
+    ]
+}

@@ -1,11 +1,11 @@
-import { defineConfig } from "vitest/config";
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  test: {
-    environment: "jsdom",
-    environmentOptions: {
-      jsdom: { url: "http://localhost/" },
+    test: {
+        environment: 'jsdom',
+        environmentOptions: {
+            jsdom: { url: 'http://localhost/' },
+        },
+        setupFiles: ['./src/test/setup.ts'],
     },
-    setupFiles: ["./src/test/setup.ts"],
-  },
 });

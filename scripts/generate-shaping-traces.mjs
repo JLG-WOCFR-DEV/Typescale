@@ -1,0 +1,163 @@
+#!/usr/bin/env node
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, join, relative } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { woffToSfnt } from './lib/woff-to-sfnt.mjs';
+
+const root = process.cwd();
+const outputPath = join(root, 'src/data/shaping-traces.ts');
+const fonts = [
+    {
+        id: 'eb-garamond',
+        family: 'EB Garamond',
+        package: '@fontsource/eb-garamond',
+        asset: 'files/eb-garamond-latin-400-normal.woff',
+    },
+    {
+        id: 'noto-naskh-arabic',
+        family: 'Noto Naskh Arabic',
+        package: '@fontsource/noto-naskh-arabic',
+        asset: 'files/noto-naskh-arabic-arabic-400-normal.woff',
+    },
+    {
+        id: 'noto-sans-devanagari',
+        family: 'Noto Sans Devanagari',
+        package: '@fontsource/noto-sans-devanagari',
+        asset: 'files/noto-sans-devanagari-devanagari-400-normal.woff',
+    },
+];
+const cases = [
+    {
+        id: 'latin-ligature',
+        text: 'office',
+        fontId: 'eb-garamond',
+        direction: 'ltr',
+        script: 'latn',
+        language: 'fr',
+    },
+    {
+        id: 'latin-normalization',
+        text: 'café cafe\u0301',
+        fontId: 'eb-garamond',
+        direction: 'ltr',
+        script: 'latn',
+        language: 'fr',
+    },
+    {
+        id: 'arabic',
+        text: 'العربية',
+        fontId: 'noto-naskh-arabic',
+        direction: 'rtl',
+        script: 'arab',
+        language: 'ar',
+    },
+    {
+        id: 'devanagari',
+        text: 'नमस्ते',
+        fontId: 'noto-sans-devanagari',
+        direction: 'ltr',
+        script: 'deva',
+        language: 'hi',
+    },
+];
+
+if (process.argv.includes('--help')) {
+    process.stdout.write(
+        'Usage: node scripts/generate-shaping-traces.mjs [--write | --check]\n' +
+            'Requires hb-shape. Without an option, prints the generated TypeScript.\n'
+    );
+    process.exit(0);
+}
+
+const work = mkdtempSync(join(tmpdir(), 'atelier-shaping-'));
+try {
+    const fontRecords = new Map();
+    for (const font of fonts) {
+        const packageRoot = join(root, 'node_modules', font.package);
+        const packageManifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
+        const sourcePath = join(packageRoot, font.asset);
+        const source = readFileSync(sourcePath);
+        const sfntPath = join(work, `${font.id}.otf`);
+        writeFileSync(sfntPath, woffToSfnt(source));
+        fontRecords.set(font.id, {
+            ...font,
+            packageVersion: packageManifest.version,
+            license: 'OFL-1.1',
+            sourceAsset: relative(root, sourcePath),
+            sourceSha256: createHash('sha256').update(source).digest('hex'),
+            sfntPath,
+        });
+    }
+
+    const versionOutput = execFileSync('hb-shape', ['--version'], { encoding: 'utf8' });
+    const version = versionOutput.match(/\b\d+(?:\.\d+){1,3}\b/)?.[0];
+    if (!version) throw new Error(`Could not parse hb-shape version from ${versionOutput.trim()}.`);
+
+    const corpus = {
+        schemaVersion: 1,
+        generator: { command: 'hb-shape', version },
+        clusterUnit: 'unicode-character-index',
+        fonts: fonts.map(font => {
+            const record = fontRecords.get(font.id);
+            return {
+                id: record.id,
+                family: record.family,
+                package: record.package,
+                packageVersion: record.packageVersion,
+                license: record.license,
+                sourceAsset: record.sourceAsset,
+                sourceSha256: record.sourceSha256,
+            };
+        }),
+        cases: cases.map(testCase => {
+            const font = fontRecords.get(testCase.fontId);
+            const raw = execFileSync(
+                'hb-shape',
+                [
+                    font.sfntPath,
+                    `--text=${testCase.text}`,
+                    `--direction=${testCase.direction}`,
+                    `--script=${testCase.script}`,
+                    `--language=${testCase.language}`,
+                    '--cluster-level=0',
+                    '--output-format=json',
+                    '--no-glyph-names',
+                ],
+                { encoding: 'utf8' }
+            );
+            const glyphs = JSON.parse(raw).map(glyph => ({
+                gid: glyph.g,
+                cluster: glyph.cl,
+                xAdvance: glyph.ax ?? 0,
+                yAdvance: glyph.ay ?? 0,
+                xOffset: glyph.dx ?? 0,
+                yOffset: glyph.dy ?? 0,
+            }));
+            return { ...testCase, glyphs };
+        }),
+    };
+
+    const generated =
+        "import type { ShapingTraceCorpus } from './shaping-traces.types';\n\n" +
+        '// Generated by scripts/generate-shaping-traces.mjs. Do not edit by hand.\n' +
+        `export const SHAPING_TRACES = ${JSON.stringify(corpus, null, 4)} as const satisfies ShapingTraceCorpus;\n`;
+
+    if (process.argv.includes('--check')) {
+        const moduleUrl = `${pathToFileURL(outputPath).href}?check=${Date.now()}`;
+        const current = (await import(moduleUrl)).SHAPING_TRACES;
+        if (JSON.stringify(current) !== JSON.stringify(corpus)) {
+            throw new Error(
+                `${basename(outputPath)} is stale. Run npm run generate:shaping-traces.`
+            );
+        }
+    } else if (process.argv.includes('--write')) {
+        writeFileSync(outputPath, generated);
+    } else {
+        process.stdout.write(generated);
+    }
+} finally {
+    rmSync(work, { recursive: true, force: true });
+}
