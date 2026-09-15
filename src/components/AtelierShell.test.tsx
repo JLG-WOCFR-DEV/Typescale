@@ -10,6 +10,47 @@ import { ScrollableCode } from './ScrollableCode';
 
 const face = FACES[0];
 
+function stubMatchMedia(matches: boolean) {
+    const original = window.matchMedia;
+    const listeners = new Set<(event: MediaQueryListEvent) => void>();
+    const media = {
+        matches,
+        media: '(min-width: 768px)',
+        onchange: null,
+        addEventListener(_type: string, listener: (event: MediaQueryListEvent) => void) {
+            listeners.add(listener);
+        },
+        removeEventListener(_type: string, listener: (event: MediaQueryListEvent) => void) {
+            listeners.delete(listener);
+        },
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+    };
+
+    Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: vi.fn(() => media),
+    });
+
+    return {
+        setMatches(next: boolean) {
+            media.matches = next;
+            act(() => {
+                for (const listener of listeners) {
+                    listener({ matches: next } as MediaQueryListEvent);
+                }
+            });
+        },
+        restore() {
+            Object.defineProperty(window, 'matchMedia', {
+                configurable: true,
+                value: original,
+            });
+        },
+    };
+}
+
 function renderShell(children: React.ReactNode, onStep = vi.fn()) {
     render(
         <AtelierShell room="specimen" onRoom={vi.fn()} face={face} onFace={vi.fn()} onStep={onStep}>
@@ -130,42 +171,51 @@ describe('AtelierShell keyboard ownership', () => {
 
 describe('AtelierShell navigation', () => {
     it('switches to English without moving focus or replacing the room content', async () => {
-        renderShell(<p>Contenu persistant</p>);
-        const languageButton = screen.getByRole('button', { name: 'English' });
-        languageButton.focus();
+        const viewport = stubMatchMedia(true);
+        try {
+            renderShell(<p>Contenu persistant</p>);
+            const languageButton = screen.getByRole('button', { name: 'English' });
+            languageButton.focus();
 
-        fireEvent.click(languageButton);
+            fireEvent.click(languageButton);
 
-        await waitFor(() => expect(document.documentElement).toHaveAttribute('lang', 'en'));
-        expect(screen.getByText('Contenu persistant')).toBeVisible();
-        expect(screen.getByRole('link', { name: 'Skip to content' })).toBeVisible();
-        expect(screen.getByRole('navigation', { name: 'Interface language' })).toBeVisible();
-        expect(languageButton).toHaveFocus();
-        expect(window.location.search).toContain('lang=en');
+            await waitFor(() => expect(document.documentElement).toHaveAttribute('lang', 'en'));
+            expect(screen.getByText('Contenu persistant')).toBeVisible();
+            expect(screen.getByRole('link', { name: 'Skip to content' })).toBeVisible();
+            expect(screen.getByRole('navigation', { name: 'Interface language' })).toBeVisible();
+            expect(languageButton).toHaveFocus();
+            expect(window.location.search).toContain('lang=en');
+        } finally {
+            viewport.restore();
+        }
     });
 
     it('exposes the current room and a named course landmark', () => {
-        renderShell(<p>Contenu</p>);
+        const viewport = stubMatchMedia(true);
+        try {
+            renderShell(<p>Contenu</p>);
 
-        const navigations = screen.getAllByRole('navigation', { name: 'Salles du cours' });
-        expect(navigations).toHaveLength(1);
-        for (const navigation of navigations) {
-            expect(within(navigation).getByRole('button', { name: '00 Spécimen' })).toHaveAttribute(
-                'aria-current',
-                'page'
+            const navigations = screen.getAllByRole('navigation', { name: 'Salles du cours' });
+            expect(navigations).toHaveLength(1);
+            for (const navigation of navigations) {
+                expect(
+                    within(navigation).getByRole('button', { name: '00 Spécimen' })
+                ).toHaveAttribute('aria-current', 'page');
+            }
+            expect(screen.getByRole('link', { name: 'Aller au contenu' })).toHaveAttribute(
+                'href',
+                '#course-content'
             );
+            window.location.hash = '#/specimen/garamond';
+            fireEvent.click(screen.getByRole('link', { name: 'Aller au contenu' }));
+            expect(window.location.hash).toBe('#/specimen/garamond');
+            expect(screen.getByRole('main')).toHaveFocus();
+            expect(screen.getByRole('main', { name: '00 Spécimen' })).toBeVisible();
+            expect(within(navigations[0]).getByRole('group', { name: 'Observer' })).toBeVisible();
+            expect(within(navigations[0]).getByRole('group', { name: 'Horizon' })).toBeVisible();
+        } finally {
+            viewport.restore();
         }
-        expect(screen.getByRole('link', { name: 'Aller au contenu' })).toHaveAttribute(
-            'href',
-            '#course-content'
-        );
-        window.location.hash = '#/specimen/garamond';
-        fireEvent.click(screen.getByRole('link', { name: 'Aller au contenu' }));
-        expect(window.location.hash).toBe('#/specimen/garamond');
-        expect(screen.getByRole('main')).toHaveFocus();
-        expect(screen.getByRole('main', { name: '00 Spécimen' })).toBeVisible();
-        expect(within(navigations[0]).getByRole('group', { name: 'Observer' })).toBeVisible();
-        expect(within(navigations[0]).getByRole('group', { name: 'Horizon' })).toBeVisible();
     });
 
     it('exposes the learning contract, evidence and source for the current room', async () => {
@@ -333,75 +383,61 @@ describe('AtelierShell navigation', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Salles' }));
         const dialog = screen.getByRole('dialog', { name: 'Salles du cours' });
         expect(dialog).toHaveAttribute('open');
+        expect(screen.getAllByRole('navigation', { name: 'Salles du cours' })).toHaveLength(1);
 
         fireEvent.click(within(dialog).getByRole('button', { name: '01 Ductus' }));
 
         expect(onRoom).toHaveBeenCalledWith('ductus');
         expect(dialog).not.toHaveAttribute('open');
+        expect(
+            screen.queryByRole('navigation', { name: 'Salles du cours' })
+        ).not.toBeInTheDocument();
     });
 
     it('closes an open mobile dialog when the viewport becomes desktop', () => {
-        const listeners = new Set<(event: MediaQueryListEvent) => void>();
-        const originalMatchMedia = window.matchMedia;
-        Object.defineProperty(window, 'matchMedia', {
-            configurable: true,
-            value: vi.fn(() => ({
-                matches: false,
-                media: '(min-width: 768px)',
-                onchange: null,
-                addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) =>
-                    listeners.add(listener),
-                removeEventListener: (
-                    _type: string,
-                    listener: (event: MediaQueryListEvent) => void
-                ) => listeners.delete(listener),
-                addListener: vi.fn(),
-                removeListener: vi.fn(),
-                dispatchEvent: vi.fn(),
-            })),
-        });
-
+        const viewport = stubMatchMedia(false);
         try {
             renderShell(<p>Contenu</p>);
             fireEvent.click(screen.getByRole('button', { name: 'Salles' }));
-            const dialog = screen.getByRole('dialog', { name: 'Salles du cours' });
+            expect(screen.getByRole('dialog', { name: 'Salles du cours' })).toHaveAttribute('open');
 
-            act(() => {
-                for (const listener of listeners) {
-                    listener({ matches: true } as MediaQueryListEvent);
-                }
-            });
+            viewport.setMatches(true);
 
-            expect(dialog).not.toHaveAttribute('open');
+            expect(
+                screen.queryByRole('dialog', { name: 'Salles du cours' })
+            ).not.toBeInTheDocument();
+            expect(screen.getAllByRole('navigation', { name: 'Salles du cours' })).toHaveLength(1);
             expect(document.body.style.overflow).toBe('');
         } finally {
-            Object.defineProperty(window, 'matchMedia', {
-                configurable: true,
-                value: originalMatchMedia,
-            });
+            viewport.restore();
         }
     });
 
     it('focuses the new course content after a room selection', async () => {
-        function Harness() {
-            const [room, setRoom] = useState<'specimen' | 'ductus'>('specimen');
-            return (
-                <AtelierShell
-                    room={room}
-                    onRoom={next => setRoom(next as 'specimen' | 'ductus')}
-                    face={face}
-                    onFace={vi.fn()}
-                    onStep={vi.fn()}
-                >
-                    <h1>{room === 'specimen' ? 'Spécimen' : 'Ductus'}</h1>
-                </AtelierShell>
-            );
+        const viewport = stubMatchMedia(true);
+        try {
+            function Harness() {
+                const [room, setRoom] = useState<'specimen' | 'ductus'>('specimen');
+                return (
+                    <AtelierShell
+                        room={room}
+                        onRoom={next => setRoom(next as 'specimen' | 'ductus')}
+                        face={face}
+                        onFace={vi.fn()}
+                        onStep={vi.fn()}
+                    >
+                        <h1>{room === 'specimen' ? 'Spécimen' : 'Ductus'}</h1>
+                    </AtelierShell>
+                );
+            }
+
+            render(<Harness />);
+            fireEvent.click(screen.getByRole('button', { name: '01 Ductus' }));
+
+            await waitFor(() => expect(screen.getByRole('main')).toHaveFocus());
+            expect(screen.getByRole('heading', { name: 'Ductus' })).toBeVisible();
+        } finally {
+            viewport.restore();
         }
-
-        render(<Harness />);
-        fireEvent.click(screen.getByRole('button', { name: '01 Ductus' }));
-
-        await waitFor(() => expect(screen.getByRole('main')).toHaveFocus());
-        expect(screen.getByRole('heading', { name: 'Ductus' })).toBeVisible();
     });
 });

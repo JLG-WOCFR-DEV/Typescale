@@ -16,6 +16,25 @@ const ReferenceFontsDialog = lazy(() =>
     import('./ReferenceFontsDialog').then(module => ({ default: module.ReferenceFontsDialog }))
 );
 
+const DESKTOP_MQ = '(min-width: 768px)';
+
+function useDesktopLayout() {
+    const [desktop, setDesktop] = useState(() =>
+        typeof window.matchMedia === 'function' ? window.matchMedia(DESKTOP_MQ).matches : false
+    );
+
+    useEffect(() => {
+        if (typeof window.matchMedia !== 'function') return;
+        const media = window.matchMedia(DESKTOP_MQ);
+        const sync = (event: MediaQueryListEvent | MediaQueryList) => setDesktop(event.matches);
+        sync(media);
+        media.addEventListener?.('change', sync);
+        return () => media.removeEventListener?.('change', sync);
+    }, []);
+
+    return desktop;
+}
+
 const INTERACTIVE_SELECTOR = [
     'input',
     'textarea',
@@ -69,6 +88,7 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, children }: P
     const focusMainAfterRoomChangeRef = useRef(false);
     const restoreMobileTriggerRef = useRef(true);
     const pendingReferenceFontsRef = useRef(false);
+    const isDesktop = useDesktopLayout();
     const currentRoom = ROOM_BY_ID[room];
     const currentRoomTitle = t($ => $.rooms[currentRoom.id].title, { ns: 'course' });
     const learningProgress = useLearningProgress(face.id);
@@ -154,18 +174,10 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, children }: P
     }, [room]);
 
     useEffect(() => {
-        if (typeof window.matchMedia !== 'function') return;
-        const desktop = window.matchMedia('(min-width: 768px)');
-        const closeAtDesktop = (event: MediaQueryListEvent | MediaQueryList) => {
-            if (!event.matches) return;
-            restoreMobileTriggerRef.current = false;
-            setMobileRoomsOpen(false);
-        };
-
-        closeAtDesktop(desktop);
-        desktop.addEventListener?.('change', closeAtDesktop);
-        return () => desktop.removeEventListener?.('change', closeAtDesktop);
-    }, []);
+        if (!isDesktop) return;
+        restoreMobileTriggerRef.current = false;
+        setMobileRoomsOpen(false);
+    }, [isDesktop]);
 
     useEffect(() => {
         const dialog = mobileDialogRef.current;
@@ -201,95 +213,147 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, children }: P
                 onSkipToContent={() => mainRef.current?.focus()}
             />
 
-            <header className="mobile-course-bar sticky top-0 z-20 flex min-h-14 items-center justify-between gap-4 border-b border-(--color-rule) bg-(--color-paper-2) px-4 md:hidden">
-                <div className="min-w-0 py-2">
-                    <p className="text-ui-micro tracking-[0.16em] text-(--color-ink-soft) uppercase">
-                        {t($ => $.brand.mobile)}
-                    </p>
-                    <p className="truncate text-ui-control font-medium">
-                        <span className="mr-2 tabular text-ui-caption text-(--color-ink-muted)">
-                            {currentRoom.num}
-                        </span>
-                        {currentRoomTitle}
-                    </p>
-                </div>
-                <div className="flex shrink-0 gap-2">
-                    <button
-                        type="button"
-                        aria-label={t($ => $.commands.openHelp)}
-                        onClick={() => setCommandDialogMode('help')}
-                        className="min-h-11 min-w-11 border border-(--color-rule) px-3 text-ui-body font-medium"
-                    >
-                        ?
-                    </button>
-                    <button
-                        ref={mobileTriggerRef}
-                        type="button"
-                        aria-haspopup="dialog"
-                        aria-expanded={mobileRoomsOpen}
-                        aria-controls="mobile-room-dialog"
-                        onClick={() => {
-                            restoreMobileTriggerRef.current = true;
-                            setMobileRoomsOpen(true);
-                        }}
-                        className="min-h-11 border border-(--color-rule) px-4 text-ui-control font-medium"
-                    >
-                        {t($ => $.navigation.rooms)}
-                    </button>
-                </div>
-            </header>
-
-            <dialog
-                ref={mobileDialogRef}
-                id="mobile-room-dialog"
-                aria-labelledby="mobile-room-title"
-                onCancel={() => setMobileRoomsOpen(false)}
-                onClose={() => {
-                    setMobileRoomsOpen(false);
-                    document.body.style.overflow = '';
-                    if (restoreMobileTriggerRef.current) mobileTriggerRef.current?.focus();
-                    restoreMobileTriggerRef.current = true;
-                }}
-                className="mobile-room-dialog inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(22rem,calc(100vw-1.5rem))] max-w-none border-0 bg-(--color-paper-2) p-0 text-(--color-ink) md:hidden"
-            >
-                <div className="flex h-full flex-col">
-                    <div className="flex min-h-16 items-center justify-between gap-4 border-b border-(--color-rule) px-4">
-                        <div>
-                            <p className="text-ui-caption tracking-[0.18em] text-(--color-ink-soft) uppercase">
-                                {t($ => $.brand.eyebrow)}
+            {!isDesktop && (
+                <>
+                    <header className="mobile-course-bar sticky top-0 z-20 flex min-h-14 items-center justify-between gap-4 border-b border-(--color-rule) bg-(--color-paper-2) px-4">
+                        <div className="min-w-0 py-2">
+                            <p className="text-ui-micro tracking-[0.16em] text-(--color-ink-soft) uppercase">
+                                {t($ => $.brand.mobile)}
                             </p>
-                            <p
-                                id="mobile-room-title"
-                                className="mt-0.5 text-ui-heading font-medium"
-                            >
-                                {t($ => $.navigation.courseRooms)}
+                            <p className="truncate text-ui-control font-medium">
+                                <span className="mr-2 tabular text-ui-caption text-(--color-ink-muted)">
+                                    {currentRoom.num}
+                                </span>
+                                {currentRoomTitle}
                             </p>
                         </div>
-                        <button
-                            type="button"
-                            onClick={closeMobileRooms}
-                            className="min-h-11 border border-(--color-rule) px-4 text-ui-control"
-                        >
-                            {t($ => $.navigation.close)}
-                        </button>
-                    </div>
-                    <RoomNavigation
-                        room={room}
-                        onRoom={onRoom}
-                        completed={learningProgress.completed}
-                        onSelect={() => setMobileRoomsOpen(false)}
-                        onNavigate={() => {
-                            restoreMobileTriggerRef.current = false;
-                            focusMainAfterRoomChangeRef.current = true;
+                        <div className="flex shrink-0 gap-2">
+                            <button
+                                type="button"
+                                aria-label={t($ => $.commands.openHelp)}
+                                onClick={() => setCommandDialogMode('help')}
+                                className="min-h-11 min-w-11 border border-(--color-rule) px-3 text-ui-body font-medium"
+                            >
+                                ?
+                            </button>
+                            <button
+                                ref={mobileTriggerRef}
+                                type="button"
+                                aria-haspopup="dialog"
+                                aria-expanded={mobileRoomsOpen}
+                                aria-controls="mobile-room-dialog"
+                                onClick={() => {
+                                    restoreMobileTriggerRef.current = true;
+                                    setMobileRoomsOpen(true);
+                                }}
+                                className="min-h-11 border border-(--color-rule) px-4 text-ui-control font-medium"
+                            >
+                                {t($ => $.navigation.rooms)}
+                            </button>
+                        </div>
+                    </header>
+
+                    <dialog
+                        ref={mobileDialogRef}
+                        id="mobile-room-dialog"
+                        aria-labelledby="mobile-room-title"
+                        onCancel={() => setMobileRoomsOpen(false)}
+                        onClose={() => {
+                            setMobileRoomsOpen(false);
+                            document.body.style.overflow = '';
+                            if (restoreMobileTriggerRef.current) mobileTriggerRef.current?.focus();
+                            restoreMobileTriggerRef.current = true;
                         }}
-                        className="flex-1 overflow-y-auto py-2"
-                    />
+                        className="mobile-room-dialog inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(22rem,calc(100vw-1.5rem))] max-w-none border-0 bg-(--color-paper-2) p-0 text-(--color-ink)"
+                    >
+                        <div className="flex h-full flex-col">
+                            <div className="flex min-h-16 items-center justify-between gap-4 border-b border-(--color-rule) px-4">
+                                <div>
+                                    <p className="text-ui-caption tracking-[0.18em] text-(--color-ink-soft) uppercase">
+                                        {t($ => $.brand.eyebrow)}
+                                    </p>
+                                    <p
+                                        id="mobile-room-title"
+                                        className="mt-0.5 text-ui-heading font-medium"
+                                    >
+                                        {t($ => $.navigation.courseRooms)}
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={closeMobileRooms}
+                                    className="min-h-11 border border-(--color-rule) px-4 text-ui-control"
+                                >
+                                    {t($ => $.navigation.close)}
+                                </button>
+                            </div>
+                            {mobileRoomsOpen && (
+                                <RoomNavigation
+                                    room={room}
+                                    onRoom={onRoom}
+                                    completed={learningProgress.completed}
+                                    onSelect={() => setMobileRoomsOpen(false)}
+                                    onNavigate={() => {
+                                        restoreMobileTriggerRef.current = false;
+                                        focusMainAfterRoomChangeRef.current = true;
+                                    }}
+                                    className="flex-1 overflow-y-auto py-2"
+                                />
+                            )}
+                            <FacePicker
+                                id="mobile-course-face"
+                                onManageFonts={() => setFontsOpen(true)}
+                                face={face}
+                                onFace={onFace}
+                                className="border-t border-(--color-rule) p-4"
+                            />
+                            {I18N_PREVIEW_ENABLED && (
+                                <LanguagePicker
+                                    controller={localeController}
+                                    className="border-t border-(--color-rule) p-4"
+                                />
+                            )}
+                        </div>
+                    </dialog>
+                </>
+            )}
+
+            {isDesktop && (
+                <aside className="sticky top-0 flex h-dvh w-[220px] shrink-0 flex-col border-r border-(--color-rule) bg-(--color-paper-2)">
+                    <div className="border-b border-(--color-rule) px-4 py-5">
+                        <p className="text-ui-caption tracking-[0.18em] text-(--color-ink-soft) uppercase">
+                            {t($ => $.brand.eyebrow)}
+                        </p>
+                        <p className="mt-1 font-[family-name:var(--font-ui)] text-ui-body font-medium">
+                            {t($ => $.brand.name)}
+                        </p>
+                    </div>
+                    <div data-room-navigation="desktop" className="flex min-h-0 flex-1 flex-col">
+                        <RoomNavigation
+                            room={room}
+                            onRoom={onRoom}
+                            completed={learningProgress.completed}
+                            onNavigate={() => {
+                                focusMainAfterRoomChangeRef.current = true;
+                            }}
+                            className="flex-1 overflow-y-auto py-2"
+                        />
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setCommandDialogMode('help')}
+                        className="flex min-h-11 min-w-0 items-center gap-3 border-t border-(--color-rule) px-4 text-left text-ui-meta text-(--color-ink-soft) hover:text-(--color-ink)"
+                    >
+                        <span className="shrink-0 font-medium text-(--color-ink)">?</span>
+                        <span className="min-w-0 truncate">{t($ => $.commands.openHelp)}</span>
+                    </button>
                     <FacePicker
-                        id="mobile-course-face"
+                        id="course-face"
                         onManageFonts={() => setFontsOpen(true)}
                         face={face}
                         onFace={onFace}
                         className="border-t border-(--color-rule) p-4"
+                        showKeyboardHint
                     />
                     {I18N_PREVIEW_ENABLED && (
                         <LanguagePicker
@@ -297,52 +361,8 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, children }: P
                             className="border-t border-(--color-rule) p-4"
                         />
                     )}
-                </div>
-            </dialog>
-
-            <aside className="sticky top-0 hidden h-dvh w-[220px] shrink-0 flex-col border-r border-(--color-rule) bg-(--color-paper-2) md:flex">
-                <div className="border-b border-(--color-rule) px-4 py-5">
-                    <p className="text-ui-caption tracking-[0.18em] text-(--color-ink-soft) uppercase">
-                        {t($ => $.brand.eyebrow)}
-                    </p>
-                    <p className="mt-1 font-[family-name:var(--font-ui)] text-ui-body font-medium">
-                        {t($ => $.brand.name)}
-                    </p>
-                </div>
-                <div data-room-navigation="desktop" className="flex min-h-0 flex-1 flex-col">
-                    <RoomNavigation
-                        room={room}
-                        onRoom={onRoom}
-                        completed={learningProgress.completed}
-                        onNavigate={() => {
-                            focusMainAfterRoomChangeRef.current = true;
-                        }}
-                        className="flex-1 overflow-y-auto py-2"
-                    />
-                </div>
-                <button
-                    type="button"
-                    onClick={() => setCommandDialogMode('help')}
-                    className="flex min-h-11 min-w-0 items-center gap-3 border-t border-(--color-rule) px-4 text-left text-ui-meta text-(--color-ink-soft) hover:text-(--color-ink)"
-                >
-                    <span className="shrink-0 font-medium text-(--color-ink)">?</span>
-                    <span className="min-w-0 truncate">{t($ => $.commands.openHelp)}</span>
-                </button>
-                <FacePicker
-                    id="course-face"
-                    onManageFonts={() => setFontsOpen(true)}
-                    face={face}
-                    onFace={onFace}
-                    className="border-t border-(--color-rule) p-4"
-                    showKeyboardHint
-                />
-                {I18N_PREVIEW_ENABLED && (
-                    <LanguagePicker
-                        controller={localeController}
-                        className="border-t border-(--color-rule) p-4"
-                    />
-                )}
-            </aside>
+                </aside>
+            )}
             <main
                 ref={mainRef}
                 id="course-content"
