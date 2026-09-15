@@ -3,21 +3,21 @@ import { commonFr } from '../fr/common';
 
 export const commonEn = {
     app: {
-        title: 'Workshop — typography',
+        title: 'Atelier — typography',
         description:
-            'A teaching workshop covering anatomy, classification, composition, spacing and typeface production.',
+            'A teaching atelier covering anatomy, classification, composition, spacing and typeface production.',
         loadingRoom: 'Loading room…',
         roomErrorTitle: 'This room could not be displayed',
         roomErrorMessage:
-            'The rest of the workshop and your project remain available. Retry the room, or reload the application if the problem persists.',
+            'The rest of Atelier and your project remain available. Retry the room, or reload the application if the problem persists.',
         retryRoom: 'Retry room',
         retryFont: 'Retry typeface',
         reloadApp: 'Reload application',
     },
     brand: {
-        eyebrow: 'Workshop',
+        eyebrow: 'Atelier',
         name: 'Typography',
-        mobile: 'Typography workshop',
+        mobile: 'Atelier typography',
     },
     navigation: {
         skipToContent: 'Skip to content',

@@ -193,7 +193,7 @@ export function ClassificationRoom({ face }: { face: Face }) {
                                         <span className="text-ui-control">
                                             {t($ => $.vox[VOX_I18N_KEY[e.id]], { ns: 'course' })}
                                         </span>
-                                        <span className="text-ui-caption opacity-50">
+                                        <span className="text-ui-caption text-(--color-ink-muted)">
                                             {e.exampleId
                                                 ? t($ => $.classification.exampleAbbr, {
                                                       ns: 'rooms',
@@ -298,7 +298,7 @@ function DrillView({
                     {item.char}
                 </p>
                 {f.substitute && (
-                    <p className="mt-4 max-w-sm text-ui-meta text-(--color-proof)">
+                    <p className="mt-4 max-w-sm text-ui-meta text-(--color-proof-text)">
                         {t($ => $.classification.drill.substitute, {
                             ns: 'rooms',
                             cssFamily: f.cssFamily.split(',')[0].replace(/"/g, ''),
@@ -328,7 +328,7 @@ function DrillView({
                                             shown && right
                                                 ? 'bg-(--color-ink) text-(--color-paper)'
                                                 : shown && mine
-                                                  ? 'text-(--color-proof)'
+                                                  ? 'text-(--color-proof-text)'
                                                   : 'hover:bg-(--color-paper-2)'
                                         }`}
                                     >

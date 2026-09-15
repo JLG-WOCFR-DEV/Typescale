@@ -284,7 +284,7 @@ export function VariableControls({
                             <button
                                 type="button"
                                 onClick={onReset}
-                                className="min-h-11 px-4 text-ui-control text-(--color-proof)"
+                                className="min-h-11 px-4 text-ui-control text-(--color-proof-text)"
                             >
                                 {t($ => $.variableRoom.controls.reset)}
                             </button>

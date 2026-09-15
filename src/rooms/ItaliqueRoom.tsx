@@ -56,7 +56,7 @@ export function ItaliqueRoom({ face }: { face: Face }) {
                             label: (
                                 <>
                                     <span
-                                        className="mr-0.5 align-top text-ui-micro text-(--color-proof)"
+                                        className="mr-0.5 align-top text-ui-micro text-(--color-proof-text)"
                                         style={{
                                             fontFamily: 'IBM Plex Sans, sans-serif',
                                             fontStyle: 'normal',
@@ -172,7 +172,7 @@ export function ItaliqueRoom({ face }: { face: Face }) {
                                 className="grid grid-cols-[1.5rem_1.5rem_1fr] gap-x-2 text-ui-control leading-snug"
                                 style={{ opacity: s.char === char ? 1 : 0.55 }}
                             >
-                                <span className="tabular text-(--color-proof)">{i + 1}</span>
+                                <span className="tabular text-(--color-proof-text)">{i + 1}</span>
                                 <span
                                     style={{
                                         fontFamily: face.cssFamily,
@@ -186,7 +186,7 @@ export function ItaliqueRoom({ face }: { face: Face }) {
                         ))}
                     </ol>
                     {layer === 'penche' && entry.kind === 'chancery' && (
-                        <p className="mt-4 text-ui-control text-(--color-proof)">
+                        <p className="mt-4 text-ui-control text-(--color-proof-text)">
                             {t($ => $.italic.details.chancerySlant)}
                         </p>
                     )}
@@ -196,7 +196,7 @@ export function ItaliqueRoom({ face }: { face: Face }) {
                         </p>
                     )}
                     {entry.kind === 'none' && !localItalic && (
-                        <p className="mt-4 text-ui-control leading-relaxed text-(--color-proof)">
+                        <p className="mt-4 text-ui-control leading-relaxed text-(--color-proof-text)">
                             {t($ => $.italic.details.noItalic)}
                         </p>
                     )}

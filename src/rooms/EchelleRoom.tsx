@@ -101,12 +101,14 @@ export function EchelleRoom({ face }: { face: Face }) {
                                 label: (
                                     <>
                                         {t($ => $.scale.ratios[ECHELLE_RATIO_I18N_KEY[r.id]].title)}
-                                        <span className="ml-2 tabular opacity-70">{r.value}</span>
+                                        <span className="ml-2 tabular text-(--color-ink-muted) group-aria-checked:text-(--color-paper-soft)">
+                                            {r.value}
+                                        </span>
                                     </>
                                 ),
                             }))}
                             className="flex flex-wrap gap-1"
-                            buttonClassName="min-h-11 px-3 text-ui-control"
+                            buttonClassName="group min-h-11 px-3 text-ui-control"
                             buttonStyle={(_, selected) => ({
                                 background: selected ? 'var(--color-ink)' : undefined,
                                 color: selected ? 'var(--color-paper)' : 'var(--color-ink-soft)',
@@ -337,7 +339,7 @@ function PageStage({
                     letterSpacing: `${page.labeur.tracking}em`,
                     lineHeight: page.labeur.leading,
                     maxWidth: measureCh ? `${measureCh}ch` : undefined,
-                    color: tooWide ? 'var(--color-proof)' : undefined,
+                    color: tooWide ? 'var(--color-proof-text)' : undefined,
                     boxShadow: measureCh !== null ? 'inset -1px 0 0 var(--color-proof)' : undefined,
                 }}
             >

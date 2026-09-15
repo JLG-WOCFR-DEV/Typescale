@@ -123,13 +123,13 @@ export function RasterRoom({ face }: { face: Face }) {
                                     px={px}
                                     threshold={false}
                                 />
-                                <figcaption className="mt-3 text-center text-ui-caption tracking-[0.12em] uppercase opacity-50">
+                                <figcaption className="mt-3 text-center text-ui-caption tracking-[0.12em] text-(--color-ink-muted) uppercase">
                                     {t($ => $.raster.labels.browser)}
                                 </figcaption>
                             </figure>
                             <figure>
                                 <PixelView family={face.cssFamily} char={char} px={px} threshold />
-                                <figcaption className="mt-3 text-center text-ui-caption tracking-[0.12em] uppercase opacity-50">
+                                <figcaption className="mt-3 text-center text-ui-caption tracking-[0.12em] text-(--color-ink-muted) uppercase">
                                     {t($ => $.raster.labels.threshold)}
                                 </figcaption>
                             </figure>

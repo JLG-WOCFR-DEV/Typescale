@@ -116,7 +116,7 @@ export function FonteProjectManager({ faceId }: { faceId: string }) {
                 <button
                     type="button"
                     onClick={onDelete}
-                    className="min-h-11 px-3 text-ui-meta text-(--color-proof) underline"
+                    className="min-h-11 px-3 text-ui-meta text-(--color-proof-text) underline"
                 >
                     {t($ => $.fonte.project.delete)}
                 </button>
@@ -124,7 +124,7 @@ export function FonteProjectManager({ faceId }: { faceId: string }) {
             {(!canCreateProject || capacityError) && (
                 <p
                     id="td-project-capacity"
-                    className="mt-3 text-ui-caption text-(--color-proof)"
+                    className="mt-3 text-ui-caption text-(--color-proof-text)"
                     role="status"
                 >
                     {t($ => $.fonte.project.capacity, { max: MAX_PROJECTS })}

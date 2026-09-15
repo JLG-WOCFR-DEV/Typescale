@@ -11,12 +11,14 @@ colors:
     rule: '#12110e33'
     proof: '#c41e3a'
     proof-dim: '#9a1730'
+    proof-text: '#9a1730'
     machine: '#2a2a28'
     machine-ink: '#d4cfc4'
     paper-dark: '#1a1814'
     paper-2-dark: '#221f1a'
     ink-dark: '#f1ece3'
     proof-dark: '#e85d6c'
+    proof-text-dark: '#e85d6c'
 typography:
     display:
         fontFamily: 'IBM Plex Sans, ui-sans-serif, system-ui, sans-serif'
@@ -113,6 +115,7 @@ La palette est un couple papier–encre plus un rouge d’atelier. Pas de second
 ### Primary
 
 - **Preuve** (`{colors.proof}`): bannière substitut, focus des zones SVG, pastilles d’état anatomique. Jamais un fond de page.
+- **Preuve texte** (`{colors.proof-text}`): rouge lisible sur papier / papier-2 (`proof-dim` en clair, `proof` en sombre). Ne pas poser `{colors.proof}` comme couleur de texte.
 
 ### Neutral
 
@@ -125,7 +128,7 @@ La palette est un couple papier–encre plus un rouge d’atelier. Pas de second
 
 ### Named Rules
 
-**The Proof Rule.** Le rouge n’apparaît que pour une exception pédagogique ou un focus. Il ne décore pas.
+**The Proof Rule.** Le rouge n’apparaît que pour une exception pédagogique ou un focus. Il ne décore pas. En _fond_, `{colors.proof}` + texte papier. En _texte_, `{colors.proof-text}` (≥ 4,5:1 sur papier-2).
 
 **The Canvas Rule.** Un canevas d’enseignement (Machine `#2a2a28` / `#d4cfc4`, humeurs de spécimen, bitmap raster) peut ignorer le thème OS. Le chrome (titres de salle hors canevas, navigation, contrat) utilise `--color-*`.
 
@@ -215,5 +218,6 @@ Fond `--color-machine`, texte `--color-machine-ink`. Les inactifs utilisent `.ma
 - **Don't** arrondir un bouton, une carte ou un champ.
 - **Don't** mettre Inter / Fraunces / une face de cours dans le chrome.
 - **Don't** fader du texte avec `opacity` pour dire « inactif ».
+- **Don't** poser `--color-proof` comme couleur de texte (utiliser `--color-proof-text`).
 - **Don't** utiliser le rouge d’épreuve comme fond de page ou comme marque décorative.
 - **Don't** animer `width` / `height` hors de la salle Échelle, et jamais sous `prefers-reduced-motion`.

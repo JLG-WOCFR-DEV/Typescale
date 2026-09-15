@@ -170,6 +170,16 @@ describe('AtelierShell keyboard ownership', () => {
 });
 
 describe('AtelierShell navigation', () => {
+    it('keeps command dialogs out of the tree until they are opened', () => {
+        renderShell(<p>Contenu</p>);
+        expect(
+            screen.queryByRole('dialog', { name: 'Palette de commandes' })
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole('dialog', { name: 'Raccourcis clavier' })
+        ).not.toBeInTheDocument();
+    });
+
     it('switches to English without moving focus or replacing the room content', async () => {
         const viewport = stubMatchMedia(true);
         try {
@@ -290,12 +300,17 @@ describe('AtelierShell navigation', () => {
         expect(within(dialog).getByText('Polices de référence')).toBeVisible();
 
         fireEvent.click(within(dialog).getByRole('button', { name: 'Fermer' }));
-        await waitFor(() => expect(dialog).not.toHaveAttribute('open'));
+        await waitFor(() =>
+            expect(
+                screen.queryByRole('dialog', { name: 'Raccourcis clavier' })
+            ).not.toBeInTheDocument()
+        );
 
         helpTrigger.focus();
         fireEvent.click(helpTrigger);
-        expect(dialog).toHaveAttribute('open');
-        fireEvent.click(within(dialog).getByRole('button', { name: 'Fermer' }));
+        const reopened = screen.getByRole('dialog', { name: 'Raccourcis clavier' });
+        expect(reopened).toHaveAttribute('open');
+        fireEvent.click(within(reopened).getByRole('button', { name: 'Fermer' }));
 
         await waitFor(() => expect(helpTrigger).toHaveFocus());
     });
@@ -346,7 +361,11 @@ describe('AtelierShell navigation', () => {
         fireEvent.click(within(dialog).getByRole('button', { name: /19.*Neural/ }));
 
         expect(onRoom).toHaveBeenCalledWith('neural');
-        await waitFor(() => expect(dialog).not.toHaveAttribute('open'));
+        await waitFor(() =>
+            expect(
+                screen.queryByRole('dialog', { name: 'Palette de commandes' })
+            ).not.toBeInTheDocument()
+        );
     });
 
     it('opens reference fonts from the command palette', async () => {
@@ -360,38 +379,91 @@ describe('AtelierShell navigation', () => {
         fireEvent.change(search, { target: { value: 'référence' } });
         fireEvent.click(within(palette).getByRole('button', { name: 'Polices de référence' }));
 
-        await waitFor(() => expect(palette).not.toHaveAttribute('open'));
+        await waitFor(() =>
+            expect(
+                screen.queryByRole('dialog', { name: 'Palette de commandes' })
+            ).not.toBeInTheDocument()
+        );
         expect(
             await screen.findByRole('dialog', { name: 'Polices de référence' }, { timeout: 4000 })
         ).toBeVisible();
     });
 
+    it('keeps the mobile room dialog out of the tree until Salles is opened', () => {
+        const viewport = stubMatchMedia(false);
+        try {
+            renderShell(<p>Contenu</p>);
+            expect(
+                screen.queryByRole('dialog', { name: 'Salles du cours' })
+            ).not.toBeInTheDocument();
+            expect(
+                screen.queryByRole('combobox', { name: 'Face du cours' })
+            ).not.toBeInTheDocument();
+        } finally {
+            viewport.restore();
+        }
+    });
+
     it('opens the mobile room dialog and closes it after a selection', () => {
+        const viewport = stubMatchMedia(false);
         const onRoom = vi.fn();
-        render(
-            <AtelierShell
-                room="specimen"
-                onRoom={onRoom}
-                face={face}
-                onFace={vi.fn()}
-                onStep={vi.fn()}
-            >
-                <p>Contenu</p>
-            </AtelierShell>
-        );
+        try {
+            render(
+                <AtelierShell
+                    room="specimen"
+                    onRoom={onRoom}
+                    face={face}
+                    onFace={vi.fn()}
+                    onStep={vi.fn()}
+                >
+                    <p>Contenu</p>
+                </AtelierShell>
+            );
 
-        fireEvent.click(screen.getByRole('button', { name: 'Salles' }));
-        const dialog = screen.getByRole('dialog', { name: 'Salles du cours' });
-        expect(dialog).toHaveAttribute('open');
-        expect(screen.getAllByRole('navigation', { name: 'Salles du cours' })).toHaveLength(1);
+            fireEvent.click(screen.getByRole('button', { name: 'Salles' }));
+            const dialog = screen.getByRole('dialog', { name: 'Salles du cours' });
+            expect(dialog).toHaveAttribute('open');
+            expect(screen.getAllByRole('navigation', { name: 'Salles du cours' })).toHaveLength(1);
+            expect(screen.getByRole('combobox', { name: 'Face du cours' })).toBeVisible();
 
-        fireEvent.click(within(dialog).getByRole('button', { name: '01 Ductus' }));
+            fireEvent.click(within(dialog).getByRole('button', { name: '01 Ductus' }));
 
-        expect(onRoom).toHaveBeenCalledWith('ductus');
-        expect(dialog).not.toHaveAttribute('open');
-        expect(
-            screen.queryByRole('navigation', { name: 'Salles du cours' })
-        ).not.toBeInTheDocument();
+            expect(onRoom).toHaveBeenCalledWith('ductus');
+            expect(
+                screen.queryByRole('dialog', { name: 'Salles du cours' })
+            ).not.toBeInTheDocument();
+            expect(
+                screen.queryByRole('navigation', { name: 'Salles du cours' })
+            ).not.toBeInTheDocument();
+            expect(
+                screen.queryByRole('combobox', { name: 'Face du cours' })
+            ).not.toBeInTheDocument();
+        } finally {
+            viewport.restore();
+        }
+    });
+
+    it('replaces the mobile room dialog with help instead of stacking modals', () => {
+        const viewport = stubMatchMedia(false);
+        try {
+            renderShell(<p>Contenu</p>);
+            fireEvent.click(screen.getByRole('button', { name: 'Salles' }));
+            expect(screen.getByRole('dialog', { name: 'Salles du cours' })).toHaveAttribute('open');
+
+            fireEvent.click(
+                screen.getByRole('button', { name: 'Afficher les raccourcis clavier' })
+            );
+
+            expect(
+                screen.queryByRole('dialog', { name: 'Salles du cours' })
+            ).not.toBeInTheDocument();
+            expect(screen.getByRole('dialog', { name: 'Raccourcis clavier' })).toHaveAttribute(
+                'open'
+            );
+            expect(screen.getAllByRole('dialog')).toHaveLength(1);
+        } finally {
+            viewport.restore();
+        }
     });
 
     it('closes an open mobile dialog when the viewport becomes desktop', () => {

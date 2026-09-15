@@ -437,7 +437,7 @@ function FontImportAlert({ error }: { error: FontImportError }) {
     const { t } = useTranslation('rooms');
     if (!error) return null;
     return (
-        <p role="alert" className="px-8 pt-2 text-ui-caption text-(--color-proof)">
+        <p role="alert" className="px-8 pt-2 text-ui-caption text-(--color-proof-text)">
             {error === 'tooLarge'
                 ? t($ => $.proof.status.fontTooLarge, {
                       max: mebibytes(MAX_FONT_IMPORT_BYTES),
@@ -550,15 +550,14 @@ function PageCard({
     return (
         <article
             className="mx-auto w-full max-w-[36rem]"
-            style={{ fontFamily: family, color: proof ? 'var(--color-proof)' : undefined }}
+            style={{ fontFamily: family, color: proof ? 'var(--color-proof-text)' : undefined }}
         >
             {label && (
                 <p
-                    className="mb-4 text-ui-caption tracking-[0.14em] uppercase"
+                    className="mb-4 text-ui-caption tracking-[0.14em] text-(--color-ink-muted) uppercase"
                     style={{
                         fontFamily: 'IBM Plex Sans, sans-serif',
                         fontStyle: 'normal',
-                        opacity: 0.5,
                     }}
                 >
                     {label}
@@ -618,8 +617,7 @@ function MissingStage({
                             }
                             style={{
                                 fontFamily: family,
-                                opacity: ok ? 1 : 0.35,
-                                color: ok ? undefined : 'var(--color-proof)',
+                                color: ok ? undefined : 'var(--color-proof-text)',
                             }}
                         >
                             {ch}
@@ -628,7 +626,7 @@ function MissingStage({
                 })}
             </div>
             {missing.length > 0 && (
-                <p className="mt-6 text-ui-control leading-relaxed text-(--color-proof)">
+                <p className="mt-6 text-ui-control leading-relaxed text-(--color-proof-text)">
                     {t($ => $.proof.labels.missing, { chars: missing.join(' · ') })}
                 </p>
             )}

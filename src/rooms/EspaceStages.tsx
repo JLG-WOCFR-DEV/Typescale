@@ -256,7 +256,7 @@ export function LeadingStage({
                             fontFamily: face.cssFamily,
                             fontSize: px,
                             lineHeight: lineEm,
-                            color: collide ? 'var(--color-proof)' : undefined,
+                            color: collide ? 'var(--color-proof-text)' : undefined,
                         }}
                     >
                         {line}

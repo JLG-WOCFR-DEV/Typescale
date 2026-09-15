@@ -114,7 +114,11 @@ export function App() {
             >
                 <Suspense
                     fallback={
-                        <p className="p-8 text-sm opacity-60" role="status" aria-live="polite">
+                        <p
+                            className="p-8 text-ui-control text-(--color-ink-muted)"
+                            role="status"
+                            aria-live="polite"
+                        >
                             {t($ => $.app.loadingRoom)}
                         </p>
                     }

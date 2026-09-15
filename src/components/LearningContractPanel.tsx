@@ -61,126 +61,131 @@ export function LearningContractPanel({ room, face }: { room: RoomId; face: Face
                     </span>
                 </summary>
 
-                <div
-                    hidden={!open}
-                    inert={!open}
-                    className="grid gap-6 border-t border-(--color-rule) pt-5 pb-3 text-ui-control leading-relaxed md:grid-cols-2 xl:grid-cols-4"
-                >
-                    <div className="flex flex-wrap items-center gap-2 md:col-span-2 xl:col-span-4">
-                        <p className="w-full text-ui-meta text-(--color-ink-soft)" role="status">
-                            {t($ => $.panel.progress, {
-                                ns: 'learning',
-                                completed: progress.count,
-                                total: progress.total,
-                            })}
-                        </p>
-                        <button
-                            type="button"
-                            aria-pressed={completed}
-                            onClick={() => progress.setCompleted(room, !completed)}
-                            className="min-h-11 border border-(--color-ink) px-3 text-ui-meta"
-                        >
-                            {completed
-                                ? t($ => $.panel.markIncomplete, { ns: 'learning' })
-                                : t($ => $.panel.markComplete, { ns: 'learning' })}
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => exportProgress('json')}
-                            className="min-h-11 border border-(--color-rule) px-3 text-ui-meta"
-                        >
-                            {t($ => $.panel.exportJson, { ns: 'learning' })}
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => exportProgress('csv')}
-                            className="min-h-11 border border-(--color-rule) px-3 text-ui-meta"
-                        >
-                            {t($ => $.panel.exportCsv, { ns: 'learning' })}
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                if (
-                                    window.confirm(
-                                        t($ => $.panel.resetConfirm, {
-                                            ns: 'learning',
-                                            total: progress.total,
-                                        })
-                                    )
-                                ) {
-                                    progress.reset();
-                                }
-                            }}
-                            className="min-h-11 border border-(--color-rule) px-3 text-ui-meta"
-                        >
-                            {t($ => $.panel.reset, { ns: 'learning' })}
-                        </button>
-                    </div>
-                    <ContractBlock title={t($ => $.panel.prerequisites, { ns: 'learning' })}>
-                        {contract.prerequisites.length === 0 ? (
-                            <p>{t($ => $.panel.noPrerequisite, { ns: 'learning' })}</p>
-                        ) : (
-                            <ul className="list-disc pl-5">
-                                {contract.prerequisites.map(prerequisite => {
-                                    const prerequisiteRoom = ROOM_BY_ID[prerequisite];
-                                    return (
-                                        <li key={prerequisite}>
-                                            <span className="mr-1 tabular text-(--color-ink-soft)">
-                                                {prerequisiteRoom.num}
-                                            </span>
-                                            {t($ => $.rooms[prerequisite].title, { ns: 'course' })}
-                                        </li>
-                                    );
+                {open ? (
+                    <div className="grid gap-6 border-t border-(--color-rule) pt-5 pb-3 text-ui-control leading-relaxed md:grid-cols-2 xl:grid-cols-4">
+                        <div className="flex flex-wrap items-center gap-2 md:col-span-2 xl:col-span-4">
+                            <p
+                                className="w-full text-ui-meta text-(--color-ink-soft)"
+                                role="status"
+                            >
+                                {t($ => $.panel.progress, {
+                                    ns: 'learning',
+                                    completed: progress.count,
+                                    total: progress.total,
                                 })}
-                            </ul>
-                        )}
-                    </ContractBlock>
-
-                    <ContractBlock title={t($ => $.panel.objectives, { ns: 'learning' })}>
-                        <ul className="list-disc space-y-1 pl-5">
-                            {objectives.map(objective => (
-                                <li key={objective}>{objective}</li>
-                            ))}
-                        </ul>
-                    </ContractBlock>
-
-                    <div className="space-y-5">
-                        <ContractBlock title={t($ => $.panel.exercise, { ns: 'learning' })}>
-                            <p>{t($ => $.rooms[room].exercise, { ns: 'learning' })}</p>
+                            </p>
+                            <button
+                                type="button"
+                                aria-pressed={completed}
+                                onClick={() => progress.setCompleted(room, !completed)}
+                                className="min-h-11 border border-(--color-ink) px-3 text-ui-meta"
+                            >
+                                {completed
+                                    ? t($ => $.panel.markIncomplete, { ns: 'learning' })
+                                    : t($ => $.panel.markComplete, { ns: 'learning' })}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => exportProgress('json')}
+                                className="min-h-11 border border-(--color-rule) px-3 text-ui-meta"
+                            >
+                                {t($ => $.panel.exportJson, { ns: 'learning' })}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => exportProgress('csv')}
+                                className="min-h-11 border border-(--color-rule) px-3 text-ui-meta"
+                            >
+                                {t($ => $.panel.exportCsv, { ns: 'learning' })}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    if (
+                                        window.confirm(
+                                            t($ => $.panel.resetConfirm, {
+                                                ns: 'learning',
+                                                total: progress.total,
+                                            })
+                                        )
+                                    ) {
+                                        progress.reset();
+                                    }
+                                }}
+                                className="min-h-11 border border-(--color-rule) px-3 text-ui-meta"
+                            >
+                                {t($ => $.panel.reset, { ns: 'learning' })}
+                            </button>
+                        </div>
+                        <ContractBlock title={t($ => $.panel.prerequisites, { ns: 'learning' })}>
+                            {contract.prerequisites.length === 0 ? (
+                                <p>{t($ => $.panel.noPrerequisite, { ns: 'learning' })}</p>
+                            ) : (
+                                <ul className="list-disc pl-5">
+                                    {contract.prerequisites.map(prerequisite => {
+                                        const prerequisiteRoom = ROOM_BY_ID[prerequisite];
+                                        return (
+                                            <li key={prerequisite}>
+                                                <span className="mr-1 tabular text-(--color-ink-soft)">
+                                                    {prerequisiteRoom.num}
+                                                </span>
+                                                {t($ => $.rooms[prerequisite].title, {
+                                                    ns: 'course',
+                                                })}
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            )}
                         </ContractBlock>
-                        <ContractBlock title={t($ => $.panel.deliverable, { ns: 'learning' })}>
-                            <p>{t($ => $.rooms[room].deliverable, { ns: 'learning' })}</p>
-                        </ContractBlock>
-                    </div>
 
-                    <div className="space-y-5">
-                        <ContractBlock title={t($ => $.panel.successCriteria, { ns: 'learning' })}>
+                        <ContractBlock title={t($ => $.panel.objectives, { ns: 'learning' })}>
                             <ul className="list-disc space-y-1 pl-5">
-                                {successCriteria.map(criterion => (
-                                    <li key={criterion}>{criterion}</li>
+                                {objectives.map(objective => (
+                                    <li key={objective}>{objective}</li>
                                 ))}
                             </ul>
                         </ContractBlock>
-                        <ContractBlock title={t($ => $.panel.sources, { ns: 'learning' })}>
-                            <ul className="space-y-1">
-                                {contract.sources.map(source => (
-                                    <li key={source.url}>
-                                        <a
-                                            href={source.url}
-                                            hrefLang={source.lang}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="underline decoration-(--color-rule) underline-offset-4 hover:decoration-current"
-                                        >
-                                            {source.label}
-                                        </a>
-                                    </li>
-                                ))}
-                            </ul>
-                        </ContractBlock>
+
+                        <div className="space-y-5">
+                            <ContractBlock title={t($ => $.panel.exercise, { ns: 'learning' })}>
+                                <p>{t($ => $.rooms[room].exercise, { ns: 'learning' })}</p>
+                            </ContractBlock>
+                            <ContractBlock title={t($ => $.panel.deliverable, { ns: 'learning' })}>
+                                <p>{t($ => $.rooms[room].deliverable, { ns: 'learning' })}</p>
+                            </ContractBlock>
+                        </div>
+
+                        <div className="space-y-5">
+                            <ContractBlock
+                                title={t($ => $.panel.successCriteria, { ns: 'learning' })}
+                            >
+                                <ul className="list-disc space-y-1 pl-5">
+                                    {successCriteria.map(criterion => (
+                                        <li key={criterion}>{criterion}</li>
+                                    ))}
+                                </ul>
+                            </ContractBlock>
+                            <ContractBlock title={t($ => $.panel.sources, { ns: 'learning' })}>
+                                <ul className="space-y-1">
+                                    {contract.sources.map(source => (
+                                        <li key={source.url}>
+                                            <a
+                                                href={source.url}
+                                                hrefLang={source.lang}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="underline decoration-(--color-rule) underline-offset-4 hover:decoration-current"
+                                            >
+                                                {source.label}
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </ContractBlock>
+                        </div>
                     </div>
-                </div>
+                ) : null}
             </details>
         </section>
     );

@@ -59,7 +59,7 @@ export function VariableAside({
                     copy={orderCopy}
                 />
                 {nCheck && !nCheck.ok && (
-                    <p className="mt-4 text-ui-control leading-relaxed text-(--color-proof)">
+                    <p className="mt-4 text-ui-control leading-relaxed text-(--color-proof-text)">
                         {localizeCompatibility(nCheck.reason, t)}
                     </p>
                 )}
@@ -81,7 +81,7 @@ export function VariableAside({
                     <p
                         key={warning}
                         role="alert"
-                        className="mt-3 text-ui-control leading-relaxed text-(--color-proof)"
+                        className="mt-3 text-ui-control leading-relaxed text-(--color-proof-text)"
                     >
                         {warning}
                     </p>

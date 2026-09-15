@@ -402,7 +402,7 @@ function FigmaAside({
                     </p>
                 )}
                 {!CHARSET_BY_CHAR.has(char) && char !== 'n' && (
-                    <p className="mt-4 text-ui-control text-(--color-proof)">
+                    <p className="mt-4 text-ui-control text-(--color-proof-text)">
                         {t($ => $.figmaRoom.details.outsideCharset, { ns: 'rooms' })}
                     </p>
                 )}

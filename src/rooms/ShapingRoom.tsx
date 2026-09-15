@@ -213,7 +213,7 @@ export function ShapingRoom({ face }: { face: Face }) {
                     <p className="mt-4 text-ui-body leading-relaxed text-(--color-ink-soft)">
                         {t($ => $.shaping.aside.body)}
                     </p>
-                    <p className="mt-6 border-l-2 border-(--color-proof) pl-4 text-ui-control leading-relaxed text-(--color-proof)">
+                    <p className="mt-6 border-l-2 border-(--color-proof) pl-4 text-ui-control leading-relaxed text-(--color-proof-text)">
                         {t($ => $.shaping.aside.honesty, {
                             version: SHAPING_TRACES.generator.version,
                         })}
@@ -253,7 +253,7 @@ function PipelineStep({
 }) {
     return (
         <li className="grid gap-4 border-t border-(--color-rule) pt-5 md:grid-cols-[3rem_minmax(0,1fr)]">
-            <span aria-hidden="true" className="tabular text-ui-caption text-(--color-proof)">
+            <span aria-hidden="true" className="tabular text-ui-caption text-(--color-proof-text)">
                 {number}
             </span>
             <section className="min-w-0">

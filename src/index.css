@@ -45,6 +45,7 @@
     --color-rule: #12110e33;
     --color-proof: #c41e3a;
     --color-proof-dim: #9a1730;
+    --color-proof-text: #9a1730;
     --color-machine: #2a2a28;
     --color-machine-ink: #d4cfc4;
 }
@@ -63,6 +64,8 @@ body {
     margin: 0;
     background: var(--color-paper);
     color: var(--color-ink);
+    caret-color: var(--color-ink);
+    scrollbar-color: var(--color-ink-muted) var(--color-paper-2);
     font-family: var(--font-ui);
     font-size: 1rem;
     line-height: 1.45;
@@ -178,6 +181,7 @@ svg [role='button']:focus-visible {
         --color-rule: #f1ece333;
         --color-proof: #e85d6c;
         --color-proof-dim: #c94b5a;
+        --color-proof-text: #e85d6c;
     }
 }
 
@@ -192,6 +196,7 @@ svg [role='button']:focus-visible {
         --color-rule: GrayText;
         --color-proof: Mark;
         --color-proof-dim: Mark;
+        --color-proof-text: Mark;
         --color-machine: Canvas;
         --color-machine-ink: CanvasText;
     }

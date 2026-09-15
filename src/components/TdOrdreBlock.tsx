@@ -33,7 +33,7 @@ export function TdOrdreBlock({
                             className="grid grid-cols-[1.5rem_1.5rem_1fr] gap-x-2 text-ui-control leading-snug"
                             style={{ opacity: on ? 1 : 0.55 }}
                         >
-                            <span className="tabular text-(--color-proof)">{i + 1}</span>
+                            <span className="tabular text-(--color-proof-text)">{i + 1}</span>
                             <span>{step.char}</span>
                             <span className="text-(--color-ink-soft)">
                                 {copy?.why[i] ?? step.why}

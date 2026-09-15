@@ -72,7 +72,13 @@ export function AnatomyModeSwitch({
                                 }`}
                             >
                                 <strong className="font-medium">{copy.label}</strong>
-                                <span className="mt-0.5 hidden max-w-48 text-ui-caption opacity-75 xl:block">
+                                <span
+                                    className={`mt-0.5 hidden max-w-48 text-ui-caption xl:block ${
+                                        mode === item.id
+                                            ? 'text-(--color-paper-soft)'
+                                            : 'text-(--color-ink-muted)'
+                                    }`}
+                                >
                                     {copy.description}
                                 </span>
                             </span>
@@ -112,7 +118,7 @@ export function TermSummary({
     return (
         <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-ui-caption tracking-[0.12em] text-(--color-proof) uppercase">
+                <p className="text-ui-caption tracking-[0.12em] text-(--color-proof-text) uppercase">
                     {chapter.label}
                 </p>
                 {mode === 'learn' && (
@@ -160,7 +166,7 @@ export function TermSummary({
                         type="button"
                         disabled={!previous}
                         onClick={() => previous && onTerm(previous)}
-                        className="min-h-11 px-2 text-ui-meta underline-offset-4 hover:underline disabled:opacity-30"
+                        className="min-h-11 px-2 text-ui-meta underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:text-(--color-ink-muted) disabled:no-underline"
                     >
                         ← {t($ => $.anatomy.previousTerm)}
                     </button>
@@ -168,7 +174,7 @@ export function TermSummary({
                         type="button"
                         disabled={!next}
                         onClick={() => next && onTerm(next)}
-                        className="min-h-11 px-2 text-ui-meta underline-offset-4 hover:underline disabled:opacity-30"
+                        className="min-h-11 px-2 text-ui-meta underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:text-(--color-ink-muted) disabled:no-underline"
                     >
                         {t($ => $.anatomy.nextTerm)} →
                     </button>
@@ -234,7 +240,7 @@ export function StudyExamples({
                                 >
                                     {example.char}
                                 </span>
-                                <strong className="text-ui-caption font-medium tracking-[0.08em] text-(--color-proof) uppercase">
+                                <strong className="text-ui-caption font-medium tracking-[0.08em] text-(--color-proof-text) uppercase">
                                     {role.label}
                                 </strong>
                                 <span className="text-ui-meta leading-tight">
@@ -368,7 +374,7 @@ export function AnnotationStatus({ ready, family }: { ready: boolean; family: st
     const { t } = useTranslation('rooms');
     return (
         <p
-            className={`flex min-h-6 items-center gap-2 px-1 text-ui-meta ${ready ? 'text-(--color-proof)' : 'text-(--color-ink-soft)'}`}
+            className={`flex min-h-6 items-center gap-2 px-1 text-ui-meta ${ready ? 'text-(--color-proof-text)' : 'text-(--color-ink-soft)'}`}
             role="status"
             data-annotation-status={ready ? 'ready' : 'unavailable'}
         >
@@ -450,7 +456,14 @@ export function TermNavigation({
                                         }`}
                                     >
                                         <span className="text-ui-control">{localized.title}</span>
-                                        <span lang={glossLang} className="text-ui-meta opacity-70">
+                                        <span
+                                            lang={glossLang}
+                                            className={`text-ui-meta ${
+                                                on
+                                                    ? 'text-(--color-paper-soft)'
+                                                    : 'text-(--color-ink-muted)'
+                                            }`}
+                                        >
                                             {localized.gloss}
                                         </span>
                                     </span>

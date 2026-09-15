@@ -202,12 +202,12 @@ export function ReferenceFontsDialog({
                 {busy || state.loading ? t($ => $.referenceFonts.loading) : message}
             </p>
             {error && (
-                <p role="alert" className="mt-2 text-ui-control text-(--color-proof-dim)">
+                <p role="alert" className="mt-2 text-ui-control text-(--color-proof-text)">
                     {error}
                 </p>
             )}
             {state.restoreError && (
-                <p role="alert" className="mt-2 text-ui-control text-(--color-proof-dim)">
+                <p role="alert" className="mt-2 text-ui-control text-(--color-proof-text)">
                     {t($ => $.referenceFonts.errors.restore)}
                 </p>
             )}

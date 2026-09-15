@@ -80,7 +80,7 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, children }: P
     const localeController = useLocaleController();
     const [mobileRoomsOpen, setMobileRoomsOpen] = useState(false);
     const [fontsOpen, setFontsOpen] = useState(false);
-    const [commandDialogMode, setCommandDialogMode] = useState<CommandDialogMode>(null);
+    const [commandDialogMode, setCommandDialogMode] = useState<CommandDialogMode | null>(null);
     const mobileDialogRef = useRef<HTMLDialogElement>(null);
     const mobileTriggerRef = useRef<HTMLButtonElement>(null);
     const mainRef = useRef<HTMLElement>(null);
@@ -109,14 +109,20 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, children }: P
                 return;
             }
             if (command === 'openPalette') {
+                restoreMobileTriggerRef.current = false;
+                setMobileRoomsOpen(false);
                 setCommandDialogMode('palette');
                 return;
             }
             if (command === 'openHelp') {
+                restoreMobileTriggerRef.current = false;
+                setMobileRoomsOpen(false);
                 setCommandDialogMode('help');
                 return;
             }
             if (command === 'openReferenceFonts') {
+                restoreMobileTriggerRef.current = false;
+                setMobileRoomsOpen(false);
                 if (commandDialogMode) {
                     pendingReferenceFontsRef.current = true;
                     setCommandDialogMode(null);
@@ -181,26 +187,23 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, children }: P
 
     useEffect(() => {
         const dialog = mobileDialogRef.current;
-        if (!dialog) return;
-
-        if (mobileRoomsOpen && !dialog.open) {
+        if (!dialog || !mobileRoomsOpen) return;
+        if (!dialog.open) {
             if (typeof dialog.showModal === 'function') dialog.showModal();
             else dialog.setAttribute('open', '');
-            document.body.style.overflow = 'hidden';
-            queueMicrotask(() => {
-                dialog.querySelector<HTMLElement>("[aria-current='page']")?.focus();
-            });
-        } else if (!mobileRoomsOpen && dialog.open) {
-            if (typeof dialog.close === 'function') dialog.close();
-            else dialog.removeAttribute('open');
         }
-
+        document.body.style.overflow = 'hidden';
+        queueMicrotask(() => {
+            dialog.querySelector<HTMLElement>("[aria-current='page']")?.focus();
+        });
         return () => {
             document.body.style.overflow = '';
         };
     }, [mobileRoomsOpen]);
 
     function closeMobileRooms() {
+        document.body.style.overflow = '';
+        if (restoreMobileTriggerRef.current) mobileTriggerRef.current?.focus();
         restoreMobileTriggerRef.current = true;
         setMobileRoomsOpen(false);
     }
@@ -231,7 +234,11 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, children }: P
                             <button
                                 type="button"
                                 aria-label={t($ => $.commands.openHelp)}
-                                onClick={() => setCommandDialogMode('help')}
+                                onClick={() => {
+                                    restoreMobileTriggerRef.current = false;
+                                    setMobileRoomsOpen(false);
+                                    setCommandDialogMode('help');
+                                }}
                                 className="min-h-11 min-w-11 border border-(--color-rule) px-3 text-ui-body font-medium"
                             >
                                 ?
@@ -241,7 +248,7 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, children }: P
                                 type="button"
                                 aria-haspopup="dialog"
                                 aria-expanded={mobileRoomsOpen}
-                                aria-controls="mobile-room-dialog"
+                                aria-controls={mobileRoomsOpen ? 'mobile-room-dialog' : undefined}
                                 onClick={() => {
                                     restoreMobileTriggerRef.current = true;
                                     setMobileRoomsOpen(true);
@@ -253,41 +260,39 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, children }: P
                         </div>
                     </header>
 
-                    <dialog
-                        ref={mobileDialogRef}
-                        id="mobile-room-dialog"
-                        aria-labelledby="mobile-room-title"
-                        onCancel={() => setMobileRoomsOpen(false)}
-                        onClose={() => {
-                            setMobileRoomsOpen(false);
-                            document.body.style.overflow = '';
-                            if (restoreMobileTriggerRef.current) mobileTriggerRef.current?.focus();
-                            restoreMobileTriggerRef.current = true;
-                        }}
-                        className="mobile-room-dialog inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(22rem,calc(100vw-1.5rem))] max-w-none border-0 bg-(--color-paper-2) p-0 text-(--color-ink)"
-                    >
-                        <div className="flex h-full flex-col">
-                            <div className="flex min-h-16 items-center justify-between gap-4 border-b border-(--color-rule) px-4">
-                                <div>
-                                    <p className="text-ui-caption tracking-[0.18em] text-(--color-ink-soft) uppercase">
-                                        {t($ => $.brand.eyebrow)}
-                                    </p>
-                                    <p
-                                        id="mobile-room-title"
-                                        className="mt-0.5 text-ui-heading font-medium"
+                    {mobileRoomsOpen ? (
+                        <dialog
+                            ref={mobileDialogRef}
+                            id="mobile-room-dialog"
+                            aria-labelledby="mobile-room-title"
+                            onCancel={event => {
+                                event.preventDefault();
+                                closeMobileRooms();
+                            }}
+                            onClose={closeMobileRooms}
+                            className="mobile-room-dialog inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(22rem,calc(100vw-1.5rem))] max-w-none border-0 bg-(--color-paper-2) p-0 text-(--color-ink)"
+                        >
+                            <div className="flex h-full flex-col">
+                                <div className="flex min-h-16 items-center justify-between gap-4 border-b border-(--color-rule) px-4">
+                                    <div>
+                                        <p className="text-ui-caption tracking-[0.18em] text-(--color-ink-soft) uppercase">
+                                            {t($ => $.brand.eyebrow)}
+                                        </p>
+                                        <p
+                                            id="mobile-room-title"
+                                            className="mt-0.5 text-ui-heading font-medium"
+                                        >
+                                            {t($ => $.navigation.courseRooms)}
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={closeMobileRooms}
+                                        className="min-h-11 border border-(--color-rule) px-4 text-ui-control"
                                     >
-                                        {t($ => $.navigation.courseRooms)}
-                                    </p>
+                                        {t($ => $.navigation.close)}
+                                    </button>
                                 </div>
-                                <button
-                                    type="button"
-                                    onClick={closeMobileRooms}
-                                    className="min-h-11 border border-(--color-rule) px-4 text-ui-control"
-                                >
-                                    {t($ => $.navigation.close)}
-                                </button>
-                            </div>
-                            {mobileRoomsOpen && (
                                 <RoomNavigation
                                     room={room}
                                     onRoom={onRoom}
@@ -299,22 +304,26 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, children }: P
                                     }}
                                     className="flex-1 overflow-y-auto py-2"
                                 />
-                            )}
-                            <FacePicker
-                                id="mobile-course-face"
-                                onManageFonts={() => setFontsOpen(true)}
-                                face={face}
-                                onFace={onFace}
-                                className="border-t border-(--color-rule) p-4"
-                            />
-                            {I18N_PREVIEW_ENABLED && (
-                                <LanguagePicker
-                                    controller={localeController}
+                                <FacePicker
+                                    id="mobile-course-face"
+                                    onManageFonts={() => {
+                                        restoreMobileTriggerRef.current = false;
+                                        setMobileRoomsOpen(false);
+                                        setFontsOpen(true);
+                                    }}
+                                    face={face}
+                                    onFace={onFace}
                                     className="border-t border-(--color-rule) p-4"
                                 />
-                            )}
-                        </div>
-                    </dialog>
+                                {I18N_PREVIEW_ENABLED && (
+                                    <LanguagePicker
+                                        controller={localeController}
+                                        className="border-t border-(--color-rule) p-4"
+                                    />
+                                )}
+                            </div>
+                        </dialog>
+                    ) : null}
                 </>
             )}
 
@@ -381,14 +390,16 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, children }: P
                     />
                 </Suspense>
             )}
-            <CommandDialog
-                mode={commandDialogMode}
-                room={room}
-                onRoom={onRoom}
-                onCommand={runCommand}
-                disabledCommands={disabledCommands}
-                onClose={() => setCommandDialogMode(null)}
-            />
+            {commandDialogMode ? (
+                <CommandDialog
+                    mode={commandDialogMode}
+                    room={room}
+                    onRoom={onRoom}
+                    onCommand={runCommand}
+                    disabledCommands={disabledCommands}
+                    onClose={() => setCommandDialogMode(null)}
+                />
+            ) : null}
         </div>
     );
 }
@@ -485,7 +496,13 @@ function RoomNavigation({
                                             : 'text-(--color-ink-soft) hover:text-(--color-ink)'
                                     }`}
                                 >
-                                    <span className="w-5 font-medium tabular text-ui-caption opacity-60">
+                                    <span
+                                        className={`w-5 font-medium tabular text-ui-caption ${
+                                            active
+                                                ? 'text-(--color-paper-soft)'
+                                                : 'text-(--color-ink-muted)'
+                                        }`}
+                                    >
                                         {item.num}
                                     </span>
                                     <span className="text-ui-control">{title}</span>

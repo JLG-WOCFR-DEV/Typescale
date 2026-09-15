@@ -10,6 +10,7 @@ describe('LearningContractPanel', () => {
         expect(
             screen.queryByRole('button', { name: /Exporter la progression JSON/i })
         ).not.toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: 'Objectifs' })).not.toBeInTheDocument();
 
         fireEvent.click(screen.getByText('Contrat d’apprentissage'));
 

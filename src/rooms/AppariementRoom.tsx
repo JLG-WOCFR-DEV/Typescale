@@ -443,7 +443,7 @@ function VoicePage({
                     fontFamily: labeur.cssFamily,
                     fontSize: labeurPx,
                     lineHeight: 1.45,
-                    color: labeurPx <= 11 ? 'var(--color-proof)' : undefined,
+                    color: labeurPx <= 11 ? 'var(--color-proof-text)' : undefined,
                 }}
             >
                 {t($ => $.pairing.page.body, { ns: 'rooms' })}

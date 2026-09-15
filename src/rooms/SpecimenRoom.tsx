@@ -80,23 +80,23 @@ export function SpecimenRoom({ face }: { face: Face }) {
             </section>
 
             <section
-                className="relative overflow-hidden px-8 pb-8 pt-10"
+                className="relative overflow-x-clip px-5 pb-8 pt-10 md:px-8"
                 style={{ background: mood.field, color: mood.type }}
             >
-                <p className="text-ui-caption tracking-[0.22em] uppercase">
+                <p className="text-ui-caption tracking-[0.18em] uppercase [overflow-wrap:anywhere] md:tracking-[0.22em]">
                     {t($ => $.vox[voxKey], { ns: 'course' })} · {face.model}
                 </p>
                 <h1
-                    className="mt-4 leading-[0.9] tracking-[-0.04em] [overflow-wrap:anywhere] md:leading-[0.86]"
+                    className="mt-4 max-w-full leading-none tracking-[-0.03em] [overflow-wrap:anywhere] md:leading-[0.86] md:tracking-[-0.04em]"
                     style={{
                         fontFamily: face.cssFamily,
-                        fontSize: 'clamp(2.6rem, 18vw, 11rem)',
+                        fontSize: 'clamp(2.15rem, 11.5vw, 11rem)',
                     }}
                 >
                     {face.name}
                 </h1>
                 <p
-                    className="mt-6 max-w-2xl text-[clamp(1.25rem,4.8vw,2.25rem)] leading-snug [overflow-wrap:anywhere]"
+                    className="mt-6 max-w-2xl text-[clamp(1.15rem,4.2vw,2.25rem)] leading-snug [overflow-wrap:anywhere]"
                     style={{ fontFamily: face.cssFamily }}
                 >
                     {customText || <span lang={judgment[0].lang}>{judgment[0].text}</span>}
@@ -105,11 +105,11 @@ export function SpecimenRoom({ face }: { face: Face }) {
 
             <section className="grid min-h-[280px] grid-cols-1 md:grid-cols-2">
                 <div
-                    className="flex items-end px-8 py-10"
+                    className="flex items-end px-5 py-10 md:px-8"
                     style={{ background: mood.second, color: mood.secondType }}
                 >
                     <p
-                        className="text-[clamp(1.65rem,8vw,4.2rem)] leading-snug tracking-[-0.03em] [overflow-wrap:anywhere]"
+                        className="max-w-full text-[clamp(1.35rem,6.2vw,4.2rem)] leading-snug tracking-[-0.03em] [overflow-wrap:anywhere]"
                         style={{ fontFamily: face.cssFamily }}
                     >
                         <span lang={judgment[1]?.lang ?? 'zxx'}>
@@ -117,9 +117,9 @@ export function SpecimenRoom({ face }: { face: Face }) {
                         </span>
                     </p>
                 </div>
-                <div className="flex items-end border-t border-(--color-rule) px-8 py-10 md:border-t-0 md:border-l">
+                <div className="flex items-end border-t border-(--color-rule) px-5 py-10 md:border-t-0 md:border-l md:px-8">
                     <p
-                        className="text-[clamp(1.45rem,6.4vw,3.6rem)] leading-snug [overflow-wrap:anywhere]"
+                        className="max-w-full text-[clamp(1.25rem,5.4vw,3.6rem)] leading-snug [overflow-wrap:anywhere]"
                         style={{ fontFamily: face.cssFamily }}
                     >
                         <span lang={VOICE_SAMPLE.lang}>{VOICE_SAMPLE.text}</span>
@@ -171,11 +171,16 @@ export function SpecimenRoom({ face }: { face: Face }) {
                 <p className="text-ui-caption tracking-[0.18em] text-(--color-ink-soft) uppercase">
                     {t($ => $.specimen.waterfall, { ns: 'rooms' })}
                 </p>
-                <div className="mt-6">
+                <div
+                    className="mt-6 overflow-x-auto"
+                    tabIndex={0}
+                    role="region"
+                    aria-label={t($ => $.specimen.waterfall, { ns: 'rooms' })}
+                >
                     {WATERFALL.map(size => (
                         <p
                             key={size}
-                            className="truncate border-b border-(--color-rule) py-1 leading-none"
+                            className="whitespace-nowrap border-b border-(--color-rule) py-1 leading-none"
                             style={{ fontFamily: face.cssFamily, fontSize: size }}
                         >
                             <span className="mr-4 inline-block w-8 font-[family-name:var(--font-ui)] text-ui-caption text-(--color-ink-soft) tabular">

@@ -57,6 +57,9 @@ describe('échelle typographique de l’interface', () => {
         expect(
             contrast(cssHex('--color-paper-soft'), cssHex('--color-ink'))
         ).toBeGreaterThanOrEqual(4.5);
+        expect(
+            contrast(cssHex('--color-proof-text'), cssHex('--color-paper-2'))
+        ).toBeGreaterThanOrEqual(4.5);
     });
 
     it('keeps the same contrast floor in the dark theme', () => {
@@ -75,6 +78,9 @@ describe('échelle typographique de l’interface', () => {
         expect(contrast(token('--color-paper-soft'), token('--color-ink'))).toBeGreaterThanOrEqual(
             4.5
         );
+        expect(
+            contrast(token('--color-proof-text'), token('--color-paper-2'))
+        ).toBeGreaterThanOrEqual(4.5);
     });
 
     it('maps chrome colours to system colours under forced-colors', () => {
@@ -82,5 +88,6 @@ describe('échelle typographique de l’interface', () => {
         expect(CSS).toMatch(/--color-paper:\s*Canvas;/);
         expect(CSS).toMatch(/--color-ink:\s*CanvasText;/);
         expect(CSS).toMatch(/--color-proof:\s*Mark;/);
+        expect(CSS).toMatch(/--color-proof-text:\s*Mark;/);
     });
 });

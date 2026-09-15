@@ -526,7 +526,7 @@ function FonteControls({
                             <button
                                 type="button"
                                 onClick={() => onRemove(char)}
-                                className="min-h-11 px-4 text-ui-control text-(--color-proof)"
+                                className="min-h-11 px-4 text-ui-control text-(--color-proof-text)"
                             >
                                 {t($ => $.fonte.controls.remove, { char })}
                             </button>
@@ -649,7 +649,7 @@ function FonteAside({
                     className={`mt-2 text-ui-caption ${
                         storageStatus === 'saved'
                             ? 'text-(--color-ink-soft)'
-                            : 'text-(--color-proof)'
+                            : 'text-(--color-proof-text)'
                     }`}
                 >
                     {storageStatus === 'saved'
@@ -692,7 +692,7 @@ function FonteAside({
                     <p
                         key={warning}
                         role="alert"
-                        className="mt-3 text-ui-control leading-relaxed text-(--color-proof)"
+                        className="mt-3 text-ui-control leading-relaxed text-(--color-proof-text)"
                     >
                         {warning}
                     </p>

@@ -252,7 +252,7 @@ function ProductMetrics({ copy, compact }: { copy: ProductCopy; compact: boolean
                     <svg
                         aria-hidden="true"
                         viewBox="0 0 112 32"
-                        className="mb-1 h-8 w-28 shrink-0 text-(--color-proof)"
+                        className="mb-1 h-8 w-28 shrink-0 text-(--color-proof-text)"
                     >
                         <polyline
                             points="1,27 18,22 35,24 53,13 70,17 88,6 111,9"
@@ -329,7 +329,7 @@ function InviteForm({ copy, hasError }: { copy: ProductCopy; hasError: boolean }
                 <p
                     id="interface-lab-email-error"
                     role="alert"
-                    className="mt-2 border-s-2 border-(--color-proof) ps-2 text-[length:var(--lab-label)] leading-[var(--lab-leading)] tracking-[var(--lab-letter)] text-(--color-proof) [overflow-wrap:anywhere] [word-spacing:var(--lab-word)]"
+                    className="mt-2 border-s-2 border-(--color-proof) ps-2 text-[length:var(--lab-label)] leading-[var(--lab-leading)] tracking-[var(--lab-letter)] text-(--color-proof-text) [overflow-wrap:anywhere] [word-spacing:var(--lab-word)]"
                 >
                     {copy.error}
                 </p>

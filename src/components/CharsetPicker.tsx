@@ -71,7 +71,7 @@ export function CharsetPicker({
                             <>
                                 {step >= 0 && group === 'noyau' ? (
                                     <span
-                                        className="mr-0.5 align-top text-ui-micro tracking-[0.08em] text-(--color-proof)"
+                                        className="mr-0.5 align-top text-ui-micro tracking-[0.08em] text-(--color-proof-text)"
                                         style={{ fontFamily: 'IBM Plex Sans, sans-serif' }}
                                     >
                                         {step + 1}
@@ -79,7 +79,7 @@ export function CharsetPicker({
                                 ) : null}
                                 {displayChar(glyph)}
                                 {has ? (
-                                    <span className="ml-0.5 align-top text-ui-micro text-(--color-proof)">
+                                    <span className="ml-0.5 align-top text-ui-micro text-(--color-proof-text)">
                                         ●
                                     </span>
                                 ) : null}

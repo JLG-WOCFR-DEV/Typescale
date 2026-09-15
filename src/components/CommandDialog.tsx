@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { APP_COMMANDS, type AppCommandId } from '../data/commands';
 import { ROOMS, type RoomId } from '../rooms/registry';
 
-export type CommandDialogMode = 'palette' | 'help' | null;
+export type CommandDialogMode = 'palette' | 'help';
 
 type Props = {
     mode: CommandDialogMode;
@@ -20,26 +20,19 @@ export function CommandDialog({ mode, room, onRoom, onCommand, disabledCommands,
     const searchRef = useRef<HTMLInputElement>(null);
     const closeRef = useRef<HTMLButtonElement>(null);
     const restoreFocusRef = useRef<HTMLElement | null>(null);
+    const closingRef = useRef(false);
     const [query, setQuery] = useState('');
 
     useEffect(() => {
         const dialog = dialogRef.current;
         if (!dialog) return;
-        if (mode && !dialog.open) {
-            restoreFocusRef.current =
-                document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        restoreFocusRef.current =
+            document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        if (!dialog.open) {
             if (typeof dialog.showModal === 'function') dialog.showModal();
             else dialog.setAttribute('open', '');
-            queueMicrotask(() =>
-                (mode === 'palette' ? searchRef.current : closeRef.current)?.focus()
-            );
-        } else if (!mode && dialog.open) {
-            if (typeof dialog.close === 'function') dialog.close();
-            else {
-                dialog.removeAttribute('open');
-                restoreFocusRef.current?.focus();
-            }
         }
+        queueMicrotask(() => (mode === 'palette' ? searchRef.current : closeRef.current)?.focus());
     }, [mode]);
 
     useEffect(() => {
@@ -64,6 +57,10 @@ export function CommandDialog({ mode, room, onRoom, onCommand, disabledCommands,
     });
 
     function requestClose() {
+        if (closingRef.current) return;
+        closingRef.current = true;
+        restoreFocusRef.current?.focus();
+        restoreFocusRef.current = null;
         onClose();
     }
 
@@ -71,12 +68,11 @@ export function CommandDialog({ mode, room, onRoom, onCommand, disabledCommands,
         <dialog
             ref={dialogRef}
             aria-labelledby="command-dialog-title"
-            onCancel={requestClose}
-            onClose={() => {
-                onClose();
-                restoreFocusRef.current?.focus();
-                restoreFocusRef.current = null;
+            onCancel={event => {
+                event.preventDefault();
+                requestClose();
             }}
+            onClose={requestClose}
             className="m-auto w-[min(42rem,calc(100vw-2rem))] max-w-none border border-(--color-ink) bg-(--color-paper) p-0 text-(--color-ink) backdrop:bg-black/45"
         >
             <div className="flex min-h-16 items-center justify-between gap-4 border-b border-(--color-rule) px-5">
@@ -161,7 +157,7 @@ export function CommandDialog({ mode, room, onRoom, onCommand, disabledCommands,
                                         aria-current={item.id === room ? 'page' : undefined}
                                         onClick={() => {
                                             onRoom(item.id);
-                                            onClose();
+                                            requestClose();
                                         }}
                                         className="flex min-h-11 items-center gap-3 border border-(--color-rule) px-3 text-left text-ui-control aria-[current=page]:border-(--color-ink) aria-[current=page]:font-medium"
                                     >

@@ -60,7 +60,12 @@ export function WritingRoom({ face }: { face: Face }) {
                         <h1 className="text-[clamp(1.75rem,3vw,2.35rem)] tracking-[-0.03em]">
                             {t($ => $.writing.title, { ns: 'rooms' })}
                         </h1>
-                        <p className="text-ui-caption tracking-[0.16em] uppercase opacity-50">
+                        <p
+                            className="text-ui-caption tracking-[0.16em] uppercase"
+                            style={{
+                                color: `color-mix(in srgb, ${era.ink} 72%, ${era.field})`,
+                            }}
+                        >
                             {t($ => $.writing.roomLabel, { ns: 'rooms' })}
                         </p>
                     </div>
@@ -88,9 +93,11 @@ export function WritingRoom({ face }: { face: Face }) {
                                     type="button"
                                     onClick={() => setEraId(e.id)}
                                     aria-pressed={on}
-                                    className="min-h-11 flex-1 px-2 py-2 text-left transition-opacity"
+                                    className="min-h-11 flex-1 px-2 py-2 text-left"
                                     style={{
-                                        opacity: on ? 1 : 0.8,
+                                        color: on
+                                            ? era.ink
+                                            : `color-mix(in srgb, ${era.ink} 72%, ${era.field})`,
                                         boxShadow: on ? `inset 0 -2px 0 ${era.ink}` : undefined,
                                     }}
                                 >
