@@ -83,6 +83,23 @@ describe('échelle typographique de l’interface', () => {
         ).toBeGreaterThanOrEqual(4.5);
     });
 
+    it('does not fade inactive chrome text with CSS opacity', () => {
+        const allow = new Set([
+            join(SRC, 'rooms/DuctusRoom.tsx'),
+            join(SRC, 'rooms/EpreuveRoom.tsx'),
+        ]);
+        const faded = filesBelow(SRC)
+            .filter(path => path.endsWith('.tsx'))
+            .filter(path => !allow.has(path))
+            .filter(path => {
+                const source = readFileSync(path, 'utf8');
+                return /opacity:\s*(?:on|active|selected)\s*\?\s*1/.test(source);
+            })
+            .map(path => path.slice(SRC.length + 1));
+
+        expect(faded).toEqual([]);
+    });
+
     it('maps chrome colours to system colours under forced-colors', () => {
         expect(CSS).toMatch(/@media \(forced-colors: active\)/);
         expect(CSS).toMatch(/--color-paper:\s*Canvas;/);

@@ -184,7 +184,7 @@ export function ClassificationRoom({ face }: { face: Face }) {
                                         key={e.id}
                                         type="button"
                                         onClick={() => setKlass(e.id)}
-                                        className={`flex w-full items-baseline justify-between gap-3 px-8 py-1.5 text-left transition-colors ${
+                                        className={`flex min-h-11 w-full items-baseline justify-between gap-3 px-8 py-1.5 text-left transition-colors ${
                                             on
                                                 ? 'bg-(--color-ink) text-(--color-paper)'
                                                 : 'text-(--color-ink-soft) hover:text-(--color-ink)'
@@ -193,7 +193,13 @@ export function ClassificationRoom({ face }: { face: Face }) {
                                         <span className="text-ui-control">
                                             {t($ => $.vox[VOX_I18N_KEY[e.id]], { ns: 'course' })}
                                         </span>
-                                        <span className="text-ui-caption text-(--color-ink-muted)">
+                                        <span
+                                            className={`text-ui-caption ${
+                                                on
+                                                    ? 'text-(--color-paper-soft)'
+                                                    : 'text-(--color-ink-muted)'
+                                            }`}
+                                        >
                                             {e.exampleId
                                                 ? t($ => $.classification.exampleAbbr, {
                                                       ns: 'rooms',
@@ -211,7 +217,7 @@ export function ClassificationRoom({ face }: { face: Face }) {
                                     resetDrill();
                                     setDrillOn(true);
                                 }}
-                                className="text-ui-control underline decoration-(--color-rule) underline-offset-4 hover:decoration-(--color-ink)"
+                                className="min-h-11 text-ui-control underline decoration-(--color-rule) underline-offset-4 hover:decoration-(--color-ink)"
                             >
                                 {t($ => $.classification.exercise, { ns: 'rooms' })}
                             </button>
@@ -266,14 +272,14 @@ function DrillView({
                     <button
                         type="button"
                         onClick={onReset}
-                        className="text-ui-control underline underline-offset-4"
+                        className="min-h-11 text-ui-control underline underline-offset-4"
                     >
                         {t($ => $.classification.drill.restart, { ns: 'rooms' })}
                     </button>
                     <button
                         type="button"
                         onClick={onClose}
-                        className="text-ui-control text-(--color-ink-soft) underline underline-offset-4"
+                        className="min-h-11 text-ui-control text-(--color-ink-soft) underline underline-offset-4"
                     >
                         {t($ => $.classification.drill.back, { ns: 'rooms' })}
                     </button>
@@ -356,7 +362,7 @@ function DrillView({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="text-ui-meta text-(--color-ink-soft) underline underline-offset-4"
+                        className="min-h-11 text-ui-meta text-(--color-ink-soft) underline underline-offset-4"
                     >
                         {t($ => $.classification.drill.abandon, { ns: 'rooms' })}
                     </button>
@@ -364,7 +370,7 @@ function DrillView({
                         <button
                             type="button"
                             onClick={onNext}
-                            className="text-ui-control underline underline-offset-4"
+                            className="min-h-11 text-ui-control underline underline-offset-4"
                         >
                             {q + 1 >= DRILL.length
                                 ? t($ => $.classification.drill.showScore, { ns: 'rooms' })

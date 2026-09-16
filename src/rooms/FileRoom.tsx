@@ -59,10 +59,10 @@ export function FileRoom({ face }: { face: Face }) {
                             accessibleLabel: t($ => $.file.glyphLabel, { glyph: g }),
                         }))}
                         className="flex flex-wrap gap-1 px-8 pt-6"
-                        buttonClassName="min-w-11 px-2 py-1 text-ui-glyph-lg leading-none transition-colors"
+                        buttonClassName="min-h-11 min-w-11 px-2 py-1 text-ui-glyph-lg leading-none transition-colors"
                         buttonStyle={(_, selected) => ({
                             fontFamily: face.cssFamily,
-                            color: selected ? 'var(--color-ink)' : 'var(--color-ink-soft)',
+                            color: selected ? 'var(--color-ink)' : 'var(--color-ink-muted)',
                             boxShadow: selected ? 'inset 0 -2px 0 var(--color-ink)' : undefined,
                         })}
                     />
