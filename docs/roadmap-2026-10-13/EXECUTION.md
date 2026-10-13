@@ -22,3 +22,13 @@ Contrat : [ROADMAP-TECHNIQUE.md](./ROADMAP-TECHNIQUE.md). Une entrée par lot, a
 - Limites restantes / lot suivant :
     - les commits contiennent encore les 5 fichiers mal formatés et le test cassé de `VariableFontRoom`, donc la CI distante serait rouge ;
     - suivant : **H1** (Grok), puis **H0b** : `git push origin main --follow-tags`.
+
+## 2026-10-14 — H0b Push (utilisateur, Claude pour le tag)
+
+- `main` poussé par l’utilisateur jusqu’à `8151939`, avant H1, par choix de sécurité.
+- Le tag `snapshot-2026-10-13` est léger : `--follow-tags` ne l’a pas poussé, il a été poussé explicitement (`origin` → `30d68e9`).
+- **CI GitHub inactive en pratique :**
+    - aucun run n’a été déclenché par ce push ;
+    - le dernier run « Quality » (29 août 2026) n’a pas démarré : « recent account payments have failed or your spending limit needs to be increased » ;
+    - depuis, les seuls contrôles réels sont les jobs Portly locaux ;
+    - à régler par l’utilisateur dans GitHub → Billing & plans. En attendant, H1 se valide par `npm run check` via Portly.
