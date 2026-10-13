@@ -1,0 +1,24 @@
+# Journal d’exécution — roadmap technique H0–H14
+
+Contrat : [ROADMAP-TECHNIQUE.md](./ROADMAP-TECHNIQUE.md). Une entrée par lot, au format de la section 6.
+
+## 2026-10-13 — H0a Sauvegarder le working tree (Claude)
+
+- Branche / PR : `main`, commits locaux, pas de push (H0b après H1).
+- Fichiers modifiés : `.gitignore` (captures `.impeccable/review/**/*.png|jpg` ignorées).
+- Ce qui est fait :
+    - `f2713b0` docs : journaux, roadmaps, handoffs et audits (71 fichiers) ;
+    - `62a0d2b` feat : salles 22–25, guide de création, atlas, dossier de production (276 fichiers) ;
+    - `30d68e9` chore : preuves de production de référence (39 fichiers) ;
+    - tag local `snapshot-2026-10-13` sur `30d68e9` ;
+    - `git status` vide après commit.
+- Contrôles :
+    - les fontes indexées se limitent à `docs/production-reference/build/Atelier-Construction-Proof-*` et `qa/browser-compile-output.otf` ;
+    - aucune de leurs empreintes SHA-256 ne correspond aux 71 fichiers de `local-fonts/` (30 entrées du manifeste comprises) ;
+    - seule fonte encodée en base64 dans les fichiers indexés : IBM Plex Sans (OFL, licence jointe) dans `docs/research/anatomy-variations-2026-10-11.html` ;
+    - aucun secret détecté.
+- Vérification navigateur : sans objet.
+- Écarts au contrat : `src-tauri/target*` était déjà ignoré, aucune règle ajoutée.
+- Limites restantes / lot suivant :
+    - les commits contiennent encore les 5 fichiers mal formatés et le test cassé de `VariableFontRoom`, donc la CI distante serait rouge ;
+    - suivant : **H1** (Grok), puis **H0b** : `git push origin main --follow-tags`.
