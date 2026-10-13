@@ -248,15 +248,15 @@ Le glossaire doit être validé avant la traduction des salles. Termes prioritai
 | Français                   | Anglais à valider                            |
 | -------------------------- | -------------------------------------------- |
 | police / fonte / caractère | `font`, `typeface`, `type` selon le contexte |
-| approche / talus           | `spacing`, `sidebearing`                     |
+| approche gauche / droite   | `left / right sidebearing`                   |
 | chasse                     | `advance width`                              |
 | crénage                    | `kerning`                                    |
 | interlettrage              | `tracking`, `letter-spacing`                 |
 | interlignage               | `leading`, `line-height`                     |
-| cadran                     | `em square`                                  |
+| cadratin                   | `em square`                                  |
 | corps                      | `type size`, `point size`                    |
 | graisse                    | `weight`                                     |
-| labeur / titrage           | `text type`, `display type`                  |
+| texte courant / titrage    | `body text` / `display type` selon le contexte |
 | romain                     | `roman`, `upright`                           |
 | panse / contrepoinçon      | `bowl`, `counter`                            |
 | plein / délié              | `thick stroke`, `thin stroke`                |
@@ -264,6 +264,18 @@ Le glossaire doit être validé avant la traduction des salles. Termes prioritai
 | appariement                | `type pairing`                               |
 
 Les classes Vox conservent leur terme historique français avec une équivalence anglaise, au lieu d’être remplacées silencieusement.
+
+Relecture du vocabulaire français, 11 octobre 2026 :
+
+- **Approches** : terme retenu pour les espaces latéraux des glyphes (LSB/RSB), dans les explications, les mesures et les exports SVG. « Talus » appartient au vocabulaire des caractères métalliques ; ce n’est pas un mot inventé, mais il est moins précis dans ces vues numériques. Voir [Wikipédia, Approche](https://fr.wikipedia.org/wiki/Approche_(typographie)), [Jacques André, Métriques des fontes en typographie traditionnelle, § 6](https://www.numdam.org/article/CG_1989___4_9_0.pdf) et [Brossard, Le Correcteur typographe, définition du talus](https://fr.wikisource.org/wiki/Le_Correcteur_typographe_(Brossard)/volume_2/02).
+- **Chariot** : terme mécanique correct, expliqué une fois dans la salle Machine. La Selectric a un chariot fixe et une boule mobile ; l’ancienne accroche généralisait à tort le mouvement du chariot. Voir [Wikipédia, Machine à écrire](https://fr.wikipedia.org/wiki/Machine_%C3%A0_%C3%A9crire) et [Centre Pompidou, Selectric I](https://www.centrepompidou.fr/fr/ressources/oeuvre/cX4yLEb).
+- **Chasse** : largeur d’avance du glyphe, approches comprises, distincte de la largeur de son contour. « Avance » reste compréhensible, mais les libellés français utilisent « chasse » pour éviter les variantes. Source : [Jacques André, § 5 et 6](https://www.numdam.org/article/CG_1989___4_9_0.pdf).
+- **Crénage / interlettrage / interlignage** : correction d’une paire, espacement d’une suite de caractères, distance entre lignes de base. « Approche » peut aussi désigner le réglage global dans certains logiciels ; les vues de ce cours distinguent explicitement les approches du glyphe et l’interlettrage. Voir [Adobe, ressources typographiques](https://helpx.adobe.com/fr/fonts/web/using/adobe-type-resources-faq.html).
+- **Cadratin** remplace « cadran » dans les libellés de la grille ; les identifiants internes restent stables. Voir [Wikipédia, Cadratin](https://fr.wikipedia.org/wiki/Cadratin).
+- **Texte courant** remplace « labeur » dans les commandes et exemples destinés aux étudiants. « Labeur » reste un terme d’imprimerie attesté, pas une mauvaise traduction ; le choix privilégie la compréhension. Voir [Larousse, labeur](https://www.larousse.fr/dictionnaires/college/labeur/22979). « Titrage » et « corps optique » sont conservés : [Words of Type, Corps optique](https://wiki.wordsoftype.com/fr/entry/corps-optique).
+- **Empattement**, **chapeau** et **appariement** sont utilisés dans les textes français ; les termes anglais restent dans les gloses pédagogiques dédiées. Les noms de tables, axes, formats et propriétés CSS ne sont pas traduits.
+
+Les titres de navigation nomment désormais le sujet. Les exemples qui nécessitent un titre pour montrer la hiérarchie ou la ponctuation utilisent un texte neutre. Éviter les slogans et les oppositions artificielles du type « X n’est pas Y ».
 
 ### Invariants
 

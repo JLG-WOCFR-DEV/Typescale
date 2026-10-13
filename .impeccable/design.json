@@ -1,33 +1,278 @@
 {
     "schemaVersion": 2,
-    "generatedAt": "2026-09-15T11:10:00Z",
+    "generatedAt": "2026-10-11T11:45:27Z",
     "title": "Design System: Atelier",
     "extensions": {
         "colorMeta": {
             "paper": {
                 "role": "neutral",
                 "displayName": "Papier d’épreuve",
-                "canonical": "#e6e3db"
+                "canonical": "#e6e3db",
+                "tonalRamp": [
+                    "oklch(15.00% 0.01122 89.73)",
+                    "oklch(26.43% 0.01122 89.73)",
+                    "oklch(37.86% 0.01122 89.73)",
+                    "oklch(49.29% 0.01122 89.73)",
+                    "oklch(60.71% 0.01122 89.73)",
+                    "oklch(72.14% 0.01122 89.73)",
+                    "oklch(83.57% 0.01122 89.73)",
+                    "oklch(95.00% 0.01122 89.73)"
+                ]
             },
             "ink": {
                 "role": "neutral",
                 "displayName": "Encre",
-                "canonical": "#12110e"
+                "canonical": "#12110e",
+                "tonalRamp": [
+                    "oklch(15.00% 0.00622 91.68)",
+                    "oklch(26.43% 0.00622 91.68)",
+                    "oklch(37.86% 0.00622 91.68)",
+                    "oklch(49.29% 0.00622 91.68)",
+                    "oklch(60.71% 0.00622 91.68)",
+                    "oklch(72.14% 0.00622 91.68)",
+                    "oklch(83.57% 0.00622 91.68)",
+                    "oklch(95.00% 0.00622 91.68)"
+                ]
             },
             "proof": {
                 "role": "primary",
                 "displayName": "Rouge d’épreuve",
-                "canonical": "#c41e3a"
+                "canonical": "#c41e3a",
+                "tonalRamp": [
+                    "oklch(15.00% 0.19688 19.54)",
+                    "oklch(26.43% 0.19688 19.54)",
+                    "oklch(37.86% 0.19688 19.54)",
+                    "oklch(49.29% 0.19688 19.54)",
+                    "oklch(60.71% 0.19688 19.54)",
+                    "oklch(72.14% 0.19688 19.54)",
+                    "oklch(83.57% 0.19688 19.54)",
+                    "oklch(95.00% 0.19688 19.54)"
+                ]
             },
             "machine": {
                 "role": "neutral",
                 "displayName": "Selectric",
-                "canonical": "#2a2a28"
+                "canonical": "#2a2a28",
+                "tonalRamp": [
+                    "oklch(15.00% 0.00359 106.63)",
+                    "oklch(26.43% 0.00359 106.63)",
+                    "oklch(37.86% 0.00359 106.63)",
+                    "oklch(49.29% 0.00359 106.63)",
+                    "oklch(60.71% 0.00359 106.63)",
+                    "oklch(72.14% 0.00359 106.63)",
+                    "oklch(83.57% 0.00359 106.63)",
+                    "oklch(95.00% 0.00359 106.63)"
+                ]
+            },
+            "paper-2": {
+                "role": "neutral",
+                "displayName": "paper-2",
+                "canonical": "#dcd8cf",
+                "tonalRamp": [
+                    "oklch(15.00% 0.01295 86.83)",
+                    "oklch(26.43% 0.01295 86.83)",
+                    "oklch(37.86% 0.01295 86.83)",
+                    "oklch(49.29% 0.01295 86.83)",
+                    "oklch(60.71% 0.01295 86.83)",
+                    "oklch(72.14% 0.01295 86.83)",
+                    "oklch(83.57% 0.01295 86.83)",
+                    "oklch(95.00% 0.01295 86.83)"
+                ]
+            },
+            "ink-soft": {
+                "role": "neutral",
+                "displayName": "ink-soft",
+                "canonical": "#3c3933",
+                "tonalRamp": [
+                    "oklch(15.00% 0.01101 84.59)",
+                    "oklch(26.43% 0.01101 84.59)",
+                    "oklch(37.86% 0.01101 84.59)",
+                    "oklch(49.29% 0.01101 84.59)",
+                    "oklch(60.71% 0.01101 84.59)",
+                    "oklch(72.14% 0.01101 84.59)",
+                    "oklch(83.57% 0.01101 84.59)",
+                    "oklch(95.00% 0.01101 84.59)"
+                ]
+            },
+            "ink-muted": {
+                "role": "neutral",
+                "displayName": "ink-muted",
+                "canonical": "#625e56",
+                "tonalRamp": [
+                    "oklch(15.00% 0.01353 84.59)",
+                    "oklch(26.43% 0.01353 84.59)",
+                    "oklch(37.86% 0.01353 84.59)",
+                    "oklch(49.29% 0.01353 84.59)",
+                    "oklch(60.71% 0.01353 84.59)",
+                    "oklch(72.14% 0.01353 84.59)",
+                    "oklch(83.57% 0.01353 84.59)",
+                    "oklch(95.00% 0.01353 84.59)"
+                ]
+            },
+            "paper-soft": {
+                "role": "neutral",
+                "displayName": "paper-soft",
+                "canonical": "#b9b5ac",
+                "tonalRamp": [
+                    "oklch(15.00% 0.01337 86.84)",
+                    "oklch(26.43% 0.01337 86.84)",
+                    "oklch(37.86% 0.01337 86.84)",
+                    "oklch(49.29% 0.01337 86.84)",
+                    "oklch(60.71% 0.01337 86.84)",
+                    "oklch(72.14% 0.01337 86.84)",
+                    "oklch(83.57% 0.01337 86.84)",
+                    "oklch(95.00% 0.01337 86.84)"
+                ]
+            },
+            "rule": {
+                "role": "neutral",
+                "displayName": "rule",
+                "canonical": "#12110e33",
+                "tonalRamp": [
+                    "oklch(15.00% 0.00622 91.68)",
+                    "oklch(26.43% 0.00622 91.68)",
+                    "oklch(37.86% 0.00622 91.68)",
+                    "oklch(49.29% 0.00622 91.68)",
+                    "oklch(60.71% 0.00622 91.68)",
+                    "oklch(72.14% 0.00622 91.68)",
+                    "oklch(83.57% 0.00622 91.68)",
+                    "oklch(95.00% 0.00622 91.68)"
+                ]
+            },
+            "proof-dim": {
+                "role": "primary",
+                "displayName": "proof-dim",
+                "canonical": "#9a1730",
+                "tonalRamp": [
+                    "oklch(15.00% 0.16345 17.84)",
+                    "oklch(26.43% 0.16345 17.84)",
+                    "oklch(37.86% 0.16345 17.84)",
+                    "oklch(49.29% 0.16345 17.84)",
+                    "oklch(60.71% 0.16345 17.84)",
+                    "oklch(72.14% 0.16345 17.84)",
+                    "oklch(83.57% 0.16345 17.84)",
+                    "oklch(95.00% 0.16345 17.84)"
+                ]
+            },
+            "proof-text": {
+                "role": "primary",
+                "displayName": "proof-text",
+                "canonical": "#9a1730",
+                "tonalRamp": [
+                    "oklch(15.00% 0.16345 17.84)",
+                    "oklch(26.43% 0.16345 17.84)",
+                    "oklch(37.86% 0.16345 17.84)",
+                    "oklch(49.29% 0.16345 17.84)",
+                    "oklch(60.71% 0.16345 17.84)",
+                    "oklch(72.14% 0.16345 17.84)",
+                    "oklch(83.57% 0.16345 17.84)",
+                    "oklch(95.00% 0.16345 17.84)"
+                ]
+            },
+            "machine-ink": {
+                "role": "neutral",
+                "displayName": "machine-ink",
+                "canonical": "#d4cfc4",
+                "tonalRamp": [
+                    "oklch(15.00% 0.01598 86.43)",
+                    "oklch(26.43% 0.01598 86.43)",
+                    "oklch(37.86% 0.01598 86.43)",
+                    "oklch(49.29% 0.01598 86.43)",
+                    "oklch(60.71% 0.01598 86.43)",
+                    "oklch(72.14% 0.01598 86.43)",
+                    "oklch(83.57% 0.01598 86.43)",
+                    "oklch(95.00% 0.01598 86.43)"
+                ]
+            },
+            "paper-dark": {
+                "role": "neutral",
+                "displayName": "paper-dark",
+                "canonical": "#1a1814",
+                "tonalRamp": [
+                    "oklch(15.00% 0.00829 84.58)",
+                    "oklch(26.43% 0.00829 84.58)",
+                    "oklch(37.86% 0.00829 84.58)",
+                    "oklch(49.29% 0.00829 84.58)",
+                    "oklch(60.71% 0.00829 84.58)",
+                    "oklch(72.14% 0.00829 84.58)",
+                    "oklch(83.57% 0.00829 84.58)",
+                    "oklch(95.00% 0.00829 84.58)"
+                ]
+            },
+            "paper-2-dark": {
+                "role": "neutral",
+                "displayName": "paper-2-dark",
+                "canonical": "#221f1a",
+                "tonalRamp": [
+                    "oklch(15.00% 0.01032 80.61)",
+                    "oklch(26.43% 0.01032 80.61)",
+                    "oklch(37.86% 0.01032 80.61)",
+                    "oklch(49.29% 0.01032 80.61)",
+                    "oklch(60.71% 0.01032 80.61)",
+                    "oklch(72.14% 0.01032 80.61)",
+                    "oklch(83.57% 0.01032 80.61)",
+                    "oklch(95.00% 0.01032 80.61)"
+                ]
+            },
+            "ink-dark": {
+                "role": "neutral",
+                "displayName": "ink-dark",
+                "canonical": "#f1ece3",
+                "tonalRamp": [
+                    "oklch(15.00% 0.01316 82.40)",
+                    "oklch(26.43% 0.01316 82.40)",
+                    "oklch(37.86% 0.01316 82.40)",
+                    "oklch(49.29% 0.01316 82.40)",
+                    "oklch(60.71% 0.01316 82.40)",
+                    "oklch(72.14% 0.01316 82.40)",
+                    "oklch(83.57% 0.01316 82.40)",
+                    "oklch(95.00% 0.01316 82.40)"
+                ]
+            },
+            "proof-dark": {
+                "role": "primary",
+                "displayName": "proof-dark",
+                "canonical": "#e85d6c",
+                "tonalRamp": [
+                    "oklch(15.00% 0.17228 16.70)",
+                    "oklch(26.43% 0.17228 16.70)",
+                    "oklch(37.86% 0.17228 16.70)",
+                    "oklch(49.29% 0.17228 16.70)",
+                    "oklch(60.71% 0.17228 16.70)",
+                    "oklch(72.14% 0.17228 16.70)",
+                    "oklch(83.57% 0.17228 16.70)",
+                    "oklch(95.00% 0.17228 16.70)"
+                ]
+            },
+            "proof-text-dark": {
+                "role": "primary",
+                "displayName": "proof-text-dark",
+                "canonical": "#e85d6c",
+                "tonalRamp": [
+                    "oklch(15.00% 0.17228 16.70)",
+                    "oklch(26.43% 0.17228 16.70)",
+                    "oklch(37.86% 0.17228 16.70)",
+                    "oklch(49.29% 0.17228 16.70)",
+                    "oklch(60.71% 0.17228 16.70)",
+                    "oklch(72.14% 0.17228 16.70)",
+                    "oklch(83.57% 0.17228 16.70)",
+                    "oklch(95.00% 0.17228 16.70)"
+                ]
             }
         },
         "typographyMeta": {
-            "display": { "displayName": "Titre de salle", "purpose": "H1 de chaque salle, Plex, pas la face du cours." },
-            "label": { "displayName": "Label", "purpose": "Groupes et légendes uppercase trackées." }
+            "display": {
+                "displayName": "Titre de salle",
+                "purpose": "H1 de chaque salle, Plex, pas la face du cours."
+            },
+            "label": {
+                "displayName": "Label",
+                "purpose": "Groupes et légendes uppercase trackées."
+            },
+            "specimen-default": {
+                "displayName": "Spécimen par défaut",
+                "purpose": "Inter embarquée en romain, italique et gras. Les spécimens suivent la famille active ; le chrome reste en IBM Plex Sans."
+            }
         },
         "shadows": [],
         "motion": [
@@ -35,11 +280,38 @@
                 "name": "era-swap",
                 "value": "280ms cubic-bezier(0.23, 1, 0.32, 1)",
                 "purpose": "Changement d’ère dans Écriture, derrière prefers-reduced-motion: no-preference."
+            },
+            {
+                "name": "book-leaf-turn",
+                "value": "900ms",
+                "purpose": "Feuillet courbe dans le seul canevas du livre, dans les deux sens ; état final immédiat sous prefers-reduced-motion, arrêt du rendu au repos."
             }
         ],
         "breakpoints": [
-            { "name": "md", "value": "768px" },
-            { "name": "lg", "value": "1024px" }
+            {
+                "name": "md",
+                "value": "768px"
+            },
+            {
+                "name": "lg",
+                "value": "1024px"
+            },
+            {
+                "name": "book-definition-stack",
+                "value": "900px"
+            },
+            {
+                "name": "page-comparison-stack",
+                "value": "700px"
+            },
+            {
+                "name": "course-mobile-padding",
+                "value": "640px"
+            },
+            {
+                "name": "book-html-pages-stack",
+                "value": "560px"
+            }
         ]
     },
     "components": [
@@ -49,7 +321,7 @@
             "refersTo": "button-quiet",
             "description": "Contrôle d’atelier, rectangle, 44px de haut.",
             "html": "<button class=\"ds-btn-quiet\" type=\"button\">Salles</button>",
-            "css": ".ds-btn-quiet { min-height: 44px; padding: 8px 16px; border: 1px solid var(--color-rule); background: transparent; color: var(--color-ink); font-family: var(--font-ui); font-size: 0.875rem; } .ds-btn-quiet:hover { color: var(--color-ink); } .ds-btn-quiet:focus-visible { outline: 2px solid var(--color-paper); outline-offset: 2px; box-shadow: 0 0 0 4px var(--color-ink); }"
+            "css": ".ds-btn-quiet { border-radius: 0; min-height: 44px; padding: 8px 16px; border: 1px solid var(--color-rule); background: transparent; color: var(--color-ink); font-family: var(--font-ui); font-size: 1rem; } .ds-btn-quiet:hover { color: var(--color-ink); } .ds-btn-quiet:focus-visible { outline: 2px solid var(--color-paper); outline-offset: 2px; box-shadow: 0 0 0 4px var(--color-ink); }"
         },
         {
             "name": "Current room",
@@ -57,7 +329,7 @@
             "refersTo": "nav-item-current",
             "description": "Salle active : fond encre, texte papier.",
             "html": "<button class=\"ds-nav-current\" type=\"button\">00 Spécimen</button>",
-            "css": ".ds-nav-current { display: flex; min-height: 44px; width: 100%; align-items: center; padding: 0 16px; border: 0; background: var(--color-ink); color: var(--color-paper); font-family: var(--font-ui); text-align: left; }"
+            "css": ".ds-nav-current { border-radius: 0; display: flex; min-height: 44px; width: 100%; align-items: center; padding: 0 16px; border: 0; background: var(--color-ink); color: var(--color-paper); font-family: var(--font-ui); text-align: left; }"
         },
         {
             "name": "Line input",
@@ -65,7 +337,7 @@
             "refersTo": "input-line",
             "description": "Champ souligné, pas de boîte.",
             "html": "<label class=\"ds-field\">Face du cours<input class=\"ds-input\" type=\"text\" /></label>",
-            "css": ".ds-field { display: flex; flex-direction: column; gap: 8px; font-family: var(--font-ui); font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-ink-soft); } .ds-input { min-height: 44px; border: 0; border-bottom: 1px solid var(--color-ink); background: transparent; color: var(--color-ink); font-size: 1rem; } .ds-input:focus-visible { outline: 2px solid var(--color-paper); outline-offset: 2px; box-shadow: 0 0 0 4px var(--color-ink); }"
+            "css": ".ds-field { border-radius: 0; display: flex; flex-direction: column; gap: 8px; font-family: var(--font-ui); font-size: 0.875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-ink-soft); } .ds-input { min-height: 44px; border: 0; border-bottom: 1px solid var(--color-ink); background: transparent; color: var(--color-ink); font-size: 1rem; } .ds-input:focus-visible { outline: 2px solid var(--color-paper); outline-offset: 2px; box-shadow: 0 0 0 4px var(--color-ink); }"
         },
         {
             "name": "Substitute banner",
@@ -73,47 +345,136 @@
             "refersTo": "button-on-proof",
             "description": "Ruban d’épreuve, texte papier opaque.",
             "html": "<div class=\"ds-proof\">Substitut · La police Garamond du cours n’est pas chargée.</div>",
-            "css": ".ds-proof { background: var(--color-proof); color: var(--color-paper); padding: 10px 32px; font-family: var(--font-ui); font-size: 0.8125rem; line-height: 1.35; }"
+            "css": ".ds-proof { border-radius: 0; background: var(--color-proof); color: var(--color-paper); padding: 10px 32px; font-family: var(--font-ui); font-size: 0.875rem; line-height: 1.35; }"
         },
         {
             "name": "Machine canvas",
             "kind": "custom",
             "refersTo": "machine",
-            "description": "Canevas Selectric, inactifs sans alpha.",
-            "html": "<section class=\"ds-machine\"><h1>Machine</h1><button class=\"ds-machine-idle\" type=\"button\">Ham</button></section>",
-            "css": ".ds-machine { background: var(--color-machine); color: var(--color-machine-ink); padding: 32px; font-family: var(--font-ui); } .ds-machine-idle { min-height: 44px; border: 0; background: transparent; color: color-mix(in srgb, var(--color-machine-ink) 74%, var(--color-machine)); font-size: 0.875rem; }"
+            "description": "Canevas Selectric, inactifs sans alpha. Sélecteur natif de 44 px par rangée, synchronisé avec les chasses exactes.",
+            "html": "<section class=\"ds-machine\"><h1>Machine</h1><button class=\"ds-machine-idle\" type=\"button\">Ham</button><label class=\"ds-machine-field\">Caractère inspecté · Inter<select class=\"ds-machine-select\"><option>2 · i · 496</option></select></label></section>",
+            "css": ".ds-machine { border-radius: 0; background: var(--color-machine); color: var(--color-machine-ink); padding: 32px; font-family: var(--font-ui); } .ds-machine-idle { min-height: 44px; border: 0; background: transparent; color: color-mix(in srgb, var(--color-machine-ink) 74%, var(--color-machine)); font-size: 0.875rem; } .ds-machine-field { display:flex; flex-direction:column; gap:4px; margin-top:16px; font-family:var(--font-ui); color:color-mix(in srgb, var(--color-machine-ink) 74%, var(--color-machine)); } .ds-machine-select { min-height:44px; min-width:0; max-width:100%; border:1px solid currentColor; border-radius:0; padding:0 8px; background:var(--color-machine); color:var(--color-machine-ink); font-family:var(--font-ui); font-size:var(--text-ui-control,1rem); }"
+        },
+        {
+            "name": "Auxiliary navigation",
+            "kind": "nav",
+            "refersTo": "nav-item",
+            "description": "Ressources et Réglages repliés ; groupe exclusif avec options défilantes.",
+            "html": "<nav class=\"ds-tools\"><details name=\"ds-aux\"><summary>Ressources</summary><div><button>Polices de référence</button><button>Atlas historique</button><button>Créer sa première fonte</button></div></details><details name=\"ds-aux\"><summary>Réglages</summary><div><label>Confort de lecture<select><option>Standard</option><option>Confort</option><option>Projection</option></select></label></div></details></nav>",
+            "css": ".ds-tools { width:240px; background:var(--color-paper-2); color:var(--color-ink); font-family:var(--font-ui); } .ds-tools summary { min-height:44px; padding:8px 16px; border-top:1px solid var(--color-rule); font-size:1rem; cursor:pointer; } .ds-tools details > div { max-height:256px; overflow:auto; padding:8px 16px; } .ds-tools button,.ds-tools select { min-height:44px; width:100%; padding:8px; margin-top:8px; border:1px solid var(--color-rule); border-radius:0; background:transparent; color:var(--color-ink); font:inherit; } .ds-tools summary:hover,.ds-tools button:hover { color:var(--color-ink-soft); } .ds-tools summary:focus-visible,.ds-tools button:focus-visible,.ds-tools select:focus-visible { outline: 2px solid var(--color-paper); outline-offset: 2px; box-shadow: 0 0 0 4px var(--color-ink); }"
+        },
+        {
+            "name": "Recovery notice",
+            "kind": "custom",
+            "refersTo": "button-quiet",
+            "description": "Avertissement global, copie originale disponible et état mémoire explicite.",
+            "html": "<section class=\"ds-recovery\"><p>Sauvegarde récupérée</p><p>La copie originale complète reste disponible.</p><button>Télécharger la copie originale</button></section>",
+            "css": ".ds-recovery { padding:16px; border-bottom:1px solid var(--color-rule); color:var(--color-ink); font-family:var(--font-ui); font-size:1rem; line-height:1.5; } .ds-recovery p:first-child { font-weight:500; } .ds-recovery button { min-height:44px; padding:8px 12px; border:1px solid var(--color-rule); border-radius:0; color:var(--color-ink); background:transparent; font:inherit; } .ds-recovery button:hover { background:var(--color-paper-2); } .ds-recovery button:focus-visible { outline: 2px solid var(--color-paper); outline-offset: 2px; box-shadow: 0 0 0 4px var(--color-ink); }"
+        },
+        {
+            "name": "Resume session",
+            "kind": "button",
+            "refersTo": "button-quiet",
+            "description": "Action explicite ; numéro de salle, titre et famille rendent la destination vérifiable.",
+            "html": "<button class=\"ds-resume\"><strong>Reprendre ma séance</strong><span>16 Composition · Garamond</span></button>",
+            "css": ".ds-resume { min-height:44px; padding:8px 16px; border:1px solid var(--color-ink); border-radius:0; background:transparent; color:var(--color-ink); font-family:var(--font-ui); font-size:1rem; text-align:left; } .ds-resume strong { display:block; font-weight:500; } .ds-resume span { display:block; color:var(--color-ink-soft); } .ds-resume:hover { background:var(--color-paper-2); } .ds-resume:focus-visible { outline: 2px solid var(--color-paper); outline-offset: 2px; box-shadow: 0 0 0 4px var(--color-ink); }"
+        },
+        {
+            "name": "Reading course contents",
+            "kind": "nav",
+            "refersTo": "button-quiet",
+            "description": "Sommaire repliable partagé par les cours ; explications en Plex, filets et cibles de 44px. Les commandes réelles visent le titre du chapitre sans changer le hash.",
+            "html": "<details class=\"ds-course-contents\" open><summary>Dans ce chapitre</summary><nav aria-label=\"Dans ce chapitre\"><button type=\"button\">L’objet extérieur</button><button type=\"button\">La construction intérieure</button><button type=\"button\">L’organisation éditoriale</button><button type=\"button\">Le livre en lecture</button></nav></details>",
+            "css": ".ds-course-contents { border-block:1px solid var(--color-rule); color:var(--color-ink); font-family:var(--font-ui); font-size:var(--text-ui-body, 1rem); } .ds-course-contents summary { min-height:44px; padding-block:12px; cursor:pointer; } .ds-course-contents nav { display:flex; flex-wrap:wrap; gap:4px 24px; padding-bottom:12px; } .ds-course-contents button { display:inline-flex; align-items:center; min-height:44px; padding:0; border:0; border-radius:0; background:transparent; color:var(--color-proof-text); font:inherit; text-decoration:underline; text-underline-offset:.2em; cursor:pointer; } .ds-course-contents summary:hover { color:var(--color-ink-soft); } .ds-course-contents :is(button,summary):focus-visible { outline:2px solid var(--color-paper); outline-offset:1px; box-shadow:0 0 0 3px var(--color-ink); }"
+        },
+        {
+            "name": "Book anatomy controls",
+            "kind": "custom",
+            "refersTo": "button-quiet",
+            "description": "Commandes plates, état sélectionné encre/papier et définition HTML accompagnent le canevas matériel. L’application relie un repère unique à cette définition et à son schéma 2D.",
+            "html": "<section class=\"ds-book-controls\" aria-label=\"Explorer le livre\"><div class=\"ds-book-views\" role=\"group\" aria-label=\"Vue du livre\"><button type=\"button\" aria-pressed=\"false\">Fermé</button><button type=\"button\" aria-pressed=\"true\">Ouvert</button><button type=\"button\" aria-pressed=\"false\">Vue éclatée</button></div><label>Parties du livre<select><option>Feuillet</option><option>Dos</option><option>Tranche de gouttière</option></select></label><div class=\"ds-book-definition\"><h3>Feuillet</h3><p>Une pièce de papier portant deux pages : un recto et un verso.</p></div><button class=\"ds-book-locate\" type=\"button\">Situer cette partie</button></section>",
+            "css": ".ds-book-controls { color:var(--color-ink); font-family:var(--font-ui); font-size:var(--text-ui-body, 1rem); } .ds-book-views { display:flex; flex-wrap:wrap; margin-bottom:16px; } .ds-book-controls button { min-height:44px; padding:8px 12.8px; border:1px solid var(--color-rule); border-radius:0; background:transparent; color:var(--color-ink); font-size:var(--text-ui-control, 1rem); font-family:var(--font-ui); } .ds-book-controls button:hover:not([aria-pressed=\"true\"]) { background:var(--color-paper-2); } .ds-book-controls button[aria-pressed=\"true\"] { background:var(--color-ink); color:var(--color-paper); } .ds-book-controls label { display:grid; gap:.35rem; font-size:var(--text-ui-control, 1rem); } .ds-book-controls select { min-height:44px; max-width:100%; min-width:0; padding:8px; border:1px solid var(--color-rule); border-radius:0; background:var(--color-paper); color:var(--color-ink); font-family:var(--font-ui); font-size:1rem; } .ds-book-definition { margin-block:16px; } .ds-book-definition h3 { font-size:var(--text-ui-heading, 1.375rem); font-weight:500; margin:0 0 8px; } .ds-book-definition p { max-width:70ch; line-height:1.65; } .ds-book-controls .ds-book-locate { display:inline-flex; align-items:center; padding:0; border:0; color:var(--color-proof-text); text-decoration:underline; text-underline-offset:.2em; } .ds-book-controls :is(button,select):focus-visible { outline:2px solid var(--color-paper); outline-offset:1px; box-shadow:0 0 0 3px var(--color-ink); }"
+        },
+        {
+            "name": "Icon action",
+            "kind": "button",
+            "refersTo": "button-icon",
+            "description": "Commande locale de 44 × 44px, SVG Carbon décoratif de 20px et nom d’action FR/EN sur le bouton. L’application partage une seule infobulle au focus/survol et la ferme par Échap sans consommer l’événement du dialogue. Cet aperçu montre le contrôle et ses états visuels.",
+            "html": "<button class=\"ds-icon-action\" type=\"button\" aria-label=\"Fermer l’aide clavier\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 32 32\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z\" /></svg></button>",
+            "css": ".ds-icon-action { display:inline-flex; position:relative; align-items:center; justify-content:center; flex:none; width:44px; height:44px; padding:0; border:1px solid var(--color-rule); border-radius:0; background:transparent; color:var(--color-ink); font-family:var(--font-ui); } .ds-icon-action svg { display:inline-block; flex:none; vertical-align:middle; } .ds-icon-action:hover:not(:disabled) { background:var(--color-paper-2); border-color:var(--color-ink); } .ds-icon-action:focus-visible { outline:2px solid var(--color-paper); outline-offset:2px; box-shadow:0 0 0 4px var(--color-ink); } .ds-icon-action:disabled { opacity:.45; cursor:not-allowed; }"
         }
     ],
     "narrative": {
         "northStar": "La salle d’épreuve",
-        "overview": "L’interface se comporte comme une feuille d’atelier : papier chaud, encre presque noire, rouge de correction pour ce qui n’est pas la face du cours. Rien n’est arrondi. Les salles sont numérotées parce que le parcours est un cours, pas un tableau de bord.\n\nL’UI parle IBM Plex Sans. Les faces enseignées n’apparaissent que dans le spécimen, jamais dans le chrome. Un canevas pédagogique peut garder sa propre palette ; le chrome autour suit les tokens papier / encre / preuve.",
+        "overview": "L’interface se comporte comme une feuille d’atelier : papier chaud, encre presque noire, rouge de correction pour ce qui n’est pas la face du cours. Rien n’est arrondi. Les salles sont numérotées parce que le parcours est un cours, pas un tableau de bord.\n\nL’UI parle IBM Plex Sans. Les faces enseignées (Garamond, Jenson, Didot…) n’apparaissent que dans le spécimen, jamais dans le chrome. Un canevas pédagogique (Selectric, raster encre, humeur de spécimen, livre) peut garder sa propre palette ; le chrome autour suit les tokens papier / encre / preuve.",
         "keyCharacteristics": [
-            "Papier et encre comme couple unique de surface",
-            "Rouge d’épreuve réservé à l’exception",
-            "Coins à 0, filets 1px, pas d’ombre",
-            "Cible tactile 44px",
-            "Thème sombre et forced-colors"
+            "Papier `#e6e3db` et encre `#12110e` comme couple unique de surface",
+            "Rouge d’épreuve réservé à l’exception (substitut, focus SVG, statut)",
+            "Coins à 0, filets 1px, pas d’ombre dans le chrome",
+            "Cible tactile 44px (`min-h-11`) sur les contrôles de cours",
+            "Thème sombre par `prefers-color-scheme` ; `forced-colors` mappe Canvas / CanvasText / Mark"
         ],
         "rules": [
-            { "name": "The Proof Rule", "body": "Le rouge n’apparaît que pour une exception pédagogique ou un focus.", "section": "colors" },
-            { "name": "The Canvas Rule", "body": "Un canevas d’enseignement peut ignorer le thème OS. Le chrome utilise --color-*.", "section": "colors" },
-            { "name": "The No-Alpha Rule", "body": "L’état inactif est une couleur de token, jamais opacity sur du texte.", "section": "colors" },
-            { "name": "The Two-Voices Rule", "body": "Plex pour l’UI. La face du cours uniquement dans le spécimen.", "section": "typography" },
-            { "name": "The Tracking Floor", "body": "Tracking d’affichage ≥ −0.04em.", "section": "typography" },
-            { "name": "The Flat-By-Default Rule", "body": "Ni ombre, ni blur de chrome hors motion gated.", "section": "elevation" }
+            {
+                "name": "The Proof Rule",
+                "body": "Le rouge n’apparaît que pour une exception pédagogique ou un focus. Il ne décore pas. En _fond_, `{colors.proof}` + texte papier. En _texte_, `{colors.proof-text}` (≥ 4,5:1 sur papier-2).",
+                "section": "colors"
+            },
+            {
+                "name": "The Canvas Rule",
+                "body": "Un canevas d’enseignement (Machine `#2a2a28` / `#d4cfc4`, humeurs de spécimen, bitmap raster, scène du livre) peut ignorer le thème OS. Le chrome (titres de salle hors canevas, navigation, contrat) utilise `--color-*`.",
+                "section": "colors"
+            },
+            {
+                "name": "The No-Alpha Rule",
+                "body": "L’état inactif est une couleur de token (`ink-muted`, `machine-muted`), jamais `opacity-*` sur du texte.",
+                "section": "colors"
+            },
+            {
+                "name": "The Two-Voices Rule",
+                "body": "Plex pour l’UI. La face du cours uniquement dans le spécimen, les glyphes et les comparaisons.",
+                "section": "typography"
+            },
+            {
+                "name": "The Tracking Floor",
+                "body": "Tracking d’affichage ≥ −0.04em. Le tracking large est réservé aux labels uppercase courts.",
+                "section": "typography"
+            },
+            {
+                "name": "The Flat-By-Default Rule",
+                "body": "Ni ombre, ni blur de chrome. Le blur `era-swap` n’existe que derrière `prefers-reduced-motion: no-preference`.",
+                "section": "elevation"
+            },
+            {
+                "name": "The Book Material Rule",
+                "body": "Matières mates, courbure du papier et ombre de contact sont limitées au canevas du livre pour expliquer sa construction. Cette exception ne crée aucun token d’élévation pour le chrome : commandes, définitions et schéma HTML/2D restent papier–encre, plats et à angles droits.",
+                "section": "elevation"
+            },
+            {
+                "name": "The Book Equivalence Rule",
+                "body": "Les pages HTML et le schéma 2D partagent le contenu de la scène ; toutes les explications restent accessibles sans WebGL. L’état de chargement ou d’échec est nommé, et les couleurs forcées utilisent le schéma. Aucun apprentissage ne dépend du rendu 3D.",
+                "section": "components"
+            },
+            {
+                "name": "The Local Motion Rule",
+                "body": "Les flèches du visualiseur orientent le livre sans changer de salle. Les boutons reproduisent orientation, zoom et feuilletage ; le glissement vertical reste disponible pour lire. Le feuilletage animé (900ms) respecte `prefers-reduced-motion` et le rendu s’arrête au repos.",
+                "section": "components"
+            }
         ],
         "dos": [
-            "Do garder le papier et l’encre comme couple de surface, y compris en sombre.",
-            "Do charger Plex + Garamond en critique ; les autres faces à la demande de la salle.",
-            "Do numéroter les salles : le numéro porte l’ordre du cours.",
-            "Do séparer canevas pédagogique et chrome par la Canvas Rule."
+            "**Do** garder le papier et l’encre comme couple de surface, y compris en sombre (les tokens s’inversent).",
+            "**Do** charger Plex + Inter en critique ; les autres faces, dont Garamond, à la demande de la salle.",
+            "**Do** numéroter les salles : le numéro porte l’ordre du cours.",
+            "**Do** séparer canevas pédagogique et chrome par la Canvas Rule.",
+            "**Do** conserver une définition HTML et un repère unique qui laisse visible la partie étudiée du livre."
         ],
         "donts": [
-            "Don't arrondir un bouton, une carte ou un champ.",
-            "Don't mettre Inter / Fraunces / une face de cours dans le chrome.",
-            "Don't fader du texte avec opacity pour dire « inactif ».",
-            "Don't utiliser le rouge d’épreuve comme fond de page.",
-            "Don't animer width / height hors de la salle Échelle, et jamais sous prefers-reduced-motion."
+            "**Don't** arrondir un bouton, une carte ou un champ.",
+            "**Don't** mettre Inter / Fraunces / une face de cours dans le chrome.",
+            "**Don't** fader du texte avec `opacity` pour dire « inactif ».",
+            "**Don't** poser `--color-proof` comme couleur de texte (utiliser `--color-proof-text`).",
+            "**Don't** utiliser le rouge d’épreuve comme fond de page ou comme marque décorative.",
+            "**Don't** animer `width` / `height` hors de la salle Échelle, et jamais sous `prefers-reduced-motion`."
         ]
     }
 }

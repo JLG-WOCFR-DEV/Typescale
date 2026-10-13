@@ -1,0 +1,50 @@
+[
+  {
+    "index": 0,
+    "title": "Le faux-titre",
+    "previous": false,
+    "next": true
+  },
+  {
+    "index": 1,
+    "title": "Titre et mentions",
+    "previous": true,
+    "next": true
+  },
+  {
+    "index": 2,
+    "title": "Le sommaire",
+    "previous": true,
+    "next": true
+  },
+  {
+    "index": 3,
+    "title": "L’ouverture de chapitre",
+    "previous": true,
+    "next": true
+  },
+  {
+    "index": 4,
+    "title": "Texte courant et notes",
+    "previous": true,
+    "next": true
+  },
+  {
+    "index": 5,
+    "title": "Illustration et légende",
+    "previous": true,
+    "next": true
+  },
+  {
+    "index": 6,
+    "title": "La bibliographie",
+    "previous": true,
+    "next": true
+  },
+  {
+    "index": 7,
+    "title": "Index et colophon",
+    "previous": true,
+    "next": false
+  }
+]

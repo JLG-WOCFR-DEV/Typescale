@@ -1,0 +1,1282 @@
+{
+    "capturedAtUtc": "2026-09-19T14:39:09.526385+00:00",
+    "workspace": "/Volumes/Dev/Code/Typescale_like",
+    "branch": "main",
+    "head": "02bf4b19487496ec1e42db482e457a5ff38160d9",
+    "purpose": "Inventory and hashes only; not a source backup. Includes modified tracked and untracked files, excludes ignored files and this manifest itself. Preserve subsequent differences.",
+    "gitStatusPorcelain": " M .oxfmtrc.json\n M README.md\n M ROADMAP.md\n M scripts/check-bundle-budget.mjs\n M src/components/AtelierShell.tsx\n M src/components/LearningContractPanel.tsx\n M src/components/ReferenceFontsDialog.test.tsx\n M src/components/ReferenceFontsDialog.tsx\n M src/components/RoomFrame.tsx\n M src/components/SubstituteBanner.tsx\n M src/data/anatomy.ts\n M src/data/appariement.ts\n M src/data/fonte.ts\n M src/data/library.ts\n M src/data/variable-font.ts\n M src/i18n/resources/en/common.ts\n M src/i18n/resources/en/learning.ts\n M src/i18n/resources/en/rooms.ts\n M src/i18n/resources/fr/common.ts\n M src/i18n/resources/fr/learning.ts\n M src/i18n/resources/fr/rooms.ts\n M src/index.css\n M src/lib/compile-font-core.ts\n M src/lib/compile-font-worker.test.tsx\n M src/lib/compile-font.test.ts\n M src/lib/compile-font.ts\n M src/lib/font-outline-parse.test.ts\n M src/lib/font-outline-parse.ts\n M src/lib/font-outline.retry.test.ts\n M src/lib/font-outline.ts\n M src/lib/font.worker.ts\n M src/lib/fonte-exports.test.ts\n M src/lib/fonte-exports.ts\n M src/lib/reference-fonts.test.ts\n M src/lib/reference-fonts.ts\n M src/lib/variable-exports.test.ts\n M src/lib/variable-exports.ts\n M src/lib/webfont-face.test.ts\n M src/lib/webfont-face.ts\n M src/rooms/AnatomyPanels.tsx\n M src/rooms/AnatomyRoom.test.tsx\n M src/rooms/AnatomyRoom.tsx\n M src/rooms/AppariementRoom.tsx\n M src/rooms/ApprocheRoom.tsx\n M src/rooms/ClassificationRoom.tsx\n M src/rooms/CompositionRoom.tsx\n M src/rooms/EchelleRoom.tsx\n M src/rooms/EpreuveRoom.test.tsx\n M src/rooms/EpreuveRoom.tsx\n M src/rooms/FigmaRoom.tsx\n M src/rooms/FileRoom.tsx\n M src/rooms/FonteRoom.tsx\n M src/rooms/I18nRooms06To10.test.tsx\n M src/rooms/InterfaceRoom.tsx\n M src/rooms/ItaliqueRoom.tsx\n M src/rooms/RasterRoom.tsx\n M src/rooms/ShapingRoom.tsx\n M src/rooms/SpecimenRoom.tsx\n M src/rooms/VariableStages.tsx\n?? HANDOFF-GROK-PROMPT.md\n?? HANDOFF-GROK-STATE.json\n?? HANDOFF-GROK.md\n?? ROADMAP-ASTRA-SOL.md\n?? docs/production-reference/\n?? docs/roadmap-2026-09-19/\n?? scripts/generate-hinting-fixtures.py\n?? scripts/production-reference-build.py\n?? scripts/production-reference-export.test.ts\n?? src/components/CreationGuide.test.tsx\n?? src/components/CreationGuide.tsx\n?? src/components/EvidenceNotes.tsx\n?? src/components/FileCapabilities.test.tsx\n?? src/components/FileCapabilities.tsx\n?? src/components/FitHeadline.tsx\n?? src/components/FontTables.test.tsx\n?? src/components/FontTables.tsx\n?? src/components/HistoricalAtlas.test.tsx\n?? src/components/HistoricalAtlas.tsx\n?? src/components/ReadingPreference.test.tsx\n?? src/components/ReadingPreference.tsx\n?? src/data/anatomy-comparisons.test.ts\n?? src/data/anatomy-comparisons.ts\n?? src/data/appariement.test.ts\n?? src/data/composition-exercises.test.ts\n?? src/data/composition-exercises.ts\n?? src/data/content-evidence.ts\n?? src/data/creation-guide.test.ts\n?? src/data/creation-guide.ts\n?? src/data/encoding-journey.test.ts\n?? src/data/encoding-journey.ts\n?? src/data/file-capabilities.test.ts\n?? src/data/file-capabilities.ts\n?? src/data/font-catalogue.test.ts\n?? src/data/font-catalogue.ts\n?? src/data/hinting-fixtures.json\n?? src/data/hinting-fixtures.test.ts\n?? src/data/hinting-fixtures.ts\n?? src/data/history-atlas-extension.ts\n?? src/data/history-atlas.test.ts\n?? src/data/history-atlas.ts\n?? src/data/production.ts\n?? src/i18n/resources/en/anatomy-comparisons.ts\n?? src/i18n/resources/en/composition-exercises.ts\n?? src/i18n/resources/en/creation-guide.ts\n?? src/i18n/resources/en/encoding-journey.ts\n?? src/i18n/resources/en/evidence.ts\n?? src/i18n/resources/en/file-capabilities.ts\n?? src/i18n/resources/en/hinting.ts\n?? src/i18n/resources/en/history-atlas-extension.ts\n?? src/i18n/resources/en/history-atlas.ts\n?? src/i18n/resources/en/pairing-workshop.ts\n?? src/i18n/resources/en/production.ts\n?? src/i18n/resources/en/reading-preference.ts\n?? src/i18n/resources/fr/anatomy-comparisons.ts\n?? src/i18n/resources/fr/composition-exercises.ts\n?? src/i18n/resources/fr/creation-guide.ts\n?? src/i18n/resources/fr/encoding-journey.ts\n?? src/i18n/resources/fr/evidence.ts\n?? src/i18n/resources/fr/file-capabilities.ts\n?? src/i18n/resources/fr/hinting.ts\n?? src/i18n/resources/fr/history-atlas-extension.ts\n?? src/i18n/resources/fr/history-atlas.ts\n?? src/i18n/resources/fr/pairing-workshop.ts\n?? src/i18n/resources/fr/production.ts\n?? src/i18n/resources/fr/reading-preference.ts\n?? src/lib/encoding-bytes.test.ts\n?? src/lib/encoding-bytes.ts\n?? src/lib/fit-headline.test.ts\n?? src/lib/fit-headline.ts\n?? src/lib/font-outline-metadata.test.ts\n?? src/lib/font-table-directory.test.ts\n?? src/lib/font-table-directory.ts\n?? src/lib/production-dossier.test.ts\n?? src/lib/production-dossier.ts\n?? src/lib/reading-preference.ts\n?? src/rooms/AnatomyComparison.test.tsx\n?? src/rooms/AnatomyComparison.tsx\n?? src/rooms/CompositionExercises.test.tsx\n?? src/rooms/CompositionExercises.tsx\n?? src/rooms/EncodingJourney.test.tsx\n?? src/rooms/EncodingJourney.tsx\n?? src/rooms/HintingComparison.test.tsx\n?? src/rooms/HintingComparison.tsx\n?? src/rooms/PairingWorkshop.test.tsx\n?? src/rooms/PairingWorkshop.tsx\n?? src/rooms/ProductionDossier.test.tsx\n?? src/rooms/ProductionDossier.tsx\n",
+    "runtimeObserved": {
+        "server": "Typescale_like/dev",
+        "id": "srv_f3579eb2",
+        "url": "http://localhost:1420",
+        "healthy": true,
+        "activeTemporaryJobs": []
+    },
+    "files": [
+        {
+            "path": ".oxfmtrc.json",
+            "bytes": 789,
+            "sha256": "a9e3c027651231a466645a885bf176b8996c146ac282e86c10e0827b94477533",
+            "tracked": true
+        },
+        {
+            "path": "HANDOFF-GROK-PROMPT.md",
+            "bytes": 3067,
+            "sha256": "36059cf41f6a719d990cdbab66ae655cd7798db5e4ba24d1064572274201f8af",
+            "tracked": false
+        },
+        {
+            "path": "HANDOFF-GROK.md",
+            "bytes": 50707,
+            "sha256": "db915ca1df0b7f2bab3dda9cbb82577e83b87aa725c127770a73c82c91193c86",
+            "tracked": false
+        },
+        {
+            "path": "README.md",
+            "bytes": 8343,
+            "sha256": "0fff5a804482a30ff52714404d419a41bfb2d91db3b07f93d07507f4c16da615",
+            "tracked": true
+        },
+        {
+            "path": "ROADMAP-ASTRA-SOL.md",
+            "bytes": 34520,
+            "sha256": "7f06a1179fa74ff8debed0233c727dba4c20953457dc598a0dd3d05bba988535",
+            "tracked": false
+        },
+        {
+            "path": "ROADMAP.md",
+            "bytes": 8140,
+            "sha256": "89e9aa7ee46d8da3b1fe3015c2a66edc298b825b5ca07fb75e4f373be3d7741d",
+            "tracked": true
+        },
+        {
+            "path": "docs/production-reference/AUDIT.md",
+            "bytes": 4434,
+            "sha256": "21e191ab61d9e29e8c2d7126785e9492700f1bf3a6fb823cc9a7491f0fc0cbf5",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/Atelier-Construction-Proof-atelier.json",
+            "bytes": 10959,
+            "sha256": "1016e44d6ea247718a434bf1d4c41fd32dd13e18c8bed0b6f173da1d2ffe8c9f",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/PROVENANCE.md",
+            "bytes": 730,
+            "sha256": "c94aced6f5be16e2f63e25e922b276d0fc174b57a45a17970d0c2b8eb042328d",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/README.md",
+            "bytes": 3896,
+            "sha256": "f86e9993d388cca93a8f7692202b9032ed0735aed11c7fc008b306520a59265b",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/build/Atelier-Construction-Proof-Bold.ttf",
+            "bytes": 1076,
+            "sha256": "a6c59d7cefb0d6d462c429d60ab18aefded1eb8ec51b0e2a77f6de7fad298f57",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/build/Atelier-Construction-Proof-Bold.woff2",
+            "bytes": 516,
+            "sha256": "2938b6ef9231b567a243b21916e3b68d712f3d15d0fd228ebb30f5ec80d951c8",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/build/Atelier-Construction-Proof-Regular.ttf",
+            "bytes": 1112,
+            "sha256": "15cdd6446a5293fadde416628a52c5fbeb819c691b22c0adad6333ed27149ffb",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/build/Atelier-Construction-Proof-Regular.woff2",
+            "bytes": 536,
+            "sha256": "9ae05847afe7ef431aa5886b8b11cf46746faa05c2dbe2abe120558f2f96cb33",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/build/Atelier-Construction-Proof-VF.ttf",
+            "bytes": 1440,
+            "sha256": "f98303031f548944a4ac3a71727c281284bbe73557cb913c87207a92fbb9fa07",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/build/Atelier-Construction-Proof-VF.woff2",
+            "bytes": 672,
+            "sha256": "5f5d3f799930541ffeb884c4dcb59e4b51fba1092a99086984d057906434d306",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/qa/SUMMARY.md",
+            "bytes": 1457,
+            "sha256": "25873d8860afc0e4aea9739916ff31122722668484fbcfc3f63475cf43baa04c",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/qa/browser-compile-inspection.json",
+            "bytes": 324,
+            "sha256": "486219b25126191a6751a231e08f82833f1caed69c2ff819a6bf53e0f8ff6cfe",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/qa/browser-compile-output.otf",
+            "bytes": 2252,
+            "sha256": "2b9bdaaba42f43ef2d226f23c6707f0d2365eee13c5216f0e0c3abb9b354d786",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/qa/environment.txt",
+            "bytes": 779,
+            "sha256": "f53e1493e5312ab22bbca32a0ca8e98f837dee112fc53b1f89efe96b9161f780",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/qa/fontbakery.json",
+            "bytes": 817355,
+            "sha256": "38923443d013c26854cba10ac81c56d20596033a62813050e33b925fae9d065b",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/qa/fontbakery.md",
+            "bytes": 28835,
+            "sha256": "2c86cdf1bd564a32e495ecc5cc5b1e38d89cce49f0b3f15229de780f6e1e2156",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/qa/inspection.json",
+            "bytes": 22542,
+            "sha256": "e5442e5a1a5807125516323f2dccf5b72b90603f9b5ea4334d6b0d2de9a62302",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/qa/web-specimen.json",
+            "bytes": 591,
+            "sha256": "9f9c200a629d13e47a218177fa5c8e2ca5dab9a4b8785b9a7036c331c2ed1a41",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/requirements.lock",
+            "bytes": 59,
+            "sha256": "93735cef96e2323bd024a1956c84a8c69ec58b81fd437a0fb6506bd11ec2031f",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/source.json",
+            "bytes": 1091,
+            "sha256": "76dbe836a2e7c3a2b66d2f272fc8e163383e705b908205c223bc0c453d864b1e",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/source/Atelier-Construction-Proof-Bold.ufo/fontinfo.plist",
+            "bytes": 748,
+            "sha256": "49a4685d404ae1f58d2c15f1a695d5a32df3bee665fd64d9b64dfc17137d0360",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/source/Atelier-Construction-Proof-Bold.ufo/glyphs/_notdef.glif",
+            "bytes": 532,
+            "sha256": "6d8ada8c7c60438a53f209d6e79087dd8da00ddaf41c0fc389322ff7af619754",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/source/Atelier-Construction-Proof-Bold.ufo/glyphs/contents.plist",
+            "bytes": 406,
+            "sha256": "f071e6eaae63fe0c2ad1e6d4a239cc2582563f80cd129817413454d95fe9fa58",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/source/Atelier-Construction-Proof-Bold.ufo/glyphs/uni0020.glif",
+            "bytes": 155,
+            "sha256": "e8b19e5c96fb3da06339a5c9facb97657aab95dc9ff3948a8a2f1ec877a10850",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/source/Atelier-Construction-Proof-Bold.ufo/glyphs/uni006E.glif",
+            "bytes": 686,
+            "sha256": "e92e5e73e615cb3974a06b3a6cb488cc15670c8bd519bce698f9fdc8f981aef5",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/source/Atelier-Construction-Proof-Bold.ufo/glyphs/uni006F.glif",
+            "bytes": 1223,
+            "sha256": "008870f437b5d7417801811c3382bb4c8d1c9150489b16e60fc4705de7c0359d",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/source/Atelier-Construction-Proof-Bold.ufo/layercontents.plist",
+            "bytes": 287,
+            "sha256": "2258812c1f66fe1917b5c327a553d751690dcd0ab33475bbcad32346a962da95",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/source/Atelier-Construction-Proof-Bold.ufo/metainfo.plist",
+            "bytes": 301,
+            "sha256": "fd7fc95fa73744ab57b80cee838c4974795b8148beefa555cceb179994e5db51",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/source/Atelier-Construction-Proof-Regular.ufo/fontinfo.plist",
+            "bytes": 751,
+            "sha256": "33a712b4ec067af36c68ceabf51a5c42d685e382805e75e4b32f47455c9c58ec",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/source/Atelier-Construction-Proof-Regular.ufo/glyphs/_notdef.glif",
+            "bytes": 532,
+            "sha256": "6d8ada8c7c60438a53f209d6e79087dd8da00ddaf41c0fc389322ff7af619754",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/source/Atelier-Construction-Proof-Regular.ufo/glyphs/contents.plist",
+            "bytes": 406,
+            "sha256": "f071e6eaae63fe0c2ad1e6d4a239cc2582563f80cd129817413454d95fe9fa58",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/source/Atelier-Construction-Proof-Regular.ufo/glyphs/uni0020.glif",
+            "bytes": 155,
+            "sha256": "e8b19e5c96fb3da06339a5c9facb97657aab95dc9ff3948a8a2f1ec877a10850",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/source/Atelier-Construction-Proof-Regular.ufo/glyphs/uni006E.glif",
+            "bytes": 674,
+            "sha256": "b406329dbc6228a04653843f730c885811972c8effa76d16b7397fa0cb6bf73a",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/source/Atelier-Construction-Proof-Regular.ufo/glyphs/uni006F.glif",
+            "bytes": 1220,
+            "sha256": "4e815447cca7c69d8a4f9dd06587b121ef994f6ea930d8023789687afdb7d403",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/source/Atelier-Construction-Proof-Regular.ufo/layercontents.plist",
+            "bytes": 287,
+            "sha256": "2258812c1f66fe1917b5c327a553d751690dcd0ab33475bbcad32346a962da95",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/source/Atelier-Construction-Proof-Regular.ufo/metainfo.plist",
+            "bytes": 301,
+            "sha256": "fd7fc95fa73744ab57b80cee838c4974795b8148beefa555cceb179994e5db51",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/source/Atelier-Construction-Proof.designspace",
+            "bytes": 1162,
+            "sha256": "0316e124a572ae24449921ec616a6af7f989f66899a60b5177f167fcf2c9b175",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/specimen.css",
+            "bytes": 1620,
+            "sha256": "5c9aa4154f78c83f724a7f2a027e738e9ef413fad3f736a21fadbd5c57769d21",
+            "tracked": false
+        },
+        {
+            "path": "docs/production-reference/specimen.html",
+            "bytes": 1438,
+            "sha256": "92353ae29ec5c370bf8ca5a2a0ede3d71cc85a0d373519f6bf70d905c3285c2c",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/01-specimen.png",
+            "bytes": 68623,
+            "sha256": "4bf8ef82d0678fef177fbc0422460b38bde11b6148093a6e6df1d866e50b4750",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/02-anatomie.png",
+            "bytes": 99337,
+            "sha256": "8962f4968f473f5814ae4794d9ed7fb41d9a3b9c091548581ad7ec46a445fbc8",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/03-pairing.png",
+            "bytes": 83814,
+            "sha256": "2185ed0615dc67f1585841a26fd5b106d0e899b40005c60b97715a81c1ec9937",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/04-pairing-mobile.png",
+            "bytes": 38694,
+            "sha256": "618a37c4c672f84941d53ad2c79e54810ab0e3608df8de1c73b2300b589deb24",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/05-pairing-72px-mobile.png",
+            "bytes": 32011,
+            "sha256": "4f71d5a618f633ac331a701dded6cac4ebe31fd9982bc375e855019839c1156e",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/06-pairing-desktop.png",
+            "bytes": 119474,
+            "sha256": "1c939baff2c1a00006729d01f7d8a8978ea3ee00ec2d94d2eb55cad0f0090a95",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/07-atlas-mobile.png",
+            "bytes": 32367,
+            "sha256": "ec1434de7d880b9f4b4e6ae1547f0f9dd6587cfdf7814c79027aeb286c13ecf0",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/08-atlas-desktop.png",
+            "bytes": 78916,
+            "sha256": "4a2e2ad81beb7424ab174da75f815e31aeedf83059f675510e7822ab7ee491da",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/09-reference-epreuve-mobile.png",
+            "bytes": 31207,
+            "sha256": "b904f4061e8848ba5354585bbc520250e6bc266e2af5fa56c6ee6df1bf5e3a82",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/10-guide-desktop.png",
+            "bytes": 100834,
+            "sha256": "5a017f454b126b94bd963a2a9033b782498e35b29641af874ba6af59c44b95f7",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/11-atlas-extension.png",
+            "bytes": 88483,
+            "sha256": "0dcf96c4b4524ea0ee4cd85e90ad5b7f71ae4b9d87d622c8d7bf76ab6167d728",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/ATLAS-EXTENSION-SOURCES.md",
+            "bytes": 4653,
+            "sha256": "db25cc825b7a28d4effa2296924bc84f03fa959eb6f376a8cf08c23bd4141504",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/ATLAS-SECOND-EXTENSION.md",
+            "bytes": 4386,
+            "sha256": "c02168c177c85c8922a43101eb9022fceb99d74b84a7f0f1b6ea43ae88d96ee0",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/ATLAS-THIRD-EXTENSION.md",
+            "bytes": 4733,
+            "sha256": "d4d3991bfdda35f2f1908150cdde788ee5eae49337fef0f0bc71b9afd3f2973c",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/AUDIT.md",
+            "bytes": 4733,
+            "sha256": "2d400567292f7d315e57aa53c2d18b852e093a373410ce92c63d2c36d78d9104",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/EXECUTION.md",
+            "bytes": 30464,
+            "sha256": "7c9b5057efb7a61fc50f54043a61652cc5724ff155f3ff196b965ef257540b20",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/HINTING-NATIVE.md",
+            "bytes": 4131,
+            "sha256": "7a3a8ae2ca79cc9b0547a49880013331e4dccd3df26668e5d097dca5fb937cc2",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/READABILITY-FOLLOWUP.md",
+            "bytes": 4806,
+            "sha256": "ca32e4ae0a8645402eb939feb805aa942785baf9677cc2b32072f062a8dc5ee2",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/REFLOW-320.json",
+            "bytes": 66066,
+            "sha256": "749390a67272ee26386f4afb4c5f1aa4642bc673d764fc79ff23d6820afa0015",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/REFLOW-320.md",
+            "bytes": 2427,
+            "sha256": "8e6a8559768c0de492dd419f3ca9af78b10261ab53b93092dbe4ebf242ceac91",
+            "tracked": false
+        },
+        {
+            "path": "docs/roadmap-2026-09-19/SOURCES.md",
+            "bytes": 21626,
+            "sha256": "4a599d6be64bf647c832a3c06f27ffd5568f2cd9d33d28f845c51264b6bd0c2b",
+            "tracked": false
+        },
+        {
+            "path": "scripts/check-bundle-budget.mjs",
+            "bytes": 1829,
+            "sha256": "2f5bf9f4070247495dbdee1066375a917e10d797ad38bc9a50e978a7e2dd1538",
+            "tracked": true
+        },
+        {
+            "path": "scripts/generate-hinting-fixtures.py",
+            "bytes": 13247,
+            "sha256": "cd55c0297317c207dd5018745b940c4a2c7ef0ccb0cbf8d070c51e45791af3be",
+            "tracked": false
+        },
+        {
+            "path": "scripts/production-reference-build.py",
+            "bytes": 10638,
+            "sha256": "160b8a95b8df57c894e7f6f96af5ab91975573bf77f83ec0291a8cdd4c56807f",
+            "tracked": false
+        },
+        {
+            "path": "scripts/production-reference-export.test.ts",
+            "bytes": 5528,
+            "sha256": "380fd11370bd770f63f6c1560d7c7536d4526dac8e6c3827489f56ae8be01154",
+            "tracked": false
+        },
+        {
+            "path": "src/components/AtelierShell.tsx",
+            "bytes": 30736,
+            "sha256": "8f5bd5f827c950aa674534c839e022d7af2fea2d24757cabb6f97bb70ecad417",
+            "tracked": true
+        },
+        {
+            "path": "src/components/CreationGuide.test.tsx",
+            "bytes": 4788,
+            "sha256": "8cd07924ae78721130b36691c165f2135668cca06c2a95d3558b3ebd0bbe02da",
+            "tracked": false
+        },
+        {
+            "path": "src/components/CreationGuide.tsx",
+            "bytes": 21099,
+            "sha256": "05cdca0e4629375f9aab97a79fa71f82906e389ceedf0c300e1c204b9421eb86",
+            "tracked": false
+        },
+        {
+            "path": "src/components/EvidenceNotes.tsx",
+            "bytes": 3041,
+            "sha256": "dc90b05927e6dff31ff122de08177f8c1d162f439dfcd20e48f4c0b027295917",
+            "tracked": false
+        },
+        {
+            "path": "src/components/FileCapabilities.test.tsx",
+            "bytes": 4558,
+            "sha256": "fd7f934b7b6cd48c5cfb5957edfbc8d8906fe74d1001f21024cc4d300d112692",
+            "tracked": false
+        },
+        {
+            "path": "src/components/FileCapabilities.tsx",
+            "bytes": 8922,
+            "sha256": "cc3af398684baf2caf583a0db07d1e9e35c93de2d104ecd7b3807a620fe8923e",
+            "tracked": false
+        },
+        {
+            "path": "src/components/FitHeadline.tsx",
+            "bytes": 4020,
+            "sha256": "98ac7ae31d5aaca63773f0b4c5153c4b4e419ad98d96e450f175c35632cdab23",
+            "tracked": false
+        },
+        {
+            "path": "src/components/FontTables.test.tsx",
+            "bytes": 897,
+            "sha256": "cac4368b7a37e5b2d81ca2408c8434830590889729f3f089c415b30600569b4f",
+            "tracked": false
+        },
+        {
+            "path": "src/components/FontTables.tsx",
+            "bytes": 4125,
+            "sha256": "a2600c2d9f924039224b4990f6e480da03ddeaaeb1bf25ffaa14a4d565819c82",
+            "tracked": false
+        },
+        {
+            "path": "src/components/HistoricalAtlas.test.tsx",
+            "bytes": 3635,
+            "sha256": "dbb9fbda2ed614b1cd801035ed0ef6df927500b66920389eb39d1fade4f1f160",
+            "tracked": false
+        },
+        {
+            "path": "src/components/HistoricalAtlas.tsx",
+            "bytes": 10192,
+            "sha256": "c011d745a7efb2992287c80b48bd70f113de251b85350242a8df3c95a7a59e91",
+            "tracked": false
+        },
+        {
+            "path": "src/components/LearningContractPanel.tsx",
+            "bytes": 11656,
+            "sha256": "6ed6949290e412a71d1ea1971d9ff2a66fec598eb122de7f1a0ce63c731ef1f7",
+            "tracked": true
+        },
+        {
+            "path": "src/components/ReadingPreference.test.tsx",
+            "bytes": 4879,
+            "sha256": "a09b8db1eb1f0fc57a8fcd5337c6f92b2addeaad2e58578dd144a27debfc891f",
+            "tracked": false
+        },
+        {
+            "path": "src/components/ReadingPreference.tsx",
+            "bytes": 2072,
+            "sha256": "895f14182094b839f7854a019510a7b64c0496ffbccd2b69bdb5dc9745a932c9",
+            "tracked": false
+        },
+        {
+            "path": "src/components/ReferenceFontsDialog.test.tsx",
+            "bytes": 3496,
+            "sha256": "6397981dfc40e38054eb4881b47c3c1343d6bb3d0f79e10a59fd03209159e4cd",
+            "tracked": true
+        },
+        {
+            "path": "src/components/ReferenceFontsDialog.tsx",
+            "bytes": 11646,
+            "sha256": "d9fccacf25daf0a023a62d13866b18eeaa474a82ad08667590e0a2a50739b584",
+            "tracked": true
+        },
+        {
+            "path": "src/components/RoomFrame.tsx",
+            "bytes": 2114,
+            "sha256": "ed6b43ef95086fde3cfd1ec5280264d3b864519c8a19767c43e2fe43a9c02e03",
+            "tracked": true
+        },
+        {
+            "path": "src/components/SubstituteBanner.tsx",
+            "bytes": 1828,
+            "sha256": "1f26fa2dfc61c20b1757f49599110dfa8164f3961060d599516711cdb9b514a4",
+            "tracked": true
+        },
+        {
+            "path": "src/data/anatomy-comparisons.test.ts",
+            "bytes": 1410,
+            "sha256": "2af02ea437fd37704e9ca33ee3089ee7d0b9761b112d5d991d9c5f5df401de1b",
+            "tracked": false
+        },
+        {
+            "path": "src/data/anatomy-comparisons.ts",
+            "bytes": 3425,
+            "sha256": "9b11c99172d3a848e79967bfb3e9886bf2927a17a958b8eb1d9e243b4820d982",
+            "tracked": false
+        },
+        {
+            "path": "src/data/anatomy.ts",
+            "bytes": 13112,
+            "sha256": "6ff7e0bbfe3127d7d73d2f7bf7b3d80a59d79feff0233630c5651e3b26a450bb",
+            "tracked": true
+        },
+        {
+            "path": "src/data/appariement.test.ts",
+            "bytes": 3724,
+            "sha256": "7042090a2bbeb6feaa6463c1d375774bc32ffec3e37647edd27519494a28b3ef",
+            "tracked": false
+        },
+        {
+            "path": "src/data/appariement.ts",
+            "bytes": 7627,
+            "sha256": "42219b391ac3afd83eeb262bd7019fd803355e3b222ff2fba70332ecf8291773",
+            "tracked": true
+        },
+        {
+            "path": "src/data/composition-exercises.test.ts",
+            "bytes": 2335,
+            "sha256": "c18f40ef4df11bddbf3cdce747978f4097b8776d0dfadc282603522e0304c696",
+            "tracked": false
+        },
+        {
+            "path": "src/data/composition-exercises.ts",
+            "bytes": 4435,
+            "sha256": "e29b487d70bc332c4a54dd1960ebdb45fe1bc138ffad896fefba797f1469e269",
+            "tracked": false
+        },
+        {
+            "path": "src/data/content-evidence.ts",
+            "bytes": 2737,
+            "sha256": "a2d5f69dcb486930b89995c0e915e713fdba26bc74f1d70f9fb9633ba4a63cd4",
+            "tracked": false
+        },
+        {
+            "path": "src/data/creation-guide.test.ts",
+            "bytes": 3046,
+            "sha256": "50ff0951c42eab4ae9e7fdd67baa9c731ee6edc940b020883cf16424680a020e",
+            "tracked": false
+        },
+        {
+            "path": "src/data/creation-guide.ts",
+            "bytes": 4486,
+            "sha256": "985cee3a820d411807d655038af4769bc16e2e4284ed2e7757503d7bedcd1806",
+            "tracked": false
+        },
+        {
+            "path": "src/data/encoding-journey.test.ts",
+            "bytes": 1372,
+            "sha256": "5a4e590f5cd25de1c7a3bea3ba14f376361d784f3698db8020f8c7d931169dd9",
+            "tracked": false
+        },
+        {
+            "path": "src/data/encoding-journey.ts",
+            "bytes": 2503,
+            "sha256": "628ac02924030f81a7bbeb0f8004c39b070cad454b1a2d7bd7c1b14f688e983c",
+            "tracked": false
+        },
+        {
+            "path": "src/data/file-capabilities.test.ts",
+            "bytes": 778,
+            "sha256": "f527ff09af8dabca55468e650dddc0afae6dbcdcb224ceef143400ea2659ddfb",
+            "tracked": false
+        },
+        {
+            "path": "src/data/file-capabilities.ts",
+            "bytes": 1263,
+            "sha256": "b08507ce64c0d59c1a28491226e6e342cc7d53df525e96da68dd49d7707033ae",
+            "tracked": false
+        },
+        {
+            "path": "src/data/font-catalogue.test.ts",
+            "bytes": 3985,
+            "sha256": "ceca71c30abf53ede2e06e282bae40716c06160d87547dbddd2f05dd1e7b4965",
+            "tracked": false
+        },
+        {
+            "path": "src/data/font-catalogue.ts",
+            "bytes": 8583,
+            "sha256": "d1e9fa35380e8b42398959486a5618cd1e0595cfe2d92c0d42c3d56ac61be357",
+            "tracked": false
+        },
+        {
+            "path": "src/data/fonte.ts",
+            "bytes": 329,
+            "sha256": "c394d58c9458bed02da24d494de053f4890f3b73448e55bd4af49657e7a26841",
+            "tracked": true
+        },
+        {
+            "path": "src/data/hinting-fixtures.json",
+            "bytes": 41958,
+            "sha256": "96f3ee31403389df3c9fbff6d999c5c9701cbf18f9e1d7d9154110bce561c028",
+            "tracked": false
+        },
+        {
+            "path": "src/data/hinting-fixtures.test.ts",
+            "bytes": 3287,
+            "sha256": "50e4e9e96f0c5ae4d32e324d0dde4d690154292048d6255368c4a6eba3280038",
+            "tracked": false
+        },
+        {
+            "path": "src/data/hinting-fixtures.ts",
+            "bytes": 3795,
+            "sha256": "46f7cb207633ae39292743c7133f344cf708901ef4a83b5cb4248a73bfdc2def",
+            "tracked": false
+        },
+        {
+            "path": "src/data/history-atlas-extension.ts",
+            "bytes": 16231,
+            "sha256": "cc9481d29263ec03265741dcf6ecd0f335d47e93155603a4a75f559dda95a443",
+            "tracked": false
+        },
+        {
+            "path": "src/data/history-atlas.test.ts",
+            "bytes": 1918,
+            "sha256": "b6e2920bbe1fa42411cdf8ac9c74d51a7d3f132f483b732148b57e23f3a69326",
+            "tracked": false
+        },
+        {
+            "path": "src/data/history-atlas.ts",
+            "bytes": 6633,
+            "sha256": "599b69a64bf0544fd807d056717f8c9f272a52ec06227b868749c87e877ae580",
+            "tracked": false
+        },
+        {
+            "path": "src/data/library.ts",
+            "bytes": 8759,
+            "sha256": "9c148ad8d03de555abd6081f7f8c8815ac643d883a63eb6a51b92d7990041b0f",
+            "tracked": true
+        },
+        {
+            "path": "src/data/production.ts",
+            "bytes": 1951,
+            "sha256": "44a8e32373cf549ecf6d07e5a1fb0c0e0f14340d015c225039d8b2ea13b49f16",
+            "tracked": false
+        },
+        {
+            "path": "src/data/variable-font.ts",
+            "bytes": 1284,
+            "sha256": "9800137f851d23d70676451175120b3d3db4cc09f2b422bed2580eae09659147",
+            "tracked": true
+        },
+        {
+            "path": "src/i18n/resources/en/anatomy-comparisons.ts",
+            "bytes": 3816,
+            "sha256": "d0a439e30793c02a47cdd12c8a366d0b9f5ffba8b495aa84c82f0c04a6e51e57",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/en/common.ts",
+            "bytes": 5481,
+            "sha256": "4467ab3c10baa98a0933d69e083e4621469662e7b25bb3a1289c7399252f450c",
+            "tracked": true
+        },
+        {
+            "path": "src/i18n/resources/en/composition-exercises.ts",
+            "bytes": 4549,
+            "sha256": "6e6d4b2c82791933807d72a6ff25d1716ebfed560d05f2506354f8d0b097c18c",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/en/creation-guide.ts",
+            "bytes": 10680,
+            "sha256": "e7c622b197719078df64aa8935061594c330ed26968449b2b4c61ebcf1a6d6a0",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/en/encoding-journey.ts",
+            "bytes": 5761,
+            "sha256": "b9b481114b47685913df3ef8fbf3aaf242c64f706a2dc37409cf91d2f6cb250f",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/en/evidence.ts",
+            "bytes": 2216,
+            "sha256": "7ec6dcdfc6889633f8a8ab31eadf367fb66c5a843fcaad3f6e7a2d18387e428c",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/en/file-capabilities.ts",
+            "bytes": 3337,
+            "sha256": "68a6f7ebe9b3808703aa8e1e5802783e0549cce99db1612b569921c1eeec9ad8",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/en/hinting.ts",
+            "bytes": 2998,
+            "sha256": "bfc75610ad12ea57107f7c0c0f11d0324aeb09df65d9d09ab0f047032d453bc1",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/en/history-atlas-extension.ts",
+            "bytes": 16199,
+            "sha256": "acbb50d7aaea57423b8d6c451dbbb4e1e4e109cb194053dfcac69139e17e5b50",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/en/history-atlas.ts",
+            "bytes": 9267,
+            "sha256": "34435eaa0fea0bf101a7451b9d44e387ea7674afd83dc3411b438f1118478712",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/en/learning.ts",
+            "bytes": 15022,
+            "sha256": "66f14c88bec4dd8647e86e8f40fe398fef44466d93d1adb8ce5d86647aed4c2b",
+            "tracked": true
+        },
+        {
+            "path": "src/i18n/resources/en/pairing-workshop.ts",
+            "bytes": 8803,
+            "sha256": "ff2a69d054cb9f48d825d92bebfa9c318f7da40d456085510435f51bc86bc7df",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/en/production.ts",
+            "bytes": 5815,
+            "sha256": "3ef7cddfeb14642de95310c6696013f4eef110ebfd166d8e03cba3669197374a",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/en/reading-preference.ts",
+            "bytes": 542,
+            "sha256": "269f2c5f34de327f364ba25aa688245d2ddcd105e9c3705f822e898d97134aaf",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/en/rooms.ts",
+            "bytes": 116200,
+            "sha256": "0b0b00471e83c683c23f41f9decb50e948f5968a99a7173cea53962b1ae694ea",
+            "tracked": true
+        },
+        {
+            "path": "src/i18n/resources/fr/anatomy-comparisons.ts",
+            "bytes": 4006,
+            "sha256": "7507a201252df23a50fd8f78cdd789330544b0c54a0de14a52b50c7665f9ea9c",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/fr/common.ts",
+            "bytes": 5886,
+            "sha256": "25edee70870d47c238a5cfb48d98041153dffe2a1d77705990cbcd43f6fe58d5",
+            "tracked": true
+        },
+        {
+            "path": "src/i18n/resources/fr/composition-exercises.ts",
+            "bytes": 4642,
+            "sha256": "2701df01983e803e5fed30d258fa7e81ebabab60c894cdaa1ab83720aaf43b2f",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/fr/creation-guide.ts",
+            "bytes": 11642,
+            "sha256": "8784995022911d93b0648376854319a39ebd6e228df475160dfe5aaf77abf787",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/fr/encoding-journey.ts",
+            "bytes": 6025,
+            "sha256": "7ef2e2e714e3dda8a41708b6497ef7b2411af234ee721f5e4894225e8aa12ee2",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/fr/evidence.ts",
+            "bytes": 2235,
+            "sha256": "a1ccc6973eb71a08e788476c923bb67fbba2c2c9564c45ed50168e37a1efe0df",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/fr/file-capabilities.ts",
+            "bytes": 3494,
+            "sha256": "396fdd0199d6ac15976fa98f5eef2fb2b5556f9feb487683b504f0f56119da48",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/fr/hinting.ts",
+            "bytes": 3233,
+            "sha256": "0395aec4b52560548a07dfe62817276093bed6dd2e330902a80cf68c53cecea2",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/fr/history-atlas-extension.ts",
+            "bytes": 16661,
+            "sha256": "cdf7da55d9dd2158f7a1df5e883c488d73245d511442da43f89ac10f4b318f1d",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/fr/history-atlas.ts",
+            "bytes": 9975,
+            "sha256": "51652e8cf8a71c0606763b649ef9470705198e343f128e9830bdfc8656b80f92",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/fr/learning.ts",
+            "bytes": 16726,
+            "sha256": "17698408ae79afe2c6950c35ad16676fe0eb85f457c37b1e0e69b54407908139",
+            "tracked": true
+        },
+        {
+            "path": "src/i18n/resources/fr/pairing-workshop.ts",
+            "bytes": 9594,
+            "sha256": "457eb8debb6255f20f8fadc10e2dce92c378a5521976950abe5ece64fe46b15a",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/fr/production.ts",
+            "bytes": 6474,
+            "sha256": "749d9d28b3282183f4f311eac93b92ea6d06ffbb31fd64dcf523b727bd2dbd26",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/fr/reading-preference.ts",
+            "bytes": 392,
+            "sha256": "899fc3da6c81683c235f687c5647f1acc640ae0a1af1fd197945138aa5fa417b",
+            "tracked": false
+        },
+        {
+            "path": "src/i18n/resources/fr/rooms.ts",
+            "bytes": 121251,
+            "sha256": "c2b055c62b6e0f5aeb47d34c8cc35f45a919a0e35daee05a77cad174607ab3d3",
+            "tracked": true
+        },
+        {
+            "path": "src/index.css",
+            "bytes": 7121,
+            "sha256": "6cb7dcc53cca3c62fbc2effcdfd3856a13f37c63271b5364a2f520cf2e6e509d",
+            "tracked": true
+        },
+        {
+            "path": "src/lib/compile-font-core.ts",
+            "bytes": 2932,
+            "sha256": "b7fe51dc20eb60cfebcd5c42908db1e52a63763a61a4e27ee564b3a271cafb17",
+            "tracked": true
+        },
+        {
+            "path": "src/lib/compile-font-worker.test.tsx",
+            "bytes": 5438,
+            "sha256": "b4c4ea4822f7fb67153174aae8339ec23a1f18d1617b2672a31b2b8c6a28e380",
+            "tracked": true
+        },
+        {
+            "path": "src/lib/compile-font.test.ts",
+            "bytes": 1251,
+            "sha256": "9d37c0daf2efe537b212d5befef4713f901d90d2e4da958e61746b93c5511f00",
+            "tracked": true
+        },
+        {
+            "path": "src/lib/compile-font.ts",
+            "bytes": 3781,
+            "sha256": "5c5896878562b234a46fff25f86d9c03b4b629e92a17b9cbf1378364120afaa9",
+            "tracked": true
+        },
+        {
+            "path": "src/lib/encoding-bytes.test.ts",
+            "bytes": 1046,
+            "sha256": "57e74f85b05dea235105def9df1b0c00fb6e78ac962cf607bc34d9e40b81f281",
+            "tracked": false
+        },
+        {
+            "path": "src/lib/encoding-bytes.ts",
+            "bytes": 1043,
+            "sha256": "bc8ec5831b5420c8479923fd31821b04fbf26ab6f009c7edb60d750ed6b5cb5f",
+            "tracked": false
+        },
+        {
+            "path": "src/lib/fit-headline.test.ts",
+            "bytes": 1321,
+            "sha256": "023df68b69434160c96740bfa23aba6bc0481a43a7673b54997ba33b81178d68",
+            "tracked": false
+        },
+        {
+            "path": "src/lib/fit-headline.ts",
+            "bytes": 773,
+            "sha256": "c7e1aeeefd8edbe74963455387709b239b1ce56d04bf45d389a5a8fa15a1209b",
+            "tracked": false
+        },
+        {
+            "path": "src/lib/font-outline-metadata.test.ts",
+            "bytes": 2400,
+            "sha256": "f719a6d05e984890c933af5538200136b9a540b152d0809cfb3a5ab5dd550509",
+            "tracked": false
+        },
+        {
+            "path": "src/lib/font-outline-parse.test.ts",
+            "bytes": 3269,
+            "sha256": "96a6b3759f7beb22ce1e41736748df985c6bfcf7d74700f595bcd3f47a780624",
+            "tracked": true
+        },
+        {
+            "path": "src/lib/font-outline-parse.ts",
+            "bytes": 9237,
+            "sha256": "1e2312a6ceb646b1ea48d807497fef0c6aa899c271a33e114fa94ffa433b7460",
+            "tracked": true
+        },
+        {
+            "path": "src/lib/font-outline.retry.test.ts",
+            "bytes": 9050,
+            "sha256": "5bee5db857a273318990965c5037c834b2a540a48bcde8cab81be2f19971a33b",
+            "tracked": true
+        },
+        {
+            "path": "src/lib/font-outline.ts",
+            "bytes": 12719,
+            "sha256": "080d4d8ad0eef512c697c43b849f5cd48fc1c9a22899e7f6e02dd27aa2a078f6",
+            "tracked": true
+        },
+        {
+            "path": "src/lib/font-table-directory.test.ts",
+            "bytes": 3658,
+            "sha256": "3774ee125c7848422f057bf8d2cf8704df2f8b7dfab1ac7f10d05734d1ed4019",
+            "tracked": false
+        },
+        {
+            "path": "src/lib/font-table-directory.ts",
+            "bytes": 7880,
+            "sha256": "9040b85c80f31e4f907493b12938076b31376c38cddf570046fba27fde148caa",
+            "tracked": false
+        },
+        {
+            "path": "src/lib/font.worker.ts",
+            "bytes": 1865,
+            "sha256": "b4b2016f3e0fa9118d30aa071100b27823e514a22cd9c30d62396681c0de74aa",
+            "tracked": true
+        },
+        {
+            "path": "src/lib/fonte-exports.test.ts",
+            "bytes": 3304,
+            "sha256": "be7849f1e110629d1bfdf54f0373f3b6ff6b56be6d1d88ca6914d88342ac1fee",
+            "tracked": true
+        },
+        {
+            "path": "src/lib/fonte-exports.ts",
+            "bytes": 2805,
+            "sha256": "641af78148507a4d37364ff15b6e685c2eb4f68aabf6285d503ececec26524a4",
+            "tracked": true
+        },
+        {
+            "path": "src/lib/production-dossier.test.ts",
+            "bytes": 3636,
+            "sha256": "1a5c0b7c50a42f4e42540e1555ac3708c03d939aa8cc253e0cd60be339b663fb",
+            "tracked": false
+        },
+        {
+            "path": "src/lib/production-dossier.ts",
+            "bytes": 5722,
+            "sha256": "ef9642f6c238fa573fc28d40a6fd62d6b59a9e4a71d48653e91fb764b0b19e8d",
+            "tracked": false
+        },
+        {
+            "path": "src/lib/reading-preference.ts",
+            "bytes": 3942,
+            "sha256": "649fab47df997eecfad24b02b4eb381700ca6563346c42bc9a09471477bb936a",
+            "tracked": false
+        },
+        {
+            "path": "src/lib/reference-fonts.test.ts",
+            "bytes": 7715,
+            "sha256": "f0da3bf845db1a943c32d0d9e6a1542eea0eea54890995faa08fc8f7d6387d97",
+            "tracked": true
+        },
+        {
+            "path": "src/lib/reference-fonts.ts",
+            "bytes": 9912,
+            "sha256": "03b0241cc8a75d2b727e73ec798ffa0574b50c2edb627c82f2ed250b39e5a51e",
+            "tracked": true
+        },
+        {
+            "path": "src/lib/variable-exports.test.ts",
+            "bytes": 3261,
+            "sha256": "13c96abbc9eca4a5037eb059bd2f5c899319244be78f919bd7565a973187aa7d",
+            "tracked": true
+        },
+        {
+            "path": "src/lib/variable-exports.ts",
+            "bytes": 2807,
+            "sha256": "8b04fbbd721075356cb8a0a068c33ad910c0ded372bba05df354a4a2587d92fb",
+            "tracked": true
+        },
+        {
+            "path": "src/lib/webfont-face.test.ts",
+            "bytes": 1244,
+            "sha256": "c17b30075ab8f87e8be36db39d134c1db00ad83a2d0c297c301e2c1a5dc8e316",
+            "tracked": true
+        },
+        {
+            "path": "src/lib/webfont-face.ts",
+            "bytes": 515,
+            "sha256": "ac3a8e998a7a5b1d01c4e3a0cb52e9a687cea5555a29a1a555d599a8af17a3d8",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/AnatomyComparison.test.tsx",
+            "bytes": 5978,
+            "sha256": "0931506336cfd5b789b11375902ff00711fa70ab2c1b2a8a1386772f0f20bb5a",
+            "tracked": false
+        },
+        {
+            "path": "src/rooms/AnatomyComparison.tsx",
+            "bytes": 12338,
+            "sha256": "78b36d7ef483e28a43e3a2e2e3a32f7c77db893ea9a12058ad7bd85b00e3b685",
+            "tracked": false
+        },
+        {
+            "path": "src/rooms/AnatomyPanels.tsx",
+            "bytes": 23908,
+            "sha256": "cacfe12cb397aadeb76d3e9416078ae24eaf0bc567933c7d7960f91d38f8c137",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/AnatomyRoom.test.tsx",
+            "bytes": 9460,
+            "sha256": "16d0141817a7a96846fb965f8d1c13db7aea1ead89c0c4e91b27d2d69fd7bcd2",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/AnatomyRoom.tsx",
+            "bytes": 11548,
+            "sha256": "1db25a5471cabdd74220af3cc7c1f0b2e3efb9833f2e9af31480782643a11ce2",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/AppariementRoom.tsx",
+            "bytes": 205,
+            "sha256": "a5f96cd1e8244a9b91fd2466ab61867a8a8a151d83ac7502a0fdf31f8cff0985",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/ApprocheRoom.tsx",
+            "bytes": 18419,
+            "sha256": "4ad6a528ad65a8baa4b62f083a0beabc91d4646f1bc7c667d258e32643bd6da6",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/ClassificationRoom.tsx",
+            "bytes": 17930,
+            "sha256": "bdb39a4d8bfd1375e80be04707e32f99686d4a8920de53302ad1c07a6afcbc69",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/CompositionExercises.test.tsx",
+            "bytes": 5360,
+            "sha256": "9fe1323e1dc1308269b3724b700ca8f89d8e5940aab30840a1b379f3e5e31b8a",
+            "tracked": false
+        },
+        {
+            "path": "src/rooms/CompositionExercises.tsx",
+            "bytes": 18201,
+            "sha256": "18d95136118b001ddf323f40d0ec838a7e37faaad6c829c951b96daf6b00b677",
+            "tracked": false
+        },
+        {
+            "path": "src/rooms/CompositionRoom.tsx",
+            "bytes": 25066,
+            "sha256": "0ec7b8798f0cc461b80ec7577ca7b59828199b9cf75d04aedffc3ffab0cf9a88",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/EchelleRoom.tsx",
+            "bytes": 15926,
+            "sha256": "417830cc5a9bed7772f78dfa61c967b5150a5aaf77425366807925c4e6c64cc0",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/EncodingJourney.test.tsx",
+            "bytes": 3395,
+            "sha256": "30c300526cef27128a55c6865b6d82bf00fb5750265b2728f18a322e2a87d625",
+            "tracked": false
+        },
+        {
+            "path": "src/rooms/EncodingJourney.tsx",
+            "bytes": 19877,
+            "sha256": "d99f9ed550df74cc263f301a26ed2b52840752c9d5367d3fd8d055a1442d2cd5",
+            "tracked": false
+        },
+        {
+            "path": "src/rooms/EpreuveRoom.test.tsx",
+            "bytes": 3709,
+            "sha256": "bce973e360aa24f1fd3328ba895d8b75f79efc7b5007a7fdabe91ffcc308f732",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/EpreuveRoom.tsx",
+            "bytes": 26679,
+            "sha256": "b1ea0aef566a92502ec41999c709bba17bcc8563228f3551ed571e27f22ead96",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/FigmaRoom.tsx",
+            "bytes": 24535,
+            "sha256": "a48be5a8e0914fdf155d8631aa755473a2f4c0ee6297f2ed8d8b6763cd898a65",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/FileRoom.tsx",
+            "bytes": 16943,
+            "sha256": "7e0a522c12c7ba10ef3db6da3ae23ac58481b1502b685abd9d856d8fad47af97",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/FonteRoom.tsx",
+            "bytes": 31250,
+            "sha256": "108269264228132c8d76a7339c244d5951d3dc7c284e8d6e760af78f4019a485",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/HintingComparison.test.tsx",
+            "bytes": 2870,
+            "sha256": "0b4dc7254c6c8c0b427d15cb28153a41645c268185e7dac7c91dcc20cac565b1",
+            "tracked": false
+        },
+        {
+            "path": "src/rooms/HintingComparison.tsx",
+            "bytes": 12132,
+            "sha256": "290d8d809f410730425deaab7bbf08be700e9ea2f8f71121bd324aa4176ca6c1",
+            "tracked": false
+        },
+        {
+            "path": "src/rooms/I18nRooms06To10.test.tsx",
+            "bytes": 3773,
+            "sha256": "adfb303f65ac0928638c5604a5f17e507ec70c79104dffe8e96f224f32c0fd10",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/InterfaceRoom.tsx",
+            "bytes": 35456,
+            "sha256": "45f35418d44507aa5c605675dc49cc27028ab7604296e85e1bfd4601f3ba7151",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/ItaliqueRoom.tsx",
+            "bytes": 15028,
+            "sha256": "5e2ec319a913d34471adc8a4925d586a476255f5e60b4aac3616280043207d7a",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/PairingWorkshop.test.tsx",
+            "bytes": 4328,
+            "sha256": "3357e021a86d50f3067f0fa3c41af6b2cbe07abe8db95cb6444173338968dd0d",
+            "tracked": false
+        },
+        {
+            "path": "src/rooms/PairingWorkshop.tsx",
+            "bytes": 31976,
+            "sha256": "a05c85da98e19617c6245a4591b08f09343c99cb3f73abf893e53197f4f2e415",
+            "tracked": false
+        },
+        {
+            "path": "src/rooms/ProductionDossier.test.tsx",
+            "bytes": 2845,
+            "sha256": "4b1ab49b5dbf53b23d56790b69fff792a7dfe5bde7057f41ece0fba1aa5165cf",
+            "tracked": false
+        },
+        {
+            "path": "src/rooms/ProductionDossier.tsx",
+            "bytes": 12177,
+            "sha256": "c3b0a85f583948772b20492702b6f607e161f8d22980136104de552f6e11c70d",
+            "tracked": false
+        },
+        {
+            "path": "src/rooms/RasterRoom.tsx",
+            "bytes": 14045,
+            "sha256": "7429736677acfba6f9b72c9a54cfdc15d3e953cc1c1f33d9dc1c886dcb53eefd",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/ShapingRoom.tsx",
+            "bytes": 19955,
+            "sha256": "2489b5f770dc619bafc6eb9da0ed9c93e82358e2ce6e58eaf1f08d3353ad6b07",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/SpecimenRoom.tsx",
+            "bytes": 10281,
+            "sha256": "f011270123b74c0f3c10cf554d9c8c3bd5134cf8f064cf270e99db1233538e5e",
+            "tracked": true
+        },
+        {
+            "path": "src/rooms/VariableStages.tsx",
+            "bytes": 13363,
+            "sha256": "75204c20b1fcb8a3568631a6c0dca2f464f47b5305b5259637d34597511a70b6",
+            "tracked": true
+        }
+    ],
+    "finalValidation": {
+        "job": "tmp_e7e3d1f3",
+        "finishedAtUtc": "2026-09-19T14:37:41Z",
+        "exitCode": 0,
+        "testFiles": 86,
+        "testsPassed": 344,
+        "stages": [
+            "format:check",
+            "lint",
+            "test -- --maxWorkers=2",
+            "build (including typecheck)",
+            "check:bundle"
+        ],
+        "bundleDisplay": "3.58 MB; 79 fonts; 1.75 MB fonts"
+    },
+    "fontReceptionAddendum": {
+        "capturedAtUtc": "2026-09-19T16:04:40.827766+00:00",
+        "scope": "Documentation-only font reception. Original files snapshot and finalValidation remain historical; subsequent application changes are not revalidated by this addendum. These entries supersede original hashes for the same paths. No font binaries imported.",
+        "files": [
+            {
+                "path": "HANDOFF-GROK.md",
+                "bytes": 51121,
+                "sha256": "6a7d9ba2c222f0bc075b020690d39ca06fd9ff21bb4028d13225393da0c42214"
+            },
+            {
+                "path": "HANDOFF-GROK-PROMPT.md",
+                "bytes": 3442,
+                "sha256": "a73bf7a288b3fea5aa20f369aa10e756146562d82b1894b5ce30490c82373eb3"
+            },
+            {
+                "path": "docs/roadmap-2026-09-19/GARAMOND-PREMIER.md",
+                "bytes": 4340,
+                "sha256": "3cf5da7c12850ff3121fdc5a6cdcd4395a244a389ea1646ce505293469664399"
+            },
+            {
+                "path": "docs/roadmap-2026-09-19/GARAMOND-PREMIER-INVENTORY.json",
+                "bytes": 48760,
+                "sha256": "da53c1a7a9dbace8b819dca4046f2a83dc10343929e4ab11a6d9df84885298d4"
+            }
+        ]
+    }
+}

@@ -1,0 +1,1505 @@
+{
+    "scope": "Only the 30 files explicitly supplied by the user; read-only font inspection, no binaries copied or imported.",
+    "files": [
+        {
+            "file": "GaramondPremrPro-Bd.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-Bd.woff2",
+            "bytes": 160816,
+            "sha256": "384e3d16674b2b09cbaedf02317bd9e09e0ba29e4f6361435af180d93b127058",
+            "names": {
+                "1": "Garamond Premr Pro",
+                "2": "Bold",
+                "4": "GaramondPremrPro-Bd",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-Bd",
+                "16": "Garamond Premier Pro",
+                "17": null
+            },
+            "weight": 700,
+            "italicAngle": 0.0,
+            "glyphs": 2737,
+            "unicodeMappings": 1252,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 11.0,
+                    "SubfamilyID": 4,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 8.9,
+                    "RangeEnd": 14.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-BdIt.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-BdIt.woff2",
+            "bytes": 177944,
+            "sha256": "f2bd905f96daa0fa073af586e22904a9a883528810a5ac3087682460012a2162",
+            "names": {
+                "1": "Garamond Premr Pro",
+                "2": "Bold Italic",
+                "4": "GaramondPremrPro-BdIt",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-BdIt",
+                "16": "Garamond Premier Pro",
+                "17": null
+            },
+            "weight": 700,
+            "italicAngle": -18.0,
+            "glyphs": 2920,
+            "unicodeMappings": 1256,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 11.0,
+                    "SubfamilyID": 9,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 8.9,
+                    "RangeEnd": 14.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-BdCapt.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-BdCapt.woff2",
+            "bytes": 158048,
+            "sha256": "e52afef41762dbfd99e302c13432d54cbc412b5bfb5fc938a09339462fd7434a",
+            "names": {
+                "1": "Garamond Premr Pro Capt",
+                "2": "Bold",
+                "4": "GaramondPremrPro-BdCapt",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-BdCapt",
+                "16": "Garamond Premier Pro",
+                "17": "Bold Caption"
+            },
+            "weight": 700,
+            "italicAngle": 0.0,
+            "glyphs": 2737,
+            "unicodeMappings": 1252,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 8.0,
+                    "SubfamilyID": 4,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 5.9,
+                    "RangeEnd": 8.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-BdItCapt.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-BdItCapt.woff2",
+            "bytes": 172076,
+            "sha256": "b6e3dee5571bd028c4b9425537293e2420f61cca14980c3b644f99cb99650a4c",
+            "names": {
+                "1": "Garamond Premr Pro Capt",
+                "2": "Bold Italic",
+                "4": "GaramondPremrPro-BdItCapt",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-BdItCapt",
+                "16": "Garamond Premier Pro",
+                "17": "Bold Italic Caption"
+            },
+            "weight": 700,
+            "italicAngle": -18.0,
+            "glyphs": 2920,
+            "unicodeMappings": 1256,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 8.0,
+                    "SubfamilyID": 9,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 5.9,
+                    "RangeEnd": 8.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-BdSubh.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-BdSubh.woff2",
+            "bytes": 160636,
+            "sha256": "ff4670898e85675a7d95cf710425efc4a07568159838e888d41eb17e5ef8be09",
+            "names": {
+                "1": "Garamond Premr Pro Subh",
+                "2": "Bold",
+                "4": "GaramondPremrPro-BdSubh",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-BdSubh",
+                "16": "Garamond Premier Pro",
+                "17": "Bold Subhead"
+            },
+            "weight": 700,
+            "italicAngle": 0.0,
+            "glyphs": 2737,
+            "unicodeMappings": 1252,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 18.0,
+                    "SubfamilyID": 4,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 14.9,
+                    "RangeEnd": 22.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-BdItSubh.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-BdItSubh.woff2",
+            "bytes": 177512,
+            "sha256": "7ff5f6354fbb8d5865a4db6cb8aac20a0a06e83744db38129f1a24487e4a6438",
+            "names": {
+                "1": "Garamond Premr Pro Subh",
+                "2": "Bold Italic",
+                "4": "GaramondPremrPro-BdItSubh",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-BdItSubh",
+                "16": "Garamond Premier Pro",
+                "17": "Bold Italic Subhead"
+            },
+            "weight": 700,
+            "italicAngle": -18.0,
+            "glyphs": 2920,
+            "unicodeMappings": 1256,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 18.0,
+                    "SubfamilyID": 9,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 14.9,
+                    "RangeEnd": 22.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-BdDisp.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-BdDisp.woff2",
+            "bytes": 152796,
+            "sha256": "349eb369c016d39eb07cff48813bd906948af32557d098acc704dcf6e5120bc1",
+            "names": {
+                "1": "Garamond Premr Pro Disp",
+                "2": "Bold",
+                "4": "GaramondPremrPro-BdDisp",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-BdDisp",
+                "16": "Garamond Premier Pro",
+                "17": "Bold Display"
+            },
+            "weight": 700,
+            "italicAngle": 0.0,
+            "glyphs": 2737,
+            "unicodeMappings": 1252,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 36.0,
+                    "SubfamilyID": 4,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 22.9,
+                    "RangeEnd": 72.0
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-BdItDisp.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-BdItDisp.woff2",
+            "bytes": 174436,
+            "sha256": "395d49addb796bdf43d526ca4dd852cb5481000ca53e5a7b8c8b8d877f00683c",
+            "names": {
+                "1": "Garamond Premr Pro Disp",
+                "2": "Bold Italic",
+                "4": "GaramondPremrPro-BdItDisp",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-BdItDisp",
+                "16": "Garamond Premier Pro",
+                "17": "Bold Italic Display"
+            },
+            "weight": 700,
+            "italicAngle": -18.0,
+            "glyphs": 2920,
+            "unicodeMappings": 1256,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 36.0,
+                    "SubfamilyID": 9,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 22.9,
+                    "RangeEnd": 72.0
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-SmbdItDisp.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-SmbdItDisp.woff2",
+            "bytes": 175076,
+            "sha256": "767dc0dae7f37eea1ece4097cf22e430bac363b25efd82b525f74c5aa49c99fa",
+            "names": {
+                "1": "Garamond Premr Pro Smbd Disp",
+                "2": "Italic",
+                "4": "GaramondPremrPro-SmbdItDisp",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-SmbdItDisp",
+                "16": "Garamond Premier Pro",
+                "17": "Semibold Italic Display"
+            },
+            "weight": 600,
+            "italicAngle": -18.0,
+            "glyphs": 2920,
+            "unicodeMappings": 1256,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 36.0,
+                    "SubfamilyID": 8,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 22.9,
+                    "RangeEnd": 72.0
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-SmbdItSubh.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-SmbdItSubh.woff2",
+            "bytes": 177324,
+            "sha256": "01cf2fb34fe06eaf2080da9600fa9dcd92f24b09ae8da3085f7a5c6dd960dba8",
+            "names": {
+                "1": "Garamond Premr Pro Smbd Subh",
+                "2": "Italic",
+                "4": "GaramondPremrPro-SmbdItSubh",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-SmbdItSubh",
+                "16": "Garamond Premier Pro",
+                "17": "Semibold Italic Subhead"
+            },
+            "weight": 600,
+            "italicAngle": -18.0,
+            "glyphs": 2920,
+            "unicodeMappings": 1256,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 18.0,
+                    "SubfamilyID": 8,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 14.9,
+                    "RangeEnd": 22.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-SmbdSubh.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-SmbdSubh.woff2",
+            "bytes": 158992,
+            "sha256": "dc2a0ccbf4d33c476a5f977342c0ac198f725b90dc1009a1819a73697bb41d31",
+            "names": {
+                "1": "Garamond Premr Pro Smbd Subh",
+                "2": "Regular",
+                "4": "GaramondPremrPro-SmbdSubh",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-SmbdSubh",
+                "16": "Garamond Premier Pro",
+                "17": "Semibold Subhead"
+            },
+            "weight": 600,
+            "italicAngle": 0.0,
+            "glyphs": 2737,
+            "unicodeMappings": 1252,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 18.0,
+                    "SubfamilyID": 3,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 14.9,
+                    "RangeEnd": 22.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-SmbdItCapt.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-SmbdItCapt.woff2",
+            "bytes": 179840,
+            "sha256": "58e7d14eebfe2e776cafea4e27b8fc888bee6174fedb8f178ab486c963dbe027",
+            "names": {
+                "1": "Garamond Premr Pro Smbd Capt",
+                "2": "Italic",
+                "4": "GaramondPremrPro-SmbdItCapt",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-SmbdItCapt",
+                "16": "Garamond Premier Pro",
+                "17": "Semibold Italic Caption"
+            },
+            "weight": 600,
+            "italicAngle": -18.0,
+            "glyphs": 2920,
+            "unicodeMappings": 1256,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 8.0,
+                    "SubfamilyID": 8,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 5.9,
+                    "RangeEnd": 8.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-MedItDisp.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-MedItDisp.woff2",
+            "bytes": 174564,
+            "sha256": "430dc9ca990ada20b28845109fb15939b11a01be19c01d6e094113728f27b674",
+            "names": {
+                "1": "Garamond Premr Pro Med Disp",
+                "2": "Italic",
+                "4": "GaramondPremrPro-MedItDisp",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-MedItDisp",
+                "16": "Garamond Premier Pro",
+                "17": "Medium Italic Display"
+            },
+            "weight": 500,
+            "italicAngle": -18.0,
+            "glyphs": 2920,
+            "unicodeMappings": 1256,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 36.0,
+                    "SubfamilyID": 7,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 22.9,
+                    "RangeEnd": 72.0
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-MedDisp.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-MedDisp.woff2",
+            "bytes": 153540,
+            "sha256": "b5a3335977b4b7fab4a1d191f31ddc21558eebcb5804e7fe7a33d27eb1d17861",
+            "names": {
+                "1": "Garamond Premr Pro Med Disp",
+                "2": "Regular",
+                "4": "GaramondPremrPro-MedDisp",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-MedDisp",
+                "16": "Garamond Premier Pro",
+                "17": "Medium Display"
+            },
+            "weight": 500,
+            "italicAngle": 0.0,
+            "glyphs": 2737,
+            "unicodeMappings": 1252,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 36.0,
+                    "SubfamilyID": 2,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 22.9,
+                    "RangeEnd": 72.0
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-MedItSubh.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-MedItSubh.woff2",
+            "bytes": 175564,
+            "sha256": "f6be85ddef8279a3528fd04fb94eef3e4b6570326690b8d6a2ee9554addfa0fd",
+            "names": {
+                "1": "Garamond Premr Pro Med Subh",
+                "2": "Italic",
+                "4": "GaramondPremrPro-MedItSubh",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-MedItSubh",
+                "16": "Garamond Premier Pro",
+                "17": "Medium Italic Subhead"
+            },
+            "weight": 500,
+            "italicAngle": -18.0,
+            "glyphs": 2920,
+            "unicodeMappings": 1256,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 18.0,
+                    "SubfamilyID": 7,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 14.9,
+                    "RangeEnd": 22.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-MedSubh.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-MedSubh.woff2",
+            "bytes": 155496,
+            "sha256": "eb49a24f8bc2e995143757ba9b82a8f76b6c77eb459e5a32fc1fed53b1c134fc",
+            "names": {
+                "1": "Garamond Premr Pro Med Subh",
+                "2": "Regular",
+                "4": "GaramondPremrPro-MedSubh",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-MedSubh",
+                "16": "Garamond Premier Pro",
+                "17": "Medium Subhead"
+            },
+            "weight": 500,
+            "italicAngle": 0.0,
+            "glyphs": 2737,
+            "unicodeMappings": 1252,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 18.0,
+                    "SubfamilyID": 2,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 14.9,
+                    "RangeEnd": 22.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-MedItCapt.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-MedItCapt.woff2",
+            "bytes": 179668,
+            "sha256": "5539934b85c244a0542d1dd3af5c74116c4899d2afb319e260208923ec18f9d1",
+            "names": {
+                "1": "Garamond Premr Pro Med Capt",
+                "2": "Italic",
+                "4": "GaramondPremrPro-MedItCapt",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-MedItCapt",
+                "16": "Garamond Premier Pro",
+                "17": "Medium Italic Caption"
+            },
+            "weight": 500,
+            "italicAngle": -18.0,
+            "glyphs": 2920,
+            "unicodeMappings": 1256,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 8.0,
+                    "SubfamilyID": 7,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 5.9,
+                    "RangeEnd": 8.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-MedCapt.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-MedCapt.woff2",
+            "bytes": 161500,
+            "sha256": "aae1308760b3fc7194c1bbf64c446f289fff8d52fc35a9febaee90a51c3ee42b",
+            "names": {
+                "1": "Garamond Premr Pro Med Capt",
+                "2": "Regular",
+                "4": "GaramondPremrPro-MedCapt",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-MedCapt",
+                "16": "Garamond Premier Pro",
+                "17": "Medium Caption"
+            },
+            "weight": 500,
+            "italicAngle": 0.0,
+            "glyphs": 2737,
+            "unicodeMappings": 1252,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 8.0,
+                    "SubfamilyID": 2,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 5.9,
+                    "RangeEnd": 8.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-MedIt.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-MedIt.woff2",
+            "bytes": 183196,
+            "sha256": "3e8b29207da3f1dd4bf4f047dada81f916b1eecb3848901813193ac27715e627",
+            "names": {
+                "1": "Garamond Premr Pro Med",
+                "2": "Italic",
+                "4": "GaramondPremrPro-MedIt",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-MedIt",
+                "16": "Garamond Premier Pro",
+                "17": "Medium Italic"
+            },
+            "weight": 500,
+            "italicAngle": -18.0,
+            "glyphs": 2920,
+            "unicodeMappings": 1256,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 11.0,
+                    "SubfamilyID": 7,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 8.9,
+                    "RangeEnd": 14.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-Med.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-Med.woff2",
+            "bytes": 165016,
+            "sha256": "30a43c750061bf24bc6c7b3c73f71830f047f0720bf64cdda0552bc7bead2122",
+            "names": {
+                "1": "Garamond Premr Pro Med",
+                "2": "Regular",
+                "4": "GaramondPremrPro-Med",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-Med",
+                "16": "Garamond Premier Pro",
+                "17": "Medium"
+            },
+            "weight": 500,
+            "italicAngle": 0.0,
+            "glyphs": 2737,
+            "unicodeMappings": 1252,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 11.0,
+                    "SubfamilyID": 2,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 8.9,
+                    "RangeEnd": 14.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-LtItDisp.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-LtItDisp.woff2",
+            "bytes": 171572,
+            "sha256": "3074ebf422276651c03e3cda54b27b38c16cf335f1154305e23c36dac6d22b48",
+            "names": {
+                "1": "Garamond Premr Pro Lt Disp",
+                "2": "Italic",
+                "4": "GaramondPremrPro-LtItDisp",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-LtItDisp",
+                "16": "Garamond Premier Pro",
+                "17": "Light Italic Display"
+            },
+            "weight": 300,
+            "italicAngle": -18.0,
+            "glyphs": 2920,
+            "unicodeMappings": 1256,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 36.0,
+                    "SubfamilyID": 10,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 22.9,
+                    "RangeEnd": 72.0
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-LtDisp.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-LtDisp.woff2",
+            "bytes": 148204,
+            "sha256": "3fc9b9bb6fcfa3f30f97a9e113597b53827b643d15d4de73e4828ab0783fad0c",
+            "names": {
+                "1": "Garamond Premr Pro Lt Disp",
+                "2": "Regular",
+                "4": "GaramondPremrPro-LtDisp",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-LtDisp",
+                "16": "Garamond Premier Pro",
+                "17": "Light Display"
+            },
+            "weight": 300,
+            "italicAngle": 0.0,
+            "glyphs": 2737,
+            "unicodeMappings": 1252,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 36.0,
+                    "SubfamilyID": 5,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 22.9,
+                    "RangeEnd": 72.0
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-ItDisp.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-ItDisp.woff2",
+            "bytes": 174272,
+            "sha256": "b91f6208d8320ecac2e1b43b0f6e2c85288dcb1f204e48fc1ba2c96b767613dc",
+            "names": {
+                "1": "Garamond Premr Pro Disp",
+                "2": "Italic",
+                "4": "GaramondPremrPro-ItDisp",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-ItDisp",
+                "16": "Garamond Premier Pro",
+                "17": "Italic Display"
+            },
+            "weight": 400,
+            "italicAngle": -18.0,
+            "glyphs": 2920,
+            "unicodeMappings": 1256,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 36.0,
+                    "SubfamilyID": 6,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 22.9,
+                    "RangeEnd": 72.0
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-Disp.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-Disp.woff2",
+            "bytes": 153452,
+            "sha256": "da3957e3e38d4ffdba3d5d91def45ffcf7bdc743fcb806b7bed7913e43c57b8d",
+            "names": {
+                "1": "Garamond Premr Pro Disp",
+                "2": "Regular",
+                "4": "GaramondPremrPro-Disp",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-Disp",
+                "16": "Garamond Premier Pro",
+                "17": "Display"
+            },
+            "weight": 400,
+            "italicAngle": 0.0,
+            "glyphs": 2737,
+            "unicodeMappings": 1252,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 36.0,
+                    "SubfamilyID": 1,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 22.9,
+                    "RangeEnd": 72.0
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-ItSubh.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-ItSubh.woff2",
+            "bytes": 174436,
+            "sha256": "97acaa557bb2d3e2cdfa2b8dd8bf24ff70fbca6216cb1ea2fbf0c6078fa4a561",
+            "names": {
+                "1": "Garamond Premr Pro Subh",
+                "2": "Italic",
+                "4": "GaramondPremrPro-ItSubh",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-ItSubh",
+                "16": "Garamond Premier Pro",
+                "17": "Italic Subhead"
+            },
+            "weight": 400,
+            "italicAngle": -18.0,
+            "glyphs": 2920,
+            "unicodeMappings": 1256,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 18.0,
+                    "SubfamilyID": 6,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 14.9,
+                    "RangeEnd": 22.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-Subh.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-Subh.woff2",
+            "bytes": 154200,
+            "sha256": "555bfef17647b4349ae3417fe849dfe71e7023c7d637021035f5fa244100cca9",
+            "names": {
+                "1": "Garamond Premr Pro Subh",
+                "2": "Regular",
+                "4": "GaramondPremrPro-Subh",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-Subh",
+                "16": "Garamond Premier Pro",
+                "17": "Subhead"
+            },
+            "weight": 400,
+            "italicAngle": 0.0,
+            "glyphs": 2737,
+            "unicodeMappings": 1252,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 18.0,
+                    "SubfamilyID": 1,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 14.9,
+                    "RangeEnd": 22.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-ItCapt.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-ItCapt.woff2",
+            "bytes": 179576,
+            "sha256": "486c0376e879a37244770e38f1c85080978d3c74635c6f2006b7b84214315eba",
+            "names": {
+                "1": "Garamond Premr Pro Capt",
+                "2": "Italic",
+                "4": "GaramondPremrPro-ItCapt",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-ItCapt",
+                "16": "Garamond Premier Pro",
+                "17": "Italic Caption"
+            },
+            "weight": 400,
+            "italicAngle": -18.0,
+            "glyphs": 2920,
+            "unicodeMappings": 1256,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 8.0,
+                    "SubfamilyID": 6,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 5.9,
+                    "RangeEnd": 8.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-Capt.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-Capt.woff2",
+            "bytes": 161356,
+            "sha256": "1872d0c4dea5a0d06d1fe1f2d75121963c666da1a5242a561a1e20beccc312ea",
+            "names": {
+                "1": "Garamond Premr Pro Capt",
+                "2": "Regular",
+                "4": "GaramondPremrPro-Capt",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-Capt",
+                "16": "Garamond Premier Pro",
+                "17": "Caption"
+            },
+            "weight": 400,
+            "italicAngle": 0.0,
+            "glyphs": 2737,
+            "unicodeMappings": 1252,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 8.0,
+                    "SubfamilyID": 1,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 5.9,
+                    "RangeEnd": 8.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro-It.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro-It.woff2",
+            "bytes": 182544,
+            "sha256": "43c0736b069cda3637a8f8e696c855e7908e4467596b92cde2282b15ed642abe",
+            "names": {
+                "1": "Garamond Premr Pro",
+                "2": "Italic",
+                "4": "GaramondPremrPro-It",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro-It",
+                "16": "Garamond Premier Pro",
+                "17": null
+            },
+            "weight": 400,
+            "italicAngle": -18.0,
+            "glyphs": 2920,
+            "unicodeMappings": 1256,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 11.0,
+                    "SubfamilyID": 6,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 8.9,
+                    "RangeEnd": 14.9
+                }
+            ]
+        },
+        {
+            "file": "GaramondPremrPro.woff2",
+            "localPath": "/Users/legoussejerome/Downloads/GaramondPremrPro.woff2",
+            "bytes": 164920,
+            "sha256": "e0b644d4a88d682d637b97bf0690c7cc8172d2bb8924388a44e96b170cef0be2",
+            "names": {
+                "1": "Garamond Premr Pro",
+                "2": "Regular",
+                "4": "GaramondPremrPro",
+                "5": "Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970",
+                "6": "GaramondPremrPro",
+                "16": "Garamond Premier Pro",
+                "17": null
+            },
+            "weight": 400,
+            "italicAngle": 0.0,
+            "glyphs": 2737,
+            "unicodeMappings": 1252,
+            "missingFrenchSample": [],
+            "tables": [
+                "BASE",
+                "FFTM",
+                "GDEF",
+                "GPOS",
+                "GSUB",
+                "GlyphOrder",
+                "OS/2",
+                "cmap",
+                "gasp",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "axes": [],
+            "opticalSize": [
+                {
+                    "table": "GPOS",
+                    "DesignSize": 11.0,
+                    "SubfamilyID": 1,
+                    "SubfamilyNameID": 256,
+                    "RangeStart": 8.9,
+                    "RangeEnd": 14.9
+                }
+            ]
+        }
+    ]
+}

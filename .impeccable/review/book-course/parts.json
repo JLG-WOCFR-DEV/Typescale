@@ -1,0 +1,82 @@
+[
+  {
+    "binding": "hardback",
+    "part": "front",
+    "visible": true
+  },
+  {
+    "binding": "hardback",
+    "part": "back",
+    "visible": true
+  },
+  {
+    "binding": "hardback",
+    "part": "spine",
+    "visible": true
+  },
+  {
+    "binding": "hardback",
+    "part": "joint",
+    "visible": true
+  },
+  {
+    "binding": "hardback",
+    "part": "head",
+    "visible": true
+  },
+  {
+    "binding": "hardback",
+    "part": "tail",
+    "visible": true
+  },
+  {
+    "binding": "hardback",
+    "part": "edge",
+    "visible": true
+  },
+  {
+    "binding": "hardback",
+    "part": "overhang",
+    "visible": true
+  },
+  {
+    "binding": "hardback",
+    "part": "boards",
+    "visible": true
+  },
+  {
+    "binding": "hardback",
+    "part": "leaf",
+    "visible": true
+  },
+  {
+    "binding": "hardback",
+    "part": "gathering",
+    "visible": true
+  },
+  {
+    "binding": "hardback",
+    "part": "block",
+    "visible": true
+  },
+  {
+    "binding": "hardback",
+    "part": "endpapers",
+    "visible": true
+  },
+  {
+    "binding": "hardback",
+    "part": "sewing",
+    "visible": true
+  },
+  {
+    "binding": "hardback",
+    "part": "finish",
+    "visible": true
+  },
+  {
+    "binding": "paperback",
+    "part": "glue",
+    "visible": true
+  }
+]

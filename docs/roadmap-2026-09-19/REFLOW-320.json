@@ -1,0 +1,1730 @@
+{
+    "viewport": {
+        "width": 320,
+        "height": 800
+    },
+    "language": "fr",
+    "face": "garamond",
+    "before": {
+        "standard": [
+            {
+                "overflow": [
+                    {
+                        "class": "pointer-events-none absolute top-0 left-0 w-max whitespace-nowrap",
+                        "right": 409,
+                        "tag": "SPAN",
+                        "text": "Garamond"
+                    },
+                    {
+                        "class": "",
+                        "right": 365,
+                        "tag": "SPAN",
+                        "text": "Hamburgevons"
+                    },
+                    {
+                        "class": "",
+                        "right": 508,
+                        "tag": "SPAN",
+                        "text": "Hamburgevons"
+                    },
+                    {
+                        "class": "",
+                        "right": 794,
+                        "tag": "SPAN",
+                        "text": "Hamburgevons"
+                    }
+                ],
+                "room": "00 Spécimen",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "01 Ductus",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "02 Écriture",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "w-[82vw] max-w-80 shrink-0 snap-start cursor-pointer sm:w-auto sm:max-w-none sm:min-w-0",
+                        "right": 549,
+                        "tag": "LABEL",
+                        "text": "cVariationSource Sans 3Le c de Source Sans 3 garde une contreform"
+                    },
+                    {
+                        "class": "grid h-full min-h-24 grid-cols-[3rem_1fr] gap-x-3 border px-3 py-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--color-proof) border-(--color-rule) hover:border-(--color-ink-soft)",
+                        "right": 549,
+                        "tag": "SPAN",
+                        "text": "cVariationSource Sans 3Le c de Source Sans 3 garde une contreform"
+                    },
+                    {
+                        "class": "row-span-3 self-center text-center text-ui-display leading-none",
+                        "right": 347,
+                        "tag": "SPAN",
+                        "text": "c"
+                    },
+                    {
+                        "class": "text-ui-caption font-medium tracking-[0.08em] text-(--color-proof-text) uppercase",
+                        "right": 536,
+                        "tag": "STRONG",
+                        "text": "Variation"
+                    },
+                    {
+                        "class": "text-ui-meta leading-tight",
+                        "right": 536,
+                        "tag": "SPAN",
+                        "text": "Source Sans 3"
+                    },
+                    {
+                        "class": "text-ui-control leading-relaxed text-(--color-ink-soft)",
+                        "right": 536,
+                        "tag": "SPAN",
+                        "text": "Le c de Source Sans 3 garde une contreforme ouverte : le blanc co"
+                    },
+                    {
+                        "class": "w-[82vw] max-w-80 shrink-0 snap-start cursor-pointer sm:w-auto sm:max-w-none sm:min-w-0",
+                        "right": 819,
+                        "tag": "LABEL",
+                        "text": "IContre-exempleEB GaramondLe I d’EB Garamond possède de l’espace "
+                    },
+                    {
+                        "class": "peer sr-only",
+                        "right": 557,
+                        "tag": "INPUT",
+                        "text": ""
+                    },
+                    {
+                        "class": "grid h-full min-h-24 grid-cols-[3rem_1fr] gap-x-3 border px-3 py-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--color-proof) border-(--color-rule) hover:border-(--color-ink-soft)",
+                        "right": 819,
+                        "tag": "SPAN",
+                        "text": "IContre-exempleEB GaramondLe I d’EB Garamond possède de l’espace "
+                    },
+                    {
+                        "class": "row-span-3 self-center text-center text-ui-display leading-none",
+                        "right": 618,
+                        "tag": "SPAN",
+                        "text": "I"
+                    },
+                    {
+                        "class": "text-ui-caption font-medium tracking-[0.08em] text-(--color-proof-text) uppercase",
+                        "right": 806,
+                        "tag": "STRONG",
+                        "text": "Contre-exemple"
+                    },
+                    {
+                        "class": "text-ui-meta leading-tight",
+                        "right": 806,
+                        "tag": "SPAN",
+                        "text": "EB Garamond"
+                    }
+                ],
+                "room": "03 Anatomie",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "04 Classification",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "05 Machine",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "06 Fichier",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "07 Raster",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "08 Espacement",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "min-h-11 flex-1 px-3 py-2 text-left",
+                        "right": 310,
+                        "tag": "BUTTON",
+                        "text": "MeasureMesure"
+                    }
+                ],
+                "room": "09 Échelle",
+                "scroll": 310,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "min-h-11 shrink-0 border-b-2 px-4 text-ui-control border-transparent",
+                        "right": 337,
+                        "tag": "BUTTON",
+                        "text": "Échelle"
+                    },
+                    {
+                        "class": "min-h-11 shrink-0 border-b-2 px-4 text-ui-control border-transparent",
+                        "right": 421,
+                        "tag": "BUTTON",
+                        "text": "Limites"
+                    }
+                ],
+                "room": "10 Font pairing",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "min-h-11 flex-1 px-3 py-2 text-left",
+                        "right": 313,
+                        "tag": "BUTTON",
+                        "text": "Workshop packKit TD"
+                    }
+                ],
+                "room": "11 Vers Figma",
+                "scroll": 313,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "12 Fonte",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "13 Variable",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "14 Italique",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "15 Épreuve",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "16 Composition",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "17 Approche",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "18 Optique",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "19 Neural",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "w-full min-w-[32rem] border-collapse text-left text-ui-micro tabular-nums",
+                        "right": 549,
+                        "tag": "TABLE",
+                        "text": "Buffer de glyphes produit par HarfBuzz#GIDClusterAvance x / yDéca"
+                    },
+                    {
+                        "class": "",
+                        "right": 549,
+                        "tag": "THEAD",
+                        "text": "#GIDClusterAvance x / yDécalage x / y"
+                    },
+                    {
+                        "class": "border-b border-(--color-rule)",
+                        "right": 549,
+                        "tag": "TR",
+                        "text": "#GIDClusterAvance x / yDécalage x / y"
+                    },
+                    {
+                        "class": "px-2 py-2 font-medium",
+                        "right": 384,
+                        "tag": "TH",
+                        "text": "Avance x / y"
+                    },
+                    {
+                        "class": "px-2 py-2 font-medium",
+                        "right": 549,
+                        "tag": "TH",
+                        "text": "Décalage x / y"
+                    },
+                    {
+                        "class": "",
+                        "right": 549,
+                        "tag": "TBODY",
+                        "text": "1740392 / 00 / 02651399 / 00 / 03832293 / 00 / 04793390 / 00 / 05"
+                    },
+                    {
+                        "class": "border-b border-(--color-rule)/60 last:border-b-0",
+                        "right": 549,
+                        "tag": "TR",
+                        "text": "1740392 / 00 / 0"
+                    },
+                    {
+                        "class": "px-2 py-2 font-[ui-monospace,monospace]",
+                        "right": 384,
+                        "tag": "TD",
+                        "text": "392 / 0"
+                    },
+                    {
+                        "class": "px-2 py-2 font-[ui-monospace,monospace]",
+                        "right": 549,
+                        "tag": "TD",
+                        "text": "0 / 0"
+                    },
+                    {
+                        "class": "border-b border-(--color-rule)/60 last:border-b-0",
+                        "right": 549,
+                        "tag": "TR",
+                        "text": "2651399 / 00 / 0"
+                    },
+                    {
+                        "class": "px-2 py-2 font-[ui-monospace,monospace]",
+                        "right": 384,
+                        "tag": "TD",
+                        "text": "399 / 0"
+                    },
+                    {
+                        "class": "px-2 py-2 font-[ui-monospace,monospace]",
+                        "right": 549,
+                        "tag": "TD",
+                        "text": "0 / 0"
+                    }
+                ],
+                "room": "20 Shaping",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "w-full min-w-[34rem] border-collapse text-[length:var(--lab-label)] leading-[var(--lab-leading)] tracking-[var(--lab-letter)] [word-spacing:var(--lab-word)]",
+                        "right": 581,
+                        "tag": "TABLE",
+                        "text": "Liste des ateliers, responsables et étatsAtelierResponsableÉtatIn"
+                    },
+                    {
+                        "class": "",
+                        "right": 581,
+                        "tag": "THEAD",
+                        "text": "AtelierResponsableÉtat"
+                    },
+                    {
+                        "class": "border-y border-(--color-rule) text-(--color-ink-soft)",
+                        "right": 581,
+                        "tag": "TR",
+                        "text": "AtelierResponsableÉtat"
+                    },
+                    {
+                        "class": "px-3 py-3 text-start font-medium",
+                        "right": 433,
+                        "tag": "TH",
+                        "text": "Responsable"
+                    },
+                    {
+                        "class": "px-3 py-3 text-end font-medium",
+                        "right": 581,
+                        "tag": "TH",
+                        "text": "État"
+                    },
+                    {
+                        "class": "",
+                        "right": 581,
+                        "tag": "TBODY",
+                        "text": "Introduction à la lettreMinaCompletFonte variableSamir18 placesÉp"
+                    },
+                    {
+                        "class": "border-b border-(--color-rule) hover:bg-(--color-paper)",
+                        "right": 581,
+                        "tag": "TR",
+                        "text": "Introduction à la lettreMinaComplet"
+                    },
+                    {
+                        "class": "px-3 py-3 [overflow-wrap:anywhere]",
+                        "right": 433,
+                        "tag": "TD",
+                        "text": "Mina"
+                    },
+                    {
+                        "class": "px-3 py-3 text-end whitespace-nowrap tabular-nums",
+                        "right": 581,
+                        "tag": "TD",
+                        "text": "Complet"
+                    },
+                    {
+                        "class": "me-2 inline-block h-2 w-2 bg-(--color-proof)",
+                        "right": 513,
+                        "tag": "SPAN",
+                        "text": ""
+                    },
+                    {
+                        "class": "border-b border-(--color-rule) hover:bg-(--color-paper)",
+                        "right": 581,
+                        "tag": "TR",
+                        "text": "Fonte variableSamir18 places"
+                    },
+                    {
+                        "class": "px-3 py-3 [overflow-wrap:anywhere]",
+                        "right": 433,
+                        "tag": "TD",
+                        "text": "Samir"
+                    }
+                ],
+                "room": "21 Interface",
+                "scroll": 305,
+                "width": 305
+            }
+        ],
+        "projection": [
+            {
+                "overflow": [
+                    {
+                        "class": "w-full min-w-[34rem] border-collapse text-[length:var(--lab-label)] leading-[var(--lab-leading)] tracking-[var(--lab-letter)] [word-spacing:var(--lab-word)]",
+                        "right": 581,
+                        "tag": "TABLE",
+                        "text": "Liste des ateliers, responsables et étatsAtelierResponsableÉtatIn"
+                    },
+                    {
+                        "class": "",
+                        "right": 581,
+                        "tag": "THEAD",
+                        "text": "AtelierResponsableÉtat"
+                    },
+                    {
+                        "class": "border-y border-(--color-rule) text-(--color-ink-soft)",
+                        "right": 581,
+                        "tag": "TR",
+                        "text": "AtelierResponsableÉtat"
+                    },
+                    {
+                        "class": "px-3 py-3 text-start font-medium",
+                        "right": 433,
+                        "tag": "TH",
+                        "text": "Responsable"
+                    },
+                    {
+                        "class": "px-3 py-3 text-end font-medium",
+                        "right": 581,
+                        "tag": "TH",
+                        "text": "État"
+                    },
+                    {
+                        "class": "",
+                        "right": 581,
+                        "tag": "TBODY",
+                        "text": "Introduction à la lettreMinaCompletFonte variableSamir18 placesÉp"
+                    },
+                    {
+                        "class": "border-b border-(--color-rule) hover:bg-(--color-paper)",
+                        "right": 581,
+                        "tag": "TR",
+                        "text": "Introduction à la lettreMinaComplet"
+                    },
+                    {
+                        "class": "px-3 py-3 [overflow-wrap:anywhere]",
+                        "right": 433,
+                        "tag": "TD",
+                        "text": "Mina"
+                    },
+                    {
+                        "class": "px-3 py-3 text-end whitespace-nowrap tabular-nums",
+                        "right": 581,
+                        "tag": "TD",
+                        "text": "Complet"
+                    },
+                    {
+                        "class": "me-2 inline-block h-2 w-2 bg-(--color-proof)",
+                        "right": 513,
+                        "tag": "SPAN",
+                        "text": ""
+                    },
+                    {
+                        "class": "border-b border-(--color-rule) hover:bg-(--color-paper)",
+                        "right": 581,
+                        "tag": "TR",
+                        "text": "Fonte variableSamir18 places"
+                    },
+                    {
+                        "class": "px-3 py-3 [overflow-wrap:anywhere]",
+                        "right": 433,
+                        "tag": "TD",
+                        "text": "Samir"
+                    }
+                ],
+                "room": "21 Interface",
+                "scroll": 306,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "pointer-events-none absolute top-0 left-0 w-max whitespace-nowrap",
+                        "right": 409,
+                        "tag": "SPAN",
+                        "text": "Garamond"
+                    },
+                    {
+                        "class": "",
+                        "right": 365,
+                        "tag": "SPAN",
+                        "text": "Hamburgevons"
+                    },
+                    {
+                        "class": "",
+                        "right": 508,
+                        "tag": "SPAN",
+                        "text": "Hamburgevons"
+                    },
+                    {
+                        "class": "",
+                        "right": 794,
+                        "tag": "SPAN",
+                        "text": "Hamburgevons"
+                    }
+                ],
+                "room": "00 Spécimen",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "01 Ductus",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "02 Écriture",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "w-[82vw] max-w-80 shrink-0 snap-start cursor-pointer sm:w-auto sm:max-w-none sm:min-w-0",
+                        "right": 549,
+                        "tag": "LABEL",
+                        "text": "cVariationSource Sans 3Le c de Source Sans 3 garde une contreform"
+                    },
+                    {
+                        "class": "grid h-full min-h-24 grid-cols-[3rem_1fr] gap-x-3 border px-3 py-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--color-proof) border-(--color-rule) hover:border-(--color-ink-soft)",
+                        "right": 549,
+                        "tag": "SPAN",
+                        "text": "cVariationSource Sans 3Le c de Source Sans 3 garde une contreform"
+                    },
+                    {
+                        "class": "row-span-3 self-center text-center text-ui-display leading-none",
+                        "right": 347,
+                        "tag": "SPAN",
+                        "text": "c"
+                    },
+                    {
+                        "class": "text-ui-caption font-medium tracking-[0.08em] text-(--color-proof-text) uppercase",
+                        "right": 536,
+                        "tag": "STRONG",
+                        "text": "Variation"
+                    },
+                    {
+                        "class": "text-ui-meta leading-tight",
+                        "right": 536,
+                        "tag": "SPAN",
+                        "text": "Source Sans 3"
+                    },
+                    {
+                        "class": "text-ui-control leading-relaxed text-(--color-ink-soft)",
+                        "right": 536,
+                        "tag": "SPAN",
+                        "text": "Le c de Source Sans 3 garde une contreforme ouverte : le blanc co"
+                    },
+                    {
+                        "class": "w-[82vw] max-w-80 shrink-0 snap-start cursor-pointer sm:w-auto sm:max-w-none sm:min-w-0",
+                        "right": 819,
+                        "tag": "LABEL",
+                        "text": "IContre-exempleEB GaramondLe I d’EB Garamond possède de l’espace "
+                    },
+                    {
+                        "class": "peer sr-only",
+                        "right": 557,
+                        "tag": "INPUT",
+                        "text": ""
+                    },
+                    {
+                        "class": "grid h-full min-h-24 grid-cols-[3rem_1fr] gap-x-3 border px-3 py-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--color-proof) border-(--color-rule) hover:border-(--color-ink-soft)",
+                        "right": 819,
+                        "tag": "SPAN",
+                        "text": "IContre-exempleEB GaramondLe I d’EB Garamond possède de l’espace "
+                    },
+                    {
+                        "class": "row-span-3 self-center text-center text-ui-display leading-none",
+                        "right": 618,
+                        "tag": "SPAN",
+                        "text": "I"
+                    },
+                    {
+                        "class": "text-ui-caption font-medium tracking-[0.08em] text-(--color-proof-text) uppercase",
+                        "right": 806,
+                        "tag": "STRONG",
+                        "text": "Contre-exemple"
+                    },
+                    {
+                        "class": "text-ui-meta leading-tight",
+                        "right": 806,
+                        "tag": "SPAN",
+                        "text": "EB Garamond"
+                    }
+                ],
+                "room": "03 Anatomie",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "04 Classification",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "relative shrink-0 text-left leading-none ",
+                        "right": 313,
+                        "tag": "BUTTON",
+                        "text": "r"
+                    },
+                    {
+                        "class": "absolute inset-x-0 bottom-[0.18em] flex justify-center",
+                        "right": 313,
+                        "tag": "SPAN",
+                        "text": "r"
+                    },
+                    {
+                        "class": "relative shrink-0 text-left leading-none ",
+                        "right": 344,
+                        "tag": "BUTTON",
+                        "text": "e"
+                    },
+                    {
+                        "class": "absolute inset-x-0 bottom-[0.18em] flex justify-center",
+                        "right": 344,
+                        "tag": "SPAN",
+                        "text": "e"
+                    }
+                ],
+                "room": "05 Machine",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "min-h-11 flex-1 px-3 py-2 text-left",
+                        "right": 358,
+                        "tag": "BUTTON",
+                        "text": "VariableVariable"
+                    },
+                    {
+                        "class": "block text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase",
+                        "right": 346,
+                        "tag": "SPAN",
+                        "text": "Variable"
+                    },
+                    {
+                        "class": "block text-ui-control",
+                        "right": 346,
+                        "tag": "SPAN",
+                        "text": "Variable"
+                    }
+                ],
+                "room": "06 Fichier",
+                "scroll": 358,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "07 Raster",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "08 Espacement",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "min-h-11 flex-1 px-3 py-2 text-left",
+                        "right": 367,
+                        "tag": "BUTTON",
+                        "text": "MeasureMesure"
+                    },
+                    {
+                        "class": "block text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase",
+                        "right": 355,
+                        "tag": "SPAN",
+                        "text": "Measure"
+                    },
+                    {
+                        "class": "block text-ui-control",
+                        "right": 355,
+                        "tag": "SPAN",
+                        "text": "Mesure"
+                    }
+                ],
+                "room": "09 Échelle",
+                "scroll": 367,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "min-h-11 shrink-0 border-b-2 px-4 text-ui-control border-transparent",
+                        "right": 397,
+                        "tag": "BUTTON",
+                        "text": "Échelle"
+                    },
+                    {
+                        "class": "min-h-11 shrink-0 border-b-2 px-4 text-ui-control border-transparent",
+                        "right": 495,
+                        "tag": "BUTTON",
+                        "text": "Limites"
+                    }
+                ],
+                "room": "10 Font pairing",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "min-h-11 flex-1 px-3 py-2 text-left",
+                        "right": 371,
+                        "tag": "BUTTON",
+                        "text": "Workshop packKit TD"
+                    },
+                    {
+                        "class": "block text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase",
+                        "right": 359,
+                        "tag": "SPAN",
+                        "text": "Workshop pack"
+                    },
+                    {
+                        "class": "block text-ui-control",
+                        "right": 359,
+                        "tag": "SPAN",
+                        "text": "Kit TD"
+                    }
+                ],
+                "room": "11 Vers Figma",
+                "scroll": 371,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "12 Fonte",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "min-h-11 flex-1 px-3 py-2 text-left",
+                        "right": 314,
+                        "tag": "BUTTON",
+                        "text": "Compilefontmake"
+                    }
+                ],
+                "room": "13 Variable",
+                "scroll": 314,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "min-h-11 flex-1 px-3 py-2 text-left",
+                        "right": 337,
+                        "tag": "BUTTON",
+                        "text": "StartRéférence"
+                    },
+                    {
+                        "class": "block text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase",
+                        "right": 325,
+                        "tag": "SPAN",
+                        "text": "Start"
+                    },
+                    {
+                        "class": "block text-ui-control",
+                        "right": 325,
+                        "tag": "SPAN",
+                        "text": "Référence"
+                    }
+                ],
+                "room": "14 Italique",
+                "scroll": 337,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "15 Épreuve",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "ml-2 text-(--color-ink-soft)",
+                        "right": 362,
+                        "tag": "SPAN",
+                        "text": "Narrow no-break"
+                    }
+                ],
+                "room": "16 Composition",
+                "scroll": 362,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "17 Approche",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "18 Optique",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "19 Neural",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "w-full min-w-[32rem] border-collapse text-left text-ui-micro tabular-nums",
+                        "right": 549,
+                        "tag": "TABLE",
+                        "text": "Buffer de glyphes produit par HarfBuzz#GIDClusterAvance x / yDéca"
+                    },
+                    {
+                        "class": "",
+                        "right": 549,
+                        "tag": "THEAD",
+                        "text": "#GIDClusterAvance x / yDécalage x / y"
+                    },
+                    {
+                        "class": "border-b border-(--color-rule)",
+                        "right": 549,
+                        "tag": "TR",
+                        "text": "#GIDClusterAvance x / yDécalage x / y"
+                    },
+                    {
+                        "class": "px-2 py-2 font-medium",
+                        "right": 381,
+                        "tag": "TH",
+                        "text": "Avance x / y"
+                    },
+                    {
+                        "class": "px-2 py-2 font-medium",
+                        "right": 549,
+                        "tag": "TH",
+                        "text": "Décalage x / y"
+                    },
+                    {
+                        "class": "",
+                        "right": 549,
+                        "tag": "TBODY",
+                        "text": "1740392 / 00 / 02651399 / 00 / 03832293 / 00 / 04793390 / 00 / 05"
+                    },
+                    {
+                        "class": "border-b border-(--color-rule)/60 last:border-b-0",
+                        "right": 549,
+                        "tag": "TR",
+                        "text": "1740392 / 00 / 0"
+                    },
+                    {
+                        "class": "px-2 py-2 font-[ui-monospace,monospace]",
+                        "right": 381,
+                        "tag": "TD",
+                        "text": "392 / 0"
+                    },
+                    {
+                        "class": "px-2 py-2 font-[ui-monospace,monospace]",
+                        "right": 549,
+                        "tag": "TD",
+                        "text": "0 / 0"
+                    },
+                    {
+                        "class": "border-b border-(--color-rule)/60 last:border-b-0",
+                        "right": 549,
+                        "tag": "TR",
+                        "text": "2651399 / 00 / 0"
+                    },
+                    {
+                        "class": "px-2 py-2 font-[ui-monospace,monospace]",
+                        "right": 381,
+                        "tag": "TD",
+                        "text": "399 / 0"
+                    },
+                    {
+                        "class": "px-2 py-2 font-[ui-monospace,monospace]",
+                        "right": 549,
+                        "tag": "TD",
+                        "text": "0 / 0"
+                    }
+                ],
+                "room": "20 Shaping",
+                "scroll": 305,
+                "width": 305
+            }
+        ]
+    },
+    "after": {
+        "standard": [
+            {
+                "overflow": [
+                    {
+                        "class": "pointer-events-none absolute top-0 left-0 w-max whitespace-nowrap",
+                        "right": 409,
+                        "tag": "SPAN",
+                        "text": "Garamond"
+                    },
+                    {
+                        "class": "",
+                        "right": 365,
+                        "tag": "SPAN",
+                        "text": "Hamburgevons"
+                    },
+                    {
+                        "class": "",
+                        "right": 508,
+                        "tag": "SPAN",
+                        "text": "Hamburgevons"
+                    },
+                    {
+                        "class": "",
+                        "right": 794,
+                        "tag": "SPAN",
+                        "text": "Hamburgevons"
+                    }
+                ],
+                "room": "00 Spécimen",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "01 Ductus",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "02 Écriture",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "w-[82vw] max-w-80 shrink-0 snap-start cursor-pointer sm:w-auto sm:max-w-none sm:min-w-0",
+                        "right": 549,
+                        "tag": "LABEL",
+                        "text": "cVariationSource Sans 3Le c de Source Sans 3 garde une contreform"
+                    },
+                    {
+                        "class": "grid h-full min-h-24 grid-cols-[3rem_1fr] gap-x-3 border px-3 py-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--color-proof) border-(--color-rule) hover:border-(--color-ink-soft)",
+                        "right": 549,
+                        "tag": "SPAN",
+                        "text": "cVariationSource Sans 3Le c de Source Sans 3 garde une contreform"
+                    },
+                    {
+                        "class": "row-span-3 self-center text-center text-ui-display leading-none",
+                        "right": 347,
+                        "tag": "SPAN",
+                        "text": "c"
+                    },
+                    {
+                        "class": "text-ui-caption font-medium tracking-[0.08em] text-(--color-proof-text) uppercase",
+                        "right": 536,
+                        "tag": "STRONG",
+                        "text": "Variation"
+                    },
+                    {
+                        "class": "text-ui-meta leading-tight",
+                        "right": 536,
+                        "tag": "SPAN",
+                        "text": "Source Sans 3"
+                    },
+                    {
+                        "class": "text-ui-control leading-relaxed text-(--color-ink-soft)",
+                        "right": 536,
+                        "tag": "SPAN",
+                        "text": "Le c de Source Sans 3 garde une contreforme ouverte : le blanc co"
+                    },
+                    {
+                        "class": "w-[82vw] max-w-80 shrink-0 snap-start cursor-pointer sm:w-auto sm:max-w-none sm:min-w-0",
+                        "right": 819,
+                        "tag": "LABEL",
+                        "text": "IContre-exempleEB GaramondLe I d’EB Garamond possède de l’espace "
+                    },
+                    {
+                        "class": "peer sr-only",
+                        "right": 557,
+                        "tag": "INPUT",
+                        "text": ""
+                    },
+                    {
+                        "class": "grid h-full min-h-24 grid-cols-[3rem_1fr] gap-x-3 border px-3 py-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--color-proof) border-(--color-rule) hover:border-(--color-ink-soft)",
+                        "right": 819,
+                        "tag": "SPAN",
+                        "text": "IContre-exempleEB GaramondLe I d’EB Garamond possède de l’espace "
+                    },
+                    {
+                        "class": "row-span-3 self-center text-center text-ui-display leading-none",
+                        "right": 618,
+                        "tag": "SPAN",
+                        "text": "I"
+                    },
+                    {
+                        "class": "text-ui-caption font-medium tracking-[0.08em] text-(--color-proof-text) uppercase",
+                        "right": 806,
+                        "tag": "STRONG",
+                        "text": "Contre-exemple"
+                    },
+                    {
+                        "class": "text-ui-meta leading-tight",
+                        "right": 806,
+                        "tag": "SPAN",
+                        "text": "EB Garamond"
+                    }
+                ],
+                "room": "03 Anatomie",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "04 Classification",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "relative shrink-0 text-left leading-none ",
+                        "right": 313,
+                        "tag": "BUTTON",
+                        "text": "r"
+                    },
+                    {
+                        "class": "absolute inset-x-0 bottom-[0.18em] flex justify-center",
+                        "right": 313,
+                        "tag": "SPAN",
+                        "text": "r"
+                    },
+                    {
+                        "class": "relative shrink-0 text-left leading-none ",
+                        "right": 344,
+                        "tag": "BUTTON",
+                        "text": "e"
+                    },
+                    {
+                        "class": "absolute inset-x-0 bottom-[0.18em] flex justify-center",
+                        "right": 344,
+                        "tag": "SPAN",
+                        "text": "e"
+                    }
+                ],
+                "room": "05 Machine",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "06 Fichier",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "07 Raster",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "08 Espacement",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "09 Échelle",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "min-h-11 shrink-0 border-b-2 px-4 text-ui-control border-transparent",
+                        "right": 337,
+                        "tag": "BUTTON",
+                        "text": "Échelle"
+                    },
+                    {
+                        "class": "min-h-11 shrink-0 border-b-2 px-4 text-ui-control border-transparent",
+                        "right": 421,
+                        "tag": "BUTTON",
+                        "text": "Limites"
+                    }
+                ],
+                "room": "10 Font pairing",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "11 Vers Figma",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "12 Fonte",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "13 Variable",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "14 Italique",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "15 Épreuve",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "16 Composition",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "17 Approche",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "18 Optique",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "19 Neural",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "w-full min-w-[32rem] border-collapse text-left text-ui-micro tabular-nums",
+                        "right": 549,
+                        "tag": "TABLE",
+                        "text": "Buffer de glyphes produit par HarfBuzz#GIDClusterAvance x / yDéca"
+                    },
+                    {
+                        "class": "",
+                        "right": 549,
+                        "tag": "THEAD",
+                        "text": "#GIDClusterAvance x / yDécalage x / y"
+                    },
+                    {
+                        "class": "border-b border-(--color-rule)",
+                        "right": 549,
+                        "tag": "TR",
+                        "text": "#GIDClusterAvance x / yDécalage x / y"
+                    },
+                    {
+                        "class": "px-2 py-2 font-medium",
+                        "right": 384,
+                        "tag": "TH",
+                        "text": "Avance x / y"
+                    },
+                    {
+                        "class": "px-2 py-2 font-medium",
+                        "right": 549,
+                        "tag": "TH",
+                        "text": "Décalage x / y"
+                    },
+                    {
+                        "class": "",
+                        "right": 549,
+                        "tag": "TBODY",
+                        "text": "1740392 / 00 / 02651399 / 00 / 03832293 / 00 / 04793390 / 00 / 05"
+                    },
+                    {
+                        "class": "border-b border-(--color-rule)/60 last:border-b-0",
+                        "right": 549,
+                        "tag": "TR",
+                        "text": "1740392 / 00 / 0"
+                    },
+                    {
+                        "class": "px-2 py-2 font-[ui-monospace,monospace]",
+                        "right": 384,
+                        "tag": "TD",
+                        "text": "392 / 0"
+                    },
+                    {
+                        "class": "px-2 py-2 font-[ui-monospace,monospace]",
+                        "right": 549,
+                        "tag": "TD",
+                        "text": "0 / 0"
+                    },
+                    {
+                        "class": "border-b border-(--color-rule)/60 last:border-b-0",
+                        "right": 549,
+                        "tag": "TR",
+                        "text": "2651399 / 00 / 0"
+                    },
+                    {
+                        "class": "px-2 py-2 font-[ui-monospace,monospace]",
+                        "right": 384,
+                        "tag": "TD",
+                        "text": "399 / 0"
+                    },
+                    {
+                        "class": "px-2 py-2 font-[ui-monospace,monospace]",
+                        "right": 549,
+                        "tag": "TD",
+                        "text": "0 / 0"
+                    }
+                ],
+                "room": "20 Shaping",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "w-full min-w-[34rem] border-collapse text-[length:var(--lab-label)] leading-[var(--lab-leading)] tracking-[var(--lab-letter)] [word-spacing:var(--lab-word)]",
+                        "right": 581,
+                        "tag": "TABLE",
+                        "text": "Liste des ateliers, responsables et étatsAtelierResponsableÉtatIn"
+                    },
+                    {
+                        "class": "",
+                        "right": 581,
+                        "tag": "THEAD",
+                        "text": "AtelierResponsableÉtat"
+                    },
+                    {
+                        "class": "border-y border-(--color-rule) text-(--color-ink-soft)",
+                        "right": 581,
+                        "tag": "TR",
+                        "text": "AtelierResponsableÉtat"
+                    },
+                    {
+                        "class": "px-3 py-3 text-start font-medium",
+                        "right": 433,
+                        "tag": "TH",
+                        "text": "Responsable"
+                    },
+                    {
+                        "class": "px-3 py-3 text-end font-medium",
+                        "right": 581,
+                        "tag": "TH",
+                        "text": "État"
+                    },
+                    {
+                        "class": "",
+                        "right": 581,
+                        "tag": "TBODY",
+                        "text": "Introduction à la lettreMinaCompletFonte variableSamir18 placesÉp"
+                    },
+                    {
+                        "class": "border-b border-(--color-rule) hover:bg-(--color-paper)",
+                        "right": 581,
+                        "tag": "TR",
+                        "text": "Introduction à la lettreMinaComplet"
+                    },
+                    {
+                        "class": "px-3 py-3 [overflow-wrap:anywhere]",
+                        "right": 433,
+                        "tag": "TD",
+                        "text": "Mina"
+                    },
+                    {
+                        "class": "px-3 py-3 text-end whitespace-nowrap tabular-nums",
+                        "right": 581,
+                        "tag": "TD",
+                        "text": "Complet"
+                    },
+                    {
+                        "class": "me-2 inline-block h-2 w-2 bg-(--color-proof)",
+                        "right": 513,
+                        "tag": "SPAN",
+                        "text": ""
+                    },
+                    {
+                        "class": "border-b border-(--color-rule) hover:bg-(--color-paper)",
+                        "right": 581,
+                        "tag": "TR",
+                        "text": "Fonte variableSamir18 places"
+                    },
+                    {
+                        "class": "px-3 py-3 [overflow-wrap:anywhere]",
+                        "right": 433,
+                        "tag": "TD",
+                        "text": "Samir"
+                    }
+                ],
+                "room": "21 Interface",
+                "scroll": 305,
+                "width": 305
+            }
+        ],
+        "projection": [
+            {
+                "overflow": [
+                    {
+                        "class": "pointer-events-none absolute top-0 left-0 w-max whitespace-nowrap",
+                        "right": 409,
+                        "tag": "SPAN",
+                        "text": "Garamond"
+                    },
+                    {
+                        "class": "",
+                        "right": 365,
+                        "tag": "SPAN",
+                        "text": "Hamburgevons"
+                    },
+                    {
+                        "class": "",
+                        "right": 508,
+                        "tag": "SPAN",
+                        "text": "Hamburgevons"
+                    },
+                    {
+                        "class": "",
+                        "right": 794,
+                        "tag": "SPAN",
+                        "text": "Hamburgevons"
+                    }
+                ],
+                "room": "00 Spécimen",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "01 Ductus",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "02 Écriture",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "w-[82vw] max-w-80 shrink-0 snap-start cursor-pointer sm:w-auto sm:max-w-none sm:min-w-0",
+                        "right": 549,
+                        "tag": "LABEL",
+                        "text": "cVariationSource Sans 3Le c de Source Sans 3 garde une contreform"
+                    },
+                    {
+                        "class": "grid h-full min-h-24 grid-cols-[3rem_1fr] gap-x-3 border px-3 py-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--color-proof) border-(--color-rule) hover:border-(--color-ink-soft)",
+                        "right": 549,
+                        "tag": "SPAN",
+                        "text": "cVariationSource Sans 3Le c de Source Sans 3 garde une contreform"
+                    },
+                    {
+                        "class": "row-span-3 self-center text-center text-ui-display leading-none",
+                        "right": 347,
+                        "tag": "SPAN",
+                        "text": "c"
+                    },
+                    {
+                        "class": "text-ui-caption font-medium tracking-[0.08em] text-(--color-proof-text) uppercase",
+                        "right": 536,
+                        "tag": "STRONG",
+                        "text": "Variation"
+                    },
+                    {
+                        "class": "text-ui-meta leading-tight",
+                        "right": 536,
+                        "tag": "SPAN",
+                        "text": "Source Sans 3"
+                    },
+                    {
+                        "class": "text-ui-control leading-relaxed text-(--color-ink-soft)",
+                        "right": 536,
+                        "tag": "SPAN",
+                        "text": "Le c de Source Sans 3 garde une contreforme ouverte : le blanc co"
+                    },
+                    {
+                        "class": "w-[82vw] max-w-80 shrink-0 snap-start cursor-pointer sm:w-auto sm:max-w-none sm:min-w-0",
+                        "right": 819,
+                        "tag": "LABEL",
+                        "text": "IContre-exempleEB GaramondLe I d’EB Garamond possède de l’espace "
+                    },
+                    {
+                        "class": "peer sr-only",
+                        "right": 557,
+                        "tag": "INPUT",
+                        "text": ""
+                    },
+                    {
+                        "class": "grid h-full min-h-24 grid-cols-[3rem_1fr] gap-x-3 border px-3 py-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--color-proof) border-(--color-rule) hover:border-(--color-ink-soft)",
+                        "right": 819,
+                        "tag": "SPAN",
+                        "text": "IContre-exempleEB GaramondLe I d’EB Garamond possède de l’espace "
+                    },
+                    {
+                        "class": "row-span-3 self-center text-center text-ui-display leading-none",
+                        "right": 618,
+                        "tag": "SPAN",
+                        "text": "I"
+                    },
+                    {
+                        "class": "text-ui-caption font-medium tracking-[0.08em] text-(--color-proof-text) uppercase",
+                        "right": 806,
+                        "tag": "STRONG",
+                        "text": "Contre-exemple"
+                    },
+                    {
+                        "class": "text-ui-meta leading-tight",
+                        "right": 806,
+                        "tag": "SPAN",
+                        "text": "EB Garamond"
+                    }
+                ],
+                "room": "03 Anatomie",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "04 Classification",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "05 Machine",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "06 Fichier",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "07 Raster",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "08 Espacement",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "09 Échelle",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "min-h-11 shrink-0 border-b-2 px-4 text-ui-control border-transparent",
+                        "right": 397,
+                        "tag": "BUTTON",
+                        "text": "Échelle"
+                    },
+                    {
+                        "class": "min-h-11 shrink-0 border-b-2 px-4 text-ui-control border-transparent",
+                        "right": 495,
+                        "tag": "BUTTON",
+                        "text": "Limites"
+                    }
+                ],
+                "room": "10 Font pairing",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "11 Vers Figma",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "12 Fonte",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "13 Variable",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "14 Italique",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "15 Épreuve",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "16 Composition",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "17 Approche",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "18 Optique",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [],
+                "room": "19 Neural",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "w-full min-w-[32rem] border-collapse text-left text-ui-micro tabular-nums",
+                        "right": 549,
+                        "tag": "TABLE",
+                        "text": "Buffer de glyphes produit par HarfBuzz#GIDClusterAvance x / yDéca"
+                    },
+                    {
+                        "class": "",
+                        "right": 549,
+                        "tag": "THEAD",
+                        "text": "#GIDClusterAvance x / yDécalage x / y"
+                    },
+                    {
+                        "class": "border-b border-(--color-rule)",
+                        "right": 549,
+                        "tag": "TR",
+                        "text": "#GIDClusterAvance x / yDécalage x / y"
+                    },
+                    {
+                        "class": "px-2 py-2 font-medium",
+                        "right": 381,
+                        "tag": "TH",
+                        "text": "Avance x / y"
+                    },
+                    {
+                        "class": "px-2 py-2 font-medium",
+                        "right": 549,
+                        "tag": "TH",
+                        "text": "Décalage x / y"
+                    },
+                    {
+                        "class": "",
+                        "right": 549,
+                        "tag": "TBODY",
+                        "text": "1740392 / 00 / 02651399 / 00 / 03832293 / 00 / 04793390 / 00 / 05"
+                    },
+                    {
+                        "class": "border-b border-(--color-rule)/60 last:border-b-0",
+                        "right": 549,
+                        "tag": "TR",
+                        "text": "1740392 / 00 / 0"
+                    },
+                    {
+                        "class": "px-2 py-2 font-[ui-monospace,monospace]",
+                        "right": 381,
+                        "tag": "TD",
+                        "text": "392 / 0"
+                    },
+                    {
+                        "class": "px-2 py-2 font-[ui-monospace,monospace]",
+                        "right": 549,
+                        "tag": "TD",
+                        "text": "0 / 0"
+                    },
+                    {
+                        "class": "border-b border-(--color-rule)/60 last:border-b-0",
+                        "right": 549,
+                        "tag": "TR",
+                        "text": "2651399 / 00 / 0"
+                    },
+                    {
+                        "class": "px-2 py-2 font-[ui-monospace,monospace]",
+                        "right": 381,
+                        "tag": "TD",
+                        "text": "399 / 0"
+                    },
+                    {
+                        "class": "px-2 py-2 font-[ui-monospace,monospace]",
+                        "right": 549,
+                        "tag": "TD",
+                        "text": "0 / 0"
+                    }
+                ],
+                "room": "20 Shaping",
+                "scroll": 305,
+                "width": 305
+            },
+            {
+                "overflow": [
+                    {
+                        "class": "w-full min-w-[34rem] border-collapse text-[length:var(--lab-label)] leading-[var(--lab-leading)] tracking-[var(--lab-letter)] [word-spacing:var(--lab-word)]",
+                        "right": 581,
+                        "tag": "TABLE",
+                        "text": "Liste des ateliers, responsables et étatsAtelierResponsableÉtatIn"
+                    },
+                    {
+                        "class": "",
+                        "right": 581,
+                        "tag": "THEAD",
+                        "text": "AtelierResponsableÉtat"
+                    },
+                    {
+                        "class": "border-y border-(--color-rule) text-(--color-ink-soft)",
+                        "right": 581,
+                        "tag": "TR",
+                        "text": "AtelierResponsableÉtat"
+                    },
+                    {
+                        "class": "px-3 py-3 text-start font-medium",
+                        "right": 433,
+                        "tag": "TH",
+                        "text": "Responsable"
+                    },
+                    {
+                        "class": "px-3 py-3 text-end font-medium",
+                        "right": 581,
+                        "tag": "TH",
+                        "text": "État"
+                    },
+                    {
+                        "class": "",
+                        "right": 581,
+                        "tag": "TBODY",
+                        "text": "Introduction à la lettreMinaCompletFonte variableSamir18 placesÉp"
+                    },
+                    {
+                        "class": "border-b border-(--color-rule) hover:bg-(--color-paper)",
+                        "right": 581,
+                        "tag": "TR",
+                        "text": "Introduction à la lettreMinaComplet"
+                    },
+                    {
+                        "class": "px-3 py-3 [overflow-wrap:anywhere]",
+                        "right": 433,
+                        "tag": "TD",
+                        "text": "Mina"
+                    },
+                    {
+                        "class": "px-3 py-3 text-end whitespace-nowrap tabular-nums",
+                        "right": 581,
+                        "tag": "TD",
+                        "text": "Complet"
+                    },
+                    {
+                        "class": "me-2 inline-block h-2 w-2 bg-(--color-proof)",
+                        "right": 513,
+                        "tag": "SPAN",
+                        "text": ""
+                    },
+                    {
+                        "class": "border-b border-(--color-rule) hover:bg-(--color-paper)",
+                        "right": 581,
+                        "tag": "TR",
+                        "text": "Fonte variableSamir18 places"
+                    },
+                    {
+                        "class": "px-3 py-3 [overflow-wrap:anywhere]",
+                        "right": 433,
+                        "tag": "TD",
+                        "text": "Samir"
+                    }
+                ],
+                "room": "21 Interface",
+                "scroll": 305,
+                "width": 305
+            }
+        ]
+    }
+}

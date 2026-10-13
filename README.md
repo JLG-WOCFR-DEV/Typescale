@@ -1,6 +1,6 @@
 # Atelier typographie
 
-Cours de Master — édition contemporaine et numérique. Vingt salles, hash routing, faces OFL avec bandeau substitut.
+Cours de Master — édition contemporaine et numérique. Vingt-six salles, hash routing, faces OFL avec bandeau substitut.
 
 ## Lancer
 
@@ -20,9 +20,47 @@ Sur ce Mac, les appels Portly depuis Codex nécessitent une demande de permissio
 
 Les adresses sont des hash : `#/composition/garamond`, `#/approche/franklin`. Pas de rewrite serveur.
 
+## Navigation et reprise
+
+La famille active reste accessible dans la barre latérale sur ordinateur et dans le dialogue « Salles » sur mobile. Les commandes secondaires sont regroupées dans deux panneaux fermés par défaut : **Ressources** (polices de référence, atlas, guide) et **Réglages** (confort de lecture, langue lorsque la prévisualisation l’autorise). Un seul panneau s’ouvre à la fois ; ses options défilent sans masquer toute la liste des salles. En paysage mobile à 667 × 375, les salles et ces commandes occupent deux colonnes.
+
+Le confort de lecture est une préférence globale persistante, accessible dans Réglages : Standard, Confort ou Projection. Le contrat d’apprentissage reste repliable au début de la salle et le bandeau de substitution reste visible. L’icône clavier et le raccourci `?` ouvrent l’aide ; l’entrée visible **Rechercher** et `⌘/Ctrl K` ouvrent la palette. Les dialogues contiennent le parcours Tab / Maj Tab ; Échap ferme le dialogue et rend le focus au bouton d’ouverture. Choisir une salle place le focus sur le contenu.
+
+Les liens entre cours ouvrent aussi le contenu au début et lui donnent le focus. L’historique enregistre la page sortante avant de changer de salle ; précédent/suivant restent libres de restaurer la position de lecture. Les clics avec modificateur, les nouvelles fenêtres, les liens externes, les téléchargements et les ancres internes conservent leur comportement natif.
+
+Dans Machine, chaque rangée possède un sélecteur « Caractère inspecté », accessible au clavier et doté d’une hauteur minimale de 44 px. Il sélectionne la même occurrence que le diagramme, dont les chasses restent exactes. Les menus du livre suivent les trois préférences de lecture. Dans Ductus, Bec et Trait égal forment un groupe radio nommé ; ses flèches changent le trait sans changer de salle.
+
+Ressources et Réglages gardent leur libellé à côté de leur icône sur mobile ; dans la colonne latérale sur ordinateur, l’icône se place au-dessus du libellé. Le sélecteur de famille conserve son fonctionnement natif avec un chevron visible. Les boutons X, l’aide clavier et les commandes d’orientation, de zoom et de réinitialisation du livre gardent un nom d’action en FR/EN, une cible de 44 × 44 px et une seule infobulle au focus ou au survol. Les exports courts associent l’icône de téléchargement au format JSON, ZIP ou CSS ; leur contenu reste identique.
+
+Après Interface, le groupe **Mettre en page** ajoute **22 Maquette**, **23 Livre**, **24 Édition** et **25 Impression**. Les anciennes adresses `00`–`24` conservent leurs identifiants. Les liens `#/maquette/garamond`, `#/livre/garamond`, `#/edition/garamond` et `#/impression/garamond` ouvrent ces salles ; la navigation suivante après Impression revient à Spécimen. Les vingt-six routes et leurs ateliers restent disponibles.
+
+**Maquette ouvre « Lire une page »**, en FR et EN : cinq comparaisons annotées rendent visibles le gris typographique, le rythme de la ligne, la composition du paragraphe, les blancs et la hiérarchie. Les exemples utilisent la famille active ; leurs contrastes volontairement accentués ne sont pas des normes de composition.
+
+**Livre ouvre « L’anatomie du livre »**, en quatre chapitres : objet extérieur, construction intérieure, organisation éditoriale et lecture. Un relié toilé à cahiers cousus et un broché à dos collé présentent deux constructions distinctes. La scène permet de fermer, ouvrir, éclater, orienter et agrandir le livre, de situer une partie avec un repère unique et de parcourir huit extraits originaux d’un ouvrage fictif de 128 pages. Les tranches naturelles et jaspées sont comparées ; le cours distingue la jaspure de la marbrure, de la dorure et de l’impression sur tranche.
+
+Le moteur OGL 1.0.11 se charge à la demande. Matières, géométrie et pages sont produites localement, sans modèles ni textures téléchargés. Le même contenu reste lisible en HTML et dans le schéma 2D, choisi librement ou activé si WebGL échoue ou si les couleurs forcées sont demandées. La rotation dispose de boutons et de flèches locales au visualiseur ; le glissement vertical conserve le défilement de la page. La préférence de mouvement réduit supprime le feuilletage animé. Ces modèles pédagogiques illustrent la construction et huit repères éditoriaux : ils ne simulent pas tous les feuillets et ne fabriquent pas un livre depuis le projet.
+
+**Édition ouvre le cours « La construction du paragraphe »**, en FR et EN : alinéa et espacement, retraits de bloc et suspendus, lettrines et initiales surélevées, ouvertures de chapitre. Sept exemples annotés utilisent la famille active ; les explications suivent le confort de lecture. Les trois cours partagent un sommaire repliable qui mène aux titres au clavier sans changer le hash. « Retour au sommaire » rouvre la liste et rend le focus à son bouton. Leurs liens croisés conservent la famille. Aucun exercice, formulaire ou rendu 3D n’est requis pour lire. La lecture et l’exploration du livre ne créent pas de projet et ne modifient ni réglages, ni observations, ni exports existants. Les cours restent accessibles à la limite des 100 projets. En fin de cours, « Ouvrir l’atelier… » retrouve chaque atelier existant ; si la famille n’a aucun projet et que la capacité est atteinte, cette entrée propose de gérer les projets ou de revenir au cours. « Revenir au cours » conserve le travail et place le focus au titre.
+
+Les exemples concernent le texte latin horizontal de gauche à droite ; les valeurs de retrait et de blanc sont illustratives. Les textes et références sont fictifs. Les sources de Butterick, Chicago et W3C sont accessibles en fin de chapitre. Les lettrines utilisent l’alignement natif sur trois lignes quand le navigateur le permet et un repli flottant approximatif sinon. Les conventions d’ouverture sont distinguées des règles universelles ; le cours ne remplace pas une épreuve d’impression. Le sélecteur anglais garde son réglage de prévisualisation existant.
+
+Les trois ateliers partagent les dimensions de page et un texte d’exercice français modifiable dans le projet actif. Changer la langue de l’interface conserve ce texte ; sa langue de lecture peut être réglée dans « Modifier le texte commun ». L’atelier de Maquette compare marges de reliure, colonnes et grille de lignes. L’atelier de Livre suit la pagination CSS réelle, les folios et les protections de veuves/orphelines ; l’exercice vise huit pages sans supprimer du texte. Édition compare deux traitements des mêmes notes, légendes et tableaux ; les tableaux étroits défilent au clavier sans changer de salle. « Lire le contenu » donne accès au texte complet sans réduction. Chaque salle conserve ses propres observations (20 000 caractères maximum) et exporte une preuve JSON avec texte, géométrie, réglages et provenance de la famille, sans fichier de fonte.
+
+« Parcours éditorial », fermé au départ, propose un exercice commun Maquette → Livre → Édition, des consignes et des critères à observer. Ses trois coches consignent une autoévaluation, sans note automatique ; elles restent dans le projet actif, séparées de la progression générale du cours. Les liens conservent la famille et les observations des trois salles accompagnent désormais chaque export JSON.
+
+« Imprimer l’épreuve commune » prépare les doubles pages à leurs dimensions physiques, le relevé des réglages, la progression déclarée, les trois observations et le traitement éditorial complet avec note, figure et tableau. Le dialogue du navigateur permet de choisir une imprimante ou un PDF. Pour conserver les dimensions, utiliser une échelle de 100 %, désactiver les marges ajoutées et les en-têtes/pieds du navigateur, puis vérifier l’aperçu : les doubles pages A5 demandent 296 × 210 mm, celles d’A4 420 × 297 mm. La disponibilité des formats personnalisés dépend du navigateur et de l’imprimante. Ouvrir ce dialogue ne confirme pas un fichier enregistré.
+
+L’aperçu de page est réduit et indique son échelle. La pagination dépend du navigateur et du fichier chargé ; aucune césure automatique, composition par paragraphe ni certification d’impression n’est annoncée. L’export JSON complète une capture et ne remplace pas un fichier de mise en page de production.
+
+**Impression** compare noir seul, deux tons directs, CMJN et un noir enrichi fictif. Les encres se lisent séparément ; une défonce réserve le titre dans le fond, tandis que la surimpression le conserve. Un défaut de repérage déplace les encres ajoutées et le repiquage. Les passages restent distincts du nombre d’encres. Les ateliers montrent aussi une trame AM agrandie et les paires de pages d’un cahier piqué de 4, 8 ou 12 pages ; cinq procédés et six contrôles prépresse complètent l’exercice. Sur mobile, les réglages suivent immédiatement l’épreuve.
+
+Les réglages `printmaking.*`, les observations (20 000 caractères au maximum) et les coches déclarées restent dans le projet actif. L’export JSON inclut le contexte du projet et son texte éditorial, sans binaire de fonte. Le rendu RVB n’utilise aucun profil ICC ; le JSON ne contient aucune séparation imprimable ni PDF/X, et les coches ne valent pas bon à tirer. Les spécifications de papier, d’encres, de retournement et de livraison doivent être convenues avec l’imprimeur. Les sources techniques sont accessibles dans la salle, en FR/EN avec le garde de prévisualisation existant.
+
+Au démarrage sans hash, l’accueil Spécimen utilise **Inter**, famille connue embarquée directement en romain, italique et gras. Les liens sans famille ou avec une famille inconnue utilisent aussi Inter. Les liens explicites et séances mémorisées conservent leur famille, y compris Garamond. Si une séance valide a été mémorisée, « Reprendre ma séance » indique son numéro, sa salle et sa famille. Le clic ouvre cette salle avec son projet actif existant. Un hash explicite garde la priorité. La préférence `atelier-session-place-v1` conserve les navigations effectives, y compris précédent/suivant du navigateur, sans remplacer la séance par l’accueil initial ni perdre `?lang=`. Une valeur invalide ou un stockage indisponible est ignoré.
+
 ## Français / English
 
-En développement, le sélecteur de langue est disponible dans la barre latérale et dans le dialogue mobile. La langue explicite reste partageable dans l’URL sans changer la salle ni la face :
+En développement, le sélecteur de langue est disponible dans **Réglages**, dans la barre latérale et dans le dialogue mobile. La langue explicite reste partageable dans l’URL sans changer la salle ni la face :
 
 - `?lang=fr#/espace/garamond`
 - `?lang=en#/composition/didot`
@@ -36,7 +74,8 @@ La pseudo-locale de développement s’active avec `?pseudo=1`. Elle développe 
 ## Amphi
 
 ```bash
-npm run build
+portly temp 'npm run build && npm run check:bundle' --name 'atelier-build' --path /Volumes/Dev/Code/Typescale_like --timeout 10m --json
+portly wait <ID_RENVOYE> --json
 ```
 
 Le dossier `dist/` se copie sur une clé. Pour servir le build localement, utiliser `portly start Typescale_like/preview --json` → [http://127.0.0.1:4176](http://127.0.0.1:4176). Vite respecte le port fourni par Portly (`PORT`) ; sa valeur de preview par défaut hors Portly est 4173. Ne pas ouvrir `index.html` en `file://` : les woff2 et les modules refusent.
@@ -47,37 +86,47 @@ Clavier : `←` `→` pour changer de salle hors des contrôles interactifs. `Pa
 
 1. Figma → Plugins → Development → Import `figma-plugin/manifest.json`
 2. Fontra Pak : [https://fontra.xyz](https://fontra.xyz) (macOS et Windows)
-3. Plugin → Exporter `atelier.json` → salle 12 → paquet Fontra → salle 13 → TTF
+3. Plugin → Exporter `atelier.json` → salle 12 → paquet Fontra → salle 13 → compilation native TTF
 
 La séance texte se télécharge depuis la salle 11.
 
 Chaque face peut contenir plusieurs projets locaux. La salle Fonte permet de créer, sélectionner, dupliquer et supprimer un projet, puis de créer jusqu’à vingt jalons restaurables. Une restauration conserve automatiquement l’état qu’elle remplace. Les anciens brouillons `atelier-td-font-v3` sont migrés sans supprimer leur copie d’origine.
 
-Les réglages utiles des vingt salles appartiennent au projet actif : texte libre de Spécimen, classification et score, approche, tracking, crénage, interlignage, appariement, échelle, composition, dessin, raster, fonte variable et autres sélections pédagogiques. La salle Fonte affiche l’état réel de la sauvegarde (`sauvegardé`, `mémoire seulement` ou `brouillon corrompu ignoré`) et demande confirmation avant de vider ou supprimer.
+Les réglages utiles des vingt-six salles appartiennent au projet actif : texte libre de Spécimen, classification et score, approche, tracking, crénage, interlignage, appariement, échelle, composition, dessin, raster, fonte variable, maquette, livre, édition, impression et autres sélections pédagogiques. La salle Fonte affiche l’état réel de la sauvegarde (`sauvegardé`, `mémoire seulement` ou `brouillon corrompu ignoré`) et demande confirmation avant de vider ou supprimer.
 
-Le nom de famille est conservé et propagé aux TTF, dossiers UFO, designspace, scripts et commandes `fontmake`. Le bouton « Exporter le projet JSON » produit une sauvegarde portable `NomDuProjet-atelier.json` au format `atelier-project-v1`, réimportable avec les masters Regular/Bold, les réglages et les jalons. Les anciens échanges `atelier-td-v1` restent importables. Un fichier JSON invalide n’écrase jamais le travail en cours.
+La capacité reste de **100 projets** pour l’ensemble des familles. Ouvrir une famille réutilise son projet actif ou son projet existant le plus récent ; aucune création implicite ne supprime un ancien projet. Si une famille n’a aucun projet et que la capacité est atteinte, un panneau remplace l’atelier et propose de rejoindre Fonte pour exporter et gérer les projets d’une famille existante. Les entrées en lecture de Maquette, Livre et Édition, déclarées `readOnlyEntry` dans le registre, restent accessibles sans création de projet ; le contrôle de capacité intervient à l’ouverture de leur atelier facultatif. Cet état est distinct d’un échec de stockage et n’annonce pas une fausse sauvegarde.
+
+Les observations des cinq exercices de Composition acceptent **20 000 caractères** au maximum, avec un compteur visible. Le magasin refuse les mutations invalides avant toute écriture. Les imports JSON restent stricts. Une ancienne sauvegarde locale est récupérée projet par projet : les observations excessives sont limitées, les projets et jalons valides restent associés à leur famille et seules les associations invalides sont reconstruites. Avant de remplacer le stockage, l’original est copié intégralement sous `atelier-workspace-recovery-v1`. Un avertissement global permet de télécharger cette copie brute. Si la copie échoue, l’original reste intact et le travail récupéré reste en mémoire ; exporter les données avant de fermer la page.
+
+Le nom de famille est conservé et propagé aux fontes, dossiers UFO, designspace, scripts et commandes `fontmake`. Le bouton « Exporter le projet JSON » produit une sauvegarde portable `NomDuProjet-atelier.json` au format `atelier-project-v1`, réimportable avec les masters Regular/Bold, les réglages et les jalons. Les anciens échanges `atelier-td-v1` restent importables. Un fichier JSON invalide n’écrase jamais le travail en cours.
+
+Le compilateur du navigateur produit un OpenType à contours CFF, nommé `.otf` et servi avec le type `font/otf`. Les TTF statiques et variables du parcours natif sont fabriqués séparément avec `fontmake`. Ni la compilation ni le téléchargement ne constituent une validation de production.
 
 Le TTF/OTF chargé dans Épreuve est stocké par projet dans IndexedDB. Si ce stockage est indisponible, l’interface annonce explicitement que le fichier reste seulement en mémoire pour la session.
+
+« Créer sa première fonte », dans **Ressources**, propose huit étapes avec livrables, observations et progression déclarée, conservées par projet. Dans Fonte, le dossier de production compare les dessins au répertoire choisi et rassemble projet, épreuves, sources UFO disponibles et preuves saisies dans un ZIP. Il n’exécute pas les outils natifs ; les limites des sources exportées sont indiquées avant le téléchargement.
+
+L’[exemple reproductible de fabrication](./docs/production-reference/README.md) contient un projet original limité à `n`, `o`, espace et `.notdef`, ses binaires et ses rapports complets. Ses contrôles locaux passent, mais les échecs FontBakery sont conservés : ce n’est pas une fonte éditoriale terminée. Le [projet portable](./docs/production-reference/Atelier-Construction-Proof-atelier.json) peut être importé dans Fonte ; les binaires du dossier `build` peuvent être examinés dans Épreuve.
 
 ## Qualité
 
 ```bash
-npm run format       # applique oxfmt
-npm run format:check # vérifie le formatage sans écrire
-npm run lint         # oxlint puis les règles ESLint complémentaires
-npm run lint:fix     # applique les corrections sûres des deux linters
-npm run check
+portly temp 'npm run format:check && npm run lint && npm test -- --maxWorkers=2 && npm run build && npm run check:bundle' --name 'atelier-check' --path /Volumes/Dev/Code/Typescale_like --timeout 10m --json
+portly wait <ID_RENVOYE> --json
+portly logs <ID_RENVOYE> --tail 100 --json
 ```
 
-`npm run check` enchaîne le contrôle oxfmt, oxlint, les règles ESLint complémentaires, les tests, la vérification TypeScript, le build statique et son budget de poids. L’extension VS Code officielle `oxc.oxc-vscode` est recommandée et utilise les binaires locaux du projet.
+Lancer aussi les contrôles ciblés et le formatage dans un job temporaire Portly. `npm run format` applique oxfmt ; `npm run lint:fix` applique les corrections sûres des deux linters. `npm run check` enchaîne le contrôle oxfmt, oxlint, les règles ESLint complémentaires, les tests, la vérification TypeScript, le build statique et son budget de poids. L’extension VS Code officielle `oxc.oxc-vscode` est recommandée et utilise les binaires locaux du projet.
 
 Le typecheck utilise le compilateur natif TypeScript 7 (`@typescript/native`). Le paquet nommé `typescript` pointe provisoirement vers TypeScript 6 pour fournir l’API attendue par `typescript-eslint` ; conserver cette installation parallèle jusqu’à ce que l’écosystème ESLint prenne en charge l’API du compilateur 7.
 
-`src/rooms/registry.ts` est la source de vérité pour l’ordre, les métadonnées et le chargement différé des vingt salles. Une nouvelle salle doit être ajoutée à ce registre ; le routeur, la navigation et le smoke test la découvrent automatiquement.
+`src/rooms/registry.ts` est la source de vérité pour l’ordre, les métadonnées et le chargement différé des vingt-six salles. Une nouvelle salle doit être ajoutée à ce registre ; le routeur, la navigation et le smoke test la découvrent automatiquement.
 
-Le build n’embarque que les sous-ensembles latins nécessaires au cours FR/EN. `npm run check:bundle` bloque le retour accidentel des alphabets inutiles ou un dépassement du budget statique.
+Le build n’embarque que les sous-ensembles latins nécessaires au cours FR/EN. `npm run check:bundle` bloque le retour accidentel des alphabets inutiles ou un dépassement du budget statique de **3 600 000 octets**. IBM Plex Sans 400/500 utilise les fichiers WOFF2 existants ; les deux copies WOFF de secours ne sont plus distribuées. Les polices de spécimen sont conservées.
 
-La [roadmap](./ROADMAP.md) donne les critères de sortie, les lots LUNA/SOL et les validations manuelles encore nécessaires.
+Le [journal du lot projets/navigation/reprise du 1er octobre 2026](./docs/roadmap-2026-09-19/EXECUTION.md#lot-prioritaire-du-1er-octobre-2026--projets-navigation-et-reprise) consigne les tests, mesures de recette et limites. Les captures et rapports locaux sont dans `output/grok-audit-2026-10-01/` ; ils sont ignorés par Git et exclus du build.
+
+La [roadmap Astra / Sol / Grok](./ROADMAP-ASTRA-SOL.md) donne les lots actuels, leurs critères de sortie et les validations manuelles encore nécessaires. La [roadmap historique](./ROADMAP.md) conserve les livraisons précédentes.
 
 Le [bilan Portly et projets du 3 septembre](./.audit/app-review-2026-08-29/PORTLY-PROJECTS-QA.md) détaille la reprise du serveur, les correctifs de persistance et la validation navigateur des projets en FR/EN.
 
@@ -86,3 +135,5 @@ La livraison canonique est le site statique. Le squelette Tauri historique n’e
 ## Faces
 
 Les noms du cours (Garamond, Helvetica, Franklin…) sont pédagogiques. Les fichiers sont des substituts OFL. Le bandeau le dit.
+
+Les salles Fichier et Shaping, ainsi que l’inspecteur, affichent les tags réellement présents dans les répertoires SFNT/WOFF/WOFF2. Une table présente ne garantit pas son intégrité ni un effet visible. Raster propose en complément un [corpus FreeType reproductible](./docs/roadmap-2026-09-19/HINTING-NATIVE.md) : trois fontes, deux glyphes, trois corps et trois modes, avec instructions TrueType natives vérifiées dans IBM Plex Sans.

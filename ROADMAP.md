@@ -1,5 +1,17 @@
 # Roadmap produit et technique
 
+## Consolidation technique — 13 octobre 2026
+
+La [roadmap technique H0–H14](./docs/roadmap-2026-10-13/ROADMAP-TECHNIQUE.md) découle du bilan du 13 octobre : sauvegarde du travail non commité, CI verte, licences au build, découpage du chunk d’entrée, stockage IndexedDB, tests, PWA. Elle répartit les lots entre Codex et Grok et complète la roadmap produit Astra / Sol / Grok sans la remplacer. Les polices commerciales de `local-fonts/` sont conservées par décision de l’utilisateur.
+
+## Plan de reprise actuel — 19 septembre 2026
+
+La [roadmap Astra / Sol / Grok](./ROADMAP-ASTRA-SOL.md) répond à la demande d’approfondissement : lisibilité, pairing, anatomie comparée, histoire des familles, encodage, hinting et création de fontes. Elle fournit les lots T00–T12, leurs dépendances, critères de sortie et prompts de reprise, avec [sources](./docs/roadmap-2026-09-19/SOURCES.md) et [observations actuelles](./docs/roadmap-2026-09-19/AUDIT.md).
+
+Ce nouveau plan est proposé, pas encore implémenté. Les tableaux ci-dessous restent l’historique ; ne pas additionner les backlogs R/L/G/T. La convention de modèles pour les prochains lots est celle du nouveau document.
+
+## Historique
+
 Mise à jour : 5 septembre 2026.
 
 ## Reprise en cours

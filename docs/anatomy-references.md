@@ -1,6 +1,6 @@
 # Exemples de la salle Anatomie
 
-Recherche vérifiée le 4 septembre 2026. Les références ci-dessous établissent le vocabulaire et les règles de mesure. Les associations entre un caractère et une fonte sont des observations éditoriales des fichiers WOFF2 embarqués ; elles ne prétendent pas que cette partie anatomique est propre à cette seule fonte.
+Corpus complété le 13 octobre 2026, à partir de la recherche du 11 octobre. Les références ci-dessous établissent le vocabulaire et les règles de mesure. Les associations entre un caractère et une fonte sont des observations éditoriales des fichiers WOFF2 embarqués ; elles ne prétendent pas que cette partie anatomique est propre à cette seule fonte.
 
 ## Parcours pédagogique
 
@@ -65,13 +65,24 @@ ANATOMY_CURRICULUM = {
 
 Chaque exemple porte `id`, `role`, `char`, `faceId`, `explanationKey` et `source`. Les champs `glyphs` et `sources` d’une notion sont dérivés des exemples et restent disponibles pour compatibilité avec les accès existants.
 
-Le mode Apprendre dépend d’un registre d’annotations exactes pour le couple `{notion, glyphe, face}` canonique. Une annotation rouge est affichée seulement si sa géométrie a été vérifiée sur ce couple précis. Quand aucune annotation fiable n’existe, la salle n’affiche aucun repère anatomique et le signale explicitement. Les contours et les métriques restent lus dans le fichier de fonte.
+Le mode Apprendre expose les quatre études de chaque notion, avec deux variations numérotées. Le registre contient 51 annotations exactes : 17 exemples canoniques et 34 variations. `src/data/anatomy-variant-annotations.ts` conserve pour chaque ajout le fichier, sa version, son empreinte géométrique et le tracé revu. Le test `anatomy-annotations.fonts.test.ts` vérifie les 51 associations sur les WOFF2 réellement installés, ainsi que le refus d’un contour incompatible.
+
+Une annotation rouge est affichée seulement pour un couple `{notion, glyphe, face}` vérifié et une empreinte compatible. Les contre-exemples et les fontes locales non vérifiées ne reçoivent pas de repère par approximation. Les contours et les métriques restent lus dans le fichier de fonte. Le blanc ouvert du c est une zone de lecture délimitée du côté de l’ouverture, pas un contour fermé présent dans le fichier.
+
+## Comparaisons intégrées
+
+Le comparateur propose 22 études sur 11 familles, dont les nouvelles comparaisons de terminaisons `ar`, épaules `nm`, barres `AH`, contraste `o`, proportions `Hxh`, queues `Q`, boucles `g` et construction du `a` romain/italique. Les douze études antérieures restent disponibles.
+
+Les comparaisons documentées utilisent les fichiers OFL embarqués ; Explorer conserve l’accès aux fontes locales. Une étude romain/italique charge deux fichiers distincts. Le `a` nominal de Jost a deux étages : l’alternative à un étage décrite par son créateur n’est pas accessible dans le WOFF2 latin installé, qui expose seulement `kern` et `tnum`.
+
+Le lecteur peut choisir le corps identique, la hauteur d’x égale ou la hauteur de capitale égale. L’échelle conseillée dépend de l’étude. Si une métrique demandée manque, les deux dessins reviennent au cadratin. Une réduction commune conserve leur rapport et garde les queues, débords et chaînes de plusieurs signes dans le cadre.
 
 ## Références consultées
 
 - [Monotype / Fontsmith — The A–Z of typographic terms](https://www.monotype.com/resources/typographic-terms)
 - [Ministère de la Culture — Anatomie de la lettre](https://garamond.culture.gouv.fr/fr/anatomie-de-la-lettre)
 - [NBR Type — Anatomie de la typographie](https://noirblancrouge.com/fr/anatomie-de-la-typographie/)
+- [indestructible type — Jost et son a alternatif](https://indestructibletype.com/Jost.html)
 - [Microsoft — OpenType OS/2](https://learn.microsoft.com/en-us/typography/opentype/spec/os2)
 - [Microsoft — OpenType hhea](https://learn.microsoft.com/en-us/typography/opentype/spec/hhea)
 - [Microsoft — OpenType hmtx](https://learn.microsoft.com/en-us/typography/opentype/spec/hmtx)

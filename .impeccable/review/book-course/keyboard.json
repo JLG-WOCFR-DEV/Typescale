@@ -1,0 +1,20 @@
+{
+  "chapter": {
+    "focus": "L’objet extérieur",
+    "hash": "#/livre/inter"
+  },
+  "contents": {
+    "focus": "SUMMARY",
+    "text": "Dans ce chapitre"
+  },
+  "localArrow": {
+    "focus": "CANVAS",
+    "hash": "#/livre/inter"
+  },
+  "escape": {
+    "dialog": false,
+    "focus": "Salles"
+  },
+  "lastRoom": "http://localhost:1420/?lang=fr#/impression/inter",
+  "back": "http://localhost:1420/?lang=fr#/livre/inter"
+}

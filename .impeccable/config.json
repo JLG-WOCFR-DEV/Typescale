@@ -1,0 +1,38 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "eb garamond",
+        "createdAt": "2026-10-01T07:20:31.069Z",
+        "reason": "Existing specimen face preserved from the three Fontsource imports in src/index.css; this change retains the same WOFF2 cuts and only removes duplicate WOFF files. DESIGN.md keeps IBM Plex for interface text and the active family for specimens."
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "files": [
+          "src/index.css"
+        ],
+        "createdAt": "2026-10-02T17:24:50.492Z",
+        "reason": "Agent: the user requested a known, available default specimen font. Inter is bundled and documented in DESIGN.md; interface text stays in IBM Plex Sans."
+      },
+      {
+        "rule": "design-system-font",
+        "value": "fraunces variable",
+        "createdAt": "2026-10-11T15:50:46.878Z",
+        "reason": "Agent: intentional typography specimen for the requested variable-font comparison; DESIGN.md explicitly reserves course fonts for specimens, while interface chrome uses IBM Plex Sans."
+      },
+      {
+        "rule": "overused-font",
+        "value": "fraunces",
+        "files": [
+          "src/rooms/FileLab.css"
+        ],
+        "createdAt": "2026-10-11T16:01:17.411Z",
+        "reason": "Agent: Fraunces is the pedagogical specimen in the requested variable-font comparison, using its bundled wght, opsz, SOFT and WONK axes. It is not an interface font; the existing IBM Plex Sans interface is preserved."
+      }
+    ]
+  }
+}

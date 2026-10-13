@@ -1,0 +1,698 @@
+[
+  {
+    "lang": "fr",
+    "pref": "Standard",
+    "w": 320,
+    "h": 568,
+    "room": "maquette",
+    "errors": [
+      "",
+      "22 Maquette"
+    ],
+    "scroll": 305,
+    "title": "Lire une page",
+    "width": 320
+  },
+  {
+    "lang": "fr",
+    "pref": "Standard",
+    "w": 320,
+    "h": 568,
+    "room": "livre",
+    "canvas": 265,
+    "errors": [
+      "",
+      "23 Livre"
+    ],
+    "scroll": 305,
+    "title": "L’anatomie du livre",
+    "width": 320
+  },
+  {
+    "lang": "fr",
+    "pref": "Standard",
+    "w": 390,
+    "h": 844,
+    "room": "maquette",
+    "errors": [
+      "",
+      "22 Maquette"
+    ],
+    "scroll": 375,
+    "title": "Lire une page",
+    "width": 390
+  },
+  {
+    "lang": "fr",
+    "pref": "Standard",
+    "w": 390,
+    "h": 844,
+    "room": "livre",
+    "canvas": 335,
+    "errors": [
+      "",
+      "23 Livre"
+    ],
+    "scroll": 375,
+    "title": "L’anatomie du livre",
+    "width": 390
+  },
+  {
+    "lang": "fr",
+    "pref": "Standard",
+    "w": 667,
+    "h": 375,
+    "room": "maquette",
+    "errors": [
+      "",
+      "22 Maquette"
+    ],
+    "scroll": 652,
+    "title": "Lire une page",
+    "width": 667
+  },
+  {
+    "lang": "fr",
+    "pref": "Standard",
+    "w": 667,
+    "h": 375,
+    "room": "livre",
+    "canvas": 588,
+    "errors": [
+      "",
+      "23 Livre"
+    ],
+    "scroll": 652,
+    "title": "L’anatomie du livre",
+    "width": 667
+  },
+  {
+    "lang": "fr",
+    "pref": "Standard",
+    "w": 1265,
+    "h": 712,
+    "room": "maquette",
+    "errors": [
+      "",
+      "22 Maquette"
+    ],
+    "scroll": 1250,
+    "title": "Lire une page",
+    "width": 1265
+  },
+  {
+    "lang": "fr",
+    "pref": "Standard",
+    "w": 1265,
+    "h": 712,
+    "room": "livre",
+    "canvas": 635,
+    "errors": [
+      "",
+      "23 Livre"
+    ],
+    "scroll": 1250,
+    "title": "L’anatomie du livre",
+    "width": 1265
+  },
+  {
+    "lang": "fr",
+    "pref": "Confort",
+    "w": 320,
+    "h": 568,
+    "room": "maquette",
+    "errors": [
+      "",
+      "22 Maquette"
+    ],
+    "scroll": 305,
+    "title": "Lire une page",
+    "width": 320
+  },
+  {
+    "lang": "fr",
+    "pref": "Confort",
+    "w": 320,
+    "h": 568,
+    "room": "livre",
+    "canvas": 265,
+    "errors": [
+      "",
+      "23 Livre"
+    ],
+    "scroll": 305,
+    "title": "L’anatomie du livre",
+    "width": 320
+  },
+  {
+    "lang": "fr",
+    "pref": "Confort",
+    "w": 390,
+    "h": 844,
+    "room": "maquette",
+    "errors": [
+      "",
+      "22 Maquette"
+    ],
+    "scroll": 375,
+    "title": "Lire une page",
+    "width": 390
+  },
+  {
+    "lang": "fr",
+    "pref": "Confort",
+    "w": 390,
+    "h": 844,
+    "room": "livre",
+    "canvas": 335,
+    "errors": [
+      "",
+      "23 Livre"
+    ],
+    "scroll": 375,
+    "title": "L’anatomie du livre",
+    "width": 390
+  },
+  {
+    "lang": "fr",
+    "pref": "Confort",
+    "w": 667,
+    "h": 375,
+    "room": "maquette",
+    "errors": [
+      "",
+      "22 Maquette"
+    ],
+    "scroll": 652,
+    "title": "Lire une page",
+    "width": 667
+  },
+  {
+    "lang": "fr",
+    "pref": "Confort",
+    "w": 667,
+    "h": 375,
+    "room": "livre",
+    "canvas": 588,
+    "errors": [
+      "",
+      "23 Livre"
+    ],
+    "scroll": 652,
+    "title": "L’anatomie du livre",
+    "width": 667
+  },
+  {
+    "lang": "fr",
+    "pref": "Confort",
+    "w": 1265,
+    "h": 712,
+    "room": "maquette",
+    "errors": [
+      "",
+      "22 Maquette"
+    ],
+    "scroll": 1250,
+    "title": "Lire une page",
+    "width": 1265
+  },
+  {
+    "lang": "fr",
+    "pref": "Confort",
+    "w": 1265,
+    "h": 712,
+    "room": "livre",
+    "canvas": 635,
+    "errors": [
+      "",
+      "23 Livre"
+    ],
+    "scroll": 1250,
+    "title": "L’anatomie du livre",
+    "width": 1265
+  },
+  {
+    "lang": "fr",
+    "pref": "Projection",
+    "w": 320,
+    "h": 568,
+    "room": "maquette",
+    "errors": [
+      "",
+      "22 Maquette"
+    ],
+    "scroll": 305,
+    "title": "Lire une page",
+    "width": 320
+  },
+  {
+    "lang": "fr",
+    "pref": "Projection",
+    "w": 320,
+    "h": 568,
+    "room": "livre",
+    "canvas": 265,
+    "errors": [
+      "",
+      "23 Livre"
+    ],
+    "scroll": 305,
+    "title": "L’anatomie du livre",
+    "width": 320
+  },
+  {
+    "lang": "fr",
+    "pref": "Projection",
+    "w": 390,
+    "h": 844,
+    "room": "maquette",
+    "errors": [
+      "",
+      "22 Maquette"
+    ],
+    "scroll": 375,
+    "title": "Lire une page",
+    "width": 390
+  },
+  {
+    "lang": "fr",
+    "pref": "Projection",
+    "w": 390,
+    "h": 844,
+    "room": "livre",
+    "canvas": 335,
+    "errors": [
+      "",
+      "23 Livre"
+    ],
+    "scroll": 375,
+    "title": "L’anatomie du livre",
+    "width": 390
+  },
+  {
+    "lang": "fr",
+    "pref": "Projection",
+    "w": 667,
+    "h": 375,
+    "room": "maquette",
+    "errors": [
+      "",
+      "22 Maquette"
+    ],
+    "scroll": 652,
+    "title": "Lire une page",
+    "width": 667
+  },
+  {
+    "lang": "fr",
+    "pref": "Projection",
+    "w": 667,
+    "h": 375,
+    "room": "livre",
+    "canvas": 588,
+    "errors": [
+      "",
+      "23 Livre"
+    ],
+    "scroll": 652,
+    "title": "L’anatomie du livre",
+    "width": 667
+  },
+  {
+    "lang": "fr",
+    "pref": "Projection",
+    "w": 1265,
+    "h": 712,
+    "room": "maquette",
+    "errors": [
+      "",
+      "22 Maquette"
+    ],
+    "scroll": 1250,
+    "title": "Lire une page",
+    "width": 1265
+  },
+  {
+    "lang": "fr",
+    "pref": "Projection",
+    "w": 1265,
+    "h": 712,
+    "room": "livre",
+    "canvas": 635,
+    "errors": [
+      "",
+      "23 Livre"
+    ],
+    "scroll": 1250,
+    "title": "L’anatomie du livre",
+    "width": 1265
+  },
+  {
+    "lang": "en",
+    "pref": "Standard",
+    "w": 320,
+    "h": 568,
+    "room": "maquette",
+    "errors": [
+      "Interface language changed to English",
+      "22 Layout"
+    ],
+    "scroll": 305,
+    "title": "Reading a page",
+    "width": 320
+  },
+  {
+    "lang": "en",
+    "pref": "Standard",
+    "w": 320,
+    "h": 568,
+    "room": "livre",
+    "canvas": 265,
+    "errors": [
+      "Interface language changed to English",
+      "23 Book"
+    ],
+    "scroll": 305,
+    "title": "The anatomy of a book",
+    "width": 320
+  },
+  {
+    "lang": "en",
+    "pref": "Standard",
+    "w": 390,
+    "h": 844,
+    "room": "maquette",
+    "errors": [
+      "Interface language changed to English",
+      "22 Layout"
+    ],
+    "scroll": 375,
+    "title": "Reading a page",
+    "width": 390
+  },
+  {
+    "lang": "en",
+    "pref": "Standard",
+    "w": 390,
+    "h": 844,
+    "room": "livre",
+    "canvas": 335,
+    "errors": [
+      "Interface language changed to English",
+      "23 Book"
+    ],
+    "scroll": 375,
+    "title": "The anatomy of a book",
+    "width": 390
+  },
+  {
+    "lang": "en",
+    "pref": "Standard",
+    "w": 667,
+    "h": 375,
+    "room": "maquette",
+    "errors": [
+      "Interface language changed to English",
+      "22 Layout"
+    ],
+    "scroll": 652,
+    "title": "Reading a page",
+    "width": 667
+  },
+  {
+    "lang": "en",
+    "pref": "Standard",
+    "w": 667,
+    "h": 375,
+    "room": "livre",
+    "canvas": 588,
+    "errors": [
+      "Interface language changed to English",
+      "23 Book"
+    ],
+    "scroll": 652,
+    "title": "The anatomy of a book",
+    "width": 667
+  },
+  {
+    "lang": "en",
+    "pref": "Standard",
+    "w": 1265,
+    "h": 712,
+    "room": "maquette",
+    "errors": [
+      "Interface language changed to English",
+      "22 Layout"
+    ],
+    "scroll": 1250,
+    "title": "Reading a page",
+    "width": 1265
+  },
+  {
+    "lang": "en",
+    "pref": "Standard",
+    "w": 1265,
+    "h": 712,
+    "room": "livre",
+    "canvas": 635,
+    "errors": [
+      "Interface language changed to English",
+      "23 Book"
+    ],
+    "scroll": 1250,
+    "title": "The anatomy of a book",
+    "width": 1265
+  },
+  {
+    "lang": "en",
+    "pref": "Comfort",
+    "w": 320,
+    "h": 568,
+    "room": "maquette",
+    "errors": [
+      "Interface language changed to English",
+      "22 Layout"
+    ],
+    "scroll": 305,
+    "title": "Reading a page",
+    "width": 320
+  },
+  {
+    "lang": "en",
+    "pref": "Comfort",
+    "w": 320,
+    "h": 568,
+    "room": "livre",
+    "canvas": 265,
+    "errors": [
+      "Interface language changed to English",
+      "23 Book"
+    ],
+    "scroll": 305,
+    "title": "The anatomy of a book",
+    "width": 320
+  },
+  {
+    "lang": "en",
+    "pref": "Comfort",
+    "w": 390,
+    "h": 844,
+    "room": "maquette",
+    "errors": [
+      "Interface language changed to English",
+      "22 Layout"
+    ],
+    "scroll": 375,
+    "title": "Reading a page",
+    "width": 390
+  },
+  {
+    "lang": "en",
+    "pref": "Comfort",
+    "w": 390,
+    "h": 844,
+    "room": "livre",
+    "canvas": 335,
+    "errors": [
+      "Interface language changed to English",
+      "23 Book"
+    ],
+    "scroll": 375,
+    "title": "The anatomy of a book",
+    "width": 390
+  },
+  {
+    "lang": "en",
+    "pref": "Comfort",
+    "w": 667,
+    "h": 375,
+    "room": "maquette",
+    "errors": [
+      "Interface language changed to English",
+      "22 Layout"
+    ],
+    "scroll": 652,
+    "title": "Reading a page",
+    "width": 667
+  },
+  {
+    "lang": "en",
+    "pref": "Comfort",
+    "w": 667,
+    "h": 375,
+    "room": "livre",
+    "canvas": 588,
+    "errors": [
+      "Interface language changed to English",
+      "23 Book"
+    ],
+    "scroll": 652,
+    "title": "The anatomy of a book",
+    "width": 667
+  },
+  {
+    "lang": "en",
+    "pref": "Comfort",
+    "w": 1265,
+    "h": 712,
+    "room": "maquette",
+    "errors": [
+      "Interface language changed to English",
+      "22 Layout"
+    ],
+    "scroll": 1250,
+    "title": "Reading a page",
+    "width": 1265
+  },
+  {
+    "lang": "en",
+    "pref": "Comfort",
+    "w": 1265,
+    "h": 712,
+    "room": "livre",
+    "canvas": 635,
+    "errors": [
+      "Interface language changed to English",
+      "23 Book"
+    ],
+    "scroll": 1250,
+    "title": "The anatomy of a book",
+    "width": 1265
+  },
+  {
+    "lang": "en",
+    "pref": "Projection",
+    "w": 320,
+    "h": 568,
+    "room": "maquette",
+    "errors": [
+      "Interface language changed to English",
+      "22 Layout"
+    ],
+    "scroll": 305,
+    "title": "Reading a page",
+    "width": 320
+  },
+  {
+    "lang": "en",
+    "pref": "Projection",
+    "w": 320,
+    "h": 568,
+    "room": "livre",
+    "canvas": 265,
+    "errors": [
+      "Interface language changed to English",
+      "23 Book"
+    ],
+    "scroll": 305,
+    "title": "The anatomy of a book",
+    "width": 320
+  },
+  {
+    "lang": "en",
+    "pref": "Projection",
+    "w": 390,
+    "h": 844,
+    "room": "maquette",
+    "errors": [
+      "Interface language changed to English",
+      "22 Layout"
+    ],
+    "scroll": 375,
+    "title": "Reading a page",
+    "width": 390
+  },
+  {
+    "lang": "en",
+    "pref": "Projection",
+    "w": 390,
+    "h": 844,
+    "room": "livre",
+    "canvas": 335,
+    "errors": [
+      "Interface language changed to English",
+      "23 Book"
+    ],
+    "scroll": 375,
+    "title": "The anatomy of a book",
+    "width": 390
+  },
+  {
+    "lang": "en",
+    "pref": "Projection",
+    "w": 667,
+    "h": 375,
+    "room": "maquette",
+    "errors": [
+      "Interface language changed to English",
+      "22 Layout"
+    ],
+    "scroll": 652,
+    "title": "Reading a page",
+    "width": 667
+  },
+  {
+    "lang": "en",
+    "pref": "Projection",
+    "w": 667,
+    "h": 375,
+    "room": "livre",
+    "canvas": 588,
+    "errors": [
+      "Interface language changed to English",
+      "23 Book"
+    ],
+    "scroll": 652,
+    "title": "The anatomy of a book",
+    "width": 667
+  },
+  {
+    "lang": "en",
+    "pref": "Projection",
+    "w": 1265,
+    "h": 712,
+    "room": "maquette",
+    "errors": [
+      "Interface language changed to English",
+      "22 Layout"
+    ],
+    "scroll": 1250,
+    "title": "Reading a page",
+    "width": 1265
+  },
+  {
+    "lang": "en",
+    "pref": "Projection",
+    "w": 1265,
+    "h": 712,
+    "room": "livre",
+    "canvas": 635,
+    "errors": [
+      "Interface language changed to English",
+      "23 Book"
+    ],
+    "scroll": 1250,
+    "title": "The anatomy of a book",
+    "width": 1265
+  }
+]
