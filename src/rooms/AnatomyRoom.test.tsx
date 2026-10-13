@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FACES } from '../data/library';
 import type { GlyphOutline, OutlineMetrics } from '../lib/font-outline';
 import { getWorkspaceSnapshot } from '../lib/project-workspace';
+import * as referenceFonts from '../lib/reference-fonts';
 import { AnatomyRoom } from './AnatomyRoom';
 
 const fixture = vi.hoisted(() => {
@@ -29,7 +30,22 @@ const fixture = vi.hoisted(() => {
     };
     const useFaceOutline = vi.fn((_faceId: string) => ({
         status: 'ready' as const,
-        face: { metrics, glyph: (char: string) => ({ ...glyph, char }) },
+        face: {
+            metrics,
+            glyph: (char: string) => ({ ...glyph, char }),
+            hasGlyph: () => true,
+            layout: (text: string) => ({
+                glyphs: [...text].map((char, index) => ({
+                    char,
+                    x: index * glyph.advanceWidth,
+                    advance: glyph.advanceWidth,
+                    xOffset: 0,
+                    outline: { ...glyph, char },
+                })),
+                width: [...text].length * glyph.advanceWidth,
+                kern: false,
+            }),
+        },
     }));
     return { metrics, glyph, useFaceOutline };
 });
@@ -68,7 +84,10 @@ describe('Anatomy room', () => {
         );
     });
 
-    afterEach(() => vi.unstubAllGlobals());
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        vi.restoreAllMocks();
+    });
 
     it('fits the outline and the visible guides when the viewport gets shorter', () => {
         render(<AnatomyRoom face={FACES[0]} />);
@@ -98,7 +117,7 @@ describe('Anatomy room', () => {
         expectToFit(180);
     });
 
-    it('starts in Learn mode with canonical, variation, and counterexample cards', () => {
+    it('starts in Learn mode with canonical, two variations, and counterexample cards', () => {
         const { container } = render(<AnatomyRoom face={FACES[0]} />);
         const modes = screen.getByRole('group', { name: 'Mode d’étude' });
         expect(within(modes).getByRole('radio', { name: /^Apprendre/ })).toBeChecked();
@@ -107,9 +126,9 @@ describe('Anatomy room', () => {
         const examples = screen.getByRole('group', {
             name: 'Choisir cet exemple pour l’étudier',
         });
-        expect(within(examples).getAllByRole('radio')).toHaveLength(3);
+        expect(within(examples).getAllByRole('radio')).toHaveLength(4);
         expect(within(examples).getByRole('radio', { name: /^Exemple canonique/ })).toBeChecked();
-        expect(within(examples).getByRole('radio', { name: /^Variation/ })).not.toBeChecked();
+        expect(within(examples).getByRole('radio', { name: /^Variation 1/ })).not.toBeChecked();
         expect(within(examples).getByRole('radio', { name: /^Contre-exemple/ })).not.toBeChecked();
         expect(screen.getByRole('img', { name: 'Glyphe H' })).toBeVisible();
 
@@ -118,6 +137,29 @@ describe('Anatomy room', () => {
         );
         expect(status).toHaveAttribute('data-annotation-status', 'unavailable');
         expect(container.querySelector('[data-anatomy-annotation]')).toBeNull();
+    });
+
+    it('keeps curated examples on their verified files and uses local fonts in Explore', () => {
+        vi.spyOn(referenceFonts, 'referenceFace').mockImplementation(face => ({
+            ...face,
+            cssFamily: 'Adobe Garamond Pro',
+            renderedFamily: 'Adobe Garamond Pro',
+            reference: [
+                { slot: 'regular', name: 'Original.otf', familyName: 'Adobe Garamond Pro' },
+            ],
+        }));
+        render(<AnatomyRoom face={FACES[0]} />);
+        expect(fixture.useFaceOutline).toHaveBeenCalledWith('bundled:garamond');
+        const examples = screen.getByRole('group', { name: 'Choisir cet exemple pour l’étudier' });
+        expect(within(examples).getAllByText('EB Garamond')).toHaveLength(2);
+        expect(within(examples).queryByText('Adobe Garamond Pro')).toBeNull();
+        expect(within(examples).getByText(/Passez en mode Explorer/)).toBeVisible();
+        fixture.useFaceOutline.mockClear();
+        fireEvent.click(screen.getByRole('radio', { name: /^Explorer/ }));
+        expect(fixture.useFaceOutline).toHaveBeenCalledWith('garamond');
+        expect(fixture.useFaceOutline).toHaveBeenNthCalledWith(1, 'garamond');
+        // The independent, documented comparator retains its curated files.
+        expect(fixture.useFaceOutline).toHaveBeenCalledWith('bundled:garamond');
     });
 
     it('switches to Explore mode and exposes glyph, typeface, and metric controls', () => {
@@ -158,7 +200,7 @@ describe('Anatomy room', () => {
         fireEvent.click(shoulder);
 
         expect(shoulder).toBeChecked();
-        expect(screen.getByRole('heading', { name: /^Épaule\s*Shoulder$/ })).toBeVisible();
+        expect(screen.getByRole('heading', { name: /^Épaule\s*\(Shoulder\)$/ })).toBeVisible();
         expect(screen.getByRole('img', { name: 'Glyphe n' })).toBeVisible();
         expect(
             within(
@@ -189,7 +231,7 @@ describe('Anatomy room', () => {
         fireEvent.click(baskerville);
 
         expect(baskerville).toBeChecked();
-        expect(fixture.useFaceOutline).toHaveBeenLastCalledWith('baskerville');
+        expect(fixture.useFaceOutline).toHaveBeenCalledWith('baskerville');
 
         fireEvent.click(
             within(screen.getByRole('navigation', { name: 'Parties de la lettre' })).getByRole(

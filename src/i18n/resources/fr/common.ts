@@ -1,4 +1,28 @@
+import { fileCapabilitiesFr } from './file-capabilities';
+import { readingPreferenceFr } from './reading-preference';
 export const commonFr = {
+    fileCapabilities: fileCapabilitiesFr,
+    readingPreference: readingPreferenceFr,
+    workspace: {
+        recoveryStorageMemory:
+            'La copie originale est conservée. La sauvegarde locale est indisponible ; vos modifications restent en mémoire. Exportez votre projet.',
+        recoveryTitle: 'Sauvegarde récupérée',
+        recovery:
+            'Certains éléments ont été réparés ou écartés. La copie originale complète reste disponible au téléchargement.',
+        recoveryMemory:
+            'La copie de récupération n’a pas pu être conservée localement. L’original n’a pas été remplacé ; vos modifications restent en mémoire. Téléchargez la copie originale et exportez votre projet.',
+        downloadRecovery: 'Télécharger la copie originale',
+        invalidMutation:
+            'Cette modification dépasse les limites du projet ou contient des données invalides. La valeur précédente est conservée.',
+        capacityTitle: 'La limite de projets est atteinte',
+        capacity:
+            'Les {{max}} projets sont conservés. Cette famille n’a pas encore de projet ; exportez et gérez vos projets existants avant de travailler ici.',
+        manage: 'Gérer les projets de {{face}}',
+    },
+    resume: {
+        action: 'Reprendre ma séance',
+        target: '{{number}} {{room}} · {{face}}',
+    },
     app: {
         title: 'Atelier — typographie',
         description:
@@ -17,6 +41,10 @@ export const commonFr = {
         mobile: 'Atelier typographie',
     },
     navigation: {
+        search: 'Rechercher',
+        resources: 'Ressources',
+        settings: 'Réglages',
+
         skipToContent: 'Aller au contenu',
         rooms: 'Salles',
         courseRooms: 'Salles du cours',
@@ -67,10 +95,11 @@ export const commonFr = {
         loading: 'Lecture de la police…',
         imported: '{{name}} est maintenant utilisée.',
         local: 'Conservée dans ce navigateur.',
+        project: 'Disponible dans les polices locales de cet atelier.',
         memory: 'Disponible pour cette session seulement : le stockage local est indisponible.',
         assigned: 'Styles de cette face',
         bundled: 'Fichier fourni avec le cours',
-        removed: 'Fichier retiré ; le style du cours est rétabli.',
+        removed: 'Fichier retiré ; le style par défaut de l’atelier est rétabli.',
         removeStyle: 'Retirer le style {{style}}',
         scope: 'Les fichiers restent sur cet appareil et sont séparés des projets étudiants. Affectez chaque coupe à son style ; importer un autre fichier remplace la coupe sélectionnée. Les polices variables sont utilisées à leurs valeurs par défaut.',
         localSuffix: 'locale',
@@ -89,7 +118,7 @@ export const commonFr = {
                 'Fichier de police illisible ou non pris en charge. Choisissez une fonte OTF, TTF, WOFF ou WOFF2 individuelle.',
             storage: 'Le retrait n’a pas pu être enregistré. Le fichier est conservé ; réessayez.',
             restore:
-                'Certaines polices enregistrées n’ont pas pu être restaurées. Vous pouvez les réimporter.',
+                'Certaines polices locales n’ont pas pu être chargées. Vous pouvez les réimporter.',
         },
     },
     facePicker: {

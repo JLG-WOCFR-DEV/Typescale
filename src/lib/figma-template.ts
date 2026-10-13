@@ -22,7 +22,7 @@ function gridLines(w: number, h: number, unit: number, color: string): string {
     return `${verts.join('\n  ')}\n  ${hors.join('\n  ')}`;
 }
 
-/** Cadran Figma : frame = chasse × corps, grille UPM, Regular / Bold. */
+/** Cadratin Figma : frame = chasse × corps, grille UPM, Regular / Bold. */
 export function templateSvg(
     metrics: OutlineMetrics,
     glyph: GlyphOutline,
@@ -82,8 +82,8 @@ export function templateSvg(
     ${gridLines(w, h, grid.unit, ink)}
     ${guides}
     ${overshoots}
-    <line data-name="talus gauche" x1="0" x2="0" y1="0" y2="${fmt(h)}" stroke="${ink}" stroke-opacity="0.4" stroke-width="1"/>
-    <line data-name="talus droit" x1="${fmt(w)}" x2="${fmt(w)}" y1="0" y2="${fmt(h)}" stroke="${ink}" stroke-opacity="0.4" stroke-width="1"/>
+    <line data-name="approche gauche" x1="0" x2="0" y1="0" y2="${fmt(h)}" stroke="${ink}" stroke-opacity="0.4" stroke-width="1"/>
+    <line data-name="approche droite" x1="${fmt(w)}" x2="${fmt(w)}" y1="0" y2="${fmt(h)}" stroke="${ink}" stroke-opacity="0.4" stroke-width="1"/>
   </g>
   ${ghost}
   <g id="Regular" data-name="Regular">

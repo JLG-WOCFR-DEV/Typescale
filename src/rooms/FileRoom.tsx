@@ -1,21 +1,18 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
+import { placeHash } from '../data/place';
 import { FILE_GLYPHS, FILE_LAYERS, type FileLayerId } from '../data/fichier';
 import { FaceLoadError } from '../components/FaceLoadError';
-import { GlyphStage } from '../components/GlyphStage';
+import { FontTables } from '../components/FontTables';
 import { RoomAside, RoomFrame, RoomHeader, RoomStage } from '../components/RoomFrame';
 import { SelectionGroup } from '../components/SelectionGroup';
-import {
-    useFaceOutline,
-    type FileSheet,
-    type GlyphOutline,
-    type OutlineMetrics,
-} from '../lib/font-outline';
+import { useFaceOutline, type FileSheet, type GlyphOutline } from '../lib/font-outline';
 import { plotBezier } from '../lib/path-geom';
 import { useProjectSetting } from '../lib/td-draft';
+import { BezierEditor } from './BezierEditor';
+import { FileVariableComparison } from './FileVariableComparison';
 
-const FRAUNCES_VAR = '"Fraunces Variable", Fraunces, Georgia, serif';
 const OUTLINE_I18N_KEY = {
     quadratic: 'quadratic',
     cubic: 'cubic',
@@ -27,7 +24,6 @@ export function FileRoom({ face }: { face: Face }) {
     const { t, i18n } = useTranslation('rooms');
     const [layer, setLayer] = useProjectSetting<FileLayerId>(face.id, 'file.layer', 'contours');
     const [char, setChar] = useProjectSetting(face.id, 'file.char', 'a');
-    const [opsz, setOpsz] = useProjectSetting(face.id, 'file.opsz', 72);
 
     const course = useFaceOutline(face.id);
     const variable = useFaceOutline('fraunces-var');
@@ -47,6 +43,36 @@ export function FileRoom({ face }: { face: Face }) {
         <RoomFrame face={face}>
             <RoomStage>
                 <RoomHeader title={t($ => $.file.title)} label={t($ => $.file.roomLabel)} />
+
+                <nav
+                    className="mt-6 grid grid-cols-3 border-y border-(--color-rule) px-2 py-2"
+                    aria-label={t($ => $.file.layerNavigation)}
+                >
+                    {FILE_LAYERS.map(l => {
+                        const on = l.id === layer;
+                        const localized = t($ => $.file.layers[l.id], {
+                            returnObjects: true,
+                        });
+                        return (
+                            <button
+                                key={l.id}
+                                type="button"
+                                onClick={() => setLayer(l.id)}
+                                aria-current={on ? 'true' : undefined}
+                                className="min-h-11 min-w-0 px-3 py-2 text-left break-words"
+                                style={{
+                                    color: on ? 'var(--color-ink)' : 'var(--color-ink-muted)',
+                                    boxShadow: on ? 'inset 0 -2px 0 var(--color-ink)' : undefined,
+                                }}
+                            >
+                                <span className="block text-ui-caption tracking-[0.14em] text-(--color-gloss) uppercase">
+                                    ({localized.gloss})
+                                </span>
+                                <span className="block text-ui-control">{localized.title}</span>
+                            </button>
+                        );
+                    })}
+                </nav>
 
                 {layer === 'contours' && (
                     <SelectionGroup
@@ -68,10 +94,14 @@ export function FileRoom({ face }: { face: Face }) {
                     />
                 )}
 
-                <div className="flex min-h-0 flex-1 flex-col justify-center px-6 py-4">
+                <div className="flex min-h-0 flex-1 flex-col px-8 py-6">
                     {layer === 'contours' &&
                         (glyph && metrics && plot ? (
-                            <BezierStage glyph={glyph} metrics={metrics} />
+                            <BezierEditor
+                                key={`${face.id}:${char}:${glyph.d}`}
+                                glyph={glyph}
+                                metrics={metrics}
+                            />
                         ) : course.status === 'error' ? (
                             <FaceLoadError
                                 className="px-2"
@@ -86,43 +116,20 @@ export function FileRoom({ face }: { face: Face }) {
                     {layer === 'tables' &&
                         (sheet ? (
                             <TableSheet sheet={sheet} glyph={glyph} plot={plot} />
+                        ) : course.status === 'error' ? (
+                            <FaceLoadError
+                                message={t($ => $.file.status.fileError)}
+                                onRetry={course.retry}
+                            />
                         ) : (
                             <p className="px-2 text-ui-control text-(--color-ink-soft)">
                                 {t($ => $.file.status.loading)}
                             </p>
                         ))}
-                    {layer === 'variable' && <VariableStage opsz={opsz} onOpsz={setOpsz} />}
+                    {layer === 'variable' && (
+                        <FileVariableComparison faceId={face.id} char={char} />
+                    )}
                 </div>
-
-                <nav
-                    className="flex border-t border-(--color-rule) px-2 py-2"
-                    aria-label={t($ => $.file.layerNavigation)}
-                >
-                    {FILE_LAYERS.map(l => {
-                        const on = l.id === layer;
-                        const localized = t($ => $.file.layers[l.id], {
-                            returnObjects: true,
-                        });
-                        return (
-                            <button
-                                key={l.id}
-                                type="button"
-                                onClick={() => setLayer(l.id)}
-                                aria-current={on ? 'true' : undefined}
-                                className="min-h-11 flex-1 px-3 py-2 text-left"
-                                style={{
-                                    color: on ? 'var(--color-ink)' : 'var(--color-ink-muted)',
-                                    boxShadow: on ? 'inset 0 -2px 0 var(--color-ink)' : undefined,
-                                }}
-                            >
-                                <span className="block text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                                    {localized.gloss}
-                                </span>
-                                <span className="block text-ui-control">{localized.title}</span>
-                            </button>
-                        );
-                    })}
-                </nav>
             </RoomStage>
 
             <RoomAside>
@@ -131,14 +138,37 @@ export function FileRoom({ face }: { face: Face }) {
                         {metaCopy.title}
                         <span
                             lang={glossLang}
-                            className="ml-2 text-ui-control tracking-normal text-(--color-ink-soft)"
+                            className="ml-2 text-ui-control tracking-normal text-(--color-gloss)"
                         >
-                            {metaCopy.gloss}
+                            ({metaCopy.gloss})
                         </span>
                     </p>
                     <p className="mt-4 text-ui-body leading-relaxed text-(--color-ink-soft)">
                         {metaCopy.copy}
                     </p>
+                    {layer === 'variable' && (
+                        <div className="mt-6 space-y-4 text-ui-control leading-relaxed">
+                            <p>{t($ => $.file.variable.staticExplanation)}</p>
+                            <p>{t($ => $.file.variable.variableExplanation)}</p>
+                            <p className="text-(--color-ink-soft)">
+                                {t($ => $.file.variable.axisExplanation)}
+                            </p>
+                            <a
+                                href="https://learn.microsoft.com/en-us/typography/opentype/spec/otvaroverview"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex min-h-11 items-center underline underline-offset-4"
+                            >
+                                {t($ => $.file.variable.standard)}
+                            </a>
+                        </div>
+                    )}
+                    <a
+                        href={placeHash('shaping', face.id)}
+                        className="mt-4 inline-flex min-h-11 items-center text-ui-control underline underline-offset-4"
+                    >
+                        {t($ => $.encodingJourney.open)}
+                    </a>
                     {layer === 'contours' && plot && (
                         <p className="mt-4 text-ui-control leading-relaxed text-(--color-ink)">
                             {t($ => $.file.summaries.plot, {
@@ -197,64 +227,6 @@ export function FileRoom({ face }: { face: Face }) {
     );
 }
 
-function BezierStage({ glyph, metrics }: { glyph: GlyphOutline; metrics: OutlineMetrics }) {
-    const plot = plotBezier(glyph.commands);
-    const r = Math.max(8, metrics.unitsPerEm * 0.012);
-    const rOff = r * 0.85;
-
-    return (
-        <GlyphStage
-            glyph={glyph}
-            metrics={metrics}
-            className="mx-auto h-[min(58vh,28rem)] w-full max-w-[40rem]"
-            overlays={
-                <>
-                    <path
-                        d={glyph.d}
-                        fill="var(--color-ink)"
-                        fillOpacity={0.08}
-                        stroke="var(--color-ink)"
-                        strokeWidth={Math.max(4, metrics.unitsPerEm * 0.006)}
-                    />
-                    {plot.handles.map((h, i) => (
-                        <line
-                            key={i}
-                            x1={h.x1}
-                            y1={h.y1}
-                            x2={h.x2}
-                            y2={h.y2}
-                            stroke="var(--color-proof)"
-                            strokeWidth={Math.max(2, metrics.unitsPerEm * 0.003)}
-                            opacity={0.85}
-                        />
-                    ))}
-                    {plot.offCurve.map((p, i) => (
-                        <circle
-                            key={`off-${i}`}
-                            cx={p.x}
-                            cy={p.y}
-                            r={rOff}
-                            fill="var(--color-paper)"
-                            stroke="var(--color-proof)"
-                            strokeWidth={Math.max(3, metrics.unitsPerEm * 0.004)}
-                        />
-                    ))}
-                    {plot.onCurve.map((p, i) => (
-                        <rect
-                            key={`on-${i}`}
-                            x={p.x - r}
-                            y={p.y - r}
-                            width={r * 2}
-                            height={r * 2}
-                            fill="var(--color-ink)"
-                        />
-                    ))}
-                </>
-            }
-        />
-    );
-}
-
 function TableSheet({
     sheet,
     glyph,
@@ -271,7 +243,9 @@ function TableSheet({
             v: t($ => $.file.tables.envelope),
         },
         {
-            k: sheet.outline === 'cubic' ? 'CFF' : 'glyf',
+            k:
+                sheet.tables?.filter(tag => ['glyf', 'CFF ', 'CFF2'].includes(tag)).join(' / ') ||
+                t($ => $.file.tables.outlines),
             v:
                 sheet.outline === 'quadratic'
                     ? t($ => $.file.tables.quadratic)
@@ -343,43 +317,7 @@ function TableSheet({
                     </div>
                 ))}
             </dl>
-        </div>
-    );
-}
-
-function VariableStage({ opsz, onOpsz }: { opsz: number; onOpsz: (n: number) => void }) {
-    const { t } = useTranslation('rooms');
-    return (
-        <div className="flex flex-col items-center px-2">
-            <p
-                className="leading-none"
-                style={{
-                    fontFamily: FRAUNCES_VAR,
-                    fontSize: 'clamp(6rem, 18vw, 11rem)',
-                    fontVariationSettings: `"opsz" ${opsz}, "wght" 400`,
-                }}
-            >
-                a
-            </p>
-            <label className="mt-8 flex w-full max-w-[28rem] flex-col gap-2 text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                opsz {opsz}
-                <input
-                    type="range"
-                    min={9}
-                    max={144}
-                    value={opsz}
-                    onChange={e => onOpsz(Number(e.target.value))}
-                    className="w-full accent-(--color-ink)"
-                    aria-valuemin={9}
-                    aria-valuemax={144}
-                    aria-valuenow={opsz}
-                    aria-label={t($ => $.file.variable.opticalSize)}
-                />
-                <span className="flex justify-between font-normal tracking-normal normal-case">
-                    <span>{t($ => $.file.variable.text)}</span>
-                    <span>{t($ => $.file.variable.display)}</span>
-                </span>
-            </label>
+            <FontTables tables={sheet.tables} headingLevel={2} />
         </div>
     );
 }

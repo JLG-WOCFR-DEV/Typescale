@@ -4,15 +4,15 @@ import type { PortableAtelierProject } from './project-workspace';
 import type { TdGlyph } from './td-outline';
 
 const downloadBlob = vi.hoisted(() => vi.fn());
-const compileTtfAsync = vi.hoisted(() => vi.fn(async () => new ArrayBuffer(8)));
+const compileOpenTypeAsync = vi.hoisted(() => vi.fn(async () => new ArrayBuffer(8)));
 
 vi.mock('./zip-store', async importOriginal => {
     const actual = await importOriginal<typeof import('./zip-store')>();
     return { ...actual, downloadBlob };
 });
 vi.mock('./compile-font', () => ({
-    compileTtfAsync,
-    ttfBlob: (buffer: ArrayBuffer) => new Blob([buffer], { type: 'font/ttf' }),
+    compileOpenTypeAsync,
+    otfBlob: (buffer: ArrayBuffer) => new Blob([buffer], { type: 'font/otf' }),
 }));
 
 import { createProjectDownloads } from './fonte-exports';
@@ -53,7 +53,7 @@ const backup: PortableAtelierProject = {
 describe('createProjectDownloads', () => {
     beforeEach(() => {
         downloadBlob.mockReset();
-        compileTtfAsync.mockClear();
+        compileOpenTypeAsync.mockClear();
     });
 
     it('n’exporte rien sans métriques ou sans glyphes', async () => {
@@ -71,7 +71,7 @@ describe('createProjectDownloads', () => {
         expect(downloadBlob).not.toHaveBeenCalled();
     });
 
-    it('télécharge un JSON projet et un TTF Regular', async () => {
+    it('télécharge un JSON projet et un OpenType/CFF Regular', async () => {
         const downloads = createProjectDownloads({
             metrics,
             glyphs: [glyph],
@@ -84,8 +84,11 @@ describe('createProjectDownloads', () => {
         downloads.project();
         expect(downloadBlob).toHaveBeenCalledWith(expect.any(Blob), 'Atelier-TD-atelier.json');
         await downloads.ttf();
-        expect(compileTtfAsync).toHaveBeenCalledOnce();
-        expect(downloadBlob).toHaveBeenCalledWith(expect.any(Blob), 'Atelier-TD-Regular.ttf');
+        expect(compileOpenTypeAsync).toHaveBeenCalledOnce();
+        expect(downloadBlob).toHaveBeenCalledWith(
+            expect.objectContaining({ type: 'font/otf' }),
+            'Atelier-TD-Regular.otf'
+        );
     });
 
     it('emballe Regular+Bold dans un zip Fontra nommé d’après la famille', () => {

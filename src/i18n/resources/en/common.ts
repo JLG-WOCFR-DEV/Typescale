@@ -1,7 +1,31 @@
+import { fileCapabilitiesEn } from './file-capabilities';
+import { readingPreferenceEn } from './reading-preference';
 import type { LocaleShape } from '../../catalog-shape';
 import { commonFr } from '../fr/common';
 
 export const commonEn = {
+    fileCapabilities: fileCapabilitiesEn,
+    readingPreference: readingPreferenceEn,
+    workspace: {
+        recoveryStorageMemory:
+            'The original copy is preserved. Local saving is unavailable; your changes remain in memory. Export your project.',
+        recoveryTitle: 'Recovered workspace',
+        recovery:
+            'Some items were repaired or excluded. The complete original copy is available to download.',
+        recoveryMemory:
+            'The recovery copy could not be saved locally. The original has not been replaced; your changes stay in memory. Download the original copy and export your project.',
+        downloadRecovery: 'Download original copy',
+        invalidMutation:
+            'This change exceeds the project limits or contains invalid data. The previous value has been kept.',
+        capacityTitle: 'The project limit has been reached',
+        capacity:
+            'All {{max}} projects have been kept. This face has no project yet; export and manage your existing projects before working here.',
+        manage: 'Manage projects for {{face}}',
+    },
+    resume: {
+        action: 'Resume my session',
+        target: '{{number}} {{room}} · {{face}}',
+    },
     app: {
         title: 'Atelier — typography',
         description:
@@ -20,6 +44,10 @@ export const commonEn = {
         mobile: 'Atelier typography',
     },
     navigation: {
+        search: 'Search',
+        resources: 'Resources',
+        settings: 'Settings',
+
         skipToContent: 'Skip to content',
         rooms: 'Rooms',
         courseRooms: 'Course rooms',
@@ -70,10 +98,11 @@ export const commonEn = {
         loading: 'Reading font…',
         imported: '{{name}} is now in use.',
         local: 'Saved in this browser.',
+        project: 'Available in this workshop’s local fonts.',
         memory: 'Available for this session only: local storage is unavailable.',
         assigned: 'Styles for this face',
         bundled: 'File bundled with the course',
-        removed: 'File removed; the course style has been restored.',
+        removed: 'File removed; the workshop’s default style has been restored.',
         removeStyle: 'Remove {{style}} style',
         scope: 'Files stay on this device, separate from student projects. Assign each cut to its style; importing another file replaces the selected cut. Variable fonts use their default axis values.',
         localSuffix: 'local',
@@ -91,7 +120,7 @@ export const commonEn = {
             invalid:
                 'Unreadable or unsupported font. Choose an individual OTF, TTF, WOFF or WOFF2 font.',
             storage: 'Removal could not be saved. The file is retained; please try again.',
-            restore: 'Some saved fonts could not be restored. You can import them again.',
+            restore: 'Some local fonts could not be loaded. You can import them again.',
         },
     },
     facePicker: {

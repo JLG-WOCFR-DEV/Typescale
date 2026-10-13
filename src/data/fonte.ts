@@ -7,5 +7,5 @@ export const FONTE_LAYERS: {
 }[] = [
     { id: 'importer', title: 'Importer', termEn: 'Import' },
     { id: 'ufo', title: 'UFO', termEn: 'Source' },
-    { id: 'compile', title: 'Compile', termEn: 'TTF' },
+    { id: 'compile', title: 'Compile', termEn: 'OTF' },
 ];

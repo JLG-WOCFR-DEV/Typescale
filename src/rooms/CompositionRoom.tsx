@@ -23,6 +23,7 @@ import { useFaceOutline, type LoadedFace } from '../lib/font-outline';
 import { useProjectSetting } from '../lib/td-draft';
 import { ScrollableCode } from '../components/ScrollableCode';
 import { SelectionGroup } from '../components/SelectionGroup';
+import { CompositionExercises } from './CompositionExercises';
 
 const SPACE_INK: Record<SpaceId, { bar: string; dash?: string }> = {
     mot: { bar: 'var(--color-ink)' },
@@ -234,8 +235,8 @@ export function CompositionRoom({ face }: { face: Face }) {
                                             : undefined,
                                     }}
                                 >
-                                    <span className="block text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                                        {t($ => $.composition.layers[l.id].gloss)}
+                                    <span className="block text-ui-caption tracking-[0.14em] text-(--color-gloss) uppercase">
+                                        ({t($ => $.composition.layers[l.id].gloss)})
                                     </span>
                                     <span className="block text-ui-control">
                                         {t($ => $.composition.layers[l.id].title)}
@@ -256,6 +257,7 @@ export function CompositionRoom({ face }: { face: Face }) {
                     ready={ready}
                 />
             </div>
+            <CompositionExercises face={face} ready={ready} />
         </div>
     );
 }
@@ -296,8 +298,8 @@ function CompositionAside({
             <div className="border-b border-(--color-rule) px-8 py-8">
                 <p className="text-ui-section leading-tight tracking-[-0.02em]">
                     {t($ => $.composition.layers[layer].title)}
-                    <span className="ml-2 text-ui-control tracking-normal text-(--color-ink-soft)">
-                        {t($ => $.composition.layers[layer].gloss)}
+                    <span className="ml-2 text-ui-control tracking-normal text-(--color-gloss)">
+                        ({t($ => $.composition.layers[layer].gloss)})
                     </span>
                 </p>
                 <p className="mt-4 text-ui-body leading-relaxed text-(--color-ink-soft)">
@@ -305,18 +307,16 @@ function CompositionAside({
                 </p>
                 {layer === 'noms' && (
                     <>
-                        <p className="mt-4 text-ui-control leading-relaxed">
+                        <p className="mt-4 flex flex-wrap gap-x-2 gap-y-1 text-ui-control leading-relaxed">
                             {t($ => $.composition.spaces[spaceI18nKey(space.id)].title)}
-                            <span className="ml-2 tabular text-(--color-ink-soft)">
-                                {space.hex}
-                            </span>
-                            <span className="ml-2 text-(--color-ink-soft)">
+                            <span className="tabular text-(--color-ink-soft)">{space.hex}</span>
+                            <span className="text-(--color-ink-soft)">
                                 {space.html === ' '
                                     ? t($ => $.composition.status.wordSpace)
                                     : space.html}
                             </span>
-                            <span className="ml-2 text-(--color-ink-soft)">
-                                {t($ => $.composition.spaces[spaceI18nKey(space.id)].gloss)}
+                            <span className="text-(--color-gloss)">
+                                ({t($ => $.composition.spaces[spaceI18nKey(space.id)].gloss)})
                             </span>
                         </p>
                         <p className="mt-2 text-ui-control leading-relaxed text-(--color-ink-soft)">
@@ -334,8 +334,8 @@ function CompositionAside({
                 {layer === 'regles' && (
                     <p className="mt-4 text-ui-control leading-relaxed">
                         {t($ => $.composition.rules[rule.id].title)}
-                        <span className="ml-2 text-(--color-ink-soft)">
-                            {t($ => $.composition.rules[rule.id].gloss)}
+                        <span className="ml-2 text-(--color-gloss)">
+                            ({t($ => $.composition.rules[rule.id].gloss)})
                         </span>
                         <span className="mt-2 block text-(--color-ink-soft)">
                             {t($ => $.composition.rules[rule.id].note)}

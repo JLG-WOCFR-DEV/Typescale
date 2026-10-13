@@ -1,8 +1,10 @@
 import { create, type Font, type FontCollection, type Glyph } from 'fontkit';
 import { MAX_FONT_IMPORT_BYTES } from './import-limits';
+import { fontTableDirectory } from './font-table-directory';
 import { MAX_OUTLINE_CODEPOINTS, type OutlineSnapshot } from './font-outline-protocol';
 import type {
     FileAxis,
+    FileNameRecords,
     FileSheet,
     GlyphContour,
     GlyphOutline,
@@ -40,6 +42,25 @@ function outlineKind(f: Font): OutlineKind {
     if (c) return 'cubic';
     if (q) return 'quadratic';
     return 'empty';
+}
+
+function nameRecordsOf(f: Font): FileNameRecords | undefined {
+    const names: FileNameRecords = {};
+    const keys = {
+        family: 'fontFamily',
+        subfamily: 'fontSubfamily',
+        full: 'fullName',
+        postScript: 'postscriptName',
+        version: 'version',
+        copyright: 'copyright',
+        license: 'license',
+        licenseUrl: 'licenseURL',
+    } as const;
+    for (const [field, key] of Object.entries(keys) as [keyof FileNameRecords, string][]) {
+        const value = f.getName(key, 'en');
+        if (typeof value === 'string' && value.length) names[field] = value;
+    }
+    return Object.keys(names).length ? names : undefined;
 }
 
 export function outlineFromGlyph(g: Glyph | undefined, char: string): GlyphOutline | null {
@@ -108,7 +129,29 @@ function layoutRun(f: Font, text: string, opts: LayoutOpts): ShapedRun {
     return { glyphs, width: x, kern };
 }
 
-function sheetOf(f: Font): FileSheet {
+function nominalGlyphsOf(f: Font): NonNullable<FileSheet['nominalGlyphs']> {
+    return Object.fromEntries(
+        f.characterSet
+            .filter(point => f.hasGlyphForCodePoint(point))
+            .map(point => {
+                const glyph = f.glyphForCodePoint(point);
+                let name: string | undefined;
+                // A missing/unsupported name table must not hide the cmap mapping.
+                try {
+                    name =
+                        typeof glyph.name === 'string' && glyph.name.length
+                            ? glyph.name
+                            : undefined;
+                } catch {
+                    name = undefined;
+                }
+                return [String.fromCodePoint(point), { id: glyph.id, ...(name ? { name } : {}) }];
+            })
+    );
+}
+
+function sheetOf(f: Font, tables?: string[]): FileSheet {
+    const italicAngle = Number.isFinite(f.italicAngle) ? f.italicAngle : undefined;
     return {
         type: f.type,
         familyName: f.familyName,
@@ -118,10 +161,15 @@ function sheetOf(f: Font): FileSheet {
         features: f.availableFeatures,
         axes: axesOf(f),
         outline: outlineKind(f),
+        nameRecords: nameRecordsOf(f),
+        nominalGlyphs: nominalGlyphsOf(f),
+        italicAngle,
+        codePoints: [...new Set(f.characterSet)].sort((a, b) => a - b),
+        tables,
     };
 }
 
-export function wrapFont(f: Font): LoadedFace {
+export function wrapFont(f: Font, tables?: string[]): LoadedFace {
     const H = f.glyphForCodePoint('H'.codePointAt(0)!);
     const x = f.glyphForCodePoint('x'.codePointAt(0)!);
     const capFromOs2 = f.capHeight > 0;
@@ -141,7 +189,7 @@ export function wrapFont(f: Font): LoadedFace {
 
     return {
         metrics,
-        sheet: sheetOf(f),
+        sheet: sheetOf(f, tables),
         hasGlyph(char: string) {
             if (!char) return false;
             return f.hasGlyphForCodePoint(char.codePointAt(0)!);
@@ -179,7 +227,7 @@ function openFont(buffer: ArrayBuffer): Font {
 
 export function parseOutlineSnapshot(buffer: ArrayBuffer): OutlineSnapshot {
     const font = openFont(buffer);
-    const face = wrapFont(font);
+    const face = wrapFont(font, fontTableDirectory(buffer));
     const glyphs: Record<string, GlyphOutline | null> = {};
     const advances: Record<string, number> = {};
     const present: Record<string, boolean> = {};

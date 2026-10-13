@@ -41,9 +41,9 @@ export function EspaceAside({
                     {metaCopy.title}
                     <span
                         lang={glossLang}
-                        className="ml-2 text-ui-control tracking-normal text-(--color-ink-soft)"
+                        className="ml-2 text-ui-control tracking-normal text-(--color-gloss)"
                     >
-                        {metaCopy.gloss}
+                        ({metaCopy.gloss})
                     </span>
                 </p>
                 <p className="mt-4 text-ui-body leading-relaxed text-(--color-ink-soft)">

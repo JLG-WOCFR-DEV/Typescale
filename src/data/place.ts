@@ -1,4 +1,4 @@
-import { FACES, type FaceId } from './library';
+import { DEFAULT_FACE, FACES, type FaceId } from './library';
 import { ROOMS, ROOM_BY_ID, type RoomId } from '../rooms/registry';
 
 export function isRoomId(id: string): id is RoomId {
@@ -18,7 +18,7 @@ export function parsePlace(hash: string): AtelierPlace | null {
     if (!room || !isRoomId(room)) return null;
     return {
         room,
-        faceId: faceId && isFaceId(faceId) ? faceId : FACES[0].id,
+        faceId: faceId && isFaceId(faceId) ? faceId : DEFAULT_FACE.id,
     };
 }
 

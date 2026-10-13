@@ -1,6 +1,6 @@
 import type { PathCommand } from 'fontkit';
 import { useSyncExternalStore } from 'react';
-import { FACE_FILES } from '../data/font-files';
+import { FACE_BOLD_FILES, FACE_FILES } from '../data/font-files';
 import { referenceBuffer, useReferenceFonts, getReferenceSnapshot } from './reference-fonts';
 import { parseOutlineFace } from './outline-client';
 import { clusterXs, rayHit, type Pt } from './path-geom';
@@ -44,6 +44,17 @@ export type FileAxis = {
     max: number;
 };
 
+export type FileNameRecords = {
+    family?: string;
+    subfamily?: string;
+    full?: string;
+    postScript?: string;
+    version?: string;
+    copyright?: string;
+    license?: string;
+    licenseUrl?: string;
+};
+
 export type OutlineKind = 'quadratic' | 'cubic' | 'mixed' | 'empty';
 
 export type FileSheet = {
@@ -55,6 +66,16 @@ export type FileSheet = {
     features: string[];
     axes: FileAxis[];
     outline: OutlineKind;
+    /** Selected name-table strings exposed by fontkit; not every localized record. */
+    nameRecords?: FileNameRecords;
+    /** Metadata from the post table. It does not prove how the outlines were drawn. */
+    italicAngle?: number;
+    /** Nominal Unicode cmap coverage. It does not establish language support. */
+    codePoints?: number[];
+    /** Nominal cmap glyph IDs and optional parser-exposed names, before shaping. */
+    nominalGlyphs?: Record<string, { id: number; name?: string }>;
+    /** Top-level directory tags only; table payload semantics are not validated. */
+    tables?: string[];
 };
 
 export type LayoutOpts = {
@@ -93,6 +114,20 @@ export type LoadedFace = {
 const cache = new Map<string, Promise<LoadedFace>>();
 const localCache = new WeakMap<ArrayBuffer, Promise<LoadedFace>>();
 
+class MissingOutlineFileError extends Error {
+    constructor(fileId: string) {
+        super(`No exact font file for ${fileId}`);
+        this.name = 'MissingOutlineFileError';
+    }
+}
+
+function bundledOutlineUrl(fileId: string): string | undefined {
+    fileId = fileId.replace(/^bundled:/, '');
+    if (fileId.endsWith('-bold-italic')) return undefined;
+    if (fileId.endsWith('-bold')) return FACE_BOLD_FILES[fileId.slice(0, -5)];
+    return FACE_FILES[fileId];
+}
+
 function dropIfRejected<K>(
     map: { get(key: K): Promise<LoadedFace> | undefined; delete(key: K): boolean },
     key: K,
@@ -114,7 +149,8 @@ export function loadFaceOutline(
     faceId: string,
     options: { signal?: AbortSignal } = {}
 ): Promise<LoadedFace> {
-    const local = referenceBuffer(faceId);
+    // Curated lessons retain the exact files used to verify their annotations.
+    const local = faceId.startsWith('bundled:') ? undefined : referenceBuffer(faceId);
     if (local) {
         let parsed = localCache.get(local);
         if (!parsed) {
@@ -124,8 +160,8 @@ export function loadFaceOutline(
         }
         return parsed;
     }
-    const url = FACE_FILES[faceId];
-    if (!url) return Promise.reject(new Error(`Pas de fichier pour ${faceId}`));
+    const url = bundledOutlineUrl(faceId);
+    if (!url) return Promise.reject(new MissingOutlineFileError(faceId));
     const hit = cache.get(faceId);
     if (hit) return hit;
     const job = fetch(url, { signal: options.signal })
@@ -195,7 +231,12 @@ export function counterBand(glyph: GlyphOutline, y0: number, y1: number): Counte
 export type FaceState =
     | { status: 'loading' }
     | { status: 'ready'; face: LoadedFace }
-    | { status: 'error'; message: string; retry: () => void };
+    | {
+          status: 'error';
+          message: string;
+          reason?: 'missing-file';
+          retry: () => void;
+      };
 
 type FaceStore = {
     getSnapshot: () => FaceState;
@@ -245,6 +286,7 @@ function faceStore(faceId: string): FaceStore {
                 publish({
                     status: 'error',
                     message: error instanceof Error ? error.message : 'Police illisible',
+                    reason: error instanceof MissingOutlineFileError ? 'missing-file' : undefined,
                     retry: () => load(true),
                 });
             }

@@ -113,7 +113,7 @@ export const SAMPLES: Sample[] = [
         lang: 'fr',
         kind: 'accents',
         label: 'Ponctuation française',
-        text: '« L’édition — ce n’est pas l’éditing. »  ‹  ›  ’  –  —  …  ¿  ¡',
+        text: '« À livre ouvert — l’édition illustrée. »  ‹  ›  ’  –  —  …  ¿  ¡',
     },
     {
         id: 'figures',

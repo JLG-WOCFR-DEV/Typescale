@@ -11,10 +11,10 @@ export const VARIABLE_LAYERS: {
 ];
 
 export const VARIABLE_COPY = {
-    title: 'Deux dessins, un axe',
+    title: 'Les fontes variables',
     masters:
         'On interpolera d’abord les lettres de référence de la famille. Le Bold est un second master compatible, pas un dessin indépendant : mêmes contours, ordre, types de points et composants correspondants.',
-    axe: 'Le curseur montre l’interpolation. Le mot de preuve change avec la famille. Instance TTF = une graisse figée. La VF, c’est Fontra / fontmake.',
+    axe: 'Le curseur montre l’interpolation. Le mot de preuve change avec la famille. Instance OTF = une graisse figée. La VF, c’est Fontra / fontmake.',
     fontmake:
         'Zip → Fontra Pak → vérifier que les lettres de référence interpolent → Export TTF. Windows et macOS installent le même fichier.',
     honesty:

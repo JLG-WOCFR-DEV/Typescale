@@ -27,6 +27,11 @@ export type AnatomyExampleId = 'canonical' | 'variantA' | 'variantB' | 'countere
 // Sources checked on 2026-09-03. They establish the vocabulary and measurement
 // rules. The face-specific examples are observations of the bundled font files.
 export const ANATOMY_SOURCES = {
+    jost: {
+        label: 'indestructible type · Jost',
+        url: 'https://indestructibletype.com/Jost.html',
+        lang: 'en',
+    },
     monotype: {
         label: 'Monotype · Fontsmith',
         url: 'https://www.monotype.com/resources/typographic-terms',
@@ -97,7 +102,14 @@ export type AnatomyChapter = {
 export const ANATOMY_REFERENCE_FACES = [
     { id: 'garamond', family: 'EB Garamond' },
     { id: 'baskerville', family: 'Libre Baskerville' },
-    { id: 'times', family: 'Source Serif 4' },
+    { id: 'didot', family: 'Bodoni Moda' },
+    { id: 'slab', family: 'Roboto Slab' },
+    { id: 'franklin', family: 'Libre Franklin' },
+    { id: 'helvetica', family: 'Inter' },
+    { id: 'futura', family: 'Jost' },
+    { id: 'gill', family: 'Source Sans 3' },
+    { id: 'courier', family: 'Courier Prime' },
+    { id: 'fraunces', family: 'Fraunces' },
 ] as const;
 
 const CHAPTER_IDS = ['visibleForms', 'spacesOpenings', 'linesMetrics'] as const;

@@ -9,10 +9,10 @@ const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 describe('liveFontFaceCss', () => {
     it('annonce swap pour une URL blob et une data URL', () => {
         expect(liveFontFaceCss('Atelier TD Live', 'blob:proof')).toBe(
-            "@font-face{font-family:'Atelier TD Live';src:url('blob:proof') format('truetype');font-display:swap;}"
+            "@font-face{font-family:'Atelier TD Live';src:url('blob:proof');font-display:swap;}"
         );
         expect(liveFontFaceCss('Épreuve Live', 'data:font/ttf;base64,AAA')).toBe(
-            "@font-face{font-family:'Épreuve Live';src:url(data:font/ttf;base64,AAA) format('truetype');font-display:swap;}"
+            "@font-face{font-family:'Épreuve Live';src:url(data:font/ttf;base64,AAA);font-display:swap;}"
         );
     });
 

@@ -5,6 +5,7 @@ import type { Face } from '../data/library';
 import { SHAPING_TRACES } from '../data/shaping-traces';
 import type { ShapingTraceCase, ShapingTraceFont } from '../data/shaping-traces.types';
 import { analyzeText, codePointsOf, type TextCodePoint } from '../lib/text-pipeline';
+import { EncodingJourney } from './EncodingJourney';
 
 const SHAPING_SAMPLES = [
     { id: 'nfc', text: 'café cafe\u0301' },
@@ -238,6 +239,7 @@ export function ShapingRoom({ face }: { face: Face }) {
                     </dl>
                 </aside>
             </div>
+            <EncodingJourney face={face} />
         </div>
     );
 }

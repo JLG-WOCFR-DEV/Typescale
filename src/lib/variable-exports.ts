@@ -1,4 +1,4 @@
-import { compileTtfAsync, ttfBlob } from './compile-font';
+import { compileOpenTypeAsync, otfBlob } from './compile-font';
 import type { OutlineMetrics } from './font-outline';
 import type { TdGlyph } from './td-outline';
 import { designspaceXml, fontmakePython, fontmakeReadme, ufoFiles, withCoreGlyphs } from './ufo';
@@ -88,10 +88,10 @@ export async function downloadVariableInstance({
     wght: number;
 }): Promise<void> {
     if (!instance.length) return;
-    const buf = await compileTtfAsync(
+    const buf = await compileOpenTypeAsync(
         metrics,
         { familyName: projectFamily, styleName: `wght${wght}`, weightClass: wght },
         instance
     );
-    downloadBlob(ttfBlob(buf), `${projectStem}-wght${wght}.ttf`);
+    downloadBlob(otfBlob(buf), `${projectStem}-wght${wght}.otf`);
 }

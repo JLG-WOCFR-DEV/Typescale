@@ -1,24 +1,28 @@
 export const courseFr = {
     rooms: {
+        impression: { title: 'Impression', blurb: 'Encres, passages et prépresse.' },
+        maquette: { title: 'Maquette', blurb: 'Construire la double page.' },
+        livre: { title: 'Livre', blurb: 'Conduire une lecture longue.' },
+        edition: { title: 'Édition', blurb: 'Paragraphes et voix du texte.' },
         specimen: { title: 'Spécimen', blurb: 'Juger une face.' },
-        ductus: { title: 'Ductus', blurb: 'La main avant le plomb.' },
+        ductus: { title: 'Ductus', blurb: 'Ordre et direction des traits.' },
         histoire: { title: 'Écriture', blurb: 'De la pierre au romain.' },
         anatomie: { title: 'Anatomie', blurb: 'Nommer les parties.' },
-        classification: { title: 'Classification', blurb: 'Vox, sans naïveté.' },
+        classification: { title: 'Classification', blurb: 'Familles de caractères et limites.' },
         machine: { title: 'Machine', blurb: 'Chasse fixe, Selectric.' },
         fichier: { title: 'Fichier', blurb: 'Bézier, tables, variable.' },
         raster: { title: 'Raster', blurb: 'Aliasing, hinting, opsz.' },
         espace: { title: 'Espacement', blurb: 'Approche, crénage, interlignage.' },
         echelle: { title: 'Échelle', blurb: 'Hiérarchie, rythme.' },
-        appariement: { title: 'Font pairing', blurb: 'Faire cohabiter.' },
+        appariement: { title: 'Appariement', blurb: 'Associer des polices.' },
         figma: { title: 'Vers Figma', blurb: 'Construire un glyphe.' },
         fonte: { title: 'Fonte', blurb: 'Du SVG à la fonte.' },
         variable: { title: 'Variable', blurb: 'Deux masters, un axe.' },
-        italique: { title: 'Italique', blurb: 'Une autre écriture.' },
+        italique: { title: 'Italique', blurb: 'Romain, italique et oblique.' },
         epreuve: { title: 'Épreuve', blurb: 'Composer une page.' },
         composition: { title: 'Composition', blurb: 'Espaces, langues.' },
         approche: { title: 'Approche', blurb: 'nnnn, nonon.' },
-        optique: { title: 'Optique', blurb: 'Labeur n’est pas titrage.' },
+        optique: { title: 'Optique', blurb: 'Adapter le dessin au corps.' },
         neural: { title: 'Neural', blurb: 'Rêve, NIV, script.' },
         shaping: { title: 'Shaping', blurb: 'Du texte aux glyphes.' },
         interface: { title: 'Interface', blurb: 'Tester la typo en produit.' },
@@ -50,7 +54,8 @@ export const courseFr = {
             name: 'Jenson',
             anecdote:
                 'Un romain vénitien majeur de 1470 : axe de plume, e à barre oblique. Cormorant en tient l’écho, pas le poinçon.',
-            substituteNote: 'Cormorant est display, plus contrasté qu’une humane de labeur.',
+            substituteNote:
+                'Cormorant est conçu pour le titrage, avec un contraste plus marqué qu’une humane destinée au texte courant.',
         },
         baskerville: {
             name: 'Baskerville',
@@ -61,13 +66,13 @@ export const courseFr = {
         times: {
             name: 'Times',
             anecdote:
-                'Commande du Times : un labeur étroit pour économiser le papier. Source Serif n’en a pas la chasse.',
+                'Police conçue pour le texte du journal The Times, avec une chasse étroite pour économiser la place. Source Serif présente des chasses différentes.',
             substituteNote: 'Chasse et italiques différentes. Tinos serait plus métrique.',
         },
         didot: {
             name: 'Didot',
             anecdote:
-                'Rivalité franco-italienne, Empire, serifs filiformes. Cette coupe statique est fragile au corps 9 ; des tailles optiques peuvent rendre une didone lisible en labeur.',
+                'Rivalité franco-italienne, Empire, empattements filiformes. Cette coupe statique est fragile au corps 9 ; des tailles optiques peuvent rendre une didone lisible en texte courant.',
             substituteNote: 'Bodoni Moda est un Bodoni d’écran, pas un Didot parisien.',
         },
         slab: {
@@ -79,7 +84,7 @@ export const courseFr = {
         franklin: {
             name: 'Franklin',
             anecdote:
-                'La grotesque américaine de labeur : irrégulière, g encore maladroit, R plus droit qu’Helvetica. Libre Franklin en tient l’écho, pas le poinçon ATF.',
+                'La grotesque américaine de texte courant : irrégulière, g encore maladroit, R plus droit qu’Helvetica. Libre Franklin en tient l’écho, pas le poinçon ATF.',
             substituteNote:
                 'Revival Impallari. Plus régulière que Benton 1902. Ce n’est pas Akzidenz.',
         },
@@ -114,13 +119,19 @@ export const courseFr = {
         courier: {
             name: 'Courier',
             anecdote:
-                'Chasse fixe pour que le chariot avance d’un cran. Pas de crénage : la collision des types l’interdit.',
+                'Police à chasse fixe : chaque caractère occupe la même largeur, comme sur une machine à écrire à espacement constant.',
             substituteNote: 'Aucun substitut distinct n’est utilisé pour cette face.',
+        },
+        inter: {
+            name: 'Inter',
+            anecdote:
+                'Une linéale contemporaine conçue pour l’écran, avec une grande hauteur d’x. Les fichiers Inter sont embarqués directement, en romain, italique et gras.',
+            substituteNote: 'La famille Inter est chargée directement, sans substitution.',
         },
         fraunces: {
             name: 'Fraunces',
             anecdote:
-                'Wonky oldstyle contemporain. L’axe opsz montre pourquoi un titrage n’est pas un labeur agrandi.',
+                'Police contemporaine à empattements. Son axe de corps optique (opsz) adapte les détails du dessin à la taille prévue du texte.',
             substituteNote: 'La fonte variable originale est chargée directement.',
         },
     },

@@ -5,7 +5,7 @@ export const FIGMA_LAYERS: {
     title: string;
     termEn: string;
 }[] = [
-    { id: 'cadran', title: 'Cadran', termEn: 'Em square' },
+    { id: 'cadran', title: 'Cadratin', termEn: 'Em square' },
     { id: 'calques', title: 'Calques', termEn: 'Regular / Bold' },
     { id: 'exporter', title: 'Kit TD', termEn: 'Workshop pack' },
 ];

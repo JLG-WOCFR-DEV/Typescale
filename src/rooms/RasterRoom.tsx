@@ -16,6 +16,7 @@ import { SelectionGroup } from '../components/SelectionGroup';
 import { stemWidthsAt, useFaceOutline } from '../lib/font-outline';
 import { paintBitmap, rasterGlyph, thresholdBitmap } from '../lib/raster';
 import { useProjectSetting } from '../lib/td-draft';
+import { HintingComparison } from './HintingComparison';
 
 const FRAUNCES_VAR = '"Fraunces Variable", Fraunces, Georgia, serif';
 
@@ -139,7 +140,7 @@ export function RasterRoom({ face }: { face: Face }) {
                 </div>
 
                 <nav
-                    className="flex border-t px-2 py-2"
+                    className="flex flex-wrap border-t px-2 py-2"
                     style={{ borderColor: dark ? '#e6e3db33' : 'var(--color-rule)' }}
                     aria-label={t($ => $.raster.layerNavigation)}
                 >
@@ -154,7 +155,7 @@ export function RasterRoom({ face }: { face: Face }) {
                                 type="button"
                                 onClick={() => setLayer(l.id)}
                                 aria-current={on ? 'true' : undefined}
-                                className="min-h-11 flex-1 px-3 py-2 text-left"
+                                className="min-h-11 min-w-0 flex-1 basis-24 px-3 py-2 text-left wrap-anywhere"
                                 style={{
                                     color: on
                                         ? dark
@@ -168,9 +169,13 @@ export function RasterRoom({ face }: { face: Face }) {
                             >
                                 <span
                                     className="block text-ui-caption tracking-[0.14em] uppercase"
-                                    style={{ color: dark ? '#b9b5ac' : '#625e56' }}
+                                    style={{
+                                        color: dark
+                                            ? 'var(--color-gloss-on-dark)'
+                                            : 'var(--color-gloss-on-light)',
+                                    }}
                                 >
-                                    {localized.gloss}
+                                    ({localized.gloss})
                                 </span>
                                 <span className="block text-ui-control">{localized.title}</span>
                             </button>
@@ -185,9 +190,9 @@ export function RasterRoom({ face }: { face: Face }) {
                         {metaCopy.title}
                         <span
                             lang={glossLang}
-                            className="ml-2 text-ui-control tracking-normal text-(--color-ink-soft)"
+                            className="ml-2 text-ui-control tracking-normal text-(--color-gloss)"
                         >
-                            {metaCopy.gloss}
+                            ({metaCopy.gloss})
                         </span>
                     </p>
                     <p className="mt-4 text-ui-body leading-relaxed text-(--color-ink-soft)">
@@ -209,6 +214,7 @@ export function RasterRoom({ face }: { face: Face }) {
                     {t($ => $.raster.next)}
                 </p>
             </RoomAside>
+            {layer === 'hinting' && <HintingComparison />}
         </RoomFrame>
     );
 }

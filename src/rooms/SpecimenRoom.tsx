@@ -1,6 +1,9 @@
+// The named waterfall overflows horizontally; keyboard users must be able to focus and scroll it.
+/* oxlint-disable jsx-a11y/no-noninteractive-tabindex */
 import type { Face, SpecimenMood } from '../data/library';
 import { VOX_I18N_KEY } from '../data/library';
 import { SAMPLES, WATERFALL } from '../data/samples';
+import { FitHeadline } from '../components/FitHeadline';
 import { SubstituteBanner } from '../components/SubstituteBanner';
 import { useTranslation } from 'react-i18next';
 import { useProjectSetting } from '../lib/td-draft';
@@ -57,6 +60,26 @@ export function SpecimenRoom({ face }: { face: Face }) {
         <div>
             <SubstituteBanner face={face} />
 
+            <section
+                className="relative overflow-x-clip px-5 pt-12 pb-10 [container-type:inline-size] md:px-8 md:pt-14 md:pb-12"
+                style={{ background: mood.field, color: mood.type }}
+            >
+                <p className="text-ui-caption tracking-[0.18em] uppercase [overflow-wrap:anywhere] md:tracking-[0.22em]">
+                    {t($ => $.vox[voxKey], { ns: 'course' })} · {face.model}
+                </p>
+                <FitHeadline
+                    text={face.name}
+                    family={face.cssFamily}
+                    className="mt-5 pt-[0.06em] pb-[0.18em] leading-[0.82] md:mt-6"
+                />
+                <p
+                    className="mt-5 max-w-2xl text-[clamp(1.15rem,4.2vw,2.25rem)] leading-snug [overflow-wrap:anywhere] md:mt-6"
+                    style={{ fontFamily: face.cssFamily }}
+                >
+                    {customText || <span lang={judgment[0].lang}>{judgment[0].text}</span>}
+                </p>
+            </section>
+
             <section className="border-b border-(--color-rule) bg-(--color-paper-2) px-8 py-6">
                 <label htmlFor="specimen-custom-text" className="block text-ui-meta">
                     {t($ => $.specimen.customText, { ns: 'rooms' })}
@@ -76,30 +99,6 @@ export function SpecimenRoom({ face }: { face: Face }) {
                     className="mt-2 text-ui-caption text-(--color-ink-soft)"
                 >
                     {t($ => $.specimen.customTextHint, { ns: 'rooms' })}
-                </p>
-            </section>
-
-            <section
-                className="relative overflow-x-clip px-5 pb-8 pt-10 md:px-8"
-                style={{ background: mood.field, color: mood.type }}
-            >
-                <p className="text-ui-caption tracking-[0.18em] uppercase [overflow-wrap:anywhere] md:tracking-[0.22em]">
-                    {t($ => $.vox[voxKey], { ns: 'course' })} · {face.model}
-                </p>
-                <h1
-                    className="mt-4 max-w-full leading-none tracking-[-0.03em] [overflow-wrap:anywhere] md:leading-[0.86] md:tracking-[-0.04em]"
-                    style={{
-                        fontFamily: face.cssFamily,
-                        fontSize: 'clamp(2.15rem, 11.5vw, 11rem)',
-                    }}
-                >
-                    {face.name}
-                </h1>
-                <p
-                    className="mt-6 max-w-2xl text-[clamp(1.15rem,4.2vw,2.25rem)] leading-snug [overflow-wrap:anywhere]"
-                    style={{ fontFamily: face.cssFamily }}
-                >
-                    {customText || <span lang={judgment[0].lang}>{judgment[0].text}</span>}
                 </p>
             </section>
 
@@ -173,6 +172,7 @@ export function SpecimenRoom({ face }: { face: Face }) {
                 </p>
                 <div
                     className="mt-6 overflow-x-auto"
+                    data-keyboard-scope="local"
                     tabIndex={0}
                     role="region"
                     aria-label={t($ => $.specimen.waterfall, { ns: 'rooms' })}

@@ -260,8 +260,8 @@ export function EspaceRoom({ face }: { face: Face }) {
                                     boxShadow: on ? 'inset 0 -2px 0 var(--color-ink)' : undefined,
                                 }}
                             >
-                                <span className="block text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                                    {localized.gloss}
+                                <span className="block text-ui-caption tracking-[0.14em] text-(--color-gloss) uppercase">
+                                    ({localized.gloss})
                                 </span>
                                 <span className="block text-ui-control">{localized.title}</span>
                             </button>

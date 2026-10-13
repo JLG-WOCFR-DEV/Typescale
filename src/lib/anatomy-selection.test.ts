@@ -45,10 +45,11 @@ describe('anatomyFamilyLabel', () => {
 });
 
 describe('study examples', () => {
-    it('filtre variantB et revient au canonique si le terme change', () => {
+    it('expose les deux variations et revient au canonique si le terme change', () => {
         expect(studyExamplesFor(stem).map(example => example.id)).toEqual([
             'canonical',
             'variantA',
+            'variantB',
             'counterexample',
         ]);
         expect(canonicalExample(stem).char).toBe('H');

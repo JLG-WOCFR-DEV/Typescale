@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, ReactNode, Ref } from 'react';
 import type { Face } from '../data/library';
 import { SubstituteBanner } from './SubstituteBanner';
 
@@ -51,15 +51,19 @@ export function RoomHeader({
     label,
     titleClassName,
     labelClassName,
+    titleRef,
 }: {
     title: ReactNode;
     label: ReactNode;
     titleClassName?: string;
     labelClassName?: string;
+    titleRef?: Ref<HTMLHeadingElement>;
 }) {
     return (
-        <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
+        <div className="flex flex-wrap items-baseline justify-between gap-4 px-8 pt-8">
             <h1
+                ref={titleRef}
+                tabIndex={titleRef ? -1 : undefined}
                 className={cx(
                     'max-w-[18ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]',
                     titleClassName

@@ -4,6 +4,8 @@ import type { TdGlyph } from './td-outline';
 import { useProjectSetting, useTdDraft } from './td-draft';
 import {
     WORKSPACE_KEY,
+    MAX_PROJECTS,
+    createProject,
     getWorkspaceSnapshot,
     parsePortableProject,
     setProjectSetting,
@@ -18,6 +20,20 @@ const glyph: TdGlyph = {
 };
 
 describe('useTdDraft', () => {
+    it('reports capacity separately and never claims a pending project is saved', () => {
+        for (let index = 0; index < MAX_PROJECTS; index++)
+            createProject('garamond', `Projet ${index}`);
+        const ids = getWorkspaceSnapshot().workspace.projects.map(project => project.id);
+        const { result } = renderHook(() => useTdDraft('jenson'));
+        expect(result.current.unavailableReason).toBe('capacity');
+        expect(result.current.storageStatus).not.toBe('saved');
+        let accepted = true;
+        act(() => {
+            accepted = result.current.upsert(glyph);
+        });
+        expect(accepted).toBe(false);
+        expect(getWorkspaceSnapshot().workspace.projects.map(project => project.id)).toEqual(ids);
+    });
     it('persiste les brouillons séparément pour chaque face', () => {
         const first = renderHook(() => useTdDraft('face-a'));
         act(() => first.result.current.upsert(glyph));

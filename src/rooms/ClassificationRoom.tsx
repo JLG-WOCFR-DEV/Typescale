@@ -91,11 +91,11 @@ export function ClassificationRoom({ face }: { face: Face }) {
             ) : (
                 <div className="grid min-h-[calc(100vh-2.5rem)] grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">
                     <section className="flex min-h-[70vh] flex-col">
-                        <header className="flex items-baseline justify-between gap-4 px-8 pt-8">
+                        <header className="flex flex-col items-start justify-between gap-4 px-8 pt-8 sm:flex-row sm:items-baseline">
                             <h1 className="text-[clamp(1.75rem,3vw,2.35rem)] tracking-[-0.03em]">
                                 {t($ => $.classification.title, { ns: 'rooms' })}
                             </h1>
-                            <p className="text-ui-caption tracking-[0.16em] text-(--color-ink-soft) uppercase">
+                            <p className="min-w-0 text-ui-caption tracking-[0.16em] text-(--color-ink-soft) uppercase [overflow-wrap:anywhere]">
                                 {t($ => $.classification.roomLabel, { ns: 'rooms' })}
                             </p>
                         </header>
@@ -131,7 +131,7 @@ export function ClassificationRoom({ face }: { face: Face }) {
                         </div>
                     </section>
 
-                    <aside className="flex flex-col border-t border-(--color-rule) lg:border-t-0 lg:border-l">
+                    <aside className="flex min-w-0 flex-col border-t border-(--color-rule) [container-type:inline-size] lg:border-t-0 lg:border-l">
                         <div className="border-b border-(--color-rule) px-8 py-8">
                             <p className="text-ui-section leading-tight tracking-[-0.02em]">
                                 {openClassName}
@@ -148,7 +148,7 @@ export function ClassificationRoom({ face }: { face: Face }) {
                             {example ? (
                                 <p
                                     lang="zxx"
-                                    className="mt-6 text-[2.75rem] leading-none"
+                                    className="mt-6 text-[clamp(1.5rem,8cqi,2.75rem)] leading-none break-words"
                                     style={{ fontFamily: example.cssFamily }}
                                 >
                                     Hamburgevons

@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
     remove: vi.fn(),
     inspect: vi.fn(),
     load: vi.fn(),
+    project: vi.fn(),
 }));
 vi.mock('./reference-font-storage', () => ({
     readReferenceFiles: mocks.read,
@@ -15,6 +16,7 @@ vi.mock('./reference-font-storage', () => ({
     deleteReferenceFile: mocks.remove,
 }));
 vi.mock('./outline-client', () => ({ inspectOutlineBuffer: mocks.inspect }));
+vi.mock('./project-reference-fonts', () => ({ readProjectReferenceFiles: mocks.project }));
 
 class TestFontFace {
     constructor(
@@ -38,6 +40,7 @@ describe('local reference font registry', () => {
         vi.resetAllMocks();
         active.clear();
         mocks.read.mockResolvedValue([]);
+        mocks.project.mockResolvedValue([]);
         mocks.inspect.mockReturnValue('Reference family');
         vi.stubGlobal('FontFace', TestFontFace);
         Object.defineProperty(document, 'fonts', { configurable: true, value: active });
@@ -49,12 +52,14 @@ describe('local reference font registry', () => {
         const source = file();
         const entry = await registry.importReferenceFont('garamond', 'regular', source);
         expect(entry.storage).toBe('local');
+        expect(entry.contentHash).toMatch(/^[a-f0-9]{64}$/);
         expect(mocks.write).toHaveBeenCalledWith(
             expect.objectContaining({ key: 'garamond:regular', buffer: entry.buffer })
         );
         expect(registry.referenceBuffer('garamond')).toBe(entry.buffer);
         expect(registry.referenceFace(FACES[0]).cssFamily).toContain('Atelier reference garamond');
-        expect(active.size).toBe(4);
+        expect(registry.referenceFace(FACES[0]).renderedFamily).toBe('Reference family');
+        expect(active.size).toBe(3);
         expect(
             [...active].find(
                 face => face.descriptors.style === 'normal' && face.descriptors.weight === '400'
@@ -65,6 +70,16 @@ describe('local reference font registry', () => {
         );
         const italic = await registry.importReferenceFont('garamond', 'italic', file('Italic.ttf'));
         expect(registry.referenceBuffer('garamond-italic')).toBe(italic.buffer);
+        expect(active.size).toBe(3);
+        const bold = await registry.importReferenceFont('garamond', 'bold', file('Bold.ttf'));
+        expect(registry.referenceBuffer('garamond-bold')).toBe(bold.buffer);
+        expect(active.size).toBe(3);
+        const boldItalic = await registry.importReferenceFont(
+            'garamond',
+            'boldItalic',
+            file('BoldItalic.ttf')
+        );
+        expect(registry.referenceBuffer('garamond-bold-italic')).toBe(boldItalic.buffer);
         expect(active.size).toBe(4);
     });
 
@@ -87,6 +102,18 @@ describe('local reference font registry', () => {
         expect(mocks.write).toHaveBeenCalledTimes(1);
         await registry.importReferenceFont('garamond', 'regular', file('Replacement.ttf'));
         expect(registry.getReferenceSnapshot().fonts).toHaveLength(1);
+    });
+
+    it('does not install another bundled cut when the exact style is absent', async () => {
+        const registry = await import('./reference-fonts');
+        await registry.importReferenceFont('slab', 'regular', file());
+
+        expect([...active].some(face => face.descriptors.style === 'italic')).toBe(false);
+        expect(
+            [...active].some(
+                face => face.descriptors.style === 'normal' && face.descriptors.weight === '700'
+            )
+        ).toBe(true);
     });
 
     it('rejects unsupported extensions and oversized files before parsing', async () => {
@@ -145,5 +172,53 @@ describe('local reference font registry', () => {
         mocks.remove.mockRejectedValue(new Error('aborted'));
         await expect(registry.removeReferenceFont(entry.key)).rejects.toThrow('storage');
         expect(registry.referenceBuffer('garamond')).toBe(entry.buffer);
+    });
+
+    it('loads project defaults, keeps browser overrides, and restores the default after removal', async () => {
+        const project = {
+            key: 'garamond:regular',
+            faceId: 'garamond',
+            slot: 'regular',
+            name: 'Project.otf',
+            buffer: new ArrayBuffer(8),
+        };
+        const saved = { ...project, name: 'Saved.otf', buffer: new ArrayBuffer(12) };
+        const italic = { ...project, key: 'garamond:italic', slot: 'italic' };
+        mocks.project.mockResolvedValue([project, italic]);
+        mocks.read.mockResolvedValue([saved]);
+        const registry = await import('./reference-fonts');
+        await registry.initializeReferenceFonts();
+        expect(registry.referenceBuffer('garamond')).toBe(saved.buffer);
+        expect(registry.referenceBuffer('garamond-italic')).toBe(italic.buffer);
+        expect(mocks.write).not.toHaveBeenCalled();
+
+        await registry.removeReferenceFont(saved.key);
+        expect(mocks.remove).toHaveBeenCalledWith(saved.key);
+        expect(registry.referenceBuffer('garamond')).toBe(project.buffer);
+        expect(registry.getReferenceSnapshot().fonts).toEqual([
+            expect.objectContaining({ key: italic.key, storage: 'project' }),
+            expect.objectContaining({ key: project.key, storage: 'project' }),
+        ]);
+        await registry.removeReferenceFont(project.key);
+        expect(registry.referenceBuffer('garamond')).toBe(project.buffer);
+        expect(mocks.remove).toHaveBeenCalledTimes(1);
+    });
+
+    it('rejects nameless project cuts without hiding valid fonts or saved imports', async () => {
+        const project = {
+            key: 'garamond:regular',
+            faceId: 'garamond',
+            slot: 'regular',
+            name: 'Unknown.ttf',
+            buffer: new ArrayBuffer(8),
+        };
+        mocks.project.mockResolvedValue([project]);
+        mocks.read.mockResolvedValue([{ ...project, faceId: 'gill', key: 'gill:regular' }]);
+        mocks.inspect.mockReturnValueOnce(null);
+        const registry = await import('./reference-fonts');
+        await registry.initializeReferenceFonts();
+        expect(registry.referenceBuffer('garamond')).toBeUndefined();
+        expect(registry.referenceBuffer('gill')).toBe(project.buffer);
+        expect(registry.getReferenceSnapshot().restoreError).toBe(true);
     });
 });

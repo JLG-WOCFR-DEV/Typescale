@@ -85,10 +85,10 @@ function emptyPortable(faceId: string): PortableAtelierProject {
     };
 }
 
-function useFaceProject(faceId: string): AtelierProject {
+function useFaceProject(faceId: string, create = true): AtelierProject {
     useLayoutEffect(() => {
-        ensureProject(faceId, DEFAULT_FAMILY_NAME);
-    }, [faceId]);
+        if (create) ensureProject(faceId, DEFAULT_FAMILY_NAME);
+    }, [faceId, create]);
     const state = useSyncExternalStore(
         subscribeWorkspace,
         getWorkspaceSnapshot,
@@ -103,7 +103,7 @@ function useFaceProject(faceId: string): AtelierProject {
     );
 }
 
-function activeProject(faceId: string): AtelierProject {
+function activeProject(faceId: string): AtelierProject | null {
     return getActiveProject(faceId) ?? ensureProject(faceId, DEFAULT_FAMILY_NAME);
 }
 
@@ -115,9 +115,10 @@ export function useTdDraft(faceId: string): {
     glyphs: TdGlyph[];
     bold: TdGlyph[];
     storageStatus: DraftStorageStatus;
+    unavailableReason: 'capacity' | null;
     projectBackup: PortableAtelierProject;
-    setFamilyName: (familyName: string) => void;
-    selectProject: (projectId: string) => void;
+    setFamilyName: (familyName: string) => boolean;
+    selectProject: (projectId: string) => boolean;
     createProject: (familyName: string) => string | null;
     duplicateProject: (familyName: string) => string | null;
     deleteProject: (fallbackFamilyName: string) => string | null;
@@ -125,11 +126,11 @@ export function useTdDraft(faceId: string): {
     restoreRevision: (revisionId: string, safetyLabel?: string) => boolean;
     importProject: (project: PortableAtelierProject) => string | null;
     canCreateProject: boolean;
-    upsert: (glyph: TdGlyph) => void;
-    upsertMany: (list: TdGlyph[]) => void;
-    setMasters: (regular: TdGlyph[], bold: TdGlyph[], familyName?: string) => void;
-    remove: (char: string) => void;
-    clear: () => void;
+    upsert: (glyph: TdGlyph) => boolean;
+    upsertMany: (list: TdGlyph[]) => boolean;
+    setMasters: (regular: TdGlyph[], bold: TdGlyph[], familyName?: string) => boolean;
+    remove: (char: string) => boolean;
+    clear: () => boolean;
     canUndo: boolean;
     canRedo: boolean;
     undo: () => boolean;
@@ -193,7 +194,7 @@ export function useTdDraft(faceId: string): {
     );
     const upsert = useCallback(
         (glyph: TdGlyph) => {
-            persist(
+            return persist(
                 [...project.glyphs.filter(item => item.char !== glyph.char), glyph],
                 project.bold
             );
@@ -204,7 +205,7 @@ export function useTdDraft(faceId: string): {
         (list: TdGlyph[]) => {
             const map = new Map(project.glyphs.map(glyph => [glyph.char, glyph]));
             for (const glyph of list) map.set(glyph.char, glyph);
-            persist([...map.values()], project.bold);
+            return persist([...map.values()], project.bold);
         },
         [persist, project.bold, project.glyphs]
     );
@@ -233,7 +234,9 @@ export function useTdDraft(faceId: string): {
         familyName: project.familyName,
         glyphs: project.glyphs,
         bold: project.bold,
-        storageStatus: state.storageStatus,
+        storageStatus: project.id.startsWith('pending:') ? 'memory' : state.storageStatus,
+        unavailableReason:
+            project.id.startsWith('pending:') && !workspaceCanCreateProject() ? 'capacity' : null,
         projectBackup: portableProject(project.id) ?? emptyPortable(faceId),
         setFamilyName,
         selectProject: select,
@@ -255,16 +258,22 @@ export function useTdDraft(faceId: string): {
     };
 }
 
-export function useProjectHistory(faceId: string): {
+export function useProjectHistory(
+    faceId: string,
+    create = true
+): {
     canUndo: boolean;
     canRedo: boolean;
     undo: () => boolean;
     redo: () => boolean;
+    unavailableReason: 'capacity' | null;
 } {
-    const project = useFaceProject(faceId);
+    const project = useFaceProject(faceId, create);
     const status = projectHistoryStatus(project.id);
     return {
         ...status,
+        unavailableReason:
+            project.id.startsWith('pending:') && !workspaceCanCreateProject() ? 'capacity' : null,
         undo: useCallback(() => undoProjectChange(project.id), [project.id]),
         redo: useCallback(() => redoProjectChange(project.id), [project.id]),
     };
@@ -304,7 +313,7 @@ export function useProjectSetting<T extends ProjectSetting>(
     const value = (isSamePrimitiveType(stored, fallback) ? stored : fallback) as T;
     const setValue = useCallback<Dispatch<SetStateAction<T>>>(
         action => {
-            const latest = activeProject(faceId).settings[key];
+            const latest = activeProject(faceId)?.settings[key];
             const currentValue = (isSamePrimitiveType(latest, fallback) ? latest : fallback) as T;
             const next = typeof action === 'function' ? action(currentValue) : action;
             setProjectSetting(faceId, key, next);

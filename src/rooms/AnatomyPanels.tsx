@@ -131,12 +131,12 @@ export function TermSummary({
                 {activeCopy.title}
                 <span
                     lang={glossLang}
-                    className="ml-2 text-ui-control font-normal tracking-normal text-(--color-ink-soft)"
+                    className="ml-2 text-ui-control font-normal tracking-normal text-(--color-gloss)"
                 >
-                    {activeCopy.gloss}
+                    ({activeCopy.gloss})
                 </span>
             </h2>
-            <p className="mt-2 text-ui-control leading-relaxed text-(--color-ink-soft)">
+            <p className="mt-2 max-w-[65ch] text-ui-lead leading-relaxed text-(--color-ink-soft)">
                 {activeCopy.definition}
             </p>
             <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-ui-caption leading-relaxed">
@@ -198,25 +198,35 @@ export function StudyExamples({
     const { t } = useTranslation('rooms');
     const groupId = useId();
     const studyExamples = studyExamplesFor(active);
+    const hasReferences = studyExamples.some(
+        example => referenceFace(FACES.find(item => item.id === example.faceId)!).reference?.length
+    );
     return (
         <fieldset className="min-w-0 shrink-0 px-4 pt-4 sm:px-8">
             <legend className="text-ui-meta text-(--color-ink-soft)">
                 {t($ => $.anatomy.examples.chooseStudy)}
             </legend>
-            <div className="relative mt-2 flex snap-x snap-mandatory gap-2 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0">
+            {hasReferences && (
+                <p className="mt-2 text-ui-meta leading-relaxed text-(--color-ink-soft)">
+                    {t($ => $.anatomy.examples.verifiedFiles)}
+                </p>
+            )}
+            <div className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-2">
                 {studyExamples.map(example => {
-                    const exampleFace = referenceFace(
-                        FACES.find(item => item.id === example.faceId)!
-                    );
+                    const exampleFace = FACES.find(item => item.id === example.faceId)!;
                     const role = t($ => $.anatomy.exampleRoles[example.role], {
                         returnObjects: true,
                     }) as { label: string };
+                    const roleLabel =
+                        example.role === 'variant'
+                            ? `${role.label} ${example.id === 'variantA' ? 1 : 2}`
+                            : role.label;
                     const on = selected.id === example.id;
                     return (
                         <label
                             key={example.id}
-                            className="w-[82vw] max-w-80 shrink-0 snap-start cursor-pointer sm:w-auto sm:max-w-none sm:min-w-0"
-                            aria-label={role.label}
+                            className="min-w-0 cursor-pointer"
+                            aria-label={roleLabel}
                         >
                             <input
                                 className="peer sr-only"
@@ -227,26 +237,26 @@ export function StudyExamples({
                                 onChange={() => onSelect(example)}
                             />
                             <span
-                                className={`grid h-full min-h-24 grid-cols-[3rem_1fr] gap-x-3 border px-3 py-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--color-proof) ${
+                                className={`flex h-full min-h-24 flex-col gap-2 border px-3 py-3 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--color-proof) ${
                                     on
                                         ? 'border-(--color-ink) bg-(--color-paper-2)'
                                         : 'border-(--color-rule) hover:border-(--color-ink-soft)'
                                 }`}
                             >
                                 <span
-                                    className="row-span-3 self-center text-center text-ui-display leading-none"
+                                    className="text-center text-ui-display leading-none"
                                     style={{ fontFamily: exampleFace.cssFamily }}
                                     aria-hidden="true"
                                 >
                                     {example.char}
                                 </span>
                                 <strong className="text-ui-caption font-medium tracking-[0.08em] text-(--color-proof-text) uppercase">
-                                    {role.label}
+                                    {roleLabel}
                                 </strong>
                                 <span className="text-ui-meta leading-tight">
                                     {anatomyFamilyLabel(exampleFace)}
                                 </span>
-                                <span className="text-ui-caption leading-snug text-(--color-ink-soft)">
+                                <span className="text-ui-control leading-relaxed text-(--color-ink-soft)">
                                     {activeCopy.exampleNotes[example.explanationKey]}
                                 </span>
                             </span>
@@ -363,7 +373,7 @@ export function ExploreControls({
                     </div>
                 </fieldset>
             </div>
-            <p className="mt-2 max-w-prose text-ui-meta leading-relaxed text-(--color-ink-soft)">
+            <p className="mt-3 max-w-[65ch] text-ui-lead leading-relaxed text-(--color-ink-soft)">
                 {activeCopy.examples}
             </p>
         </div>
@@ -414,11 +424,7 @@ export function TermNavigation({
         }
     }, [term]);
     return (
-        <nav
-            ref={navRef}
-            className="min-h-0 flex-1 py-3 lg:relative lg:overflow-y-auto"
-            aria-label={t($ => $.anatomy.termNavigation)}
-        >
+        <nav ref={navRef} className="py-3" aria-label={t($ => $.anatomy.termNavigation)}>
             {ANATOMY_CHAPTERS.map(chapter => {
                 const copy = t($ => $.anatomy.chapters[chapter.id], {
                     returnObjects: true,
@@ -458,13 +464,9 @@ export function TermNavigation({
                                         <span className="text-ui-control">{localized.title}</span>
                                         <span
                                             lang={glossLang}
-                                            className={`text-ui-meta ${
-                                                on
-                                                    ? 'text-(--color-paper-soft)'
-                                                    : 'text-(--color-ink-muted)'
-                                            }`}
+                                            className={`text-ui-meta ${on ? 'text-(--color-gloss-inverted)' : 'text-(--color-gloss)'}`}
                                         >
-                                            {localized.gloss}
+                                            ({localized.gloss})
                                         </span>
                                     </span>
                                 </label>
@@ -506,7 +508,7 @@ export function GlyphCanvas({
                 d={glyph.d}
                 fill="var(--color-ink)"
                 fillOpacity={0.18}
-                fillRule="evenodd"
+                fillRule="nonzero"
                 stroke="var(--color-ink)"
                 strokeWidth={14}
             />

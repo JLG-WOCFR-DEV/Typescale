@@ -38,7 +38,8 @@ function psName(family: string, style: string): string {
     return `${prefix}-${suffix}`;
 }
 
-export function compileTtf(
+/** opentype.js serializes these outlines as OpenType/CFF (`OTTO`), not TrueType/glyf. */
+export function compileOpenType(
     metrics: OutlineMetrics,
     style: UfoStyle,
     glyphs: TdGlyph[]

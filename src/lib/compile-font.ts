@@ -16,7 +16,7 @@ function workerUnavailableError(): Error {
     return new Error('La compilation requiert un navigateur compatible avec les Web Workers.');
 }
 
-export function compileTtfAsync(
+export function compileOpenTypeAsync(
     metrics: OutlineMetrics,
     style: UfoStyle,
     glyphs: TdGlyph[],
@@ -64,8 +64,8 @@ export function compileTtfAsync(
     });
 }
 
-export function ttfBlob(buffer: ArrayBuffer): Blob {
-    return new Blob([buffer], { type: 'font/ttf' });
+export function otfBlob(buffer: ArrayBuffer): Blob {
+    return new Blob([buffer], { type: 'font/otf' });
 }
 
 export function useCompiledFace(
@@ -83,12 +83,12 @@ export function useCompiledFace(
         const controller = new AbortController();
         let objectUrl: string | null = null;
         const timer = window.setTimeout(() => {
-            void compileTtfAsync(metrics, { familyName, styleName, weightClass }, glyphs, {
+            void compileOpenTypeAsync(metrics, { familyName, styleName, weightClass }, glyphs, {
                 signal: controller.signal,
             })
                 .then(buffer => {
                     if (controller.signal.aborted) return;
-                    objectUrl = URL.createObjectURL(ttfBlob(buffer));
+                    objectUrl = URL.createObjectURL(otfBlob(buffer));
                     setUrl(objectUrl);
                 })
                 .catch(error => {

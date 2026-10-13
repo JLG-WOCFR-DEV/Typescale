@@ -135,7 +135,7 @@ describe('FR/EN pilot rooms', () => {
         expect(screen.getByLabelText('Project / family name')).toHaveAccessibleDescription(
             'Saved locally'
         );
-        expect(screen.getByRole('button', { name: 'Export project JSON' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Export JSON' })).toBeVisible();
 
         fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
         let workspace = JSON.parse(localStorage.getItem(WORKSPACE_KEY) ?? '{}') as ProjectWorkspace;

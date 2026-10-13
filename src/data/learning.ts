@@ -1,4 +1,12 @@
-export type LearningGroupId = 'observe' | 'understand' | 'compose' | 'produce' | 'horizon';
+import { PRINT_SOURCES } from './printmaking';
+
+export type LearningGroupId =
+    | 'observe'
+    | 'understand'
+    | 'compose'
+    | 'produce'
+    | 'horizon'
+    | 'editorial';
 
 export type LearningLevel = 'foundation' | 'production' | 'advanced' | 'horizon';
 
@@ -22,9 +30,20 @@ export const LEARNING_GROUPS: readonly LearningGroupId[] = [
     'compose',
     'produce',
     'horizon',
+    'editorial',
 ];
 
 const SOURCES = {
+    pages: {
+        label: 'W3C · CSS Paged Media Level 3 (Working Draft)',
+        url: 'https://www.w3.org/TR/css-page-3/',
+        lang: 'en',
+    },
+    breaks: {
+        label: 'W3C · CSS Fragmentation Level 3',
+        url: 'https://www.w3.org/TR/css-break-3/',
+        lang: 'en',
+    },
     lupton: {
         label: 'Ellen Lupton · Thinking with Type, 3e éd.',
         url: 'https://papress.com/products/thinking-with-type-3-edition',
@@ -138,6 +157,39 @@ const SOURCES = {
 } as const satisfies Record<string, LearningSource>;
 
 export const LEARNING_CONTRACTS = {
+    impression: {
+        group: 'editorial',
+        level: 'production',
+        prerequisites: ['edition'],
+        estimatedMinutes: 40,
+        sources: [
+            { ...PRINT_SOURCES.overprint, lang: 'fr' },
+            { ...PRINT_SOURCES.reprint, lang: 'fr' },
+            { ...PRINT_SOURCES.riso, lang: 'en' },
+            { ...PRINT_SOURCES.fold, lang: 'en' },
+        ],
+    },
+    maquette: {
+        group: 'editorial',
+        level: 'production',
+        prerequisites: ['echelle', 'composition'],
+        estimatedMinutes: 40,
+        sources: [SOURCES.pages, SOURCES.lupton],
+    },
+    livre: {
+        group: 'editorial',
+        level: 'production',
+        prerequisites: ['maquette'],
+        estimatedMinutes: 45,
+        sources: [SOURCES.pages, SOURCES.breaks],
+    },
+    edition: {
+        group: 'editorial',
+        level: 'production',
+        prerequisites: ['livre', 'composition'],
+        estimatedMinutes: 40,
+        sources: [SOURCES.lupton, SOURCES.wcag],
+    },
     specimen: {
         group: 'observe',
         level: 'foundation',

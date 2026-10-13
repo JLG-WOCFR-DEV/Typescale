@@ -1,10 +1,13 @@
 import type { LocaleShape } from '../../catalog-shape';
 import { learningFr } from '../fr/learning';
+import { evidenceEn } from './evidence';
 
 export const learningEn = {
+    evidence: evidenceEn,
     panel: {
         title: 'Learning contract',
         summary: '{{group}} · {{level}} · {{minutes}} min · {{completed}}/{{total}}',
+        summaryWithoutLevel: '{{group}} · {{minutes}} min · {{completed}}/{{total}}',
         prerequisites: 'Prerequisites',
         noPrerequisite: 'None: this is an entry point.',
         objectives: 'Objectives',
@@ -27,6 +30,7 @@ export const learningEn = {
         compose: 'Compose',
         produce: 'Produce',
         horizon: 'Horizon',
+        editorial: 'Lay out',
     },
     levels: {
         foundation: 'Foundation',
@@ -35,6 +39,48 @@ export const learningEn = {
         horizon: 'Horizon',
     },
     rooms: {
+        impression: {
+            objective1:
+                'Distinguish printing process, ink count, overprint and an additional print pass.',
+            objective2:
+                'Connect separations, halftones, registration and imposition to delivery decisions.',
+            exercise:
+                'Compare one and two inks, isolate their separations, observe a shifted knockout, then complete the sheet with an additional print pass.',
+            deliverable: 'A comparison JSON, observations and declared prepress checks.',
+            success1:
+                'Inks and passes are identified without confusing RGB with an actual print run.',
+            success2: 'The simulation’s limits and checks due with the printer are explicit.',
+        },
+        maquette: {
+            objective1: 'Connect page size, margins and columns to reading area and rhythm.',
+            objective2: 'Distinguish binding and outer margins from the baseline grid.',
+            exercise:
+                'Set the same text in one and two columns. Compare inner and outer margins on a facing spread.',
+            deliverable:
+                'A JSON proof with settings, text and observations, plus a spread capture.',
+            success1: 'Margin and leading choices are justified for this text and page size.',
+            success2: 'Preview scale and any substitute font are identified.',
+        },
+        livre: {
+            objective1: 'Observe pagination, folios and running heads across successive pages.',
+            objective2: 'Test widow, orphan and section opening constraints.',
+            exercise:
+                'Aim for an eight-page chapter by adjusting the layout. Compare paragraph protection on and off, then force a section opening.',
+            deliverable: 'A JSON pagination proof and an observation about a reading break.',
+            success1: 'No text is removed to reach the target page count.',
+            success2: 'A right page, a left page and a paragraph ending are checked.',
+        },
+        edition: {
+            objective1:
+                'Distinguish first-line indents, spacing, other indents and initials in a paragraph.',
+            objective2: 'Understand reading thresholds and the hierarchy of voices in text.',
+            exercise:
+                'Read the course and its annotated examples. The workshop on notes, captions and tables is an optional supplement.',
+            deliverable:
+                'No submission is required for the course. The workshop offers an optional JSON export.',
+            success1: 'The purposes of indents, spacing and drop caps are distinguished.',
+            success2: 'An editorial convention is distinguished from a universal rule.',
+        },
         specimen: {
             objective1:
                 'Describe a typeface through observable forms rather than a general impression.',

@@ -47,7 +47,7 @@ export const LANGUES: LangLine[] = [
         quotes: '“ ”  ‘ ’',
         punct: 'Rien avant : ; ! ? · virgule des milliers, point des décimales',
         uniques: '“ ” ‘ ’',
-        body: 'Courbes 66-99. Pas d’espace avant la ponctuation haute. Tiret cadratin collé—comme ceci. Ce n’est pas « editing ».',
+        body: 'Guillemets anglais “ ”. En anglais, la ponctuation haute se compose sans espace avant le signe. Ici, le tiret cadratin est composé sans espaces.',
     },
     {
         id: 'es',

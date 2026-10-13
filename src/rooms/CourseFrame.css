@@ -1,0 +1,103 @@
+.reading-course {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+.reading-course h1 {
+    max-width: 28ch;
+}
+.course-body {
+    min-width: 0;
+    padding: 1.5rem 2rem 3rem;
+    font-size: var(--text-ui-body);
+}
+.course-body p {
+    max-width: 70ch;
+    line-height: 1.65;
+}
+.course-intro {
+    margin-bottom: 1.5rem;
+}
+.course-contents {
+    border-block: 1px solid var(--color-rule);
+}
+.course-contents summary {
+    min-height: 44px;
+    padding-block: 0.75rem;
+    cursor: pointer;
+}
+.course-contents nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    padding-bottom: 0.75rem;
+}
+.course-lesson {
+    padding-block: 2.5rem;
+    border-bottom: 1px solid var(--color-rule);
+}
+.course-lesson h2 {
+    font-size: var(--text-ui-section);
+    font-weight: 500;
+    line-height: 1.3;
+    margin-bottom: 1rem;
+    scroll-margin-top: 1.5rem;
+}
+.course-lesson h3 {
+    font-size: var(--text-ui-heading);
+    font-weight: 500;
+    margin-block: 1.5rem 0.75rem;
+}
+.course-lesson p + p {
+    margin-top: 0.75rem;
+}
+.course-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-proof-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    margin-inline-end: 1rem;
+}
+.course-footer {
+    padding-top: 2rem;
+}
+.course-button {
+    min-height: 44px;
+    border: 1px solid var(--color-rule);
+    padding: 0.5rem 0.8rem;
+    font-size: var(--text-ui-control);
+}
+.course-button:hover:not(:disabled):not([aria-pressed='true']) {
+    background: var(--color-paper-2);
+}
+.course-button[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+}
+.course-button:disabled {
+    color: var(--color-ink-muted);
+    cursor: default;
+}
+.course-body :is(button, a, summary, select, input):focus-visible,
+.reading-course :is(h1, h2):focus {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 3px var(--color-ink);
+}
+.course-source {
+    font-size: var(--text-ui-caption);
+    margin-top: 1rem;
+}
+.course-source a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+@media (max-width: 640px) {
+    .course-body {
+        padding: 1.25rem;
+    }
+    .reading-course > div:first-child {
+        padding-inline: 1.25rem;
+    }
+}

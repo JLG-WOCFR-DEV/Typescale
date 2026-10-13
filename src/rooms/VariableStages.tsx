@@ -320,7 +320,7 @@ export function VariableLayerNav({
     const { t } = useTranslation('rooms');
     return (
         <nav
-            className="flex border-t border-(--color-rule) px-2 py-2"
+            className="flex flex-wrap border-t border-(--color-rule) px-2 py-2"
             aria-label={t($ => $.variableRoom.layerNavigation)}
         >
             {VARIABLE_LAYERS.map(item => {
@@ -334,15 +334,17 @@ export function VariableLayerNav({
                         type="button"
                         onClick={() => onLayer(item.id)}
                         aria-pressed={active}
-                        className="min-h-11 flex-1 px-3 py-2 text-left"
+                        className="min-h-11 min-w-0 flex-1 basis-32 px-3 py-2 text-left break-words"
                         style={{
                             color: active ? 'var(--color-ink)' : 'var(--color-ink-muted)',
                             boxShadow: active ? 'inset 0 -2px 0 var(--color-ink)' : undefined,
                         }}
                     >
-                        <span className="block text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                            {localized.gloss}
-                        </span>
+                        {localized.gloss !== localized.title && (
+                            <span className="block text-ui-caption tracking-[0.14em] text-(--color-gloss) uppercase">
+                                ({localized.gloss})
+                            </span>
+                        )}
                         <span className="block text-ui-control">{localized.title}</span>
                     </button>
                 );

@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaceLoadError } from '../components/FaceLoadError';
 import { SubstituteBanner } from '../components/SubstituteBanner';
+import { resolveAnatomyComparisonStudy } from '../data/anatomy-comparisons';
 import {
     ANATOMY_TERMS,
     type AnatomyExample,
@@ -39,12 +40,18 @@ import {
     TermSummary,
     type AnatomyTermCopy,
 } from './AnatomyPanels';
+import { AnatomyComparison } from './AnatomyComparison';
 
 export function AnatomyRoom({ face }: { face: Face }) {
     const { t, i18n } = useTranslation('rooms');
     const [storedChar] = useProjectSetting(face.id, 'anatomy.char', 'n');
     const [storedTerm] = useProjectSetting<AnatomyTermId>(face.id, 'anatomy.term', 'stem');
     const [storedMode] = useProjectSetting(face.id, 'anatomy.mode', 'learn');
+    const [storedComparisonId, setStoredComparisonId] = useProjectSetting(
+        face.id,
+        'anatomy.comparison',
+        'serifJoin'
+    );
     const mode = resolveAnatomyMode(storedMode);
     const active = activeAnatomyTerm(storedTerm);
     const term = active.id;
@@ -72,8 +79,9 @@ export function AnatomyRoom({ face }: { face: Face }) {
     );
     const displayChar = mode === 'learn' ? studyExample.char : exploreChar;
     const displayFaceId = mode === 'learn' ? studyExample.faceId : effectiveExploreFaceId;
-    const displayFace = referenceFace(FACES.find(item => item.id === displayFaceId) ?? face);
-    const outline = useFaceOutline(displayFaceId);
+    const baseDisplayFace = FACES.find(item => item.id === displayFaceId) ?? face;
+    const displayFace = mode === 'learn' ? baseDisplayFace : referenceFace(baseDisplayFace);
+    const outline = useFaceOutline(mode === 'learn' ? `bundled:${displayFaceId}` : displayFaceId);
     const loadedFace = outline.status === 'ready' ? outline.face : null;
     const glyph = loadedFace?.glyph(displayChar) ?? null;
     const metrics = loadedFace?.metrics ?? null;
@@ -87,6 +95,7 @@ export function AnatomyRoom({ face }: { face: Face }) {
               })
             : null;
     const { previous, next, index, total } = anatomyNeighbors(term);
+    const comparisonStudy = resolveAnatomyComparisonStudy(storedComparisonId);
 
     function revealSummaryOnSmallScreen() {
         if (!window.matchMedia?.('(max-width: 1023px)').matches) return;
@@ -129,7 +138,7 @@ export function AnatomyRoom({ face }: { face: Face }) {
     }
 
     return (
-        <div className="flex flex-col lg:h-dvh lg:min-h-[38rem]">
+        <div className="flex min-h-dvh flex-col">
             <div className="shrink-0">
                 <SubstituteBanner face={face} />
             </div>
@@ -146,7 +155,7 @@ export function AnatomyRoom({ face }: { face: Face }) {
                 <AnatomyModeSwitch mode={mode} groupId={modeGroupId} onMode={selectMode} />
             </header>
 
-            <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden">
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)] lg:grid-rows-[auto_auto]">
                 <div
                     ref={summaryRef}
                     className="scroll-mt-2 border-b border-(--color-rule) px-4 py-4 sm:px-8 lg:col-start-2 lg:row-start-1 lg:border-l"
@@ -164,7 +173,7 @@ export function AnatomyRoom({ face }: { face: Face }) {
                     />
                 </div>
 
-                <section className="order-2 flex min-h-0 flex-col lg:order-none lg:col-start-1 lg:row-span-2 lg:row-start-1">
+                <section className="order-2 flex min-w-0 flex-col lg:order-none lg:col-start-1 lg:row-span-2 lg:row-start-1">
                     {mode === 'learn' ? (
                         <StudyExamples
                             active={active}
@@ -186,7 +195,7 @@ export function AnatomyRoom({ face }: { face: Face }) {
                         />
                     )}
 
-                    <div className="flex h-[min(50svh,32rem)] min-h-72 shrink-0 flex-col px-4 py-4 lg:h-auto lg:min-h-0 lg:flex-1">
+                    <div className="flex h-[min(50svh,32rem)] min-h-72 shrink-0 flex-col px-4 py-4 lg:h-[32rem]">
                         <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
                             <AnnotationStatus
                                 ready={annotation?.status === 'ready'}
@@ -240,7 +249,7 @@ export function AnatomyRoom({ face }: { face: Face }) {
                     )}
                 </section>
 
-                <aside className="order-3 flex min-h-0 flex-col border-t border-(--color-rule) lg:order-none lg:col-start-2 lg:row-start-2 lg:overflow-hidden lg:border-t-0 lg:border-l">
+                <aside className="order-3 flex min-w-0 flex-col border-t border-(--color-rule) lg:order-none lg:col-start-2 lg:row-start-2 lg:border-t-0 lg:border-l">
                     <TermNavigation term={term} glossLang={glossLang} onTerm={selectTerm} />
                     <p className="shrink-0 border-t border-(--color-rule) px-4 py-3 text-ui-caption leading-relaxed text-(--color-ink-soft) sm:px-8">
                         {t($ => $.anatomy.footer, {
@@ -249,6 +258,7 @@ export function AnatomyRoom({ face }: { face: Face }) {
                     </p>
                 </aside>
             </div>
+            <AnatomyComparison study={comparisonStudy} onStudy={setStoredComparisonId} />
         </div>
     );
 }

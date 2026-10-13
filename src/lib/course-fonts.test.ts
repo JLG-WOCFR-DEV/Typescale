@@ -4,6 +4,7 @@ import { courseFontPacksFor } from './course-fonts';
 
 describe('courseFontPacksFor', () => {
     it('loads only the active face for a typical room', () => {
+        expect(courseFontPacksFor('specimen', 'inter')).toEqual(['inter']);
         expect(courseFontPacksFor('specimen', 'garamond')).toEqual(['garamond']);
         expect(courseFontPacksFor('composition', 'helvetica')).toEqual(['helvetica']);
     });

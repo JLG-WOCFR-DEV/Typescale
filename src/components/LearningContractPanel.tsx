@@ -9,6 +9,7 @@ import {
 import { projectFileStem } from '../lib/td-draft';
 import { downloadBlob } from '../lib/zip-store';
 import { ROOMS, ROOM_BY_ID, type RoomId } from '../rooms/registry';
+import { EvidenceNotes } from './EvidenceNotes';
 
 export function LearningContractPanel({ room, face }: { room: RoomId; face: Face }) {
     const { t } = useTranslation(['learning', 'course']);
@@ -41,16 +42,16 @@ export function LearningContractPanel({ room, face }: { room: RoomId; face: Face
                 onToggle={event => setOpen(event.currentTarget.open)}
             >
                 <summary
-                    className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-ink)"
+                    className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-ink)"
                     onClick={() => {
                         queueMicrotask(() => setOpen(Boolean(detailsRef.current?.open)));
                     }}
                 >
-                    <span id={titleId} className="min-w-0 shrink-0 text-ui-control font-medium">
+                    <span id={titleId} className="min-w-0 text-ui-control font-medium">
                         {t($ => $.panel.title, { ns: 'learning' })}
                     </span>
-                    <span className="min-w-0 truncate text-right text-ui-caption leading-snug text-(--color-ink-soft)">
-                        {t($ => $.panel.summary, {
+                    <span className="min-w-0 text-ui-caption leading-relaxed text-(--color-ink-soft)">
+                        {t($ => (group === level ? $.panel.summaryWithoutLevel : $.panel.summary), {
                             ns: 'learning',
                             group,
                             level,
@@ -184,6 +185,7 @@ export function LearningContractPanel({ room, face }: { room: RoomId; face: Face
                                 </ul>
                             </ContractBlock>
                         </div>
+                        <EvidenceNotes room={room} faceId={face.id} />
                     </div>
                 ) : null}
             </details>

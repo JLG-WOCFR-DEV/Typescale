@@ -1,4 +1,4 @@
-import { compileTtfAsync, ttfBlob } from './compile-font';
+import { compileOpenTypeAsync, otfBlob } from './compile-font';
 import type { OutlineMetrics } from './font-outline';
 import type { PortableAtelierProject } from './project-workspace';
 import type { TdGlyph } from './td-outline';
@@ -61,12 +61,12 @@ export function createProjectDownloads({
         },
         async ttf() {
             if (!metrics || !glyphs.length) return;
-            const buffer = await compileTtfAsync(
+            const buffer = await compileOpenTypeAsync(
                 metrics,
                 { familyName: projectFamily, styleName: 'Regular', weightClass: 400 },
                 glyphs
             );
-            downloadBlob(ttfBlob(buffer), `${projectStem}-Regular.ttf`);
+            downloadBlob(otfBlob(buffer), `${projectStem}-Regular.otf`);
         },
         project() {
             downloadBlob(

@@ -1,0 +1,73 @@
+.ui-icon {
+    display: inline-block;
+    flex: none;
+    vertical-align: middle;
+}
+.icon-button {
+    display: inline-flex;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--color-rule);
+    background: transparent;
+    color: var(--color-ink);
+}
+.icon-button:hover:not(:disabled) {
+    background: var(--color-paper-2);
+    border-color: var(--color-ink);
+}
+.icon-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.icon-button:focus-visible {
+    outline: 2px solid var(--color-proof-text);
+    outline-offset: 2px;
+}
+.icon-tooltip {
+    position: fixed;
+    z-index: 100;
+    width: max-content;
+    max-width: min(240px, calc(100vw - 16px));
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-ink);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: 400 0.875rem/1.4 var(--font-ui);
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+.action-with-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+.navigation-panel-toggle {
+    gap: 0.25rem;
+    padding-inline: 0.25rem;
+}
+@media (min-width: 768px) {
+    .course-sidebar .navigation-panel-toggle {
+        flex-direction: column;
+        gap: 0.125rem;
+        padding-block: 0.25rem;
+    }
+}
+.face-select {
+    position: relative;
+}
+.face-select select {
+    padding-inline-end: 2rem;
+}
+.face-select > .ui-icon {
+    position: absolute;
+    right: 0.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+}

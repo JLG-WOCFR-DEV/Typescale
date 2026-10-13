@@ -12,8 +12,8 @@ export const NEURAL_LAYERS: {
 ];
 
 export const NEURAL_COPY = {
-    title: 'Ce n’est pas un poinçon',
-    reve: 'Midjourney dessine une image de lettres, pas une fonte. Zetafonts (Deep Dream, 2022) : on pêche une affiche, on trace l’ADN, on impose un rythme, des talus, un jeu. Le prompt démarre la conversation. Le métier, c’est de systématiser le bruit.',
+    title: 'IA et création de caractères',
+    reve: 'Midjourney dessine une image de lettres, pas une fonte. Zetafonts (Deep Dream, 2022) : on pêche une affiche, on trace l’ADN, on impose un rythme, des approches, un jeu. Le prompt démarre la conversation. Le métier, c’est de systématiser le bruit.',
     glyphe: 'Mixfont émet des contours. Gothic Gumdrop (TypeDrawers) : 100 % réseau, jeu Latin Google. L’idée tient ; l’approche, les diacritiques, la fréquence spatiale non. La provenance des fontes d’entraînement doit être vérifiée. Dans l’UE, la protection dépend de la contribution humaine et s’apprécie au cas par cas ; une licence suppose des droits que son auteur peut accorder.',
     niv: 'NIV (Benedek, Shamir, Fried, 2026) : un Regular statique entre, un TTF variable sort. Pour chaque point, le réseau prédit un déplacement (Δx, Δy) selon wght, wdth, slnt, opsz — appris sur les variables Google Fonts. Ce n’est pas dessiner le Bold. Pas de crénage, pas d’approche, pas de hinting. Arial / Calibri / Times du PDF : hors cours.',
     script: 'Counterpunch : l’éditeur est GPLv3, l’assistant hébergé est payant. L’IA n’envoie pas les contours : elle écrit du Python qui tourne sur la machine. On peut faire le même geste avec nos modèles et la doc de l’API — sans leur site. Alpha : pas d’export, contours minimaux. Fontra reste l’atelier.',
@@ -26,7 +26,7 @@ export const NEURAL_STAGE: Record<NeuralLayerId, { kicker: string; line: string;
     reve: {
         kicker: 'Zetafonts · Deep Dream',
         line: 'pêcher, puis graver',
-        note: 'Canovaro trace un logo Midjourney « eighties movie ». La ligature it sort de l’image. Le reste, c’est un jeu, des talus, une voix qui tient un paragraphe.',
+        note: 'Canovaro trace un logo Midjourney « eighties movie ». La ligature it sort de l’image. Le reste, c’est un jeu, des approches, une voix qui tient un paragraphe.',
     },
     glyphe: {
         kicker: 'Mixfont · Gothic Gumdrop',

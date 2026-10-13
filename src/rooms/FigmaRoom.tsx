@@ -275,7 +275,7 @@ export function FigmaRoom({ face }: { face: Face }) {
                     </div>
 
                     <nav
-                        className="flex border-t border-(--color-rule) px-2 py-2"
+                        className="flex flex-wrap border-t border-(--color-rule) px-2 py-2"
                         aria-label={t($ => $.figmaRoom.layerNavigation, { ns: 'rooms' })}
                     >
                         {FIGMA_LAYERS.map(l => {
@@ -290,7 +290,7 @@ export function FigmaRoom({ face }: { face: Face }) {
                                     type="button"
                                     onClick={() => setLayer(l.id)}
                                     aria-current={on ? 'true' : undefined}
-                                    className="min-h-11 flex-1 px-3 py-2 text-left"
+                                    className="min-h-11 min-w-0 flex-1 basis-32 px-3 py-2 text-left break-words"
                                     style={{
                                         color: on ? 'var(--color-ink)' : 'var(--color-ink-muted)',
                                         boxShadow: on
@@ -298,8 +298,8 @@ export function FigmaRoom({ face }: { face: Face }) {
                                             : undefined,
                                     }}
                                 >
-                                    <span className="block text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                                        {localized.gloss}
+                                    <span className="block text-ui-caption tracking-[0.14em] text-(--color-gloss) uppercase">
+                                        ({localized.gloss})
                                     </span>
                                     <span className="block text-ui-control">{localized.title}</span>
                                 </button>
@@ -347,9 +347,9 @@ function FigmaAside({
                     {metaCopy.title}
                     <span
                         lang={glossLang}
-                        className="ml-2 text-ui-control tracking-normal text-(--color-ink-soft)"
+                        className="ml-2 text-ui-control tracking-normal text-(--color-gloss)"
                     >
-                        {metaCopy.gloss}
+                        ({metaCopy.gloss})
                     </span>
                 </p>
                 <p className="mt-4 text-ui-body leading-relaxed text-(--color-ink-soft)">

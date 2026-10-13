@@ -245,22 +245,19 @@ function NibControl({
 
     return (
         <div className="flex min-w-0 flex-wrap items-center gap-3 sm:gap-6">
-            <div className="flex gap-1 text-ui-caption tracking-[0.12em] uppercase">
-                <button
-                    type="button"
-                    onClick={() => onEven(false)}
-                    className={`min-h-11 px-3 py-1 ${even ? 'text-(--color-paper-soft)' : 'bg-(--color-paper) text-(--color-ink)'}`}
-                >
-                    {t($ => $.ductus.controls.nib)}
-                </button>
-                <button
-                    type="button"
-                    onClick={() => onEven(true)}
-                    className={`min-h-11 px-3 py-1 ${even ? 'bg-(--color-paper) text-(--color-ink)' : 'text-(--color-paper-soft)'}`}
-                >
-                    {t($ => $.ductus.controls.evenStroke)}
-                </button>
-            </div>
+            <SelectionGroup
+                label={t($ => $.ductus.controls.strokeType)}
+                selectedId={even ? 'even' : 'nib'}
+                onSelect={id => onEven(id === 'even')}
+                options={[
+                    { id: 'nib', label: t($ => $.ductus.controls.nib) },
+                    { id: 'even', label: t($ => $.ductus.controls.evenStroke) },
+                ]}
+                className="flex gap-1 text-ui-caption tracking-[0.12em] uppercase"
+                buttonClassName={(_, selected) =>
+                    `min-h-11 px-3 py-1 ${selected ? 'bg-(--color-paper) text-(--color-ink)' : 'text-(--color-paper-soft)'}`
+                }
+            />
             <div
                 ref={ref}
                 className="relative h-16 w-16 cursor-ew-resize touch-none"

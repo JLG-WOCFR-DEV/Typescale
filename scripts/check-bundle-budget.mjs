@@ -3,7 +3,10 @@ import { extname, join, relative, resolve } from 'node:path';
 
 const DIST_DIR = resolve('dist');
 const LIMITS = {
-    totalBytes: 3_500_000,
+    // Sept. 2026: the bilingual creation guide, production dossier and file inspector
+    // bring the measured static distribution to 3.514 MB. Reserve 86 KB for the
+    // remaining documented lessons; keep the separate font limits unchanged.
+    totalBytes: 3_600_000,
     fontBytes: 2_000_000,
     fontFiles: 90,
 };

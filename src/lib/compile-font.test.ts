@@ -1,6 +1,6 @@
 import { create } from 'fontkit';
 import { describe, expect, it } from 'vitest';
-import { compileTtf } from './compile-font-core';
+import { compileOpenType } from './compile-font-core';
 import type { OutlineMetrics } from './font-outline';
 
 const metrics: OutlineMetrics = {
@@ -19,11 +19,12 @@ describe('compiled font names', () => {
     it.each(['Épreuve & école', 'Projet [test] / 100%', '漢字', 'A'.repeat(200)])(
         'preserves the family name but emits a portable PostScript name: %s',
         familyName => {
-            const buffer = compileTtf(
+            const buffer = compileOpenType(
                 metrics,
                 { familyName, styleName: 'Regular', weightClass: 400 },
                 []
             );
+            expect(new TextDecoder('ascii').decode(buffer.slice(0, 4))).toBe('OTTO');
             const font = create(new Uint8Array(buffer) as never);
             if ('fonts' in font) throw new Error('Expected a single font');
             expect(font.familyName).toBe(familyName);

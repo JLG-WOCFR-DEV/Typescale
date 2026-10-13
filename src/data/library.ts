@@ -28,7 +28,8 @@ export type FaceId =
     | 'gill'
     | 'frutiger'
     | 'courier'
-    | 'fraunces';
+    | 'fraunces'
+    | 'inter';
 
 export interface Face {
     id: FaceId;
@@ -36,8 +37,15 @@ export interface Face {
     name: string;
     /** Famille CSS réellement chargée. */
     cssFamily: string;
+    /** Famille numérique rendue par les fichiers embarqués. Une référence locale peut la remplacer. */
+    renderedFamily?: string;
     /** Fichiers locaux affectés manuellement à cette référence du cours. */
-    reference?: readonly { slot: string; name: string; familyName: string }[];
+    reference?: readonly {
+        slot: string;
+        name: string;
+        familyName: string;
+        contentHash?: string;
+    }[];
     vox: VoxClass;
     model: string;
     anecdote: string;
@@ -80,6 +88,18 @@ export const VOX_I18N_KEY: Record<
     mono: 'mono',
 };
 
+/** Available original family used for a fresh session and incomplete routes. */
+export const DEFAULT_FACE: Face = {
+    id: 'inter',
+    name: 'Inter',
+    cssFamily: 'Inter, system-ui, sans-serif',
+    vox: 'lineale-neo',
+    model: 'Rasmus Andersson',
+    anecdote:
+        'Une linéale contemporaine conçue pour l’écran, avec une grande hauteur d’x. Les fichiers Inter sont embarqués directement, en romain, italique et gras.',
+    mood: 'ink',
+};
+
 export const FACES: Face[] = [
     {
         id: 'garamond',
@@ -106,7 +126,7 @@ export const FACES: Face[] = [
         mood: 'ink',
         substitute: {
             of: 'Centaur / Adobe Jenson',
-            note: 'Cormorant est display, plus contrasté qu’une humane de labeur.',
+            note: 'Cormorant est conçu pour le titrage, avec un contraste plus marqué qu’une humane destinée au texte courant.',
         },
     },
     {
@@ -130,7 +150,7 @@ export const FACES: Face[] = [
         vox: 'reale',
         model: 'Stanley Morison / Victor Lardent / Monotype, 1932',
         anecdote:
-            'Commande du Times : un labeur étroit pour économiser le papier. Source Serif n’en a pas la chasse.',
+            'Police conçue pour le texte du journal The Times, avec une chasse étroite pour économiser la place. Source Serif présente des chasses différentes.',
         mood: 'ink',
         substitute: {
             of: 'Times New Roman (Monotype)',
@@ -144,7 +164,7 @@ export const FACES: Face[] = [
         vox: 'didone',
         model: 'Firmin Didot / Giambattista Bodoni',
         anecdote:
-            'Rivalité franco-italienne, Empire, serifs filiformes. Cette coupe statique est fragile au corps 9 ; des tailles optiques peuvent rendre une didone lisible en labeur.',
+            'Rivalité franco-italienne, Empire, empattements filiformes. Cette coupe statique est fragile au corps 9 ; des tailles optiques peuvent rendre une didone lisible en texte courant.',
         mood: 'imperial',
         substitute: {
             of: 'Linotype Didot / Hoefler Didot / ITC Bodoni',
@@ -168,7 +188,7 @@ export const FACES: Face[] = [
         vox: 'lineale-grotesque',
         model: 'Morris Fuller Benton, ATF 1902',
         anecdote:
-            'La grotesque américaine de labeur : irrégulière, g encore maladroit, R plus droit qu’Helvetica. Libre Franklin en tient l’écho, pas le poinçon ATF.',
+            'La grotesque américaine de texte courant : irrégulière, g encore maladroit, R plus droit qu’Helvetica. Libre Franklin en tient l’écho, pas le poinçon ATF.',
         mood: 'blood',
         substitute: {
             of: 'Franklin Gothic (ATF / ITC) / Akzidenz-Grotesk',
@@ -238,7 +258,7 @@ export const FACES: Face[] = [
         vox: 'mono',
         model: 'Howard Kettler, IBM 1955',
         anecdote:
-            'Chasse fixe pour que le chariot avance d’un cran. Pas de crénage : la collision des types l’interdit.',
+            'Police à chasse fixe : chaque caractère occupe la même largeur, comme sur une machine à écrire à espacement constant.',
         mood: 'machine',
     },
     {
@@ -248,7 +268,8 @@ export const FACES: Face[] = [
         vox: 'reale',
         model: 'Undercase Type, 2020 — axe optique',
         anecdote:
-            'Wonky oldstyle contemporain. L’axe opsz montre pourquoi un titrage n’est pas un labeur agrandi.',
+            'Police contemporaine à empattements. Son axe de corps optique (opsz) adapte les détails du dessin à la taille prévue du texte.',
         mood: 'imperial',
     },
+    DEFAULT_FACE,
 ];

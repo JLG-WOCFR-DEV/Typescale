@@ -77,8 +77,8 @@ export function NeuralRoom({ face }: { face: Face }) {
                                             : undefined,
                                     }}
                                 >
-                                    <span className="block text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                                        {localized.gloss}
+                                    <span className="block text-ui-caption tracking-[0.14em] text-(--color-gloss) uppercase">
+                                        ({localized.gloss})
                                     </span>
                                     <span className="block text-ui-control">{localized.title}</span>
                                 </button>
@@ -93,9 +93,9 @@ export function NeuralRoom({ face }: { face: Face }) {
                             {metaCopy.title}
                             <span
                                 lang={glossLang}
-                                className="ml-2 text-ui-control tracking-normal text-(--color-ink-soft)"
+                                className="ml-2 text-ui-control tracking-normal text-(--color-gloss)"
                             >
-                                {metaCopy.gloss}
+                                ({metaCopy.gloss})
                             </span>
                         </p>
                         <p className="mt-4 text-ui-body leading-relaxed text-(--color-ink-soft)">

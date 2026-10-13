@@ -15,7 +15,7 @@ export type TdOrdre = {
 };
 
 const N_O: TdStep[] = [
-    { char: 'n', why: 'Aste, épaule, talus des minuscules.' },
+    { char: 'n', why: 'Aste, épaule, approches des minuscules.' },
     { char: 'o', why: 'Ronde, overshoot, axe et contraste.' },
 ];
 
@@ -51,7 +51,7 @@ export const TD_ORDRE: Record<string, TdOrdre> = {
         start: [
             { char: 'n', why: 'Aste plus verticale qu’une garalde.' },
             { char: 'o', why: 'Contraste qui monte, overshoot net.' },
-            { char: 'H', why: 'Capitale : serifs encore un peu irrationnels.' },
+            { char: 'H', why: 'Capitale : empattements encore un peu irrationnels.' },
             { char: 'Q', why: 'La queue — Baskerville s’y montre.' },
         ],
         derive: 'O depuis o. I depuis H. Puis g, J.',
@@ -62,7 +62,7 @@ export const TD_ORDRE: Record<string, TdOrdre> = {
         start: [
             { char: 'n', why: 'Aste étroite : économie de papier.' },
             { char: 'o', why: 'Ronde comprimée, pas un cercle.' },
-            { char: 'a', why: 'Le a de labeur, compact.' },
+            { char: 'a', why: 'Le a compact, conçu pour le texte courant.' },
             { char: 't', why: 'Traverse courte, chasse serrée.' },
         ],
         derive: 'h u m depuis n. Puis f, r — les étroits.',
@@ -74,11 +74,11 @@ export const TD_ORDRE: Record<string, TdOrdre> = {
             { char: 'o', why: 'Contraste extrême : gras vertical, filet horizontal.' },
             { char: 'H', why: 'Serifs filiformes. Si ça casse au Bold, on a trop aminci.' },
             { char: 'n', why: 'Aste et épaule au régime didone.' },
-            { char: 'Q', why: 'Queue impériale — le titrage avant le labeur.' },
+            { char: 'Q', why: 'Queue du Q, à observer dans les grands corps.' },
         ],
         derive: 'O depuis o. I depuis H. Éviter le corps 9.',
         word: 'Odalisque',
-        wordNote: 'O, d, a, q : filets et queues. Titrage, pas labeur.',
+        wordNote: 'O, d, a, q : filets et queues. Détails à observer dans les grands corps.',
     },
     slab: {
         start: [
@@ -149,19 +149,30 @@ export const TD_ORDRE: Record<string, TdOrdre> = {
     courier: {
         start: [
             { char: 'i', why: 'La plus étroite. La chasse fixe se voit ici.' },
-            { char: 'n', why: 'Aste + serifs de machine.' },
+            { char: 'n', why: 'Aste + empattements de machine.' },
             { char: 'm', why: 'La plus large forcée dans le même cran.' },
             { char: 'M', why: 'Capitale : même chasse que i. Collision assumée.' },
         ],
         derive: 'Rien à crénier. Tous les glyphes = chasse de n.',
         word: 'TELETYPE',
-        wordNote: 'T, E, L, Y : chariot d’un cran. Pas de crénage.',
+        wordNote: 'T, E, L, Y : même chasse pour chaque caractère.',
+    },
+    inter: {
+        start: [
+            { char: 'n', why: 'Aste, épaule et rythme des minuscules.' },
+            { char: 'o', why: 'Ronde et dépassement optique.' },
+            { char: 'a', why: 'Hauteur d’x et proportions pour l’écran.' },
+            { char: 'e', why: 'Barre et ouverture du contrepoinçon.' },
+        ],
+        derive: 'Comparer h u m avec n, puis b d p q avec o.',
+        word: 'Interface',
+        wordNote: 'Interface : observer le rythme, les ouvertures et la hauteur d’x.',
     },
     fraunces: {
         start: [
             { char: 'a', why: 'Wonky oldstyle : le a mène l’axe optique.' },
-            { char: 'g', why: 'Binoculaire exubérant — display, pas labeur.' },
-            { char: 'n', why: 'Aste encore réelle, pour caler les talus.' },
+            { char: 'g', why: 'g à deux étages, aux formes accentuées pour le titrage.' },
+            { char: 'n', why: 'Aste encore réelle, pour caler les approches.' },
             { char: 'Q', why: 'Queue. Fraunces se juge au titrage.' },
         ],
         derive: 'o pour l’overshoot. Puis opsz : le même n, plus gras en petit.',
@@ -185,7 +196,7 @@ const VOX_FALLBACK: Partial<Record<VoxClass, TdOrdre>> = {
 
 const DEFAULT: TdOrdre = ordre(
     [
-        { char: 'H', why: 'Capitale : aste et serifs.' },
+        { char: 'H', why: 'Capitale : aste et empattements.' },
         { char: 'a', why: 'Le caractère qui porte la famille.' },
     ],
     'h u m depuis n. b d p q depuis o.',

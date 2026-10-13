@@ -12,7 +12,7 @@ export const ITALIQUE_LAYERS: {
     { id: 'reference', title: 'Référence', termEn: 'Start' },
 ];
 
-export type ItalicKind = 'chancery' | 'oblique' | 'none';
+export type ItalicKind = 'chancery' | 'italic' | 'oblique' | 'none';
 
 export type ItaliqueEntry = {
     kind: ItalicKind;
@@ -50,7 +50,8 @@ export const ITALIQUE: Record<string, ItaliqueEntry> = {
         ],
         word: 'aldine',
         wordNote: 'Griffo grave pour Alde une italique destinée aux petits formats, 1501.',
-        honesty: 'Cormorant italic est display. Ce n’est pas l’italique de Griffo.',
+        honesty:
+            'Cormorant Italic est conçu pour le titrage et diffère de l’italique historique de Griffo.',
     },
     baskerville: {
         kind: 'chancery',
@@ -62,7 +63,7 @@ export const ITALIQUE: Record<string, ItaliqueEntry> = {
     times: {
         kind: 'chancery',
         start: [
-            { char: 'a', why: 'Italique de labeur, compacte.' },
+            { char: 'a', why: 'Italique de texte courant, compacte.' },
             { char: 'f', why: 'Descendante courte, chasse de journal.' },
             { char: 'e', why: 'Œil étroit.' },
             { char: 'n', why: 'Rythme serré.' },
@@ -80,7 +81,7 @@ export const ITALIQUE: Record<string, ItaliqueEntry> = {
             { char: 'Q', why: 'Queue : le titrage italique.' },
         ],
         word: 'Odalisque',
-        wordNote: 'O, d, a : filets. Titrage, pas labeur.',
+        wordNote: 'O, d, a : filets. Détails à observer dans les grands corps.',
         honesty: 'Bodoni Moda italic est un Bodoni d’écran, pas un Didot parisien.',
     },
     slab: {
@@ -167,16 +168,28 @@ export const ITALIQUE: Record<string, ItaliqueEntry> = {
             { char: 'f', why: 'Pas une descendante de chancellerie.' },
         ],
         word: 'TELETYPE',
-        wordNote: 'Le chariot n’écrit pas en chancellerie. C’est un romain penché.',
+        wordNote: 'Observez la pente et le dessin des lettres de Courier Prime Italic.',
         honesty: 'Courier Prime italic est un oblique à chasse fixe.',
+    },
+    inter: {
+        kind: 'italic',
+        start: [
+            { char: 'a', why: 'Comparer la construction du a romain et italique.' },
+            { char: 'n', why: 'Observer l’épaule et les terminaisons.' },
+            { char: 'R', why: 'Comparer la jambe de la capitale.' },
+            { char: 'o', why: 'Observer la courbe et son inclinaison.' },
+        ],
+        word: 'Interface',
+        wordNote: 'Comparer les coupes Inter avec le romain incliné simulé.',
+        honesty: 'Le fichier Inter Italic est chargé directement.',
     },
     fraunces: {
         kind: 'chancery',
         start: [
-            { char: 'a', why: 'Wonky italic : encore plus display.' },
+            { char: 'a', why: 'Italique aux formes irrégulières, destinée aux grands corps.' },
             { char: 'g', why: 'Binoculaire exubérant.' },
             { char: 'f', why: 'Descendante.' },
-            { char: 'n', why: 'Pour caler les talus.' },
+            { char: 'n', why: 'Pour caler les approches.' },
         ],
         word: 'FLOUNCE',
         wordNote: 'Volant italique. Pas un romain cisaillé.',

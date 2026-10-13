@@ -15,6 +15,10 @@
         "output/playwright/i18n-qa/*.js",
         "output/playwright/project-qa/*.cjs",
         "output/playwright/project-qa/*.json",
-        "output/playwright/webfont-qa/**"
+        "output/playwright/webfont-qa/**",
+        "docs/production-reference/Atelier-Construction-Proof-atelier.json",
+        "docs/production-reference/qa/fontbakery.json",
+        "docs/production-reference/qa/fontbakery.md",
+        "docs/production-reference/qa/inspection.json"
     ]
 }

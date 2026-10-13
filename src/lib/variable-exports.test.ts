@@ -1,7 +1,25 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OutlineMetrics } from './font-outline';
+import type { TdGlyph } from './td-outline';
 import { demoVariableMasters } from './variable-masters';
-import { fontmakeClipboardCommand, variablePackageEntries } from './variable-exports';
+
+const downloadBlob = vi.hoisted(() => vi.fn());
+const compileOpenTypeAsync = vi.hoisted(() => vi.fn(async () => new ArrayBuffer(8)));
+
+vi.mock('./compile-font', () => ({
+    compileOpenTypeAsync,
+    otfBlob: (buffer: ArrayBuffer) => new Blob([buffer], { type: 'font/otf' }),
+}));
+vi.mock('./zip-store', async importOriginal => {
+    const actual = await importOriginal<typeof import('./zip-store')>();
+    return { ...actual, downloadBlob };
+});
+
+import {
+    downloadVariableInstance,
+    fontmakeClipboardCommand,
+    variablePackageEntries,
+} from './variable-exports';
 
 const metrics: OutlineMetrics = {
     unitsPerEm: 1000,
@@ -14,6 +32,18 @@ const metrics: OutlineMetrics = {
     capFromOs2: true,
     xFromOs2: true,
 };
+
+const glyph: TdGlyph = {
+    char: 'n',
+    advance: 520,
+    commands: [],
+    source: 'construction',
+};
+
+beforeEach(() => {
+    downloadBlob.mockReset();
+    compileOpenTypeAsync.mockClear();
+});
 
 describe('variablePackageEntries', () => {
     it('nomme UFO, designspace, script et readme selon la locale', () => {
@@ -49,5 +79,24 @@ describe('fontmakeClipboardCommand', () => {
         expect(fontmakeClipboardCommand('Caroline')).toBe(
             'fontmake -m Caroline.designspace -o variable --output-path Caroline-VF.ttf'
         );
+    });
+});
+
+describe('downloadVariableInstance', () => {
+    it('keeps native FontMake TTF naming but labels the browser-compiled instance OTF', async () => {
+        await downloadVariableInstance({
+            metrics,
+            instance: [glyph],
+            projectFamily: 'Caroline',
+            projectStem: 'Caroline',
+            wght: 550,
+        });
+
+        expect(compileOpenTypeAsync).toHaveBeenCalledOnce();
+        expect(downloadBlob).toHaveBeenCalledWith(
+            expect.objectContaining({ type: 'font/otf' }),
+            'Caroline-wght550.otf'
+        );
+        expect(fontmakeClipboardCommand('Caroline')).toContain('Caroline-VF.ttf');
     });
 });

@@ -170,7 +170,7 @@ export function ApprocheRoom({ face }: { face: Face }) {
                     </div>
 
                     <nav
-                        className="flex border-t border-(--color-rule) px-2 py-2"
+                        className="flex flex-wrap border-t border-(--color-rule) px-2 py-2"
                         aria-label={t($ => $.spacingWorkshop.layerNavigation)}
                     >
                         {APPROCHE_LAYERS.map(l => {
@@ -184,7 +184,7 @@ export function ApprocheRoom({ face }: { face: Face }) {
                                     type="button"
                                     onClick={() => selectLayer(l.id)}
                                     aria-pressed={on}
-                                    className="min-h-11 flex-1 px-3 py-2 text-left"
+                                    className="min-h-11 min-w-0 flex-1 basis-32 px-3 py-2 text-left break-words"
                                     style={{
                                         color: on ? 'var(--color-ink)' : 'var(--color-ink-muted)',
                                         boxShadow: on
@@ -192,8 +192,8 @@ export function ApprocheRoom({ face }: { face: Face }) {
                                             : undefined,
                                     }}
                                 >
-                                    <span className="block text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                                        {localized.gloss}
+                                    <span className="block text-ui-caption tracking-[0.14em] text-(--color-gloss) uppercase">
+                                        ({localized.gloss})
                                     </span>
                                     <span className="block text-ui-control">{localized.title}</span>
                                 </button>
@@ -208,9 +208,9 @@ export function ApprocheRoom({ face }: { face: Face }) {
                             {metaCopy.title}
                             <span
                                 lang={glossLang}
-                                className="ml-2 text-ui-control tracking-normal text-(--color-ink-soft)"
+                                className="ml-2 text-ui-control tracking-normal text-(--color-gloss)"
                             >
-                                {metaCopy.gloss}
+                                ({metaCopy.gloss})
                             </span>
                         </p>
                         <p className="mt-4 text-ui-body leading-relaxed text-(--color-ink-soft)">

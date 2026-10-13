@@ -18,7 +18,10 @@ fix_spacing.cjs
 rename.cjs
 .playwright-cli/
 output/
+local-fonts/
 .audit/**/*.jpg
 .audit/**/*.png
 .audit/**/*.html
 
+.impeccable/review/**/*.png
+.impeccable/review/**/*.jpg

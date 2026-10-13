@@ -11,7 +11,7 @@ import {
 import { ordreFor } from '../data/td-ordre';
 import { SubstituteBanner } from '../components/SubstituteBanner';
 import { useFaceOutline } from '../lib/font-outline';
-import { compileTtfAsync, useCompiledFace } from '../lib/compile-font';
+import { compileOpenTypeAsync, useCompiledFace } from '../lib/compile-font';
 import {
     effectiveFamilyName,
     projectFileStem,
@@ -136,6 +136,7 @@ function useStoredProjectFont(
     return {
         fileUrl,
         fileName: currentFile?.name ?? null,
+        fileType: currentFile?.type ?? null,
         fileStorage: currentFile?.storage ?? null,
         fileBuffer: currentFile?.buffer ?? null,
         fileLoaded: loadedProjectId === projectId,
@@ -190,6 +191,7 @@ export function EpreuveRoom({ face }: { face: Face }) {
     const {
         fileUrl,
         fileName,
+        fileType,
         fileStorage,
         fileCover,
         fileBuffer,
@@ -228,14 +230,17 @@ export function EpreuveRoom({ face }: { face: Face }) {
         const page = pageCorrect;
         let faceCss = '';
         if (source === 'fichier' && fileBuffer) {
-            faceCss = liveFontFaceCss('Épreuve Live', `data:font/ttf;base64,${b64(fileBuffer)}`);
+            faceCss = liveFontFaceCss(
+                'Épreuve Live',
+                `data:${fileType || 'application/octet-stream'};base64,${b64(fileBuffer)}`
+            );
         } else if (source === 'brouillon' && metrics && glyphs.length) {
-            const buf = await compileTtfAsync(
+            const buf = await compileOpenTypeAsync(
                 metrics,
                 { familyName: projectFamily, styleName: 'Regular', weightClass: 400 },
                 glyphs
             );
-            faceCss = liveFontFaceCss('Épreuve Live', `data:font/ttf;base64,${b64(buf)}`);
+            faceCss = liveFontFaceCss('Épreuve Live', `data:font/otf;base64,${b64(buf)}`);
         }
         const stacked = source !== 'cours';
         const html = `<!doctype html>
@@ -248,7 +253,7 @@ export function EpreuveRoom({ face }: { face: Face }) {
   h1{font-size:1.85rem;letter-spacing:-0.03em;line-height:1.15;max-width:16ch;font-weight:400;}
   .chapo{font-size:1.15rem;line-height:1.3;${italicChapo ? 'font-style:italic;' : ''}}
   p{max-width:66ch;}
-  footer{margin-top:2rem;font-size:12px;opacity:.55;}
+  footer{margin-top:2rem;font-size:14px;color:#514d46;}
 </style>
 <article>
   <h1>${esc(page.titre)}</h1>
@@ -413,8 +418,8 @@ export function EpreuveRoom({ face }: { face: Face }) {
                                             : undefined,
                                     }}
                                 >
-                                    <span className="block text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                                        {localized.gloss}
+                                    <span className="block text-ui-caption tracking-[0.14em] text-(--color-gloss) uppercase">
+                                        ({localized.gloss})
                                     </span>
                                     <span className="block text-ui-control">{localized.title}</span>
                                 </button>
@@ -470,9 +475,9 @@ function EpreuveAside({
                     {metaCopy.title}
                     <span
                         lang={glossLang}
-                        className="ml-2 text-ui-control tracking-normal text-(--color-ink-soft)"
+                        className="ml-2 text-ui-control tracking-normal text-(--color-gloss)"
                     >
-                        {metaCopy.gloss}
+                        ({metaCopy.gloss})
                     </span>
                 </p>
                 <p className="mt-4 text-ui-body leading-relaxed text-(--color-ink-soft)">
@@ -501,9 +506,9 @@ function EpreuveAside({
                                         {localized.title}
                                         <span
                                             lang={glossLang}
-                                            className="ml-2 text-(--color-ink-soft)"
+                                            className="ml-2 text-(--color-gloss)"
                                         >
-                                            {localized.gloss}
+                                            ({localized.gloss})
                                         </span>
                                         <span className="ml-2 tabular">{convention.mark}</span>
                                     </dt>

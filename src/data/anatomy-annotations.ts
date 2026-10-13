@@ -1,5 +1,6 @@
 import type { AnatomyTermId } from './anatomy';
 import type { GlyphOutline, OutlineMetrics } from '../lib/font-outline';
+import { ANATOMY_VARIANT_ANNOTATIONS } from './anatomy-variant-annotations';
 
 export type AnatomyCoordinate = 'baseline' | 'xHeight' | 'capHeight' | 'glyphTop' | 'glyphBottom';
 
@@ -164,7 +165,7 @@ const GLYPH_FINGERPRINTS = {
 } as const;
 
 /**
- * Curated against the packaged EB Garamond Regular outline. Every entry is an
+ * Curated against the exact packaged outlines. Every entry is an
  * explicit (face, term, glyph) contract. There is deliberately no family,
  * glyph, contour, or geometric fallback.
  */
@@ -383,6 +384,7 @@ export const ANATOMY_ANNOTATION_REGISTRY = [
         [{ kind: 'sidebearings', id: 'sidebearings' }],
         'Les deux approches négatives du A, entre l’origine, l’encre et la chasse.'
     ),
+    ...ANATOMY_VARIANT_ANNOTATIONS,
 ] as const satisfies readonly VerifiedAnatomyExample[];
 
 const REGISTRY_BY_KEY = new Map(ANATOMY_ANNOTATION_REGISTRY.map(item => [item.key, item] as const));

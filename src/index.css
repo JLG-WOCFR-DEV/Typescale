@@ -1,22 +1,82 @@
 @import 'tailwindcss';
 
-@import '@fontsource/ibm-plex-sans/latin-400.css';
-@import '@fontsource/ibm-plex-sans/latin-500.css';
-@import '@fontsource/eb-garamond/latin-400.css';
-@import '@fontsource/eb-garamond/latin-400-italic.css';
-@import '@fontsource/eb-garamond/latin-700.css';
+/* Load the default specimen family with the interface, without duplicate WOFF binaries. */
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
+    src: url('@fontsource/inter/files/inter-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Inter';
+    font-style: italic;
+    font-display: swap;
+    font-weight: 400;
+    src: url('@fontsource/inter/files/inter-latin-400-italic.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 700;
+    src: url('@fontsource/inter/files/inter-latin-700-normal.woff2') format('woff2');
+}
+
+/* Supported browsers use WOFF2; avoid shipping duplicate UI font binaries. */
+@font-face {
+    font-family: 'IBM Plex Sans';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
+    src: url('@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'IBM Plex Sans';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 500;
+    src: url('@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2') format('woff2');
+}
+
+/* Keep four room targets available even in a short landscape drawer. */
+.navigation-tools {
+    max-height: calc(100dvh - 240px);
+}
+.auxiliary-options {
+    max-height: 16rem;
+    overflow-y: auto;
+}
+
+@media (min-width: 600px) and (max-height: 500px) {
+    .mobile-room-dialog {
+        width: min(40rem, calc(100vw - 1.5rem));
+    }
+    .mobile-room-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: auto minmax(176px, 1fr);
+    }
+    .mobile-room-layout > :first-child {
+        grid-column: 1 / -1;
+    }
+    .mobile-room-layout > .navigation-tools {
+        max-height: none;
+        border-left: 1px solid var(--color-rule);
+    }
+}
 
 @theme {
     --font-ui: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
-    --text-ui-micro: 0.6875rem;
-    --text-ui-micro--line-height: 1rem;
-    --text-ui-caption: 0.75rem;
-    --text-ui-caption--line-height: 1.125rem;
-    --text-ui-meta: 0.8125rem;
+    --text-ui-micro: 0.875rem;
+    --text-ui-micro--line-height: 1.25rem;
+    --text-ui-caption: 0.875rem;
+    --text-ui-caption--line-height: 1.25rem;
+    --text-ui-meta: 0.875rem;
     --text-ui-meta--line-height: 1.25rem;
-    --text-ui-control: 0.875rem;
-    --text-ui-control--line-height: 1.25rem;
-    --text-ui-body: 0.9375rem;
+    --text-ui-control: 1rem;
+    --text-ui-control--line-height: 1.5rem;
+    --text-ui-body: 1rem;
     --text-ui-body--line-height: 1.5rem;
     --text-ui-input: 1rem;
     --text-ui-input--line-height: 1.5rem;
@@ -46,8 +106,58 @@
     --color-proof: #c41e3a;
     --color-proof-dim: #9a1730;
     --color-proof-text: #9a1730;
+    --color-gloss-on-light: #205f5e;
+    --color-gloss-on-dark: #85c5bf;
+    --color-gloss: var(--color-gloss-on-light);
+    --color-gloss-inverted: var(--color-gloss-on-dark);
     --color-machine: #2a2a28;
     --color-machine-ink: #d4cfc4;
+}
+
+:root[data-reading-preference='comfort'] {
+    --text-ui-micro: 0.984375rem;
+    --text-ui-micro--line-height: 1.40625rem;
+    --text-ui-caption: 0.984375rem;
+    --text-ui-caption--line-height: 1.40625rem;
+    --text-ui-meta: 0.984375rem;
+    --text-ui-meta--line-height: 1.40625rem;
+    --text-ui-control: 1.125rem;
+    --text-ui-control--line-height: 1.6875rem;
+    --text-ui-body: 1.125rem;
+    --text-ui-body--line-height: 1.6875rem;
+    --text-ui-input: 1.125rem;
+    --text-ui-input--line-height: 1.6875rem;
+    --text-ui-heading: 1.1953125rem;
+    --text-ui-heading--line-height: 1.6875rem;
+    --text-ui-lead: 1.265625rem;
+    --text-ui-lead--line-height: 1.828125rem;
+    --text-ui-emphasis: 1.3359375rem;
+    --text-ui-emphasis--line-height: 1.828125rem;
+    --text-ui-section: 1.546875rem;
+    --text-ui-section--line-height: 1.96875rem;
+}
+
+:root[data-reading-preference='projection'] {
+    --text-ui-micro: 1.09375rem;
+    --text-ui-micro--line-height: 1.5625rem;
+    --text-ui-caption: 1.09375rem;
+    --text-ui-caption--line-height: 1.5625rem;
+    --text-ui-meta: 1.09375rem;
+    --text-ui-meta--line-height: 1.5625rem;
+    --text-ui-control: 1.25rem;
+    --text-ui-control--line-height: 1.875rem;
+    --text-ui-body: 1.25rem;
+    --text-ui-body--line-height: 1.875rem;
+    --text-ui-input: 1.25rem;
+    --text-ui-input--line-height: 1.875rem;
+    --text-ui-heading: 1.328125rem;
+    --text-ui-heading--line-height: 1.875rem;
+    --text-ui-lead: 1.40625rem;
+    --text-ui-lead--line-height: 2.03125rem;
+    --text-ui-emphasis: 1.484375rem;
+    --text-ui-emphasis--line-height: 2.03125rem;
+    --text-ui-section: 1.71875rem;
+    --text-ui-section--line-height: 2.1875rem;
 }
 
 html {
@@ -182,6 +292,8 @@ svg [role='button']:focus-visible {
         --color-proof: #e85d6c;
         --color-proof-dim: #c94b5a;
         --color-proof-text: #e85d6c;
+        --color-gloss: var(--color-gloss-on-dark);
+        --color-gloss-inverted: var(--color-gloss-on-light);
     }
 }
 
@@ -197,6 +309,10 @@ svg [role='button']:focus-visible {
         --color-proof: Mark;
         --color-proof-dim: Mark;
         --color-proof-text: Mark;
+        --color-gloss-on-light: CanvasText;
+        --color-gloss-on-dark: CanvasText;
+        --color-gloss: CanvasText;
+        --color-gloss-inverted: Canvas;
         --color-machine: Canvas;
         --color-machine-ink: CanvasText;
     }

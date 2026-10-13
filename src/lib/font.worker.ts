@@ -1,5 +1,5 @@
 import { parse } from 'opentype.js';
-import { compileTtf } from './compile-font-core';
+import { compileOpenType } from './compile-font-core';
 import type { CompileFontRequest, CompileFontResponse } from './compile-font-protocol';
 import { MAX_FONT_IMPORT_BYTES } from './import-limits';
 import type { TtfCoverRequest, TtfCoverResponse } from './ttf-cover-protocol';
@@ -21,7 +21,7 @@ workerScope.addEventListener('message', event => {
     const request = event.data;
     try {
         if (request.kind === 'compile') {
-            const buffer = compileTtf(request.metrics, request.style, request.glyphs);
+            const buffer = compileOpenType(request.metrics, request.style, request.glyphs);
             workerScope.postMessage({ kind: 'compile', id: request.id, ok: true, buffer }, [
                 buffer,
             ]);

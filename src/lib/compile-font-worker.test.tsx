@@ -1,7 +1,12 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CompileFontRequest, CompileFontResponse } from './compile-font-protocol';
-import { COMPILE_DEBOUNCE_MS, compileTtfAsync, useCompiledFace } from './compile-font';
+import {
+    COMPILE_DEBOUNCE_MS,
+    compileOpenTypeAsync,
+    otfBlob,
+    useCompiledFace,
+} from './compile-font';
 import type { OutlineMetrics } from './font-outline';
 import type { TdGlyph } from './td-outline';
 
@@ -81,10 +86,14 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-describe('compilation TTF hors du thread principal', () => {
+describe('compilation OpenType hors du thread principal', () => {
+    it('exposes the compiled bytes with the OpenType MIME type', () => {
+        expect(otfBlob(new ArrayBuffer(4)).type).toBe('font/otf');
+    });
+
     it('résout le résultat transféré puis termine le Worker', async () => {
         installWorker();
-        const promise = compileTtfAsync(
+        const promise = compileOpenTypeAsync(
             metrics,
             { familyName: 'Test', styleName: 'Regular', weightClass: 400 },
             glyphs
@@ -102,7 +111,7 @@ describe('compilation TTF hors du thread principal', () => {
     it('annule une compilation en terminant immédiatement son Worker', async () => {
         installWorker();
         const controller = new AbortController();
-        const promise = compileTtfAsync(
+        const promise = compileOpenTypeAsync(
             metrics,
             { familyName: 'Test', styleName: 'Regular', weightClass: 400 },
             glyphs,

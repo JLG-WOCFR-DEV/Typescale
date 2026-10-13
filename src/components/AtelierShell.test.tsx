@@ -1,9 +1,16 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { useState } from 'react';
+import { StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { FACES } from '../data/library';
 import { LEARNING_KEY } from '../lib/learning-progress';
-import { WORKSPACE_KEY, setProjectSetting, type ProjectWorkspace } from '../lib/project-workspace';
+import {
+    WORKSPACE_KEY,
+    setProjectSetting,
+    createProject,
+    getWorkspaceSnapshot,
+    MAX_PROJECTS,
+    type ProjectWorkspace,
+} from '../lib/project-workspace';
 import { WritingRoom } from '../rooms/WritingRoom';
 import { AtelierShell } from './AtelierShell';
 import { ScrollableCode } from './ScrollableCode';
@@ -61,6 +68,50 @@ function renderShell(children: React.ReactNode, onStep = vi.fn()) {
 }
 
 describe('AtelierShell keyboard ownership', () => {
+    it('preserves modified clicks, new tabs, downloads, external links and skip anchors', () => {
+        const onPlace = vi.fn();
+        const links = [
+            { href: '#/livre/inter', label: 'Modified' },
+            { href: '#/livre/inter', label: 'New tab', target: '_blank' },
+            { href: '#/livre/inter', label: 'Download', download: 'book' },
+            { href: 'https://example.com/#/livre/inter', label: 'External' },
+            { href: '#course-content', label: 'Skip' },
+            {
+                href: '#/livre/inter',
+                label: 'Cancelled',
+                onClick: (event: React.MouseEvent<HTMLAnchorElement>) => event.preventDefault(),
+            },
+        ];
+        render(
+            <AtelierShell
+                room="specimen"
+                face={face}
+                onRoom={vi.fn()}
+                onFace={vi.fn()}
+                onStep={vi.fn()}
+                onPlace={onPlace}
+            >
+                {links.map(({ label, ...props }) => (
+                    <a key={label} {...props}>
+                        {label}
+                    </a>
+                ))}
+            </AtelierShell>
+        );
+        // Prevent jsdom's native navigation after the shell has observed the event.
+        const preventNative = (event: Event) => event.preventDefault();
+        document.addEventListener('click', preventNative);
+        try {
+            fireEvent.click(screen.getByRole('link', { name: 'Modified' }), { ctrlKey: true });
+            for (const label of ['New tab', 'Download', 'External', 'Skip', 'Cancelled']) {
+                fireEvent.click(screen.getByRole('link', { name: label }));
+            }
+            expect(onPlace).not.toHaveBeenCalled();
+        } finally {
+            document.removeEventListener('click', preventNative);
+        }
+    });
+
     it('leaves arrow keys to an interactive descendant', () => {
         const onStep = vi.fn();
         const onLocalStep = vi.fn();
@@ -184,6 +235,7 @@ describe('AtelierShell navigation', () => {
         const viewport = stubMatchMedia(true);
         try {
             renderShell(<p>Contenu persistant</p>);
+            fireEvent.click(screen.getByRole('button', { name: 'Réglages' }));
             const languageButton = screen.getByRole('button', { name: 'English' });
             languageButton.focus();
 
@@ -246,6 +298,39 @@ describe('AtelierShell navigation', () => {
         );
         expect(screen.getByRole('button', { name: 'Exporter la progression JSON' })).toBeVisible();
         expect(screen.getByRole('button', { name: 'Exporter la progression CSV' })).toBeVisible();
+    });
+
+    it('restores the help trigger after native dialog autofocus in StrictMode', async () => {
+        const viewport = stubMatchMedia(true);
+        const original = HTMLDialogElement.prototype.showModal;
+        HTMLDialogElement.prototype.showModal = function () {
+            this.setAttribute('open', '');
+            this.querySelector<HTMLButtonElement>('button')?.focus();
+        };
+        try {
+            render(
+                <StrictMode>
+                    <AtelierShell
+                        room="specimen"
+                        face={face}
+                        onFace={vi.fn()}
+                        onRoom={vi.fn()}
+                        onStep={vi.fn()}
+                    >
+                        <p>Contenu</p>
+                    </AtelierShell>
+                </StrictMode>
+            );
+            const trigger = screen.getByRole('button', { name: 'Afficher les raccourcis clavier' });
+            trigger.focus();
+            fireEvent.click(trigger);
+            const dialog = screen.getByRole('dialog', { name: 'Raccourcis clavier' });
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Fermer' }));
+            await waitFor(() => expect(trigger).toHaveFocus());
+        } finally {
+            HTMLDialogElement.prototype.showModal = original;
+            viewport.restore();
+        }
     });
 
     it('stores and resets completion independently of the active project', async () => {
@@ -462,7 +547,10 @@ describe('AtelierShell navigation', () => {
             expect(screen.getByRole('dialog', { name: 'Salles du cours' })).toHaveAttribute('open');
 
             fireEvent.click(
-                screen.getByRole('button', { name: 'Afficher les raccourcis clavier' })
+                within(screen.getByRole('dialog', { name: 'Salles du cours' })).getByRole(
+                    'button',
+                    { name: 'Afficher les raccourcis clavier' }
+                )
             );
 
             expect(
@@ -524,3 +612,150 @@ describe('AtelierShell navigation', () => {
         }
     });
 });
+
+describe('compact navigation and project availability', () => {
+    it('keeps auxiliary panels closed and opens only one at a time', () => {
+        const viewport = stubMatchMedia(true);
+        try {
+            renderShell(<p>Contenu</p>);
+            expect(
+                screen.queryByRole('button', { name: 'Polices de référence' })
+            ).not.toBeInTheDocument();
+            expect(
+                screen.queryByRole('combobox', { name: 'Confort de lecture' })
+            ).not.toBeInTheDocument();
+            const resources = screen.getByRole('button', { name: 'Ressources' });
+            const settings = screen.getByRole('button', { name: 'Réglages' });
+            fireEvent.click(resources);
+            expect(resources).toHaveAttribute('aria-expanded', 'true');
+            expect(screen.getByRole('button', { name: 'Polices de référence' })).toBeVisible();
+            fireEvent.click(settings);
+            expect(resources).toHaveAttribute('aria-expanded', 'false');
+            expect(settings).toHaveAttribute('aria-expanded', 'true');
+            expect(screen.getByRole('combobox', { name: 'Confort de lecture' })).toBeVisible();
+            expect(
+                screen.queryByRole('button', { name: 'Polices de référence' })
+            ).not.toBeInTheDocument();
+            fireEvent.click(settings);
+            expect(settings).toHaveAttribute('aria-expanded', 'false');
+        } finally {
+            viewport.restore();
+        }
+    });
+
+    it('restores the mobile trigger after Escape with settings open', async () => {
+        const viewport = stubMatchMedia(false);
+        try {
+            renderShell(<p>Contenu</p>);
+            const trigger = screen.getByRole('button', { name: 'Salles' });
+            trigger.focus();
+            fireEvent.click(trigger);
+            const dialog = screen.getByRole('dialog', { name: 'Salles du cours' });
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Réglages' }));
+            expect(
+                within(dialog).getByRole('combobox', { name: 'Confort de lecture' })
+            ).toBeVisible();
+            fireEvent(dialog, new Event('cancel', { bubbles: false, cancelable: true }));
+            await waitFor(() => expect(trigger).toHaveFocus());
+            expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        } finally {
+            viewport.restore();
+        }
+    });
+
+    it('wraps Tab within the mobile dialog and excludes closed panel controls', () => {
+        const viewport = stubMatchMedia(false);
+        try {
+            renderShell(<p>Contenu</p>);
+            fireEvent.click(screen.getByRole('button', { name: 'Salles' }));
+            const dialog = screen.getByRole('dialog', { name: 'Salles du cours' });
+            const first = within(dialog).getByRole('button', { name: 'Fermer' });
+            const last = within(dialog).getByRole('button', {
+                name: 'Afficher les raccourcis clavier',
+            });
+            first.focus();
+            fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
+            expect(last).toHaveFocus();
+            fireEvent.keyDown(last, { key: 'Tab' });
+            expect(first).toHaveFocus();
+        } finally {
+            viewport.restore();
+        }
+    });
+
+    it.each(['maquette', 'livre', 'edition'] as const)(
+        'keeps the read-only entrance to %s visible at capacity',
+        room => {
+            for (let index = 0; index < MAX_PROJECTS; index++)
+                createProject('jenson', `Projet ${index}`);
+            const ids = getWorkspaceSnapshot().workspace.projects.map(project => project.id);
+            render(
+                <AtelierShell
+                    room={room}
+                    face={face}
+                    onFace={vi.fn()}
+                    onRoom={vi.fn()}
+                    onStep={vi.fn()}
+                >
+                    <p>Cours en lecture seule</p>
+                </AtelierShell>
+            );
+            expect(screen.getByText('Cours en lecture seule')).toBeVisible();
+            expect(
+                screen.queryByRole('heading', { name: 'La limite de projets est atteinte' })
+            ).not.toBeInTheDocument();
+            expect(getWorkspaceSnapshot().workspace.projects.map(project => project.id)).toEqual(
+                ids
+            );
+        }
+    );
+
+    it('preserves all projects and replaces the editor at capacity', () => {
+        for (let index = 0; index < MAX_PROJECTS; index++)
+            createProject('jenson', `Projet ${index}`);
+        const ids = getWorkspaceSnapshot().workspace.projects.map(project => project.id);
+        const onFace = vi.fn();
+        const onRoom = vi.fn();
+        render(
+            <AtelierShell
+                room="specimen"
+                face={face}
+                onFace={onFace}
+                onRoom={onRoom}
+                onStep={vi.fn()}
+            >
+                <p>Atelier éditable</p>
+            </AtelierShell>
+        );
+        expect(
+            screen.getByRole('heading', { name: 'La limite de projets est atteinte' })
+        ).toBeVisible();
+        expect(screen.queryByText('Atelier éditable')).not.toBeInTheDocument();
+        expect(getWorkspaceSnapshot().workspace.projects.map(project => project.id)).toEqual(ids);
+        fireEvent.click(screen.getByRole('button', { name: /Gérer les projets de/ }));
+        expect(onFace).toHaveBeenCalledWith('jenson');
+        expect(onRoom).toHaveBeenCalledWith('fonte');
+    });
+});
+
+it.each([true, false])(
+    'opens search visibly and restores a connected trigger (desktop: %s)',
+    async desktop => {
+        const viewport = stubMatchMedia(desktop);
+        try {
+            renderShell(<p>Contenu</p>);
+            const rooms = desktop ? null : screen.getByRole('button', { name: 'Salles' });
+            if (rooms) fireEvent.click(rooms);
+            const search = screen.getByRole('button', { name: 'Rechercher' });
+            search.focus();
+            fireEvent.click(search);
+            const dialog = screen.getByRole('dialog', { name: 'Palette de commandes' });
+            await waitFor(() => expect(within(dialog).getByRole('searchbox')).toHaveFocus());
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Fermer' }));
+            await waitFor(() => expect(rooms ?? search).toHaveFocus());
+            expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        } finally {
+            viewport.restore();
+        }
+    }
+);

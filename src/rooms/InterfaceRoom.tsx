@@ -647,7 +647,7 @@ function previewProperties({
     return {
         maxWidth: `${viewportWidth}px`,
         fontFamily: cssFamily,
-        '--lab-label': `${13 * scaled}px`,
+        '--lab-label': `${14 * scaled}px`,
         '--lab-body': `${16 * scaled}px`,
         '--lab-title': `${32 * scaled}px`,
         '--lab-leading': stressSpacing ? 1.5 : compact ? 1.35 : 1.5,

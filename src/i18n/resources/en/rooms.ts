@@ -1,13 +1,40 @@
+import { bookCourseEn } from './book-course';
+import { pageCourseEn } from './page-course';
+import { productionEn } from './production';
+import { editorialWorkshopEn } from './editorial-workshop';
+import { printmakingEn } from './printmaking';
+import { paragraphCourseEn } from './paragraph-course';
+import { creationGuideEn } from './creation-guide';
+import { historyAtlasEn } from './history-atlas';
+import { hintingEn } from './hinting';
+import { encodingJourneyEn } from './encoding-journey';
+import { compositionExercisesEn } from './composition-exercises';
+import { pairingWorkshopEn } from './pairing-workshop';
+import { anatomyComparisonsEn } from './anatomy-comparisons';
 import type { LocaleShape } from '../../catalog-shape';
 import { roomsFr } from '../fr/rooms';
 
 export const roomsEn = {
+    bookCourse: bookCourseEn,
+    pageCourse: pageCourseEn,
+    paragraphCourse: paragraphCourseEn,
+    printmaking: printmakingEn,
+    editorialWorkshop: editorialWorkshopEn,
+    production: productionEn,
+    creationGuide: creationGuideEn,
+    historyAtlas: historyAtlasEn,
+    hinting: hintingEn,
+    encodingJourney: encodingJourneyEn,
+    compositionExercises: compositionExercisesEn,
+    pairingWorkshop: pairingWorkshopEn,
+    anatomyComparisons: anatomyComparisonsEn,
     ductus: {
         roomLabel: '01 · Ductus',
         title: 'The hand before metal type',
         controls: {
             nib: 'Broad nib',
             evenStroke: 'Even stroke',
+            strokeType: 'Stroke type',
             angle: 'Angle',
             nibAngle: 'Nib angle',
             letters: 'Construction letters',
@@ -113,6 +140,8 @@ export const roomsEn = {
             glyphs: 'Characters for this definition',
             compare: 'Compare typefaces',
             chooseStudy: 'Choose this example to study it',
+            verifiedFiles:
+                'These annotated examples retain the course files used to verify the guides. Switch to Explore to inspect the local fonts.',
             projectFace: 'Project typeface',
             roleHint: '{{role}} · {{explanation}}',
             inFamily: 'Show glyph {{glyph}} in {{family}}',
@@ -616,6 +645,8 @@ export const roomsEn = {
             romanGaramond: 'Roman (Garamond)',
             substituteAbbr: 'sub.',
             input: 'Type',
+            inspectCharacter: 'Inspect character',
+            chooseCharacter: 'Choose a character',
             fixedPitch: 'Fixed pitch',
             gloss: 'Chasse fixe',
             space: 'space',
@@ -650,7 +681,7 @@ export const roomsEn = {
             contours: {
                 title: 'Outlines',
                 gloss: 'Contours',
-                copy: 'WOFF2 is a container. Inside, the drawing is usually TrueType: one curve and one control point. Illustrator’s cubic Bézier belongs to CFF, a different table.',
+                copy: 'Move a square to change an outline point. Move a red circle to bend the curve. TrueType uses quadratic curves; CFF uses cubic curves. WOFF2 can wrap either format.',
             },
             tables: {
                 title: 'Tables',
@@ -660,7 +691,7 @@ export const roomsEn = {
             variable: {
                 title: 'Variable',
                 gloss: 'Variable',
-                copy: 'The fvar table declares the axes. Interpolation here is performed by the browser: fontkit reads fvar from this WOFF2 but does not instantiate the glyph. We do not draw a variation the parser has not produced.',
+                copy: 'A variable font contains a design space. Adjust its axes and compare the result with a fixed instance: the browser interpolates the shapes defined by the designer.',
             },
         },
         outline: {
@@ -677,22 +708,59 @@ export const roomsEn = {
         },
         tables: {
             envelope: 'Container. It is not a third outline format.',
+            outlines: 'Outlines',
             quadratic: 'TrueType: one control point per curve.',
             cubic: 'PostScript: two handles per curve.',
             head: 'Em square: {{units}} font units.',
             hmtx: '“{{glyph}}”: {{advance}}-unit advance, LSB {{left}}, RSB {{right}}.',
             hmtxUnavailable: 'No readable horizontal metrics for this glyph.',
-            os2: 'Cap height and x-height read from the table, not invented.',
+            os2: 'Declared heights when available; otherwise the parser measures H and x.',
             noFeatures: 'No features are declared.',
-            noFvar: 'Absent. This file is an instance, not a variable family.',
+            noFvar: 'The parser announces no axis. Check the directory for fvar presence.',
+        },
+        editor: {
+            instruction: 'Drag a point or handle to try it.',
+            reset: 'Reset drawing',
+            canvas: 'Editable outline of glyph {{char}}',
+            selection: 'Selected point',
+            point: '{{kind}} {{index}}',
+            anchor: 'Outline point',
+            handle: 'Handle',
+            x: 'Point X coordinate',
+            y: 'Point Y coordinate',
+            original: 'Compare with original outline',
+            legend: '■ outline point · ○ handle',
+            keyboard:
+                'Keyboard: choose a point, then adjust X and Y. On the drawing: arrows = 1 unit, Shift = 10.',
+            local: 'Local experiment: the font file stays intact. Changing glyph or view resets the drawing.',
         },
         variable: {
             opticalSize: 'Optical size',
             text: '9 · text',
             display: '144 · display',
+            family: 'Fraunces · one file, four axes',
+            fixed: 'Fixed reference',
+            live: 'Variable instance',
+            sample: 'Text to compare',
+            weight: 'Weight',
+            softness: 'Softness',
+            wonk: 'Quirks',
+            size: 'Shared display size',
+            axes: 'Variation axes',
+            reset: 'Reset axes',
+            fontError: 'Fraunces Variable could not be loaded.',
+            comparison:
+                'Same file, same text, same display size. Left: an instance fixed at 400 / 72. Right: your settings. Optical size changes the drawing, not its displayed size.',
+            staticExplanation:
+                'Static: each face has a fixed drawing. A family is generally distributed as several files, such as Regular and Bold.',
+            variableExplanation:
+                'Variable: one file contains axes and variation data. Intermediate positions are calculated within the bounds defined by the designer.',
+            axisExplanation:
+                'wght controls weight; opsz adapts the drawing to its intended size. SOFT and WONK are specific to Fraunces: softer shapes and quirks enabled at 1. fvar declares the axes; gvar or CFF2 carry outline variations.',
+            standard: 'Understand the OpenType Variations standard',
         },
         honesty:
-            'Fraunces Variable, OFL (Undercase Type). The course’s weight-400 instance has no fvar table: it is a different, static file.',
+            'Demonstration in Fraunces Variable, OFL (Undercase Type), regardless of the course family. The fixed reference uses the same variable file to isolate the effect of the axes. OpenType Variations has been a standard since 2016; static fonts remain valid.',
         next: 'Aliasing and hinting are in room 07. The opsz axis is not zoom.',
     },
     raster: {
@@ -714,7 +782,7 @@ export const roomsEn = {
             hinting: {
                 title: 'Hinting',
                 gloss: 'Hinting',
-                copy: 'TrueType hinting forced stems onto the grid for Windows and CRT displays. Core Text largely ignores those programs now. This WOFF2 exposes none that we can read here. The threshold at right is not hinting; it is a teaching binary.',
+                copy: 'Hinting adjusts outlines to the grid during rasterisation. This Canvas view cannot inspect the current file’s instructions. Its threshold is an educational binary simulation. The FreeType comparison below uses identified files and settings.',
             },
             opsz: {
                 title: 'opsz',
@@ -727,7 +795,7 @@ export const roomsEn = {
             threshold: '45% threshold',
             stem: 'The n stem measures {{stem}} CSS px at {{size}} px. Below two pixels is exactly where hinting used to help.',
             honesty:
-                'One square represents one CSS pixel, not one display pixel. This screen’s dpr is {{dpr}}. This is Canvas rather than Core Text: the browser’s 2D rasteriser.',
+                'One square represents one CSS pixel, not one display pixel. This screen’s dpr is {{dpr}}. This view uses Canvas 2D; its underlying system engine is not identified by this API.',
             rasterError: 'Rasterisation failed',
             canvas: '{{char}} at {{size}} CSS pixels{{threshold}}',
             thresholdSuffix: ', thresholded',
@@ -876,7 +944,7 @@ export const roomsEn = {
             voix: {
                 title: 'Voices',
                 gloss: 'Voix',
-                copy: 'Font pairing is not a score. It distributes voices: which face handles display and which handles body text. A garalde and a sans serif can converse; two garaldes compete. The scale exercise used one face.',
+                copy: 'Pairing distributes heading and text roles. Compare size, weight, proportions and texture. Two serifs can work when their roles remain clear; classification alone does not decide.',
             },
             xheight: {
                 title: 'x-height',
@@ -886,7 +954,7 @@ export const roomsEn = {
             pieges: {
                 title: 'Traps',
                 gloss: 'Pièges',
-                copy: 'Three workshop errors: one file under two names, two romans with the same colour, and Didot as tiny body text. A font pairing is read, not scored.',
+                copy: 'Examine three situations: one file under two names, similar textures, and fine details at small sizes. The result depends on the file, settings and output medium.',
             },
         },
         controls: {
@@ -901,17 +969,17 @@ export const roomsEn = {
             fichier: {
                 title: 'Same file',
                 verdict:
-                    'The course’s Gill Sans and Frutiger both load Source Sans 3. Two names and one font file are not a font pairing.',
+                    'The course’s Gill Sans and Frutiger both load Source Sans 3. This is a study of different roles within one family.',
             },
             cousins: {
                 title: 'Same colour',
                 verdict:
-                    'A garalde and a transitional are both text romans; their serifs compete. Structural contrast is missing.',
+                    'Two romans with similar textures need a clear hierarchy. Try different roles, sizes, weights and spacing before reaching a conclusion.',
             },
             corps: {
                 title: 'Didot body text',
                 verdict:
-                    'Didot at 11 px loses its hairline serifs. Display type is not body text — see room 09 and the face note.',
+                    'At small sizes, this file’s fine strokes may lose definition. Check the actual rendering and consider an optical cut designed for text.',
             },
         },
         page: {
@@ -1003,7 +1071,7 @@ export const roomsEn = {
             axe: {
                 title: 'Axis',
                 gloss: 'Axe',
-                copy: 'The slider shows interpolation. The proof word changes with the family. An instance TTF is one frozen weight; the variable font comes from Fontra or fontmake.',
+                copy: 'The slider shows interpolation. The proof word changes with the family. An OTF instance is one frozen weight; the variable font comes from Fontra or fontmake.',
             },
             fontmake: {
                 title: 'fontmake',
@@ -1014,7 +1082,7 @@ export const roomsEn = {
         controls: {
             regular: 'Regular 400',
             bold: 'Bold 700',
-            instance: 'TTF instance',
+            instance: 'OTF instance',
             copied: 'Copied',
             copyFontmake: 'Copy fontmake',
             package: 'UFO + designspace',
@@ -1223,6 +1291,7 @@ export const roomsEn = {
             },
         },
         kinds: {
+            italic: 'Italic',
             chancery: 'Italic (chancery)',
             oblique: 'Oblique (slanted roman)',
             none: 'No italic in this file',
@@ -1244,7 +1313,7 @@ export const roomsEn = {
             italic: 'italic',
             honesty:
                 'The italic file is a substitute when one exists. A poster slab serif may have no italic at all; we do not invent one.',
-            next: 'Set a French page with the TTF in room 15.',
+            next: 'Set a French page with the exported font in room 15.',
         },
         entries: {
             garamond: {
@@ -1370,6 +1439,16 @@ export const roomsEn = {
                 wordNote: 'The carriage does not write chancery; this is a slanted roman.',
                 honesty: 'Courier Prime Italic is a fixed-pitch oblique.',
             },
+            inter: {
+                why: [
+                    'Compare the construction of the roman and italic a.',
+                    'Observe the shoulder and terminals.',
+                    'Compare the leg of the capital.',
+                    'Observe the curve and its inclination.',
+                ],
+                wordNote: 'Compare the Inter cuts with the simulated slanted roman.',
+                honesty: 'The Inter Italic file is loaded directly.',
+            },
             fraunces: {
                 why: [
                     'A wonky italic, even more display-oriented.',
@@ -1390,7 +1469,7 @@ export const roomsEn = {
             page: {
                 title: 'Page',
                 gloss: 'Épreuve',
-                copy: 'A proof is not a specimen. It is a French page with title, deck and body. If the TTF comes from Fontra or the draft, it is the student’s font; otherwise it is the disclosed substitute.',
+                copy: 'A proof is not a specimen. It is a French page with title, deck and body. If the font comes from Fontra or the draft, it is the student’s font; otherwise it is the disclosed substitute.',
             },
             convention: {
                 title: 'Conventions',
@@ -1403,8 +1482,8 @@ export const roomsEn = {
                 copy: 'List every character the page requires. A missing glyph falls to .notdef or a substitute. Drawing n and o is not enough to set ‘L’édition’.',
             },
         },
-        sources: { cours: 'Course', brouillon: 'Draft', fichier: 'Fontra TTF' },
-        controls: { dropTtf: 'Load a TTF', html: 'HTML' },
+        sources: { cours: 'Course', brouillon: 'Draft', fichier: 'TTF / OTF file' },
+        controls: { dropTtf: 'Load a TTF / OTF', html: 'HTML' },
         status: {
             fontStored: '{{name}} is stored with this project on this device.',
             fontMemory: '{{name}} remains in memory for this session only.',
@@ -1465,14 +1544,14 @@ export const roomsEn = {
             },
         },
         details: {
-            course: 'Course substitute. Load the Fontra TTF to judge the student font.',
+            course: 'Course substitute. Load the project TTF / OTF to judge it.',
             draft: 'Workshop draft: {{glyphs}}. No GPOS.',
             empty: 'empty',
-            file: 'Loaded file. If this is the Fontra TTF, it is the export to install and judge.',
+            file: 'Loaded file. Check its provenance and version before comparing or installing it.',
             missingCount: '{{count}} characters are missing from this cut.',
             complete: 'The page is covered. It still has to hold together.',
             honesty:
-                'The TTF compiled here has no GPOS. A loaded Fontra export is the font to judge. The italic deck exists only in the course substitute.',
+                'The OTF compiled here has no GPOS. A loaded Fontra export is the font to judge. The italic deck exists only in the course substitute.',
             next: 'Name the spaces: no-break, narrow no-break and guillemet spacing. Room 16.',
         },
     },
@@ -1524,8 +1603,8 @@ export const roomsEn = {
             },
             compile: {
                 title: 'Compile',
-                gloss: 'TTF',
-                copy: 'This is a small TTF preview. The installable font is the Fontra Pak → TTF export, readable on Windows and macOS. OTF also works; WOFF2 is for the web.',
+                gloss: 'OTF',
+                copy: 'This is an OpenType/CFF (.otf) preview with a few glyphs. For delivery, complete and check sources in Fontra or a native pipeline, then test TTF/OTF files on target systems. WOFF2 is for the web.',
             },
         },
         controls: {
@@ -1534,7 +1613,7 @@ export const roomsEn = {
             remove: 'Remove {{char}}',
             fontraPackage: 'Fontra package',
             downloadUfo: 'Download UFO',
-            downloadTtf: 'Download TTF',
+            downloadTtf: 'Download demonstration OTF',
         },
         status: {
             emptyFigma:
@@ -1578,7 +1657,7 @@ export const roomsEn = {
             delete: 'Delete',
             deleteConfirm:
                 'Permanently delete project “{{name}}” and its locally stored font file?',
-            download: 'Export project JSON',
+            download: 'Export JSON',
             clearConfirm: 'Clear this project’s Regular and Bold glyphs?',
             milestoneLabel: 'Milestone name',
             milestonePlaceholder: 'E.g. before correcting curves',
@@ -1603,7 +1682,7 @@ export const roomsEn = {
             next: 'The wght axis is in room 13. Italics are in room 14, after the roman.',
         },
         proof: {
-            missing: 'Missing letters → .notdef. This TTF is only a preview.',
+            missing: 'Missing letters → .notdef. This OTF is only a preview.',
         },
         ufo: {
             commandCount: 'glyph name="n" · {{count}} cmd · advance {{advance}}',
@@ -1731,6 +1810,16 @@ export const roomsEn = {
                 ],
                 derive: 'There is no kerning. Every glyph uses n’s advance.',
                 wordNote: 'T, E, L, Y: the carriage moves one unit. No kerning.',
+            },
+            inter: {
+                why: [
+                    'Stem, shoulder and rhythm of the lowercase.',
+                    'Round form and optical overshoot.',
+                    'X-height and proportions for screens.',
+                    'Crossbar and counter opening.',
+                ],
+                derive: 'Compare h u m with n, then b d p q with o.',
+                wordNote: 'Interface: observe the rhythm, openings and x-height.',
             },
             fraunces: {
                 why: [

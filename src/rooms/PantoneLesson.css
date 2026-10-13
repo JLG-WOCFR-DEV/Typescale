@@ -1,0 +1,193 @@
+.pantone-lesson {
+    grid-column: 1 / -1;
+    min-width: 0;
+    border-top: 1px solid var(--color-rule);
+    padding: 2rem;
+    font-size: var(--text-ui-body);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.pantone-lesson p,
+.pantone-lesson dd {
+    max-width: 70ch;
+}
+.pantone-lesson h2 {
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    scroll-margin-top: 2rem;
+}
+.pantone-lesson h3 {
+    font-size: var(--text-ui-heading);
+    line-height: 1.3;
+    margin-bottom: 1rem;
+    text-wrap: balance;
+}
+.pantone-lesson h4,
+.pantone-lesson dt {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+.pantone-intro > p {
+    margin-top: 1rem;
+}
+.pantone-exploration {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    margin-top: 2rem;
+}
+.pantone-exploration > section {
+    min-width: 0;
+}
+.pantone-swatches {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+}
+.pantone-swatch {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    padding: 0 0 0.5rem;
+    border-bottom: 3px solid transparent;
+    gap: 0.5rem;
+    font-size: var(--text-ui-control);
+    line-height: 1.35;
+}
+.pantone-swatch-ink {
+    display: block;
+    width: 100%;
+    height: 4rem;
+    border: 1px solid var(--color-rule);
+}
+.pantone-swatch[aria-checked='true'] {
+    border-bottom-color: var(--color-ink);
+    font-weight: 600;
+}
+.pantone-swatch:hover {
+    background: var(--color-paper-2);
+}
+.pantone-sample {
+    display: flex;
+    align-items: center;
+    min-height: 16rem;
+    padding: 1.5rem;
+}
+.pantone-sample p {
+    font-size: clamp(2rem, 3.8vw, 3.75rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+}
+.pantone-lesson figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 0;
+    font-size: var(--text-ui-control);
+    font-variant-numeric: tabular-nums;
+}
+.pantone-principles dl > div + div {
+    margin-top: 1.5rem;
+}
+.pantone-history,
+.pantone-adobe,
+.pantone-takeaway,
+.pantone-sources {
+    border-top: 1px solid var(--color-rule);
+    margin-top: 2rem;
+    padding-top: 2rem;
+}
+.pantone-history ol {
+    list-style: none;
+}
+.pantone-history li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--color-rule);
+}
+.pantone-history li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+.pantone-date {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-soft);
+}
+.pantone-lesson a,
+.pantone-jump {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+.pantone-history a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--text-ui-control);
+}
+.pantone-jump {
+    min-height: 44px;
+    text-align: left;
+    margin-top: 0.5rem;
+    font-size: var(--text-ui-control);
+}
+.pantone-adobe > p {
+    margin-bottom: 1rem;
+}
+.pantone-lesson summary {
+    cursor: pointer;
+    min-height: 44px;
+    padding: 0.75rem 0;
+    font-weight: 500;
+}
+.pantone-adobe details {
+    border-top: 1px solid var(--color-rule);
+}
+.pantone-adobe details > p {
+    margin: 0.5rem 0 1rem;
+}
+.pantone-source-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+.pantone-sources {
+    padding-top: 0.5rem;
+}
+.pantone-sources li {
+    margin-top: 0.75rem;
+}
+@media (min-width: 700px) {
+    .pantone-history li {
+        grid-template-columns: 10rem minmax(0, 1fr);
+        gap: 2rem;
+    }
+}
+@media (min-width: 1150px) {
+    .pantone-exploration {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 3rem;
+    }
+}
+@media (max-width: 767px) {
+    .pantone-lesson {
+        padding: 1.5rem 1.25rem;
+    }
+    .pantone-lesson h2 {
+        scroll-margin-top: 5rem;
+    }
+}
+@media (forced-colors: active) {
+    .pantone-swatch-ink,
+    .pantone-sample {
+        forced-color-adjust: none;
+    }
+    .pantone-swatch[aria-checked='true'] {
+        border-bottom-color: Highlight;
+    }
+}

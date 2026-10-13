@@ -31,14 +31,14 @@ export const VOX_ENTRIES: VoxEntry[] = [
         id: 'reale',
         period: 'XVIIIe – XXe',
         cue: 'Axe qui se redresse, contraste accru, irrationnels encore vivants.',
-        def: 'Baskerville, puis Times : une réale de labeur, pas une garalde déguisée.',
+        def: 'Baskerville et Times : deux exemples de réales utilisées pour le texte courant.',
         exampleId: 'baskerville',
     },
     {
         id: 'didone',
         period: 'Empire',
-        cue: 'Axe vertical, serifs filiformes, fort contraste.',
-        def: 'Didot, Bodoni. Titrage souverain ; en labeur, la lisibilité dépend fortement de la coupe et de sa taille optique.',
+        cue: 'Axe vertical, empattements filiformes, fort contraste.',
+        def: 'Didot et Bodoni sont souvent utilisés en titrage. Pour le texte courant, leur lisibilité dépend de la coupe et du corps optique.',
         exampleId: 'didot',
     },
     {
@@ -83,7 +83,7 @@ export const VOX_ENTRIES: VoxEntry[] = [
         def: 'Trajan, Optima. L’incise n’est pas une linéale ni une garalde.',
         exampleId: null,
         missing:
-            'Optima / Trajan : à fournir. Cinzel dans Écriture n’est pas une incise de labeur.',
+            'Optima / Trajan : à fournir. Cinzel dans Écriture n’est pas une incise de texte courant.',
     },
     {
         id: 'scripte',

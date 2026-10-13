@@ -42,12 +42,14 @@ export function VariableAside({
             <div className="border-b border-(--color-rule) px-8 py-8">
                 <p className="text-ui-section leading-tight tracking-[-0.02em]">
                     {metaCopy.title}
-                    <span
-                        lang={glossLang}
-                        className="ml-2 text-ui-control tracking-normal text-(--color-ink-soft)"
-                    >
-                        {metaCopy.gloss}
-                    </span>
+                    {metaCopy.gloss !== metaCopy.title && (
+                        <span
+                            lang={glossLang}
+                            className="ml-2 text-ui-control tracking-normal text-(--color-gloss)"
+                        >
+                            ({metaCopy.gloss})
+                        </span>
+                    )}
                 </p>
                 <p className="mt-4 text-ui-body leading-relaxed text-(--color-ink-soft)">
                     {metaCopy.copy}

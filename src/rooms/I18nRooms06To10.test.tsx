@@ -73,9 +73,14 @@ describe('rooms 06–10 in English', () => {
         await i18n.changeLanguage('en');
         render(<AppariementRoom face={FACES[0]} />);
 
-        expect(screen.getByRole('heading', { name: 'Two families, one page' })).toBeVisible();
+        expect(screen.getByRole('heading', { name: 'Choose for a use' })).toBeVisible();
         expect(screen.getByRole('button', { name: 'Swap roles' })).toBeVisible();
-        expect(screen.getByRole('heading', { name: 'Making typefaces coexist' })).toBeVisible();
-        expect(screen.getByLabelText('Partner face')).toBeVisible();
+        expect(screen.getByLabelText('Title family')).toBeVisible();
+        expect(screen.getByLabelText('Body family')).toBeVisible();
+        fireEvent.click(screen.getByRole('button', { name: 'A/B comparison' }));
+        expect(
+            screen.getAllByRole('heading', { name: 'A public archive opens its doors' })
+        ).toHaveLength(2);
+        expect(screen.getByLabelText('Compare at equal x-height')).toBeDisabled();
     });
 });

@@ -34,7 +34,7 @@ export function canonicalExample(term: AnatomyTerm): AnatomyExample {
 }
 
 export function studyExamplesFor(term: AnatomyTerm): AnatomyExample[] {
-    return term.examples.filter(example => example.id !== 'variantB');
+    return [...term.examples];
 }
 
 export function resolveStudyExample(

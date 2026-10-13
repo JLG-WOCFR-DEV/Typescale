@@ -1,0 +1,173 @@
+.paragraph-course {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+.paragraph-course h1 {
+    max-width: 28ch;
+}
+.paragraph-course h1:focus,
+.paragraph-lesson h2:focus,
+.paragraph-contents summary:focus-visible {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 3px var(--color-ink);
+}
+.paragraph-body {
+    min-width: 0;
+    padding: 1.5rem 2rem 3rem;
+    font-size: var(--text-ui-body);
+}
+.paragraph-body p {
+    max-width: 70ch;
+    line-height: 1.65;
+}
+.paragraph-intro {
+    margin-bottom: 1rem;
+}
+.paragraph-contents {
+    border-block: 1px solid var(--color-rule);
+}
+.paragraph-contents summary {
+    min-height: 44px;
+    padding-block: 0.65rem;
+    cursor: pointer;
+}
+.paragraph-contents nav,
+.paragraph-next {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+}
+.paragraph-lesson {
+    padding-block: 2rem;
+    border-bottom: 1px solid var(--color-rule);
+}
+.paragraph-lesson h2,
+.paragraph-footer h2 {
+    margin-bottom: 1rem;
+    font-size: var(--text-ui-section);
+    line-height: 1.3;
+    font-weight: 500;
+    text-wrap: balance;
+    scroll-margin-top: 1.5rem;
+}
+.paragraph-lesson > p + p {
+    margin-top: 0.75rem;
+}
+.paragraph-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+}
+.paragraph-proof {
+    min-width: 0;
+    margin-block: 1.5rem;
+}
+.paragraph-proof figcaption {
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+}
+.paragraph-specimen {
+    display: flow-root;
+    padding: 1.25rem;
+    border: 1px solid var(--color-rule);
+    font-size: 1.125rem;
+    overflow-wrap: anywhere;
+}
+.paragraph-body .paragraph-specimen p {
+    margin: 0;
+    line-height: 1.6;
+}
+.paragraph-indent p + p,
+.paragraph-opening p + p {
+    text-indent: 1.5em;
+}
+.paragraph-body .paragraph-gap p + p {
+    margin-top: 0.75em;
+}
+.paragraph-block blockquote {
+    margin: 0;
+    padding-inline-start: 1.5em;
+}
+.paragraph-hanging p {
+    padding-inline-start: 1.5em;
+    text-indent: -1.5em;
+}
+.paragraph-drop p:first-child::first-letter {
+    float: left;
+    font-size: 3.9em;
+    line-height: 0.82;
+    padding-inline-end: 0.1em;
+}
+.paragraph-raised p:first-child::first-letter {
+    font-size: 2.8em;
+    line-height: 1;
+}
+.paragraph-opening h3 {
+    margin-bottom: 0.75em;
+    font-size: 1.5em;
+    line-height: 1.2;
+}
+.paragraph-opening h4 {
+    margin: 1.5em 0 0.5em;
+    font-size: 1.15em;
+    line-height: 1.3;
+}
+.paragraph-annotation {
+    margin-top: 0.75rem;
+    color: var(--color-ink-soft);
+}
+.paragraph-link,
+.paragraph-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-proof-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-align: start;
+}
+.paragraph-link:hover,
+.paragraph-footer a:hover {
+    color: var(--color-ink);
+}
+.paragraph-lesson > .paragraph-link {
+    margin-top: 0.5rem;
+}
+.paragraph-footer {
+    padding-top: 2rem;
+}
+.paragraph-footer h2 {
+    margin-top: 2rem;
+}
+.paragraph-footer > p + p {
+    margin-top: 0.75rem;
+}
+.paragraph-footer ul {
+    margin-bottom: 1.5rem;
+}
+.paragraph-next {
+    margin-top: 0.75rem;
+}
+@supports (initial-letter: 3) {
+    .paragraph-drop p:first-child::first-letter {
+        float: none;
+        font-size: inherit;
+        line-height: normal;
+        initial-letter: 3;
+    }
+}
+@media (max-width: 899px) {
+    .paragraph-pair {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+}
+@media (max-width: 639px) {
+    .paragraph-course > div:first-child {
+        padding-inline: 1.25rem;
+    }
+    .paragraph-body {
+        padding-inline: 1.25rem;
+    }
+}

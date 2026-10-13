@@ -12,7 +12,11 @@ import { matchingGlyph, matchingMetrics } from '../test/anatomy-annotations-fixt
 describe('verified anatomy annotation registry', () => {
     it('contains one explicit canonical example for every anatomy term', () => {
         const expectedTerms = ANATOMY_TERMS.map(term => term.id).sort();
-        const registeredTerms = ANATOMY_ANNOTATION_REGISTRY.map(example => example.term).sort();
+        const registeredTerms = ANATOMY_ANNOTATION_REGISTRY.filter(
+            example => example.faceId === 'garamond'
+        )
+            .map(example => example.term)
+            .sort();
         const keys = ANATOMY_ANNOTATION_REGISTRY.map(example => example.key);
 
         expect(registeredTerms).toEqual(expectedTerms);
@@ -176,7 +180,8 @@ describe('verified anatomy annotation registry', () => {
 
     it('exposes family-specific availability', () => {
         expect(verifiedAnatomyExamplesFor('garamond', 'ear')).toHaveLength(1);
-        expect(verifiedAnatomyExamplesFor('times', 'ear')).toEqual([]);
+        expect(verifiedAnatomyExamplesFor('times', 'ear')).toHaveLength(1);
+        expect(verifiedAnatomyExamplesFor('gill', 'ear')).toEqual([]);
     });
 });
 

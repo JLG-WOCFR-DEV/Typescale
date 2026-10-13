@@ -1,10 +1,37 @@
+import { bookCourseFr } from './book-course';
+import { pageCourseFr } from './page-course';
+import { productionFr } from './production';
+import { editorialWorkshopFr } from './editorial-workshop';
+import { printmakingFr } from './printmaking';
+import { paragraphCourseFr } from './paragraph-course';
+import { creationGuideFr } from './creation-guide';
+import { historyAtlasFr } from './history-atlas';
+import { hintingFr } from './hinting';
+import { encodingJourneyFr } from './encoding-journey';
+import { compositionExercisesFr } from './composition-exercises';
+import { pairingWorkshopFr } from './pairing-workshop';
+import { anatomyComparisonsFr } from './anatomy-comparisons';
 export const roomsFr = {
+    bookCourse: bookCourseFr,
+    pageCourse: pageCourseFr,
+    paragraphCourse: paragraphCourseFr,
+    printmaking: printmakingFr,
+    editorialWorkshop: editorialWorkshopFr,
+    production: productionFr,
+    creationGuide: creationGuideFr,
+    historyAtlas: historyAtlasFr,
+    hinting: hintingFr,
+    encodingJourney: encodingJourneyFr,
+    compositionExercises: compositionExercisesFr,
+    pairingWorkshop: pairingWorkshopFr,
+    anatomyComparisons: anatomyComparisonsFr,
     ductus: {
         roomLabel: '01 · Ductus',
-        title: 'La main avant le plomb',
+        title: 'Le tracé des lettres',
         controls: {
             nib: 'Bec',
             evenStroke: 'Trait égal',
+            strokeType: 'Type de trait',
             angle: 'Angle',
             nibAngle: 'Angle du bec',
             letters: 'Lettres de construction',
@@ -93,7 +120,7 @@ export const roomsFr = {
                 gloss: 'Punchcut roman',
                 honesty:
                     'Le romain du cours, ou son substitut. L’italique n’est pas ce romain penché : c’est une autre écriture, chancellerie, que Griffo grave pour Alde.',
-                body: 'Garamond, puis tout le labeur occidental. Capitales de pierre et minuscules de la main cohabitent dans le même casier, puis dans le même fichier. Quinze siècles, un glyphe.',
+                body: 'Le romain associe des capitales issues de l’inscription et des minuscules issues de l’écriture manuscrite. Les caractères de Garamond illustrent cette combinaison.',
             },
         },
     },
@@ -111,6 +138,8 @@ export const roomsFr = {
             glyphs: 'Caractères de la définition',
             compare: 'Comparer les fontes',
             chooseStudy: 'Choisir cet exemple pour l’étudier',
+            verifiedFiles:
+                'Ces exemples commentés gardent les fichiers du cours sur lesquels les repères ont été vérifiés. Passez en mode Explorer pour observer les polices locales.',
             projectFace: 'Fonte du projet',
             roleHint: '{{role}} · {{explanation}}',
             inFamily: 'Afficher le glyphe {{glyph}} en {{family}}',
@@ -497,7 +526,7 @@ export const roomsFr = {
     },
     classification: {
         roomLabel: '04 · Classification',
-        title: 'Vox, sans naïveté',
+        title: 'Classification Vox-Atypi',
         currentClass: '{{faceName}}, selon la grille : {{className}}.',
         belongs: ' C’est ici.',
         different: ' La fiche ouverte est {{className}}.',
@@ -525,14 +554,14 @@ export const roomsFr = {
                 period: 'XVIIIe – XXe',
                 cue: 'Axe qui se redresse, contraste accru, irrationnels encore vivants.',
                 definition:
-                    'Baskerville, puis Times : une réale de labeur, pas une garalde déguisée.',
+                    'Baskerville et Times : deux exemples de réales utilisées pour le texte courant.',
                 missing: 'Aucun exemple n’est disponible.',
             },
             didone: {
                 period: 'Empire',
-                cue: 'Axe vertical, serifs filiformes, fort contraste.',
+                cue: 'Axe vertical, empattements filiformes, fort contraste.',
                 definition:
-                    'Didot, Bodoni. Titrage souverain ; en labeur, la lisibilité dépend fortement de la coupe et de sa taille optique.',
+                    'Didot et Bodoni sont souvent utilisés en titrage. Pour le texte courant, leur lisibilité dépend de la coupe et du corps optique.',
                 missing: 'Aucun exemple n’est disponible.',
             },
             mecane: {
@@ -572,7 +601,7 @@ export const roomsFr = {
                 cue: 'Terminaisons évasées, comme taillées.',
                 definition: 'Trajan, Optima. L’incise n’est pas une linéale ni une garalde.',
                 missing:
-                    'Optima / Trajan : à fournir. Cinzel dans Écriture n’est pas une incise de labeur.',
+                    'Optima / Trajan : à fournir. Cinzel dans Écriture n’est pas une incise de texte courant.',
             },
             scripte: {
                 period: 'chancellerie',
@@ -618,12 +647,14 @@ export const roomsFr = {
     },
     machine: {
         roomLabel: '05 · Machine',
-        title: 'Le chariot avance d’un cran',
+        title: 'La chasse fixe',
         labels: {
             machine: 'Machine',
             romanGaramond: 'Romain (Garamond)',
             substituteAbbr: 'subst.',
             input: 'Saisir',
+            inspectCharacter: 'Caractère inspecté',
+            chooseCharacter: 'Choisir un caractère',
             fixedPitch: 'Chasse fixe',
             gloss: 'Fixed pitch',
             space: 'espace',
@@ -631,12 +662,12 @@ export const roomsFr = {
         },
         samples: { mm: 'millimètre', im: 'i / m', av: 'AV', ham: 'Hamburgevons' },
         copy: {
-            body: 'IBM, Howard Kettler, 1955. Chaque caractère paie le même loyer : le i maigre et le m large, le point et le W. Le chariot ne sait pas reculer d’un demi-cadratin. Pas de crénage : la collision des types l’interdit.',
+            body: 'Courier, dessiné par Howard Kettler pour IBM en 1955, est à chasse fixe : i, m, point et W occupent la même largeur. Sur une machine mécanique à espacement constant, le chariot qui porte le papier se déplace d’un pas à chaque frappe.',
             selectric:
-                'La Selectric (1961) remplace les barres par une boule. Le geste change, le pas non. L’exception — la Composer, 1966 — est déjà une autre machine : elle redevient proportionnelle.',
+                'Sur la Selectric (1961), une boule de caractères se déplace devant le papier, qui reste fixe latéralement. L’espacement reste constant. La Selectric Composer (1966) permet, elle, un espacement proportionnel.',
             honesty:
-                'Courier Prime, OFL. Ce n’est pas le Courier IBM, ni une boule Selectric. C’est assez juste pour enseigner la chasse fixe.',
-            next: 'Le crénage est une correction du romain, pas de la machine. Salle 08.',
+                'L’exemple utilise Courier Prime, sous licence OFL, pour montrer la chasse fixe. Ses dessins diffèrent de ceux du Courier IBM historique.',
+            next: 'Comparer les approches et le crénage : salle 08.',
         },
         status: { loading: 'Lecture du fichier…', advance: '{{character}}, chasse {{advance}}' },
         metrics: {
@@ -646,7 +677,7 @@ export const roomsFr = {
     },
     file: {
         roomLabel: '06 · Fichier',
-        title: 'Le fichier n’est pas la lettre',
+        title: 'Le fichier de police',
         layerNavigation: 'Couches du fichier',
         glyphLabel: 'Afficher le glyphe {{glyph}}',
         selectionGroups: { glyphs: 'Glyphes à inspecter' },
@@ -658,7 +689,7 @@ export const roomsFr = {
             contours: {
                 title: 'Contours',
                 gloss: 'Outlines',
-                copy: 'WOFF2 est une enveloppe. Dedans, le dessin est presque toujours TrueType : une courbe, un point de contrôle. Le Bézier cubique d’Illustrator, c’est CFF — une autre table.',
+                copy: 'Déplacez un carré : vous modifiez un point du contour. Déplacez un cercle rouge : vous infléchissez la courbe. TrueType utilise des courbes quadratiques ; CFF, des courbes cubiques. WOFF2 peut envelopper les deux.',
             },
             tables: {
                 title: 'Tables',
@@ -668,7 +699,7 @@ export const roomsFr = {
             variable: {
                 title: 'Variable',
                 gloss: 'Variable',
-                copy: 'La table fvar dit les axes. L’interpolation, ici, est celle du navigateur : fontkit lit fvar sur ce woff2, mais n’instancie pas le glyphe. On ne dessine pas une variation que le parseur n’a pas produite.',
+                copy: 'Une fonte variable contient un espace de dessins. Faites varier ses axes et comparez le résultat à une instance fixe : le navigateur interpole les formes prévues par le créateur.',
             },
         },
         outline: {
@@ -685,27 +716,64 @@ export const roomsFr = {
         },
         tables: {
             envelope: 'Enveloppe. Ce n’est pas un troisième format de dessin.',
+            outlines: 'Contours',
             quadratic: 'TrueType. Un point de contrôle par courbe.',
             cubic: 'PostScript. Deux poignées par courbe.',
             head: 'Cadratin : {{units}} unités de fonte.',
-            hmtx: '« {{glyph}} » : chasse {{advance}} u.e., talus G {{left}}, talus D {{right}}.',
+            hmtx: '« {{glyph}} » : chasse {{advance}} u.e., approche gauche {{left}}, approche droite {{right}}.',
             hmtxUnavailable: 'Aucune métrique horizontale lisible pour ce glyphe.',
-            os2: 'Hauteur de capitale et d’x lues dans la table, pas inventées.',
+            os2: 'Hauteurs déclarées lorsqu’elles existent ; sinon le parseur mesure H et x.',
             noFeatures: 'Aucune feature déclarée.',
-            noFvar: 'Absente. Ce fichier est une instance, pas une famille variable.',
+            noFvar: 'Aucun axe annoncé par le parseur. Vérifiez la présence de fvar dans le répertoire.',
+        },
+        editor: {
+            instruction: 'Glissez un point ou une poignée pour essayer.',
+            reset: 'Réinitialiser le dessin',
+            canvas: 'Contour modifiable du glyphe {{char}}',
+            selection: 'Point sélectionné',
+            point: '{{kind}} {{index}}',
+            anchor: 'Point du contour',
+            handle: 'Poignée',
+            x: 'Coordonnée X du point',
+            y: 'Coordonnée Y du point',
+            original: 'Comparer au contour initial',
+            legend: '■ point du contour · ○ poignée',
+            keyboard:
+                'Au clavier : choisissez un point, puis réglez X et Y. Sur le dessin : flèches = 1 unité, Maj = 10.',
+            local: 'Essai local : le fichier reste intact. Changer de glyphe ou de vue réinitialise le dessin.',
         },
         variable: {
             opticalSize: 'Taille optique',
-            text: '9 · labeur',
+            text: '9 · texte courant',
             display: '144 · titrage',
+            family: 'Fraunces · un fichier, quatre axes',
+            fixed: 'Référence fixe',
+            live: 'Instance variable',
+            sample: 'Texte à comparer',
+            weight: 'Graisse',
+            softness: 'Douceur',
+            wonk: 'Singularités',
+            size: 'Corps commun aux deux vues',
+            axes: 'Axes de variation',
+            reset: 'Réinitialiser les axes',
+            fontError: 'Fraunces variable n’a pas pu être chargée.',
+            comparison:
+                'Même fichier, même texte, même corps. À gauche, une instance figée à 400 / 72 ; à droite, vos réglages. La taille optique modifie le dessin, pas le corps affiché.',
+            staticExplanation:
+                'Statique : chaque coupe possède un dessin fixé. Une famille est généralement distribuée en plusieurs fichiers, par exemple Regular et Bold.',
+            variableExplanation:
+                'Variable : un fichier contient des axes et des données de variation. Les positions intermédiaires se calculent dans les limites définies par le créateur.',
+            axisExplanation:
+                'wght règle la graisse ; opsz adapte le dessin au corps visé. SOFT et WONK sont propres à Fraunces : douceur des formes et singularités activées à 1. fvar déclare les axes ; gvar ou CFF2 portent les variations des contours.',
+            standard: 'Comprendre le standard OpenType Variations',
         },
         honesty:
-            'Fraunces variable, OFL (Undercase Type). L’instance 400 du cours n’a pas de fvar : c’est un autre fichier, statique.',
+            'Démonstration en Fraunces variable, OFL (Undercase Type), quelle que soit la famille du cours. La référence fixe utilise le même fichier variable : elle sert à isoler l’effet des axes. OpenType Variations est un standard depuis 2016 ; les fontes statiques restent valables.',
         next: 'L’aliasing et le hinting, salle 07. L’axe opsz n’est pas un zoom.',
     },
     raster: {
         roomLabel: '07 · Raster',
-        title: 'L’écran n’est pas le plomb',
+        title: 'Le rendu à l’écran',
         layerNavigation: 'Couches raster',
         glyphLabel: 'Afficher le glyphe {{glyph}}',
         sizeLabel: 'Corps {{size}} pixels CSS',
@@ -722,12 +790,12 @@ export const roomsFr = {
             hinting: {
                 title: 'Hinting',
                 gloss: 'Hinting',
-                copy: 'Le hinting TrueType forçait les fûts sur la grille, pour Windows et le CRT. Core Text n’applique presque plus ces programmes. Ce woff2 n’en embarque pas que l’on puisse lire ici. Le seuil ci-contre n’est pas du hinting : c’est un binaire pédagogique.',
+                copy: 'Le hinting adapte les contours à la grille lors de la rasterisation. Cette vue Canvas ne permet pas d’inspecter les instructions du fichier courant. Son seuil est une simulation binaire pédagogique. La comparaison FreeType ci-dessous utilise des fichiers et des paramètres identifiés.',
             },
             opsz: {
                 title: 'opsz',
                 gloss: 'Optical size',
-                copy: 'Même corps CSS, autre dessin. opsz 9 à 11 px : un labeur. opsz 144 à 11 px : un titrage trop fin, pas un zoom. L’axe suit la taille si on le laisse faire ; le forcer est une erreur de labeur.',
+                copy: 'À 11 px, comparez les réglages opsz 9 et opsz 144 de Fraunces. Le dessin prévu pour les grands corps présente des traits plus fins. Le réglage automatique du corps optique adapte cet axe à la taille du texte.',
             },
         },
         labels: {
@@ -735,7 +803,7 @@ export const roomsFr = {
             threshold: 'Seuil 45 %',
             stem: 'Fût du n, chasse réelle : {{stem}} px CSS à {{size}} px. Moins de deux pixels : le hinting existait pour ça.',
             honesty:
-                'Un carré = un pixel CSS, pas un point de dalle. Le dpr de cet écran est {{dpr}}. Canvas, pas Core Text : c’est le rasteriseur 2D du navigateur.',
+                'Un carré = un pixel CSS, pas un point de dalle. Le dpr de cet écran est {{dpr}}. Cette vue utilise Canvas 2D ; le moteur système sous-jacent n’est pas identifié par cette API.',
             rasterError: 'Raster impossible',
             canvas: '{{char}} à {{size}} pixels CSS{{threshold}}',
             thresholdSuffix: ', seuil',
@@ -747,23 +815,23 @@ export const roomsFr = {
     },
     spacing: {
         roomLabel: '08 · Espacement',
-        title: 'Le blanc est du dessin',
+        title: 'L’espacement',
         layerNavigation: 'Couches d’espacement',
         layers: {
             approche: {
                 title: 'Approche',
                 gloss: 'Sidebearings',
-                copy: 'L’approche est dans le fichier : talus gauche et droit de chaque lettre. L’interlettrage (letter-spacing) est un ajout uniforme, après coup. Ce n’est pas du crénage.',
+                copy: 'Les approches gauche et droite sont les espaces latéraux prévus pour chaque glyphe dans la fonte. Le réglage d’interlettrage (letter-spacing) ajoute un espacement uniforme à une suite de caractères.',
             },
             crenage: {
                 title: 'Crénage',
                 gloss: 'Kerning',
-                copy: 'Le crénage n’est pas un tracking. C’est une paire : A puis V, pas toutes les lettres. Ici, la table GPOS kern de ce woff2, lue par fontkit. Pas HarfBuzz, pas le font-kerning CSS du navigateur.',
+                copy: 'Le crénage ajuste l’espacement d’une paire de glyphes, par exemple AV. Cette vue applique les valeurs de crénage du fichier WOFF2 lues par fontkit.',
             },
             interligne: {
                 title: 'Interlignage',
                 gloss: 'Leading',
-                copy: 'L’interlignage n’est pas un padding. C’est la distance entre lignes de base. La métrique du fichier : ascent − descent + lineGap. Un line-height CSS à 1.2 n’est pas cette métrique.',
+                copy: 'L’interlignage règle la distance entre deux lignes de base. La valeur issue du fichier se calcule ici par ascent − descent + lineGap. La propriété CSS line-height peut fixer une autre distance.',
             },
         },
         controls: {
@@ -774,16 +842,16 @@ export const roomsFr = {
             leading: 'Interlignage {{value}} em',
             leadingLabel: 'Interlignage',
             metric: 'métrique',
-            kernOn: 'kern on',
-            kernOff: 'kern off',
-            noKern: 'pas de kern',
+            kernOn: 'Crénage activé',
+            kernOff: 'Crénage désactivé',
+            noKern: 'Aucun crénage',
         },
         status: {
             loading: 'Lecture du fichier…',
             fileError: 'Impossible de lire le fichier de fonte.',
         },
         details: {
-            glyph: '{{char}} · talus G {{left}} · talus D {{right}} · chasse {{advance}}',
+            glyph: '{{char}} · approche gauche {{left}} · approche droite {{right}} · chasse {{advance}}',
             tracking: 'Interlettrage {{value}} sur chaque paire — pas une table de crénage.',
             pair: 'Paire {{pair}} : {{delta}}. Blanc entre encres {{raw}} sans kern{{kerned}}',
             pairKerned: ', {{gap}} avec.',
@@ -791,7 +859,8 @@ export const roomsFr = {
                 'Pas de table kern dans ce fichier. La paire {{pair}} reste à la chasse hmtx, comme en salle 05.',
             leading:
                 'Métrique {{metric}} em · ascent {{ascent}}, descent {{descent}}, lineGap {{lineGap}} / {{units}}. {{collision}}',
-            collision: 'Les descendantes croisent les ascendantes : trop serré pour du labeur.',
+            collision:
+                'Les jambages descendants croisent les jambages ascendants : augmentez l’interlignage du texte courant.',
             honesty:
                 'Ligatures coupées pour isoler le crénage. La chasse sans kern, c’était la salle 05. La table kern listée, c’était la salle 06. Ici on l’applique.',
             next: 'La hiérarchie et le rythme, salle 09. Ici, on n’a pas encore l’échelle : on a l’espace entre les lettres et entre les lignes.',
@@ -801,9 +870,9 @@ export const roomsFr = {
             selectGlyph: 'Sélectionner le glyphe {{char}}',
             kernAria: 'Paire avec et sans crénage',
             lines: [
-                'Écrire pour être lu, pas pour être vu.',
-                'Le blanc entre les lignes n’est pas du vide.',
-                'C’est la respiration du labeur.',
+                'La bibliothèque ouvre sur le jardin.',
+                'Quelques lecteurs parcourent le catalogue.',
+                'Les ouvrages sont rangés près de la fenêtre.',
             ],
             leading: 'Corps {{size}} px · {{line}} px entre bases{{suffix}}',
             metricSuffix: ' · métrique du fichier',
@@ -813,40 +882,40 @@ export const roomsFr = {
     },
     scale: {
         roomLabel: '09 · Échelle',
-        title: 'Un titrage n’est pas un labeur agrandi',
+        title: 'La hiérarchie typographique',
         layerNavigation: 'Couches d’échelle',
         layers: {
             roles: {
                 title: 'Rôles',
                 gloss: 'Hierarchy',
-                copy: 'La hiérarchie n’est pas un zoom. Même face, même graisse, trois rôles : titrage, chapô, labeur. L’approche se resserre en titrage ; l’interlignage s’ouvre en labeur. Deux polices, c’est la salle 10.',
+                copy: 'Comparez le titre, le chapeau et le texte courant dans une même police et une même graisse. Les trois modes font varier le corps, l’interlettrage et l’interlignage.',
             },
             rapport: {
                 title: 'Rapport',
                 gloss: 'Ratio',
-                copy: 'Les corps sont parents : un rapport, pas trois tailles au hasard. Quinte 1,5 : labeur 12, chapô 18, titrage 27. Ce n’est pas une gamme de fonderie, ni l’axe opsz de la salle 07. C’est un intervalle de compositeur.',
+                copy: 'Chaque corps est obtenu en multipliant le précédent par un rapport. Avec une base de 12 px et un rapport de 1,5, le texte courant fait 12 px, le chapeau 18 px et le titre 27 px.',
             },
             mesure: {
                 title: 'Mesure',
                 gloss: 'Measure',
-                copy: 'La mesure classique : 45 à 75 signes. L’unité CSS ch est la chasse du zéro, pas une lettre moyenne, pas un espace. Sur une mécane, 66 ch = 66 signes. Sur une garalde, le zéro est plus large que l’œil du labeur.',
+                copy: 'La mesure est la largeur de la colonne de texte. Une plage de 45 à 75 signes par ligne sert ici de repère. L’unité CSS ch correspond à la chasse du zéro : 66 ch équivalent à 66 caractères avec une police à chasse fixe. Avec une police proportionnelle, leur nombre varie.',
             },
         },
         modes: {
             plat: {
                 title: 'Plat',
                 gloss: 'Flat',
-                detail: 'Tout au corps du labeur. Une page sans voix.',
+                detail: 'Le titre, le chapeau et le texte courant ont le même corps.',
             },
             zoom: {
                 title: 'Agrandi',
                 gloss: 'Zoomed',
-                detail: 'Les tailles suivent le rapport, l’approche et l’interlignage non. C’est un zoom.',
+                detail: 'Les corps suivent le rapport choisi. Les réglages d’interlettrage et d’interlignage restent identiques.',
             },
             roles: {
                 title: 'Rôles',
                 gloss: 'Roles',
-                detail: 'Même graisse. Le titrage serre l’approche ; le labeur ouvre l’interlignage.',
+                detail: 'Le titre a un interlettrage plus serré ; le texte courant, un interlignage plus ouvert.',
             },
         },
         ratios: {
@@ -866,28 +935,28 @@ export const roomsFr = {
             measureOptions: 'Préréglages de mesure',
         },
         page: {
-            title: 'Écrire pour être lu',
-            deck: 'Une page a trois voix, pas trois polices. Le titrage n’est pas le labeur agrandi.',
-            body: 'On ne compose pas un livre comme on compose un écran. L’œil français attend les capitales accentuées, l’espace fine devant le deux-points, les guillemets typographiques. Un Garamond de labeur n’est pas un Garamond de titrage : la graisse change, l’approche aussi, et l’italique porte encore la plume.',
+            title: 'La bibliothèque du quartier',
+            deck: 'Le catalogue réunit des romans, des essais et des revues consultables sur place.',
+            body: 'À l’entrée, une table présente les nouvelles acquisitions. Les lecteurs peuvent y feuilleter les ouvrages avant de rejoindre la salle de lecture. Près des fenêtres, des bureaux accueillent celles et ceux qui souhaitent travailler au calme. Les revues sont classées par date et les livres par domaine. Un bibliothécaire accompagne les recherches et prépare les réservations.',
         },
         details: {
-            ratio: '{{title}} · {{gloss}} · {{value}} → {{sizes}}. Labeur × rapport⁰,¹,².',
+            ratio: '{{title}} · {{gloss}} · {{value}} → {{sizes}}. Corps de base × rapport⁰,¹,².',
             measure:
-                'Zéro {{zero}} em · œil moyen du labeur {{mean}} em. {{ch}} ch ≈ {{signs}} signes de ce texte. Pour 66 signes, {{for66}} ch.',
+                'Chasse du zéro {{zero}} em · chasse moyenne du texte {{mean}} em. {{ch}} ch ≈ {{signs}} signes de ce texte. Pour 66 signes, {{for66}} ch.',
             honesty:
-                'Une échelle CSS (base × rapportⁿ) n’est pas un corps Didot. Ici, c’est le même fichier, agrandi. Le titrage peut sortir de la mesure ; le labeur, non.',
-            next: 'Font pairing, salle 10. Ici, une seule face, trois rôles.',
+                'Cette comparaison utilise un seul fichier de police à différents corps CSS. Vérifiez que le titre et le texte courant tiennent dans la largeur disponible.',
+            next: 'Associer plusieurs polices : salle 10.',
         },
     },
     pairing: {
         roomLabel: '10 · Appariement',
-        title: 'Deux familles, une page',
+        title: 'Associer des polices',
         layerNavigation: 'Couches d’appariement',
         layers: {
             voix: {
                 title: 'Voix',
                 gloss: 'Voices',
-                copy: 'Le font pairing n’est pas un score. C’est une distribution des voix : qui titre, qui labeur. Une garalde et une linéale se parlent. Deux garaldes se marchent dessus. L’échelle, c’était une seule face.',
+                copy: 'L’appariement distribue les rôles du titre et du texte. Comparez corps, graisse, proportions et texture. Deux polices à empattements peuvent fonctionner si leurs rôles sont lisibles ; le genre seul ne décide pas.',
             },
             xheight: {
                 title: 'Hauteur d’x',
@@ -897,7 +966,7 @@ export const roomsFr = {
             pieges: {
                 title: 'Pièges',
                 gloss: 'Traps',
-                copy: 'Trois erreurs de TD. Le même fichier sous deux noms. Deux romains de même couleur. Un Didot de labeur. On ne note pas un font pairing : on le lit.',
+                copy: 'Trois situations à examiner : un fichier sous deux noms, deux textures proches, des détails fins au petit corps. Le résultat dépend du fichier, des réglages et du support.',
             },
         },
         controls: {
@@ -912,22 +981,22 @@ export const roomsFr = {
             fichier: {
                 title: 'Même fichier',
                 verdict:
-                    'Gill Sans et Frutiger du cours chargent le même Source Sans 3. Deux noms, une fonte. Ce n’est pas un font pairing.',
+                    'Gill Sans et Frutiger du cours chargent le même Source Sans 3. Il s’agit donc d’une étude des rôles dans une seule famille.',
             },
             cousins: {
                 title: 'Même couleur',
                 verdict:
-                    'Garalde et réale, deux romains de labeur. Ils se marchent sur les serifs. Il manque un contraste de structure.',
+                    'Deux romains de texture proche demandent une hiérarchie claire. Essayez des rôles, corps, graisses et espaces différents avant de conclure.',
             },
             corps: {
-                title: 'Didot de labeur',
+                title: 'Didot de texte courant',
                 verdict:
-                    'Didot au corps 11. Les serifs filiformes disparaissent. Un titrage n’est pas un labeur — salle 09, et la notice de la face.',
+                    'Au petit corps, les traits fins de ce fichier peuvent perdre en netteté. Vérifiez le rendu réel et envisagez une coupe optique adaptée au texte.',
             },
         },
         page: {
             title: 'Faire cohabiter',
-            body: 'On ne compose pas un livre comme on compose un écran. L’œil français attend les capitales accentuées, l’espace fine devant le deux-points, les guillemets typographiques. Deux familles se parlent si l’une titre et l’autre labeur — pas si elles se disputent le même rôle.',
+            body: 'Le catalogue présente une sélection de livres et de revues. Chaque notice indique le titre, le nom de l’auteur et la date de publication. Les ouvrages peuvent être consultés dans la salle de lecture. Les réservations sont préparées à l’accueil et conservées pendant une semaine.',
             pairing: '{{title}}{{titleSubstitute}} → {{body}}{{bodySubstitute}}',
         },
         status: {
@@ -936,7 +1005,7 @@ export const roomsFr = {
             noGlyph: 'Pas de glyphe n.',
         },
         details: {
-            voices: 'Titrage {{title}} ({{titleClass}}) · labeur {{body}} ({{bodyClass}}).{{note}} {{substitute}}',
+            voices: 'Titrage {{title}} ({{titleClass}}) · texte courant {{body}} ({{bodyClass}}).{{note}} {{substitute}}',
             localReference:
                 'Une référence locale modifie cet exemple. Le verdict du cours portait sur les fontes livrées : comparez maintenant les fichiers effectivement chargés.',
             oneFace: ' Une seule face : c’était la salle 09.',
@@ -956,18 +1025,18 @@ export const roomsFr = {
     },
     figmaRoom: {
         roomLabel: '11 · Vers Figma',
-        title: 'Par où commencer',
+        title: 'Dessiner dans Figma',
         layerNavigation: 'Couches Figma',
         layers: {
             cadran: {
-                title: 'Cadran',
+                title: 'Cadratin',
                 gloss: 'Em square',
-                copy: 'On ne dessine pas a–z d’un coup. Chaque famille a ses lettres de référence — onglet Référence, dans l’ordre. Le frame, c’est la chasse × le corps. Grille UPM, snap to pixel, overshoot en pointillés.',
+                copy: 'Commencez par les lettres de référence de la famille, dans l’ordre indiqué. Le cadre mesure la chasse du glyphe en largeur et un cadratin en hauteur. La grille utilise les unités de fonte ; les dépassements optiques sont indiqués en pointillés.',
             },
             calques: {
                 title: 'Calques',
                 gloss: 'Regular / Bold',
-                copy: 'Regular puis Bold, sur les lettres de référence d’abord. Même nombre de points. Le Bold épaissit les astes. Le mot sous le cadran n’est pas Hamburgevons : c’est le mot qui juge cette famille.',
+                copy: 'Regular puis Bold, sur les lettres de référence d’abord. Même nombre de points. Le Bold épaissit les astes. Le mot sous le cadratin n’est pas Hamburgevons : c’est le mot qui juge cette famille.',
             },
             exporter: {
                 title: 'Kit TD',
@@ -988,10 +1057,10 @@ export const roomsFr = {
             fileError: 'Impossible de lire le fichier de fonte.',
         },
         metrics: {
-            frame: 'Frame',
+            frame: 'Cadre',
             grid: 'Grille',
             baseline: 'Base',
-            bearings: 'Talus',
+            bearings: 'Approches',
             advance: 'chasse',
         },
         details: {
@@ -1006,7 +1075,7 @@ export const roomsFr = {
     },
     variableRoom: {
         roomLabel: '13 · Variable',
-        title: 'Deux dessins, un axe',
+        title: 'Les fontes variables',
         layerNavigation: 'Couches variable',
         layers: {
             masters: {
@@ -1017,7 +1086,7 @@ export const roomsFr = {
             axe: {
                 title: 'Axe',
                 gloss: 'Axis',
-                copy: 'Le curseur montre l’interpolation. Le mot de preuve change avec la famille. Instance TTF = une graisse figée. La VF, c’est Fontra / fontmake.',
+                copy: 'Le curseur montre l’interpolation. Le mot de preuve change avec la famille. Instance OTF = une graisse figée. La VF, c’est Fontra / fontmake.',
             },
             fontmake: {
                 title: 'fontmake',
@@ -1028,7 +1097,7 @@ export const roomsFr = {
         controls: {
             regular: 'Regular 400',
             bold: 'Bold 700',
-            instance: 'Instance TTF',
+            instance: 'Instance OTF',
             copied: 'Copié',
             copyFontmake: 'Copier fontmake',
             package: 'UFO + designspace',
@@ -1059,7 +1128,7 @@ export const roomsFr = {
     },
     spacingWorkshop: {
         roomLabel: '17 · Approche',
-        title: 'Le n est l’unité',
+        title: 'Régler les approches',
         layerNavigation: 'Couches d’approche',
         layers: {
             n: {
@@ -1075,7 +1144,7 @@ export const roomsFr = {
             capitale: {
                 title: 'H',
                 gloss: 'Caps',
-                copy: 'Même méthode, autre corps. H est le n des capitales. HOHO est le nonon. On ne copie pas les talus du n : la capitale a sa propre unité.',
+                copy: 'Même méthode, autre corps. H est le n des capitales. HOHO est le nonon. On ne copie pas les approches du n : la capitale a sa propre unité.',
             },
         },
         status: {
@@ -1083,9 +1152,9 @@ export const roomsFr = {
             fileError: 'Impossible de lire le fichier de fonte.',
         },
         metrics: {
-            counter: 'Contre {{char}}',
-            left: 'Talus G',
-            right: 'Talus D',
+            counter: 'Contreforme {{char}}',
+            left: 'Approche gauche',
+            right: 'Approche droite',
             gap: 'Blanc {{pair}}',
             units: 'u',
         },
@@ -1102,36 +1171,36 @@ export const roomsFr = {
         },
         stage: { aria: 'Rythme d’approche', selectGap: 'Sélectionner le blanc {{pair}}' },
         honesty:
-            'Ce n’est pas une formule. Contre = blanc est un départ, pas une loi. Les didones serrent ; les géométriques égalisent. Ici, pas de crénage : l’approche se juge avant la table kern. La salle 08 mesurait les talus ; ici on les dessine.',
+            'Ce n’est pas une formule. Contre = blanc est un départ, pas une loi. Les didones serrent ; les géométriques égalisent. Ici, pas de crénage : l’approche se juge avant la table kern. La salle 08 mesurait les approches ; ici on les dessine.',
         next: 'L’axe optique, salle 18. Ici, on a l’unité du n.',
     },
     optical: {
         roomLabel: '18 · Optique',
-        title: 'Ce n’est pas un zoom',
+        title: 'Le corps optique',
         layerNavigation: 'Couches optique',
         layers: {
             zoom: {
                 title: 'Zoom',
                 gloss: 'Scale',
-                copy: 'Même dessin, autre corps. Le n à 12 px et le n à 72 px sont homothétiques. Agrandir un labeur ne fait pas un titrage.',
+                copy: 'Le même dessin du n est affiché à 12 px et à 72 px. Seule sa taille change ; les proportions restent identiques.',
             },
             paire: {
                 title: 'Paire',
                 gloss: 'opsz',
-                copy: 'Deux dessins, même corps CSS. opsz 9 a plus de chair, un x plus haut, des contre-formes ouvertes. opsz 144 affine, contraste, serre. Un titrage n’est pas un labeur photographié.',
+                copy: 'Comparez deux réglages de corps optique au même corps CSS. Dans Fraunces, opsz 9 renforce les traits pour les petits corps ; opsz 144 affine les détails pour les grands corps.',
             },
             approche: {
                 title: 'nnnn',
                 gloss: 'Spacing',
-                copy: 'L’unité du n change avec le corps optique. nnnn à opsz 9 n’a pas les talus de nnnn à opsz 144. On espace chaque master, on n’hérite pas.',
+                copy: 'L’unité du n change avec le corps optique. nnnn à opsz 9 n’a pas les approches de nnnn à opsz 144. On espace chaque master, on n’hérite pas.',
             },
         },
         captions: {
             small: '12 px · même dessin',
-            large: '72 px · homothétie, pas un titrage',
-            text: 'opsz 9 · labeur, agrandi',
+            large: '72 px · même dessin agrandi',
+            text: 'opsz 9 · texte courant, agrandi',
             display: 'opsz 144 · titrage',
-            textSpacing: 'opsz 9 · approche de labeur',
+            textSpacing: 'opsz 9 · approche de texte courant',
             displaySpacing: 'opsz 144 · approche de titrage',
         },
         honesty:
@@ -1143,13 +1212,13 @@ export const roomsFr = {
     },
     neural: {
         roomLabel: '19 · Neural',
-        title: 'Ce n’est pas un poinçon',
+        title: 'IA et création de caractères',
         layerNavigation: 'Couches neural',
         layers: {
             reve: {
                 title: 'Rêve',
                 gloss: 'Image',
-                copy: 'Midjourney dessine une image de lettres, pas une fonte. Zetafonts (Deep Dream, 2022) : on pêche une affiche, on trace l’ADN, on impose un rythme, des talus, un jeu. Le prompt démarre la conversation. Le métier, c’est de systématiser le bruit.',
+                copy: 'Midjourney dessine une image de lettres, pas une fonte. Zetafonts (Deep Dream, 2022) : on pêche une affiche, on trace l’ADN, on impose un rythme, des approches, un jeu. Le prompt démarre la conversation. Le métier, c’est de systématiser le bruit.',
             },
             glyphe: {
                 title: 'Glyphe',
@@ -1171,7 +1240,7 @@ export const roomsFr = {
             reve: {
                 kicker: 'Zetafonts · Deep Dream',
                 line: 'pêcher, puis graver',
-                note: 'Canovaro trace un logo Midjourney « eighties movie ». La ligature it sort de l’image. Le reste, c’est un jeu, des talus, une voix qui tient un paragraphe.',
+                note: 'Canovaro trace un logo Midjourney « eighties movie ». La ligature it sort de l’image. Le reste, c’est un jeu, des approches, une voix qui tient un paragraphe.',
             },
             glyphe: {
                 kicker: 'Mixfont · Gothic Gumdrop',
@@ -1192,9 +1261,9 @@ export const roomsFr = {
         compare: [
             { dt: 'TD · 13', dd: 'Deux masters, mêmes points. Vous interpolez.' },
             { dt: 'NIV', dd: 'Un Regular. Le réseau invente les Δ.' },
-            { dt: 'TD · 18', dd: 'opsz dessiné : labeur contre titrage.' },
+            { dt: 'TD · 18', dd: 'Corps optique : dessins pour le texte et les titres.' },
             { dt: 'NIV', dd: 'opsz statistique, appris sur Google Fonts.' },
-            { dt: 'Hors sujet', dd: 'Crénage, talus globaux, hinting, GPOS.' },
+            { dt: 'Hors sujet', dd: 'Crénage, approches des glyphes, hinting, GPOS.' },
         ],
         captions: {
             regular: '400 · le Regular. NIV n’a que ça.',
@@ -1219,7 +1288,7 @@ export const roomsFr = {
     },
     italic: {
         roomLabel: '14 · Italique',
-        title: 'Une autre écriture',
+        title: 'L’italique',
         selectionGroups: { glyphs: 'Glyphes de référence' },
         glyphLabel: 'Étape {{step}} : glyphe {{glyph}}',
         layerNavigation: 'Couches italique',
@@ -1241,6 +1310,7 @@ export const roomsFr = {
             },
         },
         kinds: {
+            italic: 'Italique',
             chancery: 'Italique (chancellerie)',
             oblique: 'Oblique (romain penché)',
             none: 'Pas d’italique dans le fichier',
@@ -1262,7 +1332,7 @@ export const roomsFr = {
             italic: 'italique',
             honesty:
                 'Le fichier italique est le substitut, quand il existe. Une égyptienne d’affiche peut n’avoir aucune italique : on ne l’invente pas.',
-            next: 'Composer une page française avec le TTF, salle 15.',
+            next: 'Composer une page française avec la fonte exportée, salle 15.',
         },
         entries: {
             garamond: {
@@ -1284,7 +1354,8 @@ export const roomsFr = {
                     'Départ et arrivée, pas un n incliné.',
                 ],
                 wordNote: 'Griffo grave pour Alde une italique destinée aux petits formats, 1501.',
-                honesty: 'Cormorant italic est display. Ce n’est pas l’italique de Griffo.',
+                honesty:
+                    'Cormorant Italic est conçu pour le titrage et diffère de l’italique historique de Griffo.',
             },
             baskerville: {
                 why: [
@@ -1298,7 +1369,7 @@ export const roomsFr = {
             },
             times: {
                 why: [
-                    'Italique de labeur, compacte.',
+                    'Italique de texte courant, compacte.',
                     'Descendante courte, chasse de journal.',
                     'Œil étroit.',
                     'Rythme serré.',
@@ -1313,7 +1384,7 @@ export const roomsFr = {
                     'Contraste didone, autre construction.',
                     'Queue : le titrage italique.',
                 ],
-                wordNote: 'O, d, a : filets. Titrage, pas labeur.',
+                wordNote: 'O, d, a : filets. Détails à observer dans les grands corps.',
                 honesty: 'Bodoni Moda italic est un Bodoni d’écran, pas un Didot parisien.',
             },
             slab: {
@@ -1388,15 +1459,25 @@ export const roomsFr = {
                     'Toujours un cran.',
                     'Pas une descendante de chancellerie.',
                 ],
-                wordNote: 'Le chariot n’écrit pas en chancellerie. C’est un romain penché.',
+                wordNote: 'Observez la pente et le dessin des lettres de Courier Prime Italic.',
                 honesty: 'Courier Prime italic est un oblique à chasse fixe.',
+            },
+            inter: {
+                why: [
+                    'Comparer la construction du a romain et italique.',
+                    'Observer l’épaule et les terminaisons.',
+                    'Comparer la jambe de la capitale.',
+                    'Observer la courbe et son inclinaison.',
+                ],
+                wordNote: 'Comparer les coupes Inter avec le romain incliné simulé.',
+                honesty: 'Le fichier Inter Italic est chargé directement.',
             },
             fraunces: {
                 why: [
-                    'Wonky italic : encore plus display.',
+                    'Italique aux formes irrégulières, destinée aux grands corps.',
                     'Binoculaire exubérant.',
                     'Descendante.',
-                    'Pour caler les talus.',
+                    'Pour caler les approches.',
                 ],
                 wordNote: 'Volant italique. Pas un romain cisaillé.',
                 honesty: 'Fraunces italic est dans le fichier. opsz change aussi l’italique.',
@@ -1405,18 +1486,18 @@ export const roomsFr = {
     },
     proof: {
         roomLabel: '15 · Épreuve',
-        title: 'Composer pour être lu',
+        title: 'L’épreuve typographique',
         layerNavigation: 'Couches épreuve',
         layers: {
             page: {
                 title: 'Page',
                 gloss: 'Proof',
-                copy: 'Une épreuve, ce n’est pas un spécimen. Titre, chapô, labeur : une page française. Si le TTF vient de Fontra ou du brouillon, c’est leur fonte. Sinon, c’est le substitut — et on le dit.',
+                copy: 'L’épreuve compose un titre, un chapeau et un texte courant pour vérifier la fonte en contexte. Choisissez la police du cours, le brouillon ou un fichier importé.',
             },
             convention: {
                 title: 'Convention',
                 gloss: 'French',
-                copy: 'Le clavier américain n’est pas une convention d’édition. À gauche, le fautif. À droite, le juste. L’espace fine, les guillemets, les capitales accentuées : ce n’est pas du style, c’est la langue.',
+                copy: 'Comparez le même texte avant et après correction : accents, apostrophes, guillemets, espaces insécables et ponctuation. Les espacements suivent la convention choisie pour cette épreuve.',
             },
             manques: {
                 title: 'Manques',
@@ -1424,8 +1505,8 @@ export const roomsFr = {
                 copy: 'On dresse la liste des signes que la page exige. Un glyphe absent tombe sur .notdef ou sur le substitut. Dessiner n et o ne suffit pas à composer « L’édition ».',
             },
         },
-        sources: { cours: 'Cours', brouillon: 'Brouillon', fichier: 'TTF Fontra' },
-        controls: { dropTtf: 'Déposer un TTF', html: 'HTML' },
+        sources: { cours: 'Cours', brouillon: 'Brouillon', fichier: 'Fichier TTF / OTF' },
+        controls: { dropTtf: 'Déposer un TTF / OTF', html: 'HTML' },
         status: {
             fontStored: '{{name}} est conservé dans ce projet sur cet appareil.',
             fontMemory: '{{name}} reste en mémoire pour cette session seulement.',
@@ -1441,15 +1522,15 @@ export const roomsFr = {
         },
         pages: {
             correct: {
-                title: 'L’édition n’est pas l’éditing',
-                deck: 'À Paris, on compose encore avec des capitales accentuées : É, À, Î. Les guillemets ne viennent pas du clavier américain.',
-                body: 'On écrit : « Ce n’est pas un hasard : l’œil attend l’espace fine. » Les années 1972–2026 ; le prix : 1 234,56 €. L’œuvre d’un typographe — ce n’est pas l’œuvre d’un logiciel… L’élève qui n’a gravé que n, o, H, a verra ici des .notdef. C’est l’épreuve.',
+                title: 'Éditions de l’atelier',
+                deck: 'À Paris, l’atelier prépare un catalogue illustré consacré aux livres et aux revues.',
+                body: 'Le catalogue s’intitule « À livre ouvert ». Il réunit les œuvres de la période 1972–2026 : récits, essais et poésie. L’exposition — conçue avec les éditeurs — présente les premières épreuves… Budget : 1 234,56 €. Ouverture à 14 h ; entrée libre !',
                 signature: 'Épreuve TD · Master édition contemporaine',
             },
             faulty: {
-                title: "L'edition n'est pas l'editing",
-                deck: 'A Paris, on compose encore avec des capitales accentuees: E, A, I. Les "guillemets" viennent du clavier americain.',
-                body: "On ecrit: \"Ce n'est pas un hasard: l'oeil attend l'espace fine.\" Les annees 1972-2026; le prix: 1234.56 €. L'oeuvre d'un typographe - ce n'est pas l'oeuvre d'un logiciel... L'eleve qui n'a grave que n, o, H, a verra ici des .notdef. C'est l'epreuve.",
+                title: "Editions de l'atelier",
+                deck: "A Paris, l'atelier prepare un catalogue illustre consacre aux livres et aux revues.",
+                body: 'Le catalogue s\'intitule "A livre ouvert". Il reunit les oeuvres de la periode 1972-2026: recits, essais et poesie. L\'exposition - concue avec les editeurs - presente les premieres epreuves... Budget: 1234.56 €. Ouverture a 14h; entree libre!',
                 signature: 'Epreuve TD · Master edition contemporaine',
             },
         },
@@ -1486,14 +1567,14 @@ export const roomsFr = {
             },
         },
         details: {
-            course: 'Substitut du cours. Déposer le TTF Fontra pour juger leur fonte.',
+            course: 'Substitut du cours. Déposer le fichier TTF / OTF du projet pour le juger.',
             draft: 'Brouillon atelier : {{glyphs}}. Pas de GPOS.',
             empty: 'vide',
-            file: 'Fichier déposé. C’est l’export à installer, si c’est bien le TTF Fontra.',
+            file: 'Fichier déposé. Vérifiez sa provenance et sa version avant de le comparer ou de l’installer.',
             missingCount: '{{count}} signes absents de cette coupe.',
             complete: 'La page est couverte. Encore faut-il qu’elle se tienne.',
             honesty:
-                'Le TTF compilé ici n’a pas de GPOS. L’export Fontra, si on le dépose, est la fonte à juger. Le chapô en italique n’existe que sur le substitut du cours.',
+                'L’OTF compilé ici n’a pas de GPOS. L’export Fontra, si on le dépose, est la fonte à juger. Le chapeau en italique n’existe que sur le substitut du cours.',
             next: 'Nommer les blancs : insécable, fine insécable, guillemets. Salle 16.',
         },
     },
@@ -1505,7 +1586,7 @@ export const roomsFr = {
         judgmentPhrases: 'Phrases de jugement',
         frenchDiacritics: 'Français · diacritiques',
         waterfall: 'Cascade',
-        bodyText: 'Labeur',
+        bodyText: 'Texte courant',
         note: 'Note',
         testWordLabel: 'Mot-test typographique · non lexical',
         testWordBody:
@@ -1525,7 +1606,7 @@ export const roomsFr = {
             diacritics: 'Diacritiques',
             guillemets: 'Ponctuation française',
             figures: 'Chiffres',
-            'body-fr': 'Labeur français',
+            'body-fr': 'Texte courant français',
         },
     },
     fonte: {
@@ -1545,8 +1626,8 @@ export const roomsFr = {
             },
             compile: {
                 title: 'Compiler',
-                gloss: 'TTF',
-                copy: 'Aperçu TTF ici (quelques glyphes). La fonte à installer, c’est l’export Fontra Pak → TTF, lisible sur Windows et macOS. OTF aussi. WOFF2, c’est le web.',
+                gloss: 'OTF',
+                copy: 'Aperçu OpenType/CFF (.otf) ici, avec quelques glyphes. Pour une livraison, complétez et contrôlez les sources dans Fontra ou une chaîne native, puis testez les fichiers TTF/OTF sur les systèmes cibles. WOFF2 sert au web.',
             },
         },
         controls: {
@@ -1555,7 +1636,7 @@ export const roomsFr = {
             remove: 'Retirer {{char}}',
             fontraPackage: 'Paquet Fontra',
             downloadUfo: 'Télécharger le UFO',
-            downloadTtf: 'Télécharger le TTF',
+            downloadTtf: 'Télécharger l’OTF de démonstration',
         },
         status: {
             emptyFigma:
@@ -1568,7 +1649,7 @@ export const roomsFr = {
             imported: 'Glyphe « {{char}} » importé, {{count}} commandes.',
             constructed: 'Glyphe « {{char}} » : construction du TD, pas un dessin Figma.',
             dropHint:
-                'Déposez atelier.json, ou un SVG. Le cadran du cours reste en fantôme tant que rien n’est importé.',
+                'Déposez atelier.json, ou un SVG. Le cadratin du cours reste en fantôme tant que rien n’est importé.',
             saved: 'Sauvegardé localement',
             memory: 'Mémoire seulement — exportez le projet avant de quitter.',
             recovered:
@@ -1581,7 +1662,7 @@ export const roomsFr = {
             svgTooComplex: 'Ce SVG contient trop de tracés ou de commandes.',
             strokeIgnored: 'Un trait sans aplat a été ignoré. Le glyphe se dessine en aplats.',
             ghostIgnored:
-                'C’est le fantôme du cadran, pas votre dessin. Dessinez par-dessus dans Figma, puis collez le calque du n.',
+                'C’est le fantôme du cadratin, pas votre dessin. Dessinez par-dessus dans Figma, puis collez le calque du n.',
             noFilledContour:
                 'Aucun contour rempli. Exportez le calque du glyphe, pas seulement les guides.',
             workspaceFull:
@@ -1599,7 +1680,7 @@ export const roomsFr = {
             delete: 'Supprimer',
             deleteConfirm:
                 'Supprimer définitivement le projet « {{name}} » et son fichier de fonte local ?',
-            download: 'Exporter le projet JSON',
+            download: 'Exporter JSON',
             clearConfirm: 'Vider les glyphes Regular et Bold de ce projet ?',
             milestoneLabel: 'Nom du jalon',
             milestonePlaceholder: 'Ex. avant correction des courbes',
@@ -1624,7 +1705,7 @@ export const roomsFr = {
             next: 'Axe wght, salle 13. Italique, salle 14 — après le romain.',
         },
         proof: {
-            missing: 'Lettres absentes → .notdef. Ce TTF n’est qu’un aperçu.',
+            missing: 'Lettres absentes → .notdef. Cet OTF n’est qu’un aperçu.',
         },
         ufo: {
             commandCount: 'glyph name="n" · {{count}} cmd · chasse {{advance}}',
@@ -1656,7 +1737,7 @@ export const roomsFr = {
                 why: [
                     'Aste plus verticale qu’une garalde.',
                     'Contraste qui monte, overshoot net.',
-                    'Capitale : serifs encore un peu irrationnels.',
+                    'Capitale : empattements encore un peu irrationnels.',
                     'La queue — Baskerville s’y montre.',
                 ],
                 derive: 'O depuis o. I depuis H. Puis g, J.',
@@ -1666,7 +1747,7 @@ export const roomsFr = {
                 why: [
                     'Aste étroite : économie de papier.',
                     'Ronde comprimée, pas un cercle.',
-                    'Le a de labeur, compact.',
+                    'Le a compact, conçu pour le texte courant.',
                     'Traverse courte, chasse serrée.',
                 ],
                 derive: 'h u m depuis n. Puis f, r — les étroits.',
@@ -1677,10 +1758,11 @@ export const roomsFr = {
                     'Contraste extrême : gras vertical, filet horizontal.',
                     'Serifs filiformes. Si ça casse au Bold, on a trop aminci.',
                     'Aste et épaule au régime didone.',
-                    'Queue impériale — le titrage avant le labeur.',
+                    'Queue du Q, à observer dans les grands corps.',
                 ],
                 derive: 'O depuis o. I depuis H. Éviter le corps 9.',
-                wordNote: 'O, d, a, q : filets et queues. Titrage, pas labeur.',
+                wordNote:
+                    'O, d, a, q : filets et queues. Détails à observer dans les grands corps.',
             },
             slab: {
                 why: [
@@ -1746,18 +1828,28 @@ export const roomsFr = {
             courier: {
                 why: [
                     'La plus étroite. La chasse fixe se voit ici.',
-                    'Aste + serifs de machine.',
+                    'Aste + empattements de machine.',
                     'La plus large forcée dans le même cran.',
                     'Capitale : même chasse que i. Collision assumée.',
                 ],
                 derive: 'Rien à crénier. Tous les glyphes = chasse de n.',
-                wordNote: 'T, E, L, Y : chariot d’un cran. Pas de crénage.',
+                wordNote: 'T, E, L, Y : même chasse pour chaque caractère.',
+            },
+            inter: {
+                why: [
+                    'Aste, épaule et rythme des minuscules.',
+                    'Ronde et dépassement optique.',
+                    'Hauteur d’x et proportions pour l’écran.',
+                    'Barre et ouverture du contrepoinçon.',
+                ],
+                derive: 'Comparer h u m avec n, puis b d p q avec o.',
+                wordNote: 'Interface : observer le rythme, les ouvertures et la hauteur d’x.',
             },
             fraunces: {
                 why: [
                     'Wonky oldstyle : le a mène l’axe optique.',
-                    'Binoculaire exubérant — display, pas labeur.',
-                    'Aste encore réelle, pour caler les talus.',
+                    'g à deux étages, aux formes accentuées pour le titrage.',
+                    'Aste encore réelle, pour caler les approches.',
                     'Queue. Fraunces se juge au titrage.',
                 ],
                 derive: 'o pour l’overshoot. Puis opsz : le même n, plus gras en petit.',
@@ -1767,7 +1859,7 @@ export const roomsFr = {
     },
     composition: {
         roomLabel: '16 · Composition',
-        title: 'Ce qui ne se coupe pas',
+        title: 'Espaces et ponctuation',
         layerNavigation: 'Couches composition',
         selectionGroups: {
             spaces: 'Types d’espaces',
@@ -1785,7 +1877,7 @@ export const roomsFr = {
             guillemets: {
                 title: 'Guillemets',
                 gloss: 'Quotes',
-                copy: '« L’édition » n’est pas “editing” ni "editing". Les chevrons portent une fine à l’intérieur. Une citation anglaise dans un texte français peut prendre les courbes — ce n’est pas la voix du livre.',
+                copy: 'Les guillemets français « » encadrent la citation, avec une espace insécable à l’intérieur. Une citation de second rang peut utiliser les guillemets anglais “ ”, selon la convention éditoriale.',
             },
             regles: {
                 title: 'Règles',
@@ -1898,7 +1990,7 @@ export const roomsFr = {
                 title: 'Anglais',
                 gloss: 'English',
                 punct: 'Rien avant : ; ! ? · virgule des milliers, point des décimales',
-                body: 'Courbes 66-99. Pas d’espace avant la ponctuation haute. Tiret cadratin collé—comme ceci. Ce n’est pas « editing ».',
+                body: 'Guillemets anglais “ ”. En anglais, la ponctuation haute se compose sans espace avant le signe. Ici, le tiret cadratin est composé sans espaces.',
             },
             es: {
                 title: 'Espagnol',
@@ -1926,12 +2018,12 @@ export const roomsFr = {
             wordSpace: 'espace',
         },
         honesty:
-            'Ce n’est pas l’approche de la salle 08. Ici, le blanc est un caractère Unicode, pas un talus. Les barres sont sous les vrais glyphes : un copier-coller emporte U+0020, U+00A0, U+202F, U+2009. Beaucoup de woff2 n’ont pas U+202F, ni „, ni ¿ : le navigateur substitue, ce n’est pas le glyphe gravé. UTF-8 porte les lettres. Les entités portent les blancs et les guillemets. &nnbsp; n’est pas portable : on écrit &#8239;.',
+            'Ce n’est pas l’approche de la salle 08. Ici, le blanc est un caractère Unicode, pas une approche. Les barres sont sous les vrais glyphes : un copier-coller emporte U+0020, U+00A0, U+202F, U+2009. Beaucoup de woff2 n’ont pas U+202F, ni „, ni ¿ : le navigateur substitue, ce n’est pas le glyphe gravé. UTF-8 porte les lettres. Les entités portent les blancs et les guillemets. &nnbsp; n’est pas portable : on écrit &#8239;.',
         next: 'L’approche dessinée, salle 17. Ici, on a nommé les blancs de la langue.',
     },
     shaping: {
         roomLabel: '20 · Shaping',
-        title: 'Le texte n’est pas encore un glyphe',
+        title: 'Du texte aux glyphes',
         inputTitle: 'Changer la chaîne, observer les unités',
         inputLabel: 'Texte à inspecter',
         inputHelp:
@@ -2009,7 +2101,7 @@ export const roomsFr = {
     },
     interfaceLab: {
         roomLabel: '21 · Interface',
-        title: 'La typographie passe l’épreuve du produit',
+        title: 'La typographie d’interface',
         controlsTitle: 'Matrice d’épreuve',
         previewNavigation: 'Navigation de la maquette produit',
         previewCurrentPage: 'Vue d’ensemble',
@@ -2051,7 +2143,7 @@ export const roomsFr = {
             active: 'Actif',
             inactive: 'Inactif',
             rtlFallback:
-                '{{family}} est étudiée ici comme face latine : l’arabe est rendu par une fonte de repli du système. Aucun tracking latin ne lui est imposé.',
+                '{{family}} est étudiée ici comme face latine : l’arabe est rendu par une fonte de repli du système. Aucun interlettrage latin ne lui est imposé.',
             densityWarning:
                 'Compact + grand texte crée une tension utile : vérifiez d’abord les cibles, la lecture et le reflow avant de préserver la densité.',
             honesty:

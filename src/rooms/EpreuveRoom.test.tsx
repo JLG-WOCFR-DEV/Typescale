@@ -7,7 +7,10 @@ import { createProject, getWorkspaceSnapshot } from '../lib/project-workspace';
 import { MAX_FONT_IMPORT_BYTES } from '../lib/import-limits';
 
 vi.mock('../lib/font-outline', () => ({ useFaceOutline: () => ({ status: 'loading' }) }));
-vi.mock('../lib/compile-font', () => ({ compileTtf: vi.fn(), useCompiledFace: () => null }));
+vi.mock('../lib/compile-font', () => ({
+    compileOpenTypeAsync: vi.fn(),
+    useCompiledFace: () => null,
+}));
 vi.mock('../lib/ttf-cover', () => ({
     charsInTtfAsync: async () => new Set(['n']),
 }));

@@ -1,3 +1,25 @@
-@import '@fontsource/fraunces/latin-400.css';
-@import '@fontsource/fraunces/latin-400-italic.css';
-@import '@fontsource/fraunces/latin-700.css';
+/* Keep the same Latin cuts; WOFF2 is supported by every target browser. */
+/* fraunces-latin-400-normal */
+@font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
+    src: url('@fontsource/fraunces/files/fraunces-latin-400-normal.woff2') format('woff2');
+}
+/* fraunces-latin-400-italic */
+@font-face {
+    font-family: 'Fraunces';
+    font-style: italic;
+    font-display: swap;
+    font-weight: 400;
+    src: url('@fontsource/fraunces/files/fraunces-latin-400-italic.woff2') format('woff2');
+}
+/* fraunces-latin-700-normal */
+@font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 700;
+    src: url('@fontsource/fraunces/files/fraunces-latin-700-normal.woff2') format('woff2');
+}

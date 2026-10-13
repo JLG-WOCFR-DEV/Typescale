@@ -1,0 +1,70 @@
+import type { LocaleShape } from '../../catalog-shape';
+import type { fileCapabilitiesFr } from '../fr/file-capabilities';
+
+export const fileCapabilitiesEn = {
+    title: 'Current-file inspector',
+    intro: 'These values come from the file actually loaded for the “{{style}}” cut.',
+    loading: 'Reading file capabilities…',
+    error: 'The current file cannot be inspected: {{message}}',
+    missingStyle:
+        'No exact file is assigned to the “{{style}}” cut. The inspector does not substitute another cut.',
+    missingAssigned: 'No file for this cut',
+    retry: 'Retry',
+    unknown: 'Not declared',
+    directory: {
+        title: 'Tables in the current file',
+        unavailable: 'Directory unavailable: table presence has not been checked.',
+        empty: 'No table listed.',
+        scope: 'Tags read from the binary directory. Presence proves neither integrity nor an effect on text. “Absent” describes this file; it is not itself an error.',
+        explain: 'Understand tables and their presence',
+        present: 'present',
+        absent: 'absent',
+        unknown: 'not checked',
+        kerningNote:
+            'Kerning can be defined in GPOS without a kern table. These names do not identify the same thing.',
+        statNote:
+            'STAT describes style attributes and can exist in a static font; its presence does not prove a variable axis.',
+        groups: {
+            identity: 'Identification, units/em and glyph count',
+            metrics: 'Advances and vertical metrics',
+            mapping: 'Nominal code-point mapping',
+            layout: 'Substitution, positioning and glyph classes',
+            outlines: 'Outlines and glyph locations',
+            variations: 'Axes, variations and style attributes',
+            hinting: 'TrueType instructions and rendering settings',
+        },
+    },
+    labels: {
+        names: 'Declared names',
+        family: 'Family',
+        subfamily: 'Subfamily',
+        full: 'Full name',
+        postScript: 'PostScript name',
+        version: 'Version',
+        style: 'Style metadata',
+        italicAngle: 'Italic angle',
+        axes: 'Declared axes',
+        features: 'Announced features',
+        coverage: 'Nominal cmap coverage',
+        license: 'Declared license',
+        licenseUrl: 'License URL',
+        copyright: 'Copyright',
+        query: 'Text to check in the cmap',
+        mapped: 'Mapped',
+        missing: 'Missing',
+    },
+    axesNone: 'No variation axis is announced.',
+    axis: '{{tag}} · {{name}} · {{min}} / {{default}} / {{max}}',
+    featuresNone: 'The parser announces no OpenType feature.',
+    featuresScope: 'An announced tag does not prove a substitution for this text.',
+    coverage: '{{count}} code points · {{ranges}}',
+    coverageMore: 'and {{count}} more ranges',
+    coverageScope:
+        'The nominal cmap describes code points, not complete language support or the shaping result.',
+    queryEmpty: 'Enter text to query the nominal mapping.',
+    querySample: 'Hamburgefontsiv 0123',
+    codePointsNone: 'none',
+    styleScope:
+        'The subfamily and angle are file metadata. They do not prove how an italic was drawn.',
+    licenseScope: 'Text declared in the file. This inspector does not infer any legal permission.',
+} as const satisfies LocaleShape<typeof fileCapabilitiesFr>;

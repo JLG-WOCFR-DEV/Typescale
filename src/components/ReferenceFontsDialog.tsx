@@ -1,6 +1,10 @@
+import { IconButton } from './IconButton';
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { containDialogTab } from '../lib/dialog-focus';
 import { FACES, type FaceId } from '../data/library';
+import { fontCatalogueEntry } from '../data/font-catalogue';
+import { FileCapabilities } from './FileCapabilities';
 // Cancel stray file drops inside the modal so they cannot navigate away.
 /* oxlint-disable jsx-a11y/no-noninteractive-element-interactions */
 import {
@@ -108,10 +112,15 @@ export function ReferenceFontsDialog({
         void receive(event.dataTransfer.files);
     }
     const current = state.fonts.filter(font => font.faceId === faceId);
+    const catalogue = fontCatalogueEntry(
+        FACES.find(face => face.id === faceId)!,
+        state.fonts
+    );
     return (
         <dialog
             ref={dialogRef}
             aria-labelledby="reference-fonts-title"
+            onKeyDown={containDialogTab}
             onCancel={onClose}
             onClose={onClose}
             data-keyboard-scope="local"
@@ -123,13 +132,12 @@ export function ReferenceFontsDialog({
                 <h2 id="reference-fonts-title" className="text-ui-section">
                     {t($ => $.referenceFonts.title)}
                 </h2>
-                <button
+                <IconButton
                     type="button"
                     onClick={onClose}
-                    className="min-h-11 border border-(--color-rule) px-3"
-                >
-                    {t($ => $.navigation.close)}
-                </button>
+                    icon="close"
+                    label={t($ => $.navigation.close)}
+                />
             </div>
             <p className="mt-4 text-ui-control leading-relaxed text-(--color-ink-soft)">
                 {t($ => $.referenceFonts.intro)}
@@ -149,6 +157,8 @@ export function ReferenceFontsDialog({
                     >
                         {FACES.map(face => (
                             <option key={face.id} value={face.id}>
+                                {fontCatalogueEntry(face, state.fonts).renderedFamily}
+                                {' · '}
                                 {t($ => $.faces[face.id].name, { ns: 'course' })}
                             </option>
                         ))}
@@ -215,6 +225,9 @@ export function ReferenceFontsDialog({
             <ul className="mt-2 divide-y divide-(--color-rule)">
                 {REFERENCE_SLOTS.map(id => {
                     const font = current.find(item => item.slot === id);
+                    const bundled = catalogue.cuts.some(
+                        cut => cut.slot === id && cut.provenance.kind === 'bundled'
+                    );
                     return (
                         <li
                             key={id}
@@ -225,7 +238,9 @@ export function ReferenceFontsDialog({
                                 <p className="mt-1 break-words text-ui-meta text-(--color-ink-soft)">
                                     {font
                                         ? `${font.familyName} · ${font.name}`
-                                        : t($ => $.referenceFonts.bundled)}
+                                        : bundled
+                                          ? t($ => $.referenceFonts.bundled)
+                                          : t($ => $.fileCapabilities.missingAssigned)}
                                 </p>
                                 {font && (
                                     <p className="text-ui-meta text-(--color-ink-soft)">
@@ -233,7 +248,7 @@ export function ReferenceFontsDialog({
                                     </p>
                                 )}
                             </div>
-                            {font && (
+                            {font && font.storage !== 'project' && (
                                 <button
                                     type="button"
                                     disabled={busy}
@@ -250,6 +265,7 @@ export function ReferenceFontsDialog({
                     );
                 })}
             </ul>
+            <FileCapabilities faceId={faceId} slot={slot} />
             <p className="mt-4 text-ui-meta leading-relaxed text-(--color-ink-soft)">
                 {t($ => $.referenceFonts.scope)}
             </p>

@@ -3,13 +3,14 @@ import { MAX_TEXT_IMPORT_BYTES } from './import-limits';
 import type { TdGlyph } from './td-outline';
 
 export const WORKSPACE_KEY = 'atelier-workspace-v1';
+export const WORKSPACE_RECOVERY_KEY = 'atelier-workspace-recovery-v1';
 const LEGACY_KEY_PREFIX = 'atelier-td-font-v3:';
 export const MAX_PROJECTS = 100;
 const MAX_REVISIONS = 20;
 const MAX_GLYPHS_PER_MASTER = 2_048;
 const MAX_COMMANDS_PER_GLYPH = 20_000;
 const MAX_SETTINGS = 512;
-const MAX_TEXT_SETTING_LENGTH = 20_000;
+export const MAX_TEXT_SETTING_LENGTH = 20_000;
 const MAX_COORDINATE = 10_000_000;
 const MAX_UNDO_STEPS = 30;
 const MERGE_WINDOW_MS = 1_500;
@@ -69,6 +70,8 @@ export type PortableAtelierProject = {
 export type WorkspaceSnapshot = {
     workspace: ProjectWorkspace;
     storageStatus: WorkspaceStorageStatus;
+    recovery: { raw: string; backupSaved: boolean } | null;
+    mutationError: 'invalid' | 'capacity' | null;
 };
 
 type UndoableProjectState = Pick<AtelierProject, 'familyName' | 'glyphs' | 'bold' | 'settings'>;
@@ -215,40 +218,205 @@ function isProject(value: unknown): value is AtelierProject {
     );
 }
 
-function parseWorkspace(raw: string): ProjectWorkspace | null {
-    if (raw.length > MAX_TEXT_IMPORT_BYTES) return null;
+function isWorkspace(value: unknown): value is ProjectWorkspace {
+    if (!value || typeof value !== 'object') return false;
+    const workspace = value as Partial<ProjectWorkspace>;
+    if (
+        workspace.version !== 1 ||
+        !workspace.activeByFace ||
+        typeof workspace.activeByFace !== 'object' ||
+        Array.isArray(workspace.activeByFace) ||
+        !Array.isArray(workspace.projects) ||
+        workspace.projects.length > MAX_PROJECTS ||
+        !workspace.projects.every(isProject)
+    )
+        return false;
+    const projects = workspace.projects;
+    if (new Set(projects.map(project => project.id)).size !== projects.length) return false;
+    return (
+        Object.entries(workspace.activeByFace).every(([faceId, projectId]) =>
+            projects.some(project => project.id === projectId && project.faceId === faceId)
+        ) &&
+        projects.every(project =>
+            projects.some(
+                candidate =>
+                    candidate.id === workspace.activeByFace?.[project.faceId] &&
+                    candidate.faceId === project.faceId
+            )
+        )
+    );
+}
+
+function workspaceJSON(workspace: ProjectWorkspace): string | null {
+    if (!isWorkspace(workspace)) return null;
     try {
-        const value: unknown = JSON.parse(raw);
-        if (!value || typeof value !== 'object') return null;
-        const workspace = value as Partial<ProjectWorkspace>;
-        if (
-            workspace.version !== 1 ||
-            !workspace.activeByFace ||
-            typeof workspace.activeByFace !== 'object' ||
-            Array.isArray(workspace.activeByFace) ||
-            !Object.values(workspace.activeByFace).every(item => typeof item === 'string') ||
-            !Array.isArray(workspace.projects) ||
-            workspace.projects.length > MAX_PROJECTS ||
-            !workspace.projects.every(isProject)
-        ) {
-            return null;
-        }
-        return workspace as ProjectWorkspace;
+        const raw = JSON.stringify(workspace);
+        return raw.length <= MAX_TEXT_IMPORT_BYTES ? raw : null;
     } catch {
         return null;
     }
 }
 
+function parseWorkspace(raw: string): ProjectWorkspace | null {
+    if (raw.length > MAX_TEXT_IMPORT_BYTES) return null;
+    try {
+        const value: unknown = JSON.parse(raw);
+        return isWorkspace(value) ? value : null;
+    } catch {
+        return null;
+    }
+}
+
+function recoverSettings(value: unknown): ProjectSettings {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+    return Object.fromEntries(
+        Object.entries(value)
+            .flatMap(([key, item]) => {
+                if (key.length > 200) return [];
+                if (typeof item === 'string') {
+                    let text = item.slice(0, MAX_TEXT_SETTING_LENGTH);
+                    // Do not leave half a surrogate pair at the recovery boundary.
+                    if (text.length < item.length && /[\uD800-\uDBFF]$/.test(text))
+                        text = text.slice(0, -1);
+                    return [[key, text]];
+                }
+                return item === null ||
+                    typeof item === 'boolean' ||
+                    (typeof item === 'number' && Number.isFinite(item))
+                    ? [[key, item]]
+                    : [];
+            })
+            .slice(0, MAX_SETTINGS)
+    );
+}
+
+function recoverWorkspace(raw: string): ProjectWorkspace {
+    try {
+        const value: unknown = JSON.parse(raw);
+        if (!value || typeof value !== 'object') return EMPTY_WORKSPACE;
+        const workspace = value as Partial<ProjectWorkspace>;
+        if (workspace.version !== 1 || !Array.isArray(workspace.projects)) return EMPTY_WORKSPACE;
+        const seen = new Set<string>();
+        const projects = workspace.projects
+            .flatMap(value => {
+                if (!value || typeof value !== 'object') return [];
+                const project = value as AtelierProject;
+                const recovered = {
+                    ...project,
+                    settings: recoverSettings(project.settings),
+                    revisions: Array.isArray(project.revisions)
+                        ? project.revisions
+                              .flatMap(revision => {
+                                  if (!revision || typeof revision !== 'object') return [];
+                                  const repaired = {
+                                      ...revision,
+                                      settings: recoverSettings(revision.settings),
+                                  };
+                                  return isRevision(repaired) ? [repaired] : [];
+                              })
+                              .slice(0, MAX_REVISIONS)
+                        : [],
+                };
+                if (!isProject(recovered) || seen.has(recovered.id)) return [];
+                seen.add(recovered.id);
+                return [recovered];
+            })
+            .slice(0, MAX_PROJECTS);
+        const activeByFace: Record<string, string> = {};
+        for (const project of [...projects]
+            .reverse()
+            .sort((a, b) => b.updatedAt - a.updatedAt || b.createdAt - a.createdAt)) {
+            if (!Object.hasOwn(activeByFace, project.faceId)) {
+                Object.defineProperty(activeByFace, project.faceId, {
+                    value: project.id,
+                    enumerable: true,
+                    writable: true,
+                    configurable: true,
+                });
+            }
+        }
+        if (workspace.activeByFace && typeof workspace.activeByFace === 'object') {
+            for (const [faceId, projectId] of Object.entries(workspace.activeByFace)) {
+                if (
+                    projects.some(project => project.id === projectId && project.faceId === faceId)
+                ) {
+                    Object.defineProperty(activeByFace, faceId, {
+                        value: projectId,
+                        enumerable: true,
+                        writable: true,
+                        configurable: true,
+                    });
+                }
+            }
+        }
+        return { version: 1, projects, activeByFace };
+    } catch {
+        return EMPTY_WORKSPACE;
+    }
+}
+
+function savedRecovery(): WorkspaceSnapshot['recovery'] {
+    try {
+        const raw = localStorage.getItem(WORKSPACE_RECOVERY_KEY);
+        return raw ? { raw, backupSaved: true } : null;
+    } catch {
+        return null;
+    }
+}
+
+function backupRecovery(raw: string): boolean {
+    try {
+        if (localStorage.getItem(WORKSPACE_RECOVERY_KEY) !== raw) {
+            localStorage.setItem(WORKSPACE_RECOVERY_KEY, raw);
+        }
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+function loadRaw(raw: string | null): WorkspaceSnapshot {
+    const valid = raw ? parseWorkspace(raw) : EMPTY_WORKSPACE;
+    if (valid) {
+        const recovery = savedRecovery();
+        return {
+            workspace: valid,
+            storageStatus: recovery ? 'recovered' : 'saved',
+            recovery,
+            mutationError: null,
+        };
+    }
+    const original = raw ?? '';
+    const workspace = recoverWorkspace(original);
+    const backupSaved = backupRecovery(original);
+    let storageStatus: WorkspaceStorageStatus = 'memory';
+    const repairedRaw = workspaceJSON(workspace);
+    if (backupSaved && repairedRaw !== null) {
+        try {
+            localStorage.setItem(WORKSPACE_KEY, repairedRaw);
+            storageStatus = 'recovered';
+        } catch {
+            /* The original remains intact; the repaired state stays in memory. */
+        }
+    }
+    return {
+        workspace,
+        storageStatus,
+        recovery: { raw: original, backupSaved },
+        mutationError: null,
+    };
+}
+
 function load(): WorkspaceSnapshot {
     try {
-        const raw = localStorage.getItem(WORKSPACE_KEY);
-        if (!raw) return { workspace: EMPTY_WORKSPACE, storageStatus: 'saved' };
-        const workspace = parseWorkspace(raw);
-        return workspace
-            ? { workspace, storageStatus: 'saved' }
-            : { workspace: EMPTY_WORKSPACE, storageStatus: 'recovered' };
+        return loadRaw(localStorage.getItem(WORKSPACE_KEY));
     } catch {
-        return { workspace: EMPTY_WORKSPACE, storageStatus: 'memory' };
+        return {
+            workspace: EMPTY_WORKSPACE,
+            storageStatus: 'memory',
+            recovery: null,
+            mutationError: null,
+        };
     }
 }
 
@@ -261,30 +429,43 @@ function emit() {
     for (const listener of listeners) listener();
 }
 
-function save(workspace: ProjectWorkspace, preserveStatus?: WorkspaceStorageStatus) {
-    let storageStatus: WorkspaceStorageStatus = 'saved';
-    try {
-        localStorage.setItem(WORKSPACE_KEY, JSON.stringify(workspace));
-    } catch {
-        storageStatus = 'memory';
+function rejectMutation(reason: WorkspaceSnapshot['mutationError']): false {
+    const state = current();
+    if (state.mutationError !== reason) {
+        snapshot = { ...state, mutationError: reason };
+        emit();
     }
-    snapshot = {
-        workspace,
-        storageStatus: storageStatus === 'saved' && preserveStatus ? preserveStatus : storageStatus,
-    };
+    return false;
+}
+
+function save(
+    workspace: ProjectWorkspace,
+    preserveStatus?: WorkspaceStorageStatus,
+    serialized?: string
+): boolean {
+    const raw = serialized ?? workspaceJSON(workspace);
+    if (raw === null) return rejectMutation('invalid');
+    const state = current();
+    let recovery = state.recovery;
+    if (recovery && !recovery.backupSaved) {
+        recovery = { ...recovery, backupSaved: backupRecovery(recovery.raw) };
+    }
+    let storageStatus: WorkspaceStorageStatus = 'memory';
+    if (!recovery || recovery.backupSaved) {
+        try {
+            localStorage.setItem(WORKSPACE_KEY, raw);
+            storageStatus = preserveStatus ?? (recovery ? 'recovered' : 'saved');
+        } catch {
+            /* Accepted in memory, never reported as a durable save. */
+        }
+    }
+    snapshot = { workspace, storageStatus, recovery, mutationError: null };
     emit();
+    return true;
 }
 
 function applyExternalWorkspace(raw: string | null) {
-    if (raw === null) {
-        snapshot = { workspace: EMPTY_WORKSPACE, storageStatus: 'saved' };
-        projectHistories.clear();
-        emit();
-        return;
-    }
-    const workspace = parseWorkspace(raw);
-    if (!workspace) return;
-    snapshot = { workspace, storageStatus: 'saved' };
+    snapshot = loadRaw(raw);
     projectHistories.clear();
     emit();
 }
@@ -302,32 +483,26 @@ if (typeof window !== 'undefined') {
     });
 }
 
-function evictOldestInactive(workspace: ProjectWorkspace): ProjectWorkspace {
-    const activeIds = new Set(Object.values(workspace.activeByFace));
-    const inactive = workspace.projects
-        .filter(project => !activeIds.has(project.id))
-        .sort((a, b) => a.updatedAt - b.updatedAt)[0];
-    if (!inactive) return workspace;
-    projectHistories.delete(inactive.id);
-    return {
-        ...workspace,
-        projects: workspace.projects.filter(project => project.id !== inactive.id),
-    };
-}
-
 export function canCreateProject(): boolean {
     return current().workspace.projects.length < MAX_PROJECTS;
 }
 
 function addProject(project: AtelierProject): AtelierProject | null {
     const state = current();
-    if (state.workspace.projects.length >= MAX_PROJECTS) return null;
-    save({
+    if (state.workspace.projects.length >= MAX_PROJECTS) {
+        rejectMutation('capacity');
+        return null;
+    }
+    if (!isProject(project)) {
+        rejectMutation('invalid');
+        return null;
+    }
+    const accepted = save({
         ...state.workspace,
         activeByFace: { ...state.workspace.activeByFace, [project.faceId]: project.id },
         projects: [...state.workspace.projects, project],
     });
-    return project;
+    return accepted ? project : null;
 }
 
 export function stripProjectSettingPrefix(prefix: string) {
@@ -339,8 +514,8 @@ export function stripProjectSettingPrefix(prefix: string) {
         changed = true;
         return { ...project, settings: Object.fromEntries(entries) };
     });
-    if (!changed) return;
-    save({ ...state.workspace, projects });
+    if (!changed) return true;
+    return save({ ...state.workspace, projects });
 }
 
 function cloneSettings(settings: ProjectSettings): ProjectSettings {
@@ -463,7 +638,7 @@ function newProject(
     return {
         id: id('project'),
         faceId,
-        familyName: familyName.slice(0, 200),
+        familyName,
         createdAt: now,
         updatedAt: now,
         glyphs: cloneGlyphs(source?.glyphs ?? []),
@@ -501,7 +676,7 @@ function readLegacy(faceId: string): { project: AtelierProject | null; recovered
             return { project: null, recovered: true };
         }
         return {
-            project: newProject(faceId, legacy.familyName, {
+            project: newProject(faceId, legacy.familyName.slice(0, 200), {
                 glyphs: legacy.glyphs,
                 bold: legacy.bold ?? [],
             }),
@@ -512,38 +687,27 @@ function readLegacy(faceId: string): { project: AtelierProject | null; recovered
     }
 }
 
-export function ensureProject(faceId: string, defaultFamilyName: string): AtelierProject {
+export function ensureProject(faceId: string, defaultFamilyName: string): AtelierProject | null {
     const state = current();
-    const activeId = state.workspace.activeByFace[faceId];
-    const active = state.workspace.projects.find(
-        project => project.id === activeId && project.faceId === faceId
-    );
+    const active = getActiveProject(faceId);
     if (active) return active;
-
+    const existing = projectsForFace(faceId)[0];
+    if (existing) {
+        setActiveProject(faceId, existing.id);
+        return existing;
+    }
+    if (!canCreateProject()) return null;
     const legacy = readLegacy(faceId);
     const project = legacy.project ?? newProject(faceId, defaultFamilyName);
-    let workspace = state.workspace;
-    if (workspace.projects.length >= MAX_PROJECTS) {
-        workspace = evictOldestInactive(workspace);
-        if (workspace.projects.length >= MAX_PROJECTS) {
-            const oldest = [...workspace.projects].sort((a, b) => a.updatedAt - b.updatedAt)[0];
-            if (!oldest) return project;
-            projectHistories.delete(oldest.id);
-            workspace = {
-                ...workspace,
-                projects: workspace.projects.filter(item => item.id !== oldest.id),
-            };
-        }
-    }
-    save(
+    const accepted = save(
         {
-            ...workspace,
-            activeByFace: { ...workspace.activeByFace, [faceId]: project.id },
-            projects: [...workspace.projects, project],
+            ...state.workspace,
+            activeByFace: { ...state.workspace.activeByFace, [faceId]: project.id },
+            projects: [...state.workspace.projects, project],
         },
         legacy.recovered ? 'recovered' : state.storageStatus
     );
-    return project;
+    return accepted ? project : null;
 }
 
 export function getActiveProject(faceId: string): AtelierProject | null {
@@ -568,32 +732,35 @@ export function subscribeWorkspace(listener: () => void): () => void {
 export function projectsForFace(faceId: string): AtelierProject[] {
     return current()
         .workspace.projects.filter(project => project.faceId === faceId)
-        .sort((a, b) => b.updatedAt - a.updatedAt);
+        .reverse()
+        .sort((a, b) => b.updatedAt - a.updatedAt || b.createdAt - a.createdAt);
 }
 
 function updateProject(
     projectId: string,
     update: (project: AtelierProject) => AtelierProject,
     historyPolicy: HistoryPolicy = {}
-) {
+): boolean {
     const state = current();
     const project = state.workspace.projects.find(item => item.id === projectId);
-    if (!project) return;
+    if (!project) return rejectMutation('capacity');
+    const updated = update(project);
+    const workspace = {
+        ...state.workspace,
+        projects: state.workspace.projects.map(item => (item.id === projectId ? updated : item)),
+    };
+    const raw = workspaceJSON(workspace);
+    if (raw === null) return rejectMutation('invalid');
     if (historyPolicy === 'ignore') closeProjectTransaction(project.id);
     else recordProjectChange(project, historyPolicy.mergeKey);
-    const updated = update(project);
-    save({
-        ...state.workspace,
-        projects: state.workspace.projects.map(project =>
-            project.id === projectId ? updated : project
-        ),
-    });
+    return save(workspace, undefined, raw);
 }
 
-export function setActiveProject(faceId: string, projectId: string) {
+export function setActiveProject(faceId: string, projectId: string): boolean {
     const state = current();
-    if (!state.workspace.projects.some(p => p.id === projectId && p.faceId === faceId)) return;
-    save({
+    if (!state.workspace.projects.some(p => p.id === projectId && p.faceId === faceId))
+        return false;
+    return save({
         ...state.workspace,
         activeByFace: { ...state.workspace.activeByFace, [faceId]: projectId },
     });
@@ -653,6 +820,15 @@ export function importPortableProject(
     faceId: string,
     portable: PortableAtelierProject
 ): AtelierProject | null {
+    try {
+        if (!parsePortableProject(JSON.stringify(portable))) {
+            rejectMutation('invalid');
+            return null;
+        }
+    } catch {
+        rejectMutation('invalid');
+        return null;
+    }
     const project = newProject(faceId, portable.familyName, portable);
     project.revisions = portable.revisions.slice(0, MAX_REVISIONS).map(revision => ({
         ...revision,
@@ -675,7 +851,6 @@ export function deleteProject(projectId: string, fallbackFamilyName: string): st
     const state = current();
     const removed = state.workspace.projects.find(project => project.id === projectId);
     if (!removed) return null;
-    projectHistories.delete(projectId);
     let projects = state.workspace.projects.filter(project => project.id !== projectId);
     let replacement = projects
         .filter(project => project.faceId === removed.faceId)
@@ -684,11 +859,13 @@ export function deleteProject(projectId: string, fallbackFamilyName: string): st
         replacement = newProject(removed.faceId, fallbackFamilyName);
         projects = [...projects, replacement];
     }
-    save({
+    const accepted = save({
         ...state.workspace,
         activeByFace: { ...state.workspace.activeByFace, [removed.faceId]: replacement.id },
         projects,
     });
+    if (!accepted) return null;
+    projectHistories.delete(projectId);
     return replacement.id;
 }
 
@@ -697,13 +874,22 @@ export function patchActiveProject(
     patch: Partial<Pick<AtelierProject, 'familyName' | 'glyphs' | 'bold'>>,
     historyPolicy: Exclude<HistoryPolicy, 'ignore'> = {}
 ) {
+    if (
+        (patch.familyName !== undefined &&
+            (typeof patch.familyName !== 'string' || patch.familyName.length > 200)) ||
+        (patch.glyphs !== undefined && !isGlyphList(patch.glyphs)) ||
+        (patch.bold !== undefined && !isGlyphList(patch.bold))
+    ) {
+        return rejectMutation('invalid');
+    }
     const project = ensureProject(faceId, 'Atelier TD');
-    updateProject(
+    if (!project) return rejectMutation('capacity');
+    return updateProject(
         project.id,
         currentProject => ({
             ...currentProject,
             ...patch,
-            familyName: (patch.familyName ?? currentProject.familyName).slice(0, 200),
+            familyName: patch.familyName ?? currentProject.familyName,
             updatedAt: Date.now(),
         }),
         historyPolicy
@@ -711,19 +897,21 @@ export function patchActiveProject(
 }
 
 export function setProjectSetting(faceId: string, key: string, value: ProjectSetting) {
-    setProjectSettings(faceId, { [key]: value });
+    return setProjectSettings(faceId, { [key]: value });
 }
 
 export function setProjectSettings(faceId: string, values: ProjectSettings) {
+    if (!isSettings(values)) return rejectMutation('invalid');
     const project = ensureProject(faceId, 'Atelier TD');
+    if (!project) return rejectMutation('capacity');
     const changed = Object.entries(values).some(([key, value]) => project.settings[key] !== value);
-    if (!changed) return;
+    if (!changed) return true;
     const undoableKeys = Object.keys(values).filter(isUndoableSettingKey);
     const mergeKey =
         undoableKeys.length === 1 && CONTINUOUS_SETTING_KEYS.has(undoableKeys[0])
             ? `setting:${undoableKeys[0]}`
             : undefined;
-    updateProject(
+    return updateProject(
         project.id,
         currentProject => ({
             ...currentProject,
@@ -751,7 +939,7 @@ export function createProjectRevision(projectId: string, label: string): Project
     const project = state.workspace.projects.find(item => item.id === projectId);
     if (!project) return null;
     const revision = snapshotProject(project, label);
-    updateProject(
+    const accepted = updateProject(
         projectId,
         currentProject => ({
             ...currentProject,
@@ -759,7 +947,7 @@ export function createProjectRevision(projectId: string, label: string): Project
         }),
         'ignore'
     );
-    return revision;
+    return accepted ? revision : null;
 }
 
 export function restoreProjectRevision(
@@ -774,7 +962,7 @@ export function restoreProjectRevision(
     // Capture the target before limiting history; otherwise the safety snapshot
     // would evict the oldest milestone before it can be restored.
     const safety = safetyLabel === undefined ? null : snapshotProject(project, safetyLabel);
-    updateProject(projectId, currentProject => ({
+    return updateProject(projectId, currentProject => ({
         ...currentProject,
         familyName: revision.familyName,
         glyphs: cloneGlyphs(revision.glyphs),
@@ -785,7 +973,6 @@ export function restoreProjectRevision(
             : currentProject.revisions,
         updatedAt: Date.now(),
     }));
-    return true;
 }
 
 export function projectHistoryStatus(projectId: string): {
@@ -805,17 +992,19 @@ export function undoProjectChange(projectId: string): boolean {
     const history = projectHistories.get(projectId);
     const previous = history?.past.at(-1);
     if (!project || !history || !previous) return false;
-    history.past = history.past.slice(0, -1);
-    history.future = [...history.future, undoableState(project)].slice(-MAX_UNDO_STEPS);
-    history.open = false;
-    history.lastMergeKey = null;
-    save({
+    const workspace = {
         ...state.workspace,
         projects: state.workspace.projects.map(item =>
             item.id === projectId ? restoreUndoableState(item, previous) : item
         ),
-    });
-    return true;
+    };
+    const raw = workspaceJSON(workspace);
+    if (raw === null) return rejectMutation('invalid');
+    history.past = history.past.slice(0, -1);
+    history.future = [...history.future, undoableState(project)].slice(-MAX_UNDO_STEPS);
+    history.open = false;
+    history.lastMergeKey = null;
+    return save(workspace, undefined, raw);
 }
 
 export function redoProjectChange(projectId: string): boolean {
@@ -824,17 +1013,19 @@ export function redoProjectChange(projectId: string): boolean {
     const history = projectHistories.get(projectId);
     const next = history?.future.at(-1);
     if (!project || !history || !next) return false;
-    history.future = history.future.slice(0, -1);
-    history.past = [...history.past, undoableState(project)].slice(-MAX_UNDO_STEPS);
-    history.open = false;
-    history.lastMergeKey = null;
-    save({
+    const workspace = {
         ...state.workspace,
         projects: state.workspace.projects.map(item =>
             item.id === projectId ? restoreUndoableState(item, next) : item
         ),
-    });
-    return true;
+    };
+    const raw = workspaceJSON(workspace);
+    if (raw === null) return rejectMutation('invalid');
+    history.future = history.future.slice(0, -1);
+    history.past = [...history.past, undoableState(project)].slice(-MAX_UNDO_STEPS);
+    history.open = false;
+    history.lastMergeKey = null;
+    return save(workspace, undefined, raw);
 }
 
 export function resetWorkspaceStoreForTests() {

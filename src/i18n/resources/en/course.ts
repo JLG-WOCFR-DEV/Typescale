@@ -3,6 +3,10 @@ import { courseFr } from '../fr/course';
 
 export const courseEn = {
     rooms: {
+        impression: { title: 'Printing', blurb: 'Inks, passes and prepress.' },
+        maquette: { title: 'Layout', blurb: 'Build a facing spread.' },
+        livre: { title: 'Book', blurb: 'Guide a long reading.' },
+        edition: { title: 'Editing', blurb: 'Paragraphs and voices of text.' },
         specimen: { title: 'Specimen', blurb: 'Assess a typeface.' },
         ductus: { title: 'Ductus', blurb: 'The hand before metal type.' },
         histoire: { title: 'Writing', blurb: 'From stone to roman type.' },
@@ -119,6 +123,12 @@ export const courseEn = {
             anecdote:
                 'Fixed pitch lets the carriage move by one unit each time. There is no kerning because metal sorts would collide.',
             substituteNote: 'No separate substitute is used for this typeface.',
+        },
+        inter: {
+            name: 'Inter',
+            anecdote:
+                'A contemporary sans designed for screens, with a tall x-height. The Inter files are bundled directly in roman, italic and bold.',
+            substituteNote: 'The Inter family is loaded directly, without substitution.',
         },
         fraunces: {
             name: 'Fraunces',

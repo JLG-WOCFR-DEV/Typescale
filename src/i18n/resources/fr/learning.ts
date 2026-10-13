@@ -1,7 +1,11 @@
+import { evidenceFr } from './evidence';
+
 export const learningFr = {
+    evidence: evidenceFr,
     panel: {
         title: 'Contrat d’apprentissage',
         summary: '{{group}} · {{level}} · {{minutes}} min · {{completed}}/{{total}}',
+        summaryWithoutLevel: '{{group}} · {{minutes}} min · {{completed}}/{{total}}',
         prerequisites: 'Prérequis',
         noPrerequisite: 'Aucun : point d’entrée du parcours.',
         objectives: 'Objectifs',
@@ -24,6 +28,7 @@ export const learningFr = {
         compose: 'Composer',
         produce: 'Produire',
         horizon: 'Horizon',
+        editorial: 'Mettre en page',
     },
     levels: {
         foundation: 'Socle',
@@ -32,6 +37,51 @@ export const learningFr = {
         horizon: 'Horizon',
     },
     rooms: {
+        impression: {
+            objective1: 'Distinguer procédé, nombre d’encres, surimpression et repiquage.',
+            objective2:
+                'Relier séparations, trames, repérage et imposition aux décisions de livraison.',
+            exercise:
+                'Comparer une et deux encres, isoler leurs séparations, observer une défonce décalée puis compléter la feuille par un repiquage.',
+            deliverable:
+                'Une comparaison JSON, ses observations et les contrôles prépresse déclarés.',
+            success1:
+                'Les encres et les passages sont identifiés sans confondre RVB et tirage réel.',
+            success2:
+                'Les limites de la simulation et les contrôles dus à l’imprimeur sont explicités.',
+        },
+        maquette: {
+            objective1: 'Relier format, marges et colonnes à la surface et au rythme de lecture.',
+            objective2: 'Distinguer marge de reliure, marge extérieure et grille de lignes.',
+            exercise:
+                'Composer le même texte sur une puis deux colonnes. Comparer les marges intérieures et extérieures sur une double page.',
+            deliverable:
+                'Une preuve JSON avec réglages, texte et observations ; une capture de la double page.',
+            success1:
+                'Les choix de marges et d’interligne sont justifiés pour ce texte et ce format.',
+            success2: 'L’échelle de l’aperçu et le substitut éventuel sont identifiés.',
+        },
+        livre: {
+            objective1:
+                'Observer la pagination, les folios et les titres courants dans une suite de pages.',
+            objective2: 'Éprouver les contraintes de veuves, d’orphelines et de départ de section.',
+            exercise:
+                'Viser un chapitre de huit pages en ajustant la maquette. Comparer la protection des paragraphes activée et désactivée, puis un départ de section forcé.',
+            deliverable:
+                'Une preuve JSON de la pagination et une observation sur une rupture de lecture.',
+            success1: 'Aucun texte n’est retiré pour atteindre le nombre de pages visé.',
+            success2: 'Une page droite, une page gauche et une fin de paragraphe sont vérifiées.',
+        },
+        edition: {
+            objective1: 'Distinguer alinéa, espacement, retraits et initiales dans un paragraphe.',
+            objective2: 'Comprendre les seuils de lecture et la hiérarchie des voix du texte.',
+            exercise:
+                'Lire le cours et ses exemples annotés. L’atelier de notes, légendes et tableaux est proposé en complément facultatif.',
+            deliverable:
+                'Aucun rendu demandé pour le cours. L’atelier permet un export JSON facultatif.',
+            success1: 'Les fonctions du retrait, du blanc et de la lettrine sont distinguées.',
+            success2: 'Une convention éditoriale est distinguée d’une règle universelle.',
+        },
         specimen: {
             objective1:
                 'Décrire une face à partir de formes observables plutôt que d’une impression générale.',
@@ -97,10 +147,12 @@ export const learningFr = {
         fichier: {
             objective1:
                 'Relier contours, unités de fonte et tables OpenType aux informations qu’elles portent réellement.',
-            objective2: 'Lire une avance et des talus sans les confondre avec l’UPM.',
-            exercise: 'Inspecter i, a et m puis prédire et vérifier leurs avances et sidebearings.',
+            objective2:
+                'Lire la chasse et les approches en unités de fonte ; identifier l’UPM, nombre d’unités par cadratin.',
+            exercise: 'Inspecter i, a et m puis prédire et vérifier leurs chasses et approches.',
             deliverable: 'Un tableau head/hmtx comparant trois glyphes.',
-            success1: 'UPM, avance, LSB et RSB sont correctement distingués.',
+            success1:
+                'UPM, chasse, approche gauche (LSB) et approche droite (RSB) sont correctement distingués.',
             success2: 'Les valeurs citées proviennent du fichier sélectionné.',
         },
         raster: {
@@ -115,11 +167,11 @@ export const learningFr = {
                 'Le rôle possible du hinting est borné sans attribuer au fichier ce que fait le navigateur.',
         },
         espace: {
-            objective1: 'Distinguer approche, paire de crénage, tracking et interlignage.',
+            objective1: 'Distinguer approche, paire de crénage, interlettrage et interlignage.',
             objective2:
                 'Évaluer l’espace par les contreformes et le rythme, pas par une valeur isolée.',
             exercise:
-                'Régler une séquence nnnn/nonon puis une paire difficile avant de toucher au tracking.',
+                'Régler une séquence nnnn/nonon puis une paire difficile avant de régler l’interlettrage.',
             deliverable: 'Une comparaison avant/après avec les valeurs utilisées.',
             success1: 'L’approche de base est traitée avant les exceptions de paire.',
             success2:
@@ -193,7 +245,7 @@ export const learningFr = {
             objective2:
                 'Distinguer défaut de dessin, défaut de couverture et défaut de composition.',
             exercise:
-                'Composer titre, chapô et labeur, puis consigner cinq problèmes et une révision.',
+                'Composer titre, chapeau et texte courant, puis consigner cinq problèmes et une révision.',
             deliverable: 'Une épreuve datée avant/après et un journal de défauts.',
             success1:
                 'Chaque problème est classé et relié à un glyphe, une métrique ou une règle de composition.',

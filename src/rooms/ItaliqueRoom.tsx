@@ -31,11 +31,13 @@ export function ItaliqueRoom({ face }: { face: Face }) {
     const gI = readyI?.glyph(char) ?? null;
     const metrics = readyR?.metrics ?? null;
     const kindLabel =
-        entry.kind === 'chancery'
-            ? t($ => $.italic.kinds.chancery)
-            : entry.kind === 'oblique'
-              ? t($ => $.italic.kinds.oblique)
-              : t($ => $.italic.kinds.none);
+        entry.kind === 'italic'
+            ? t($ => $.italic.kinds.italic)
+            : entry.kind === 'chancery'
+              ? t($ => $.italic.kinds.chancery)
+              : entry.kind === 'oblique'
+                ? t($ => $.italic.kinds.oblique)
+                : t($ => $.italic.kinds.none);
 
     return (
         <RoomFrame face={face}>
@@ -121,7 +123,7 @@ export function ItaliqueRoom({ face }: { face: Face }) {
                 </div>
 
                 <nav
-                    className="flex border-t border-(--color-rule) px-2 py-2"
+                    className="flex flex-wrap border-t border-(--color-rule) px-2 py-2"
                     aria-label={t($ => $.italic.layerNavigation)}
                 >
                     {ITALIQUE_LAYERS.map(l => {
@@ -135,14 +137,14 @@ export function ItaliqueRoom({ face }: { face: Face }) {
                                 type="button"
                                 onClick={() => setLayer(l.id)}
                                 aria-current={on ? 'true' : undefined}
-                                className="min-h-11 flex-1 px-3 py-2 text-left"
+                                className="min-h-11 min-w-0 flex-1 basis-32 px-3 py-2 text-left break-words"
                                 style={{
                                     color: on ? 'var(--color-ink)' : 'var(--color-ink-muted)',
                                     boxShadow: on ? 'inset 0 -2px 0 var(--color-ink)' : undefined,
                                 }}
                             >
-                                <span className="block text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                                    {localized.gloss}
+                                <span className="block text-ui-caption tracking-[0.14em] text-(--color-gloss) uppercase">
+                                    ({localized.gloss})
                                 </span>
                                 <span className="block text-ui-control">{localized.title}</span>
                             </button>
@@ -157,9 +159,9 @@ export function ItaliqueRoom({ face }: { face: Face }) {
                         {metaCopy.title}
                         <span
                             lang={glossLang}
-                            className="ml-2 text-ui-control tracking-normal text-(--color-ink-soft)"
+                            className="ml-2 text-ui-control tracking-normal text-(--color-gloss)"
                         >
-                            {metaCopy.gloss}
+                            ({metaCopy.gloss})
                         </span>
                     </p>
                     <p className="mt-4 text-ui-body leading-relaxed text-(--color-ink-soft)">

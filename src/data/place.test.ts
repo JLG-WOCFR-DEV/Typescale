@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { FACES } from './library';
+import { DEFAULT_FACE } from './library';
 import { neighborRoom, parsePlace, placeHash, placeTitle } from './place';
 import { LEARNING_GROUPS, ROOMS, ROOM_BY_ID } from '../rooms/registry';
 
 describe('room registry', () => {
     it('keeps one unique, sequential entry for every room', () => {
-        expect(ROOMS).toHaveLength(22);
+        expect(ROOMS).toHaveLength(26);
         expect(new Set(ROOMS.map(room => room.id)).size).toBe(ROOMS.length);
         expect(ROOMS.map(room => room.num)).toEqual(
             Array.from({ length: ROOMS.length }, (_, index) => String(index).padStart(2, '0'))
@@ -36,18 +36,18 @@ describe('room registry', () => {
 });
 
 describe('place routing', () => {
-    it('parses a complete hash and falls back to the first face when needed', () => {
+    it('parses a complete hash and falls back to the default face when needed', () => {
         expect(parsePlace('#/variable/fraunces')).toEqual({
             room: 'variable',
             faceId: 'fraunces',
         });
         expect(parsePlace('#/variable')).toEqual({
             room: 'variable',
-            faceId: FACES[0].id,
+            faceId: DEFAULT_FACE.id,
         });
         expect(parsePlace('#/variable/not-a-face')).toEqual({
             room: 'variable',
-            faceId: FACES[0].id,
+            faceId: DEFAULT_FACE.id,
         });
     });
 
@@ -65,9 +65,11 @@ describe('place routing', () => {
     });
 
     it('wraps room navigation in both directions', () => {
-        expect(neighborRoom('specimen', -1)).toBe('interface');
+        expect(neighborRoom('specimen', -1)).toBe('impression');
         expect(neighborRoom('shaping', 1)).toBe('interface');
-        expect(neighborRoom('interface', 1)).toBe('specimen');
+        expect(neighborRoom('interface', 1)).toBe('maquette');
+        expect(neighborRoom('edition', 1)).toBe('impression');
+        expect(neighborRoom('impression', 1)).toBe('specimen');
         expect(neighborRoom('specimen', ROOMS.length + 1)).toBe('ductus');
     });
 });

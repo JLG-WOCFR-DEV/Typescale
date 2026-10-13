@@ -1,3 +1,4 @@
+import { UiIcon } from '../components/UiIcon';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
@@ -9,6 +10,7 @@ import { CharsetPicker } from '../components/CharsetPicker';
 import { RoomAside, RoomFrame, RoomStage } from '../components/RoomFrame';
 import { TdOrdreBlock, TdWord, type TdOrdreCopy } from '../components/TdOrdreBlock';
 import { GlyphStage, MetricLines } from '../components/GlyphStage';
+import { ProductionDossier } from './ProductionDossier';
 import { FonteProjectManager } from './FonteProjectManager';
 import { useFaceOutline, type GlyphOutline, type OutlineMetrics } from '../lib/font-outline';
 import { useCompiledFace } from '../lib/compile-font';
@@ -211,92 +213,95 @@ export function FonteRoom({ face }: { face: Face }) {
     }
 
     return (
-        <RoomFrame face={face}>
-            <RoomStage>
-                <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
-                    <h1 className="max-w-[20ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
-                        {t($ => $.fonte.title, { ns: 'rooms' })}
-                    </h1>
-                    <p className="text-ui-caption tracking-[0.16em] text-(--color-ink-soft) uppercase">
-                        {t($ => $.fonte.roomLabel, { ns: 'rooms' })}
-                    </p>
-                </div>
+        <>
+            <RoomFrame face={face}>
+                <RoomStage>
+                    <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
+                        <h1 className="max-w-[20ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
+                            {t($ => $.fonte.title, { ns: 'rooms' })}
+                        </h1>
+                        <p className="text-ui-caption tracking-[0.16em] text-(--color-ink-soft) uppercase">
+                            {t($ => $.fonte.roomLabel, { ns: 'rooms' })}
+                        </p>
+                    </div>
 
-                <FonteControls
-                    face={face}
-                    group={group}
+                    <FonteControls
+                        face={face}
+                        group={group}
+                        char={char}
+                        onGroup={setGroup}
+                        onChar={setChar}
+                        glyphs={glyphs}
+                        bold={bold}
+                        groups={groups}
+                        steps={steps}
+                        layer={layer}
+                        fileRef={fileRef}
+                        onImport={importFile}
+                        onConstruct={insertConstruction}
+                        current={current}
+                        onRemove={remove}
+                        onDownloadUfo={downloads.ufo}
+                        onDownloadTtf={downloads.ttf}
+                    />
+
+                    <FonteStage
+                        outlineStatus={outline.status}
+                        onRetryOutline={outline.status === 'error' ? outline.retry : undefined}
+                        faceName={t($ => $.faces[face.id].name, { ns: 'course' })}
+                        cssFamily={face.cssFamily}
+                        projectStem={projectStem}
+                        layer={layer}
+                        fontUrl={fontUrl}
+                        proof={proofWord(
+                            ordre,
+                            glyphs.map(glyph => glyph.char)
+                        )}
+                        orderWord={ordre.word}
+                        orderNote={orderCopy.wordNote}
+                        metrics={metrics}
+                        stageGlyph={stageGlyph}
+                        current={current}
+                        glyphs={glyphs}
+                        bold={bold}
+                        drag={drag}
+                        onPaste={onPaste}
+                        onDragOver={event => {
+                            event.preventDefault();
+                            setDrag(true);
+                        }}
+                        onDragLeave={() => setDrag(false)}
+                        onDrop={onDrop}
+                    />
+
+                    <FonteLayerNav layer={layer} onLayer={setLayer} />
+                </RoomStage>
+
+                <FonteAside
+                    faceId={face.id}
+                    layer={layer}
+                    ordre={ordre}
+                    orderCopy={orderCopy}
                     char={char}
-                    onGroup={setGroup}
-                    onChar={setChar}
-                    glyphs={glyphs}
-                    bold={bold}
-                    groups={groups}
-                    steps={steps}
-                    layer={layer}
-                    fileRef={fileRef}
-                    onImport={importFile}
-                    onConstruct={insertConstruction}
-                    current={current}
-                    onRemove={remove}
-                    onDownloadUfo={downloads.ufo}
-                    onDownloadTtf={downloads.ttf}
-                />
-
-                <FonteStage
-                    outlineStatus={outline.status}
-                    onRetryOutline={outline.status === 'error' ? outline.retry : undefined}
                     faceName={t($ => $.faces[face.id].name, { ns: 'course' })}
-                    cssFamily={face.cssFamily}
-                    projectStem={projectStem}
-                    layer={layer}
-                    fontUrl={fontUrl}
-                    proof={proofWord(
-                        ordre,
-                        glyphs.map(glyph => glyph.char)
-                    )}
-                    orderWord={ordre.word}
-                    orderNote={orderCopy.wordNote}
-                    metrics={metrics}
-                    stageGlyph={stageGlyph}
                     current={current}
+                    warnings={warn}
+                    copied={copied}
+                    onCopyCommand={copyCmd}
                     glyphs={glyphs}
                     bold={bold}
-                    drag={drag}
-                    onPaste={onPaste}
-                    onDragOver={event => {
-                        event.preventDefault();
-                        setDrag(true);
+                    familyName={familyName}
+                    storageStatus={storageStatus}
+                    onFamilyName={setFamilyName}
+                    onDownloadProject={downloads.project}
+                    onClear={() => {
+                        if (window.confirm(t($ => $.fonte.project.clearConfirm, { ns: 'rooms' })))
+                            clear();
                     }}
-                    onDragLeave={() => setDrag(false)}
-                    onDrop={onDrop}
                 />
-
-                <FonteLayerNav layer={layer} onLayer={setLayer} />
-            </RoomStage>
-
-            <FonteAside
-                faceId={face.id}
-                layer={layer}
-                ordre={ordre}
-                orderCopy={orderCopy}
-                char={char}
-                faceName={t($ => $.faces[face.id].name, { ns: 'course' })}
-                current={current}
-                warnings={warn}
-                copied={copied}
-                onCopyCommand={copyCmd}
-                glyphs={glyphs}
-                bold={bold}
-                familyName={familyName}
-                storageStatus={storageStatus}
-                onFamilyName={setFamilyName}
-                onDownloadProject={downloads.project}
-                onClear={() => {
-                    if (window.confirm(t($ => $.fonte.project.clearConfirm, { ns: 'rooms' })))
-                        clear();
-                }}
-            />
-        </RoomFrame>
+            </RoomFrame>
+            <ProductionDossier face={face} />
+        </>
     );
 }
 
@@ -423,7 +428,7 @@ function FonteLayerNav({
     const { t } = useTranslation('rooms');
     return (
         <nav
-            className="flex border-t border-(--color-rule) px-2 py-2"
+            className="flex flex-wrap border-t border-(--color-rule) px-2 py-2"
             aria-label={t($ => $.fonte.layerNavigation)}
         >
             {FONTE_LAYERS.map(item => {
@@ -434,14 +439,14 @@ function FonteLayerNav({
                         type="button"
                         onClick={() => onLayer(item.id)}
                         aria-pressed={active}
-                        className="min-h-11 flex-1 px-3 py-2 text-left"
+                        className="min-h-11 min-w-0 flex-1 basis-24 px-3 py-2 text-left wrap-anywhere"
                         style={{
                             color: active ? 'var(--color-ink)' : 'var(--color-ink-muted)',
                             boxShadow: active ? 'inset 0 -2px 0 var(--color-ink)' : undefined,
                         }}
                     >
-                        <span className="block text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                            {t($ => $.fonte.layers[item.id].gloss)}
+                        <span className="block text-ui-caption tracking-[0.14em] text-(--color-gloss) uppercase">
+                            ({t($ => $.fonte.layers[item.id].gloss)})
                         </span>
                         <span className="block text-ui-control">
                             {t($ => $.fonte.layers[item.id].title)}
@@ -660,8 +665,8 @@ function FonteAside({
                 </p>
                 <p className="text-ui-section leading-tight tracking-[-0.02em]">
                     {t($ => $.fonte.layers[meta.id].title)}
-                    <span className="ml-2 text-ui-control tracking-normal text-(--color-ink-soft)">
-                        {t($ => $.fonte.layers[meta.id].gloss)}
+                    <span className="ml-2 text-ui-control tracking-normal text-(--color-gloss)">
+                        ({t($ => $.fonte.layers[meta.id].gloss)})
                     </span>
                 </p>
                 <p className="mt-4 text-ui-body leading-relaxed text-(--color-ink-soft)">
@@ -727,7 +732,10 @@ function FonteAside({
                     className="mt-3 min-h-11 px-4 text-ui-control"
                     style={{ boxShadow: 'inset 0 0 0 1px var(--color-rule)' }}
                 >
-                    {t($ => $.fonte.project.download)}
+                    <span className="action-with-icon">
+                        <UiIcon name="download" />
+                        {t($ => $.fonte.project.download)}
+                    </span>
                 </button>
                 <p className="mt-4 text-ui-meta leading-relaxed text-(--color-ink-soft)">
                     {t($ => $.fonte.aside.honesty)}

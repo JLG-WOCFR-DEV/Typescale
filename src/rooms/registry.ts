@@ -9,6 +9,7 @@ export type RoomDefinition = {
     num: string;
     title: string;
     blurb: string;
+    readOnlyEntry?: boolean;
     contract: (typeof LEARNING_CONTRACTS)[keyof typeof LEARNING_CONTRACTS];
     load: () => Promise<RoomComponent>;
 };
@@ -28,7 +29,7 @@ export const ROOMS = [
         id: 'ductus',
         num: '01',
         title: 'Ductus',
-        blurb: 'La main avant le plomb.',
+        blurb: 'Ordre et direction des traits.',
         contract: LEARNING_CONTRACTS.ductus,
         load: () => import('./DuctusRoom').then(module => module.DuctusRoom),
     },
@@ -52,7 +53,7 @@ export const ROOMS = [
         id: 'classification',
         num: '04',
         title: 'Classification',
-        blurb: 'Vox, sans naïveté.',
+        blurb: 'Familles de caractères et limites.',
         contract: LEARNING_CONTRACTS.classification,
         load: () => import('./ClassificationRoom').then(module => module.ClassificationRoom),
     },
@@ -99,8 +100,8 @@ export const ROOMS = [
     {
         id: 'appariement',
         num: '10',
-        title: 'Font pairing',
-        blurb: 'Faire cohabiter.',
+        title: 'Appariement',
+        blurb: 'Associer des polices.',
         contract: LEARNING_CONTRACTS.appariement,
         load: () => import('./AppariementRoom').then(module => module.AppariementRoom),
     },
@@ -132,7 +133,7 @@ export const ROOMS = [
         id: 'italique',
         num: '14',
         title: 'Italique',
-        blurb: 'Une autre écriture.',
+        blurb: 'Romain, italique et oblique.',
         contract: LEARNING_CONTRACTS.italique,
         load: () => import('./ItaliqueRoom').then(module => module.ItaliqueRoom),
     },
@@ -164,7 +165,7 @@ export const ROOMS = [
         id: 'optique',
         num: '18',
         title: 'Optique',
-        blurb: 'Labeur n’est pas titrage.',
+        blurb: 'Adapter le dessin au corps.',
         contract: LEARNING_CONTRACTS.optique,
         load: () => import('./OptiqueRoom').then(module => module.OptiqueRoom),
     },
@@ -191,6 +192,41 @@ export const ROOMS = [
         blurb: 'Tester la typo en produit.',
         contract: LEARNING_CONTRACTS.interface,
         load: () => import('./InterfaceRoom').then(module => module.InterfaceRoom),
+    },
+    {
+        id: 'maquette',
+        readOnlyEntry: true,
+        num: '22',
+        title: 'Maquette',
+        blurb: 'Construire la double page.',
+        contract: LEARNING_CONTRACTS.maquette,
+        load: () => import('./MaquetteRoom').then(module => module.MaquetteRoom),
+    },
+    {
+        id: 'livre',
+        readOnlyEntry: true,
+        num: '23',
+        title: 'Livre',
+        blurb: 'Conduire une lecture longue.',
+        contract: LEARNING_CONTRACTS.livre,
+        load: () => import('./LivreRoom').then(module => module.LivreRoom),
+    },
+    {
+        id: 'edition',
+        readOnlyEntry: true,
+        num: '24',
+        title: 'Édition',
+        blurb: 'Notes, légendes et tableaux.',
+        contract: LEARNING_CONTRACTS.edition,
+        load: () => import('./EditionRoom').then(module => module.EditionRoom),
+    },
+    {
+        id: 'impression',
+        num: '25',
+        title: 'Impression',
+        blurb: 'Encres, passages et prépresse.',
+        contract: LEARNING_CONTRACTS.impression,
+        load: () => import('./PrintmakingRoom').then(module => module.PrintmakingRoom),
     },
 ] as const satisfies readonly RoomDefinition[];
 

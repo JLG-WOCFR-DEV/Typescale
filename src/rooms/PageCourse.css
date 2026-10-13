@@ -1,0 +1,87 @@
+.page-comparisons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    margin-block: 1.5rem;
+}
+.page-comparisons figure {
+    min-width: 0;
+}
+.page-comparisons figcaption {
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+}
+.page-specimen {
+    padding: 1.25rem;
+    border: 1px solid var(--color-rule);
+    overflow-wrap: anywhere;
+    font-size: 1.05rem;
+}
+.page-specimen p {
+    margin: 0;
+    line-height: 1.55;
+}
+.page-specimen p + p {
+    text-indent: 1.25em;
+    margin-top: 0;
+}
+.page-annotation {
+    margin-top: 0.75rem;
+    color: var(--color-ink-soft);
+}
+.page-colour.page-variant-0 {
+    font-weight: 700;
+}
+.page-colour.page-variant-0 p,
+.page-rhythm.page-variant-0 p {
+    line-height: 1.2;
+}
+.page-colour.page-variant-1 p {
+    line-height: 1.8;
+}
+.page-rhythm.page-variant-0 {
+    font-size: 0.9rem;
+}
+.page-rhythm.page-variant-1 p {
+    max-width: 28ch;
+    line-height: 1.8;
+}
+.page-setting.page-variant-0 {
+    text-align: justify;
+    word-spacing: 0.45em;
+    hyphens: none;
+}
+.page-whitespace.page-variant-0 {
+    padding: 0.5rem;
+}
+.page-whitespace.page-variant-1 {
+    padding: 2.5rem 2rem 4rem;
+}
+.page-hierarchy h3 {
+    margin: 0 0 0.75rem;
+    font-size: inherit;
+    font-weight: 400;
+}
+.page-hierarchy blockquote {
+    margin-block: 0.75rem;
+}
+.page-hierarchy.page-variant-1 h3 {
+    font-size: 1.55em;
+    line-height: 1.2;
+    font-weight: 700;
+}
+.page-hierarchy.page-variant-1 blockquote {
+    margin-inline-start: 1em;
+    font-style: italic;
+}
+.page-hierarchy.page-variant-1 :is(.page-note, .page-caption) {
+    margin-top: 0.75rem;
+    font-size: 0.9em;
+    text-indent: 0;
+}
+@media (max-width: 700px) {
+    .page-comparisons {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+    }
+}

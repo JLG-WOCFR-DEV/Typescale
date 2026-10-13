@@ -5,7 +5,7 @@ export function SubstituteBanner({ face }: { face: Face }) {
     const { t } = useTranslation(['common', 'course']);
     if (face.reference?.length)
         return (
-            <div className="border-b border-(--color-rule) bg-(--color-paper-2) px-4 py-3 text-ui-meta sm:px-8">
+            <div className="border-b border-(--color-rule) bg-(--color-paper-2) px-4 py-3 text-ui-control sm:px-8">
                 <p>
                     {t($ => $.referenceFonts.banner, {
                         face: t($ => $.faces[face.id].name, { ns: 'course' }),
@@ -19,10 +19,8 @@ export function SubstituteBanner({ face }: { face: Face }) {
     const note = t($ => $.faces[face.id].substituteNote, { ns: 'course' });
     return (
         <div className="flex items-baseline justify-between gap-6 border-b border-(--color-proof) bg-(--color-proof) px-4 py-2.5 text-(--color-paper) sm:px-8">
-            <p className="text-ui-meta leading-snug">
-                <span className="font-medium tracking-wide uppercase">
-                    {t($ => $.substitute.label)}
-                </span>
+            <p className="min-w-0 text-ui-control leading-relaxed wrap-anywhere">
+                <span className="font-medium uppercase">{t($ => $.substitute.label)}</span>
                 <span className="mx-2" aria-hidden="true">
                     ·
                 </span>
@@ -32,7 +30,7 @@ export function SubstituteBanner({ face }: { face: Face }) {
                     original: face.substitute.of,
                 })}
             </p>
-            <p className="hidden max-w-sm text-right text-ui-caption leading-snug lg:block">
+            <p className="hidden max-w-sm text-right text-ui-meta leading-relaxed lg:block">
                 {note}
             </p>
         </div>

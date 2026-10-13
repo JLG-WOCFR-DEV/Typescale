@@ -183,9 +183,9 @@ export function MachineRoom({ face }: { face: Face }) {
                             {t($ => $.machine.labels.fixedPitch, { ns: 'rooms' })}
                             <span
                                 lang={i18n.resolvedLanguage === 'en' ? 'fr' : 'en'}
-                                className="ml-2 text-ui-control tracking-normal text-(--color-ink-soft)"
+                                className="ml-2 text-ui-control tracking-normal text-(--color-gloss)"
                             >
-                                {t($ => $.machine.labels.gloss, { ns: 'rooms' })}
+                                ({t($ => $.machine.labels.gloss, { ns: 'rooms' })})
                             </span>
                         </p>
                         <p className="mt-4 text-ui-body leading-relaxed text-(--color-ink-soft)">
@@ -267,7 +267,7 @@ function AdvanceLine({
 }) {
     const { t } = useTranslation('rooms');
     return (
-        <div>
+        <div className="min-w-0">
             <p className="machine-muted mb-3 text-ui-caption tracking-[0.16em] uppercase">
                 {label}
             </p>
@@ -315,6 +315,30 @@ function AdvanceLine({
                         );
                     })}
                 </div>
+            )}
+            {cells && (
+                <label className="machine-muted mt-4 flex flex-col gap-1 text-ui-caption">
+                    {t($ => $.machine.labels.inspectCharacter)} · {label}
+                    <select
+                        value={picked === null ? '' : (cells[picked]?.id ?? '')}
+                        onChange={event => {
+                            const index = cells.findIndex(cell => cell.id === event.target.value);
+                            if (index !== -1) onPick(index);
+                        }}
+                        className="min-h-11 min-w-0 max-w-full border border-current bg-(--color-machine) px-2 text-ui-input text-(--color-machine-ink)"
+                    >
+                        <option value="" disabled>
+                            {t($ => $.machine.labels.chooseCharacter)}
+                        </option>
+                        {cells.map((cell, index) => (
+                            <option key={cell.id} value={cell.id}>
+                                {index + 1} ·{' '}
+                                {cell.char === ' ' ? t($ => $.machine.labels.space) : cell.char} ·{' '}
+                                {cell.advance}
+                            </option>
+                        ))}
+                    </select>
+                </label>
             )}
         </div>
     );

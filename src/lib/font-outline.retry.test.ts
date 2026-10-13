@@ -135,6 +135,67 @@ describe('retry du chargement de fonte', () => {
         expect(fetch).toHaveBeenCalledTimes(2);
     });
 
+    it('charge le spécimen atlas Bodoni sans l’import local Didot', async () => {
+        const local = new Uint8Array([9, 8, 7, 6]).buffer;
+        mocks.referenceBuffer.mockImplementation(fileId =>
+            fileId === 'didot' ? local : undefined
+        );
+        const fetch = vi.fn().mockResolvedValue(okResponse());
+        vi.stubGlobal('fetch', fetch);
+
+        await loadFaceOutline('atlas-bodoni');
+        expect(String(fetch.mock.calls[0][0])).toContain('bodoni-moda-latin-400-normal');
+
+        fetch.mockClear();
+        const didot = await loadFaceOutline('didot');
+        expect(didot.metrics.familyName).toBe('Locale Sans');
+        expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it('conserve les contours vérifiés du cours quand une référence locale est installée', async () => {
+        mocks.referenceBuffer.mockReturnValue(new Uint8Array([9, 8, 7, 6]).buffer);
+        const fetch = vi.fn().mockResolvedValue(okResponse());
+        vi.stubGlobal('fetch', fetch);
+        expect((await loadFaceOutline('garamond')).metrics.familyName).toBe('Locale Sans');
+        expect((await loadFaceOutline('bundled:garamond')).metrics.familyName).toBe('Retry Sans');
+        expect(String(fetch.mock.calls[0][0])).toContain('eb-garamond-latin-400-normal');
+    });
+
+    it('charge le fichier gras exact et refuse une coupe gras italique absente', async () => {
+        const fetch = vi.fn().mockResolvedValue(okResponse());
+        vi.stubGlobal('fetch', fetch);
+
+        await loadFaceOutline('garamond-bold');
+        expect(String(fetch.mock.calls[0][0])).toContain('eb-garamond-latin-700-normal');
+
+        fetch.mockClear();
+        await expect(loadFaceOutline('garamond-bold-italic')).rejects.toMatchObject({
+            name: 'MissingOutlineFileError',
+        });
+        expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it('recharge la coupe sélectionnée quand un import exact publie une révision', async () => {
+        const local = new Uint8Array([9, 8, 7, 6]).buffer;
+        mocks.referenceBuffer.mockImplementation(fileId =>
+            fileId === 'garamond-bold-italic' && mocks.snapshot.revision === 1 ? local : undefined
+        );
+        const fetch = vi.fn();
+        vi.stubGlobal('fetch', fetch);
+
+        const { result, rerender } = renderHook(() => useFaceOutline('garamond-bold-italic'));
+        await waitFor(() => expect(result.current.status).toBe('error'));
+        expect(result.current.status === 'error' && result.current.reason).toBe('missing-file');
+
+        mocks.snapshot = { revision: 1, fonts: [], loading: false, restoreError: false };
+        rerender();
+        await waitFor(() => expect(result.current.status).toBe('ready'));
+        expect(result.current.status === 'ready' && result.current.face.metrics.familyName).toBe(
+            'Locale Sans'
+        );
+        expect(fetch).not.toHaveBeenCalled();
+    });
+
     it('reste en erreur tant qu’on n’a pas demandé un retry explicite', async () => {
         const fetch = vi.fn().mockResolvedValue(failResponse());
         vi.stubGlobal('fetch', fetch);

@@ -7,8 +7,9 @@ export type CourseFontPack = FaceId | 'cinzel' | 'fraunces-variable';
 const FACE_IDS = FACES.map(face => face.id);
 
 const LOADERS: Record<CourseFontPack, () => Promise<unknown>> = {
-    // EB Garamond stays in index.css so the default specimen paints without FOUT.
-    garamond: () => Promise.resolve(),
+    // Inter stays in index.css so the default specimen has its font from the first paint.
+    inter: () => Promise.resolve(),
+    garamond: () => import('../fonts/faces/garamond.css'),
     jenson: () => import('../fonts/faces/cormorant.css'),
     baskerville: () => import('../fonts/faces/baskerville.css'),
     times: () => import('../fonts/faces/source-serif.css'),
@@ -16,7 +17,7 @@ const LOADERS: Record<CourseFontPack, () => Promise<unknown>> = {
     slab: () => import('../fonts/faces/roboto-slab.css'),
     franklin: () => import('../fonts/faces/libre-franklin.css'),
     futura: () => import('../fonts/faces/jost.css'),
-    helvetica: () => import('../fonts/faces/inter.css'),
+    helvetica: () => Promise.resolve(),
     gill: () => import('../fonts/faces/source-sans.css'),
     frutiger: () => import('../fonts/faces/source-sans.css'),
     courier: () => import('../fonts/faces/courier.css'),

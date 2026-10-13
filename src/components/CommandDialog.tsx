@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { IconButton } from './IconButton';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
+import { containDialogTab } from '../lib/dialog-focus';
 import { APP_COMMANDS, type AppCommandId } from '../data/commands';
 import { ROOMS, type RoomId } from '../rooms/registry';
 
@@ -12,9 +14,18 @@ type Props = {
     onCommand: (command: AppCommandId) => void;
     disabledCommands: ReadonlySet<AppCommandId>;
     onClose: () => void;
+    fallbackFocusRef?: RefObject<HTMLElement | null>;
 };
 
-export function CommandDialog({ mode, room, onRoom, onCommand, disabledCommands, onClose }: Props) {
+export function CommandDialog({
+    mode,
+    room,
+    onRoom,
+    onCommand,
+    disabledCommands,
+    onClose,
+    fallbackFocusRef,
+}: Props) {
     const { t } = useTranslation(['common', 'course']);
     const dialogRef = useRef<HTMLDialogElement>(null);
     const searchRef = useRef<HTMLInputElement>(null);
@@ -26,9 +37,9 @@ export function CommandDialog({ mode, room, onRoom, onCommand, disabledCommands,
     useEffect(() => {
         const dialog = dialogRef.current;
         if (!dialog) return;
-        restoreFocusRef.current =
-            document.activeElement instanceof HTMLElement ? document.activeElement : null;
         if (!dialog.open) {
+            restoreFocusRef.current =
+                document.activeElement instanceof HTMLElement ? document.activeElement : null;
             if (typeof dialog.showModal === 'function') dialog.showModal();
             else dialog.setAttribute('open', '');
         }
@@ -59,15 +70,17 @@ export function CommandDialog({ mode, room, onRoom, onCommand, disabledCommands,
     function requestClose() {
         if (closingRef.current) return;
         closingRef.current = true;
-        restoreFocusRef.current?.focus();
+        const target = restoreFocusRef.current;
         restoreFocusRef.current = null;
         onClose();
+        queueMicrotask(() => (target?.isConnected ? target : fallbackFocusRef?.current)?.focus());
     }
 
     return (
         <dialog
             ref={dialogRef}
             aria-labelledby="command-dialog-title"
+            onKeyDown={containDialogTab}
             onCancel={event => {
                 event.preventDefault();
                 requestClose();
@@ -77,23 +90,19 @@ export function CommandDialog({ mode, room, onRoom, onCommand, disabledCommands,
         >
             <div className="flex min-h-16 items-center justify-between gap-4 border-b border-(--color-rule) px-5">
                 <div>
-                    <p className="text-ui-caption tracking-[0.16em] text-(--color-ink-soft) uppercase">
-                        {t($ => $.commands.eyebrow)}
-                    </p>
                     <h1 id="command-dialog-title" className="text-ui-lead font-medium">
                         {mode === 'help'
                             ? t($ => $.commands.helpTitle)
                             : t($ => $.commands.paletteTitle)}
                     </h1>
                 </div>
-                <button
+                <IconButton
                     ref={closeRef}
                     type="button"
                     onClick={requestClose}
-                    className="min-h-11 border border-(--color-rule) px-4 text-ui-control"
-                >
-                    {t($ => $.navigation.close)}
-                </button>
+                    icon="close"
+                    label={t($ => $.navigation.close)}
+                />
             </div>
 
             {mode === 'palette' ? (
