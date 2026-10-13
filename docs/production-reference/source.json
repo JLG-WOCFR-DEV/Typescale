@@ -1,0 +1,39 @@
+{
+    "schemaVersion": 1,
+    "familyName": "Atelier Construction Proof",
+    "stem": "Atelier-Construction-Proof",
+    "version": "0.1",
+    "provenance": {
+        "kind": "original-parametric-construction",
+        "sourceModules": ["src/lib/td-outline.ts", "src/lib/variable-masters.ts", "src/lib/ufo.ts"],
+        "externalOutlineData": false,
+        "scope": "Discovery proof containing only n, o, space and .notdef"
+    },
+    "metrics": {
+        "unitsPerEm": 1000,
+        "ascent": 800,
+        "descent": -200,
+        "capHeight": 700,
+        "xHeight": 500,
+        "lineGap": 0,
+        "familyName": "Atelier Construction Proof",
+        "capFromOs2": false,
+        "xFromOs2": false
+    },
+    "masters": {
+        "regular": {
+            "styleName": "Regular",
+            "weightClass": 400,
+            "stem": 80,
+            "advanceN": 520,
+            "advanceO": 546
+        },
+        "bold": {
+            "styleName": "Bold",
+            "weightClass": 700,
+            "stem": 136,
+            "advanceN": 520,
+            "advanceO": 546
+        }
+    }
+}

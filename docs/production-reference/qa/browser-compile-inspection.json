@@ -1,0 +1,8 @@
+{
+    "producer": "src/lib/compile-font-core.ts compileOpenType via opentype.js",
+    "advertisedDownloadExtension": ".otf",
+    "advertisedMimeType": "font/otf",
+    "firstFourBytesHex": "4f 54 54 4f",
+    "firstFourBytesAscii": "OTTO",
+    "finding": "CFF-flavoured OpenType binary; .otf and font/otf match the payload"
+}

@@ -1,0 +1,775 @@
+{
+    "schemaVersion": 1,
+    "generatedWith": {
+        "python": "3.12.13",
+        "fontTools": "4.64.0",
+        "fontmake": "3.12.1",
+        "fontbakery": "1.1.0",
+        "sourceDateEpoch": 0
+    },
+    "commands": [
+        [
+            "fontmake",
+            "-u",
+            "/Volumes/Dev/Code/Typescale_like/docs/production-reference/source/Atelier-Construction-Proof-Regular.ufo",
+            "-o",
+            "ttf",
+            "--output-path",
+            "/Volumes/Dev/Code/Typescale_like/docs/production-reference/build/Atelier-Construction-Proof-Regular.ttf"
+        ],
+        [
+            "fontmake",
+            "-u",
+            "/Volumes/Dev/Code/Typescale_like/docs/production-reference/source/Atelier-Construction-Proof-Bold.ufo",
+            "-o",
+            "ttf",
+            "--output-path",
+            "/Volumes/Dev/Code/Typescale_like/docs/production-reference/build/Atelier-Construction-Proof-Bold.ttf"
+        ],
+        [
+            "fontmake",
+            "-m",
+            "/Volumes/Dev/Code/Typescale_like/docs/production-reference/source/Atelier-Construction-Proof.designspace",
+            "-o",
+            "variable",
+            "--output-path",
+            "/Volumes/Dev/Code/Typescale_like/docs/production-reference/build/Atelier-Construction-Proof-VF.ttf"
+        ]
+    ],
+    "scope": "Discovery proof only: n, o, space and .notdef; not the announced French editorial repertoire.",
+    "artifacts": [
+        {
+            "path": "build/Atelier-Construction-Proof-Bold.ttf",
+            "sha256": "a6c59d7cefb0d6d462c429d60ab18aefded1eb8ec51b0e2a77f6de7fad298f57",
+            "bytes": 1076,
+            "sfntVersion": "TrueType 0x00010000",
+            "flavor": null,
+            "tables": [
+                "OS/2",
+                "cmap",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "glyphOrder": [
+                ".notdef",
+                "n",
+                "o",
+                "space"
+            ],
+            "cmap": {
+                "U+0020": "space",
+                "U+006E": "n",
+                "U+006F": "o"
+            },
+            "names": {
+                "family": [
+                    "Atelier Construction Proof"
+                ],
+                "subfamily": [
+                    "Bold"
+                ],
+                "full": [
+                    "Atelier Construction Proof Bold"
+                ],
+                "version": [
+                    "Version 0.001"
+                ],
+                "postscript": [
+                    "AtelierConstructionProof-Bold"
+                ]
+            },
+            "unitsPerEm": 1000,
+            "globalBounds": {
+                "xMin": 42,
+                "yMin": -60,
+                "xMax": 610,
+                "yMax": 700
+            },
+            "verticalMetrics": {
+                "hheaAscender": 1000,
+                "hheaDescender": -200,
+                "typoAscender": 800,
+                "typoDescender": -200,
+                "winAscent": 1000,
+                "winDescent": 200
+            },
+            "weightClass": 700,
+            "fsSelection": 32,
+            "macStyle": 1,
+            "axes": [],
+            "glyphBounds": {
+                ".notdef": {
+                    "xMin": 60,
+                    "yMin": -60,
+                    "xMax": 610,
+                    "yMax": 700
+                },
+                "n": {
+                    "xMin": 42,
+                    "yMin": 0,
+                    "xMax": 478,
+                    "yMax": 592
+                },
+                "o": {
+                    "xMin": 44,
+                    "yMin": 0,
+                    "xMax": 502,
+                    "yMax": 500
+                },
+                "space": null
+            }
+        },
+        {
+            "path": "build/Atelier-Construction-Proof-Bold.woff2",
+            "sha256": "2938b6ef9231b567a243b21916e3b68d712f3d15d0fd228ebb30f5ec80d951c8",
+            "bytes": 516,
+            "sfntVersion": "TrueType 0x00010000",
+            "flavor": "woff2",
+            "tables": [
+                "OS/2",
+                "cmap",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "glyphOrder": [
+                ".notdef",
+                "n",
+                "o",
+                "space"
+            ],
+            "cmap": {
+                "U+0020": "space",
+                "U+006E": "n",
+                "U+006F": "o"
+            },
+            "names": {
+                "family": [
+                    "Atelier Construction Proof"
+                ],
+                "subfamily": [
+                    "Bold"
+                ],
+                "full": [
+                    "Atelier Construction Proof Bold"
+                ],
+                "version": [
+                    "Version 0.001"
+                ],
+                "postscript": [
+                    "AtelierConstructionProof-Bold"
+                ]
+            },
+            "unitsPerEm": 1000,
+            "globalBounds": {
+                "xMin": 42,
+                "yMin": -60,
+                "xMax": 610,
+                "yMax": 700
+            },
+            "verticalMetrics": {
+                "hheaAscender": 1000,
+                "hheaDescender": -200,
+                "typoAscender": 800,
+                "typoDescender": -200,
+                "winAscent": 1000,
+                "winDescent": 200
+            },
+            "weightClass": 700,
+            "fsSelection": 32,
+            "macStyle": 1,
+            "axes": [],
+            "glyphBounds": {
+                ".notdef": {
+                    "xMin": 60,
+                    "yMin": -60,
+                    "xMax": 610,
+                    "yMax": 700
+                },
+                "n": {
+                    "xMin": 42,
+                    "yMin": 0,
+                    "xMax": 478,
+                    "yMax": 592
+                },
+                "o": {
+                    "xMin": 44,
+                    "yMin": 0,
+                    "xMax": 502,
+                    "yMax": 500
+                },
+                "space": null
+            }
+        },
+        {
+            "path": "build/Atelier-Construction-Proof-Regular.ttf",
+            "sha256": "15cdd6446a5293fadde416628a52c5fbeb819c691b22c0adad6333ed27149ffb",
+            "bytes": 1112,
+            "sfntVersion": "TrueType 0x00010000",
+            "flavor": null,
+            "tables": [
+                "OS/2",
+                "cmap",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "glyphOrder": [
+                ".notdef",
+                "n",
+                "o",
+                "space"
+            ],
+            "cmap": {
+                "U+0020": "space",
+                "U+006E": "n",
+                "U+006F": "o"
+            },
+            "names": {
+                "family": [
+                    "Atelier Construction Proof"
+                ],
+                "subfamily": [
+                    "Regular"
+                ],
+                "full": [
+                    "Atelier Construction Proof Regular"
+                ],
+                "version": [
+                    "Version 0.001"
+                ],
+                "postscript": [
+                    "AtelierConstructionProof-Regular"
+                ]
+            },
+            "unitsPerEm": 1000,
+            "globalBounds": {
+                "xMin": 42,
+                "yMin": -60,
+                "xMax": 610,
+                "yMax": 700
+            },
+            "verticalMetrics": {
+                "hheaAscender": 1000,
+                "hheaDescender": -200,
+                "typoAscender": 800,
+                "typoDescender": -200,
+                "winAscent": 1000,
+                "winDescent": 200
+            },
+            "weightClass": 400,
+            "fsSelection": 64,
+            "macStyle": 0,
+            "axes": [],
+            "glyphBounds": {
+                ".notdef": {
+                    "xMin": 60,
+                    "yMin": -60,
+                    "xMax": 610,
+                    "yMax": 700
+                },
+                "n": {
+                    "xMin": 42,
+                    "yMin": 0,
+                    "xMax": 478,
+                    "yMax": 554
+                },
+                "o": {
+                    "xMin": 44,
+                    "yMin": 0,
+                    "xMax": 502,
+                    "yMax": 500
+                },
+                "space": null
+            }
+        },
+        {
+            "path": "build/Atelier-Construction-Proof-Regular.woff2",
+            "sha256": "9ae05847afe7ef431aa5886b8b11cf46746faa05c2dbe2abe120558f2f96cb33",
+            "bytes": 536,
+            "sfntVersion": "TrueType 0x00010000",
+            "flavor": "woff2",
+            "tables": [
+                "OS/2",
+                "cmap",
+                "glyf",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "glyphOrder": [
+                ".notdef",
+                "n",
+                "o",
+                "space"
+            ],
+            "cmap": {
+                "U+0020": "space",
+                "U+006E": "n",
+                "U+006F": "o"
+            },
+            "names": {
+                "family": [
+                    "Atelier Construction Proof"
+                ],
+                "subfamily": [
+                    "Regular"
+                ],
+                "full": [
+                    "Atelier Construction Proof Regular"
+                ],
+                "version": [
+                    "Version 0.001"
+                ],
+                "postscript": [
+                    "AtelierConstructionProof-Regular"
+                ]
+            },
+            "unitsPerEm": 1000,
+            "globalBounds": {
+                "xMin": 42,
+                "yMin": -60,
+                "xMax": 610,
+                "yMax": 700
+            },
+            "verticalMetrics": {
+                "hheaAscender": 1000,
+                "hheaDescender": -200,
+                "typoAscender": 800,
+                "typoDescender": -200,
+                "winAscent": 1000,
+                "winDescent": 200
+            },
+            "weightClass": 400,
+            "fsSelection": 64,
+            "macStyle": 0,
+            "axes": [],
+            "glyphBounds": {
+                ".notdef": {
+                    "xMin": 60,
+                    "yMin": -60,
+                    "xMax": 610,
+                    "yMax": 700
+                },
+                "n": {
+                    "xMin": 42,
+                    "yMin": 0,
+                    "xMax": 478,
+                    "yMax": 554
+                },
+                "o": {
+                    "xMin": 44,
+                    "yMin": 0,
+                    "xMax": 502,
+                    "yMax": 500
+                },
+                "space": null
+            }
+        },
+        {
+            "path": "build/Atelier-Construction-Proof-VF.ttf",
+            "sha256": "f98303031f548944a4ac3a71727c281284bbe73557cb913c87207a92fbb9fa07",
+            "bytes": 1440,
+            "sfntVersion": "TrueType 0x00010000",
+            "flavor": null,
+            "tables": [
+                "HVAR",
+                "OS/2",
+                "STAT",
+                "cmap",
+                "fvar",
+                "glyf",
+                "gvar",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "glyphOrder": [
+                ".notdef",
+                "n",
+                "o",
+                "space"
+            ],
+            "cmap": {
+                "U+0020": "space",
+                "U+006E": "n",
+                "U+006F": "o"
+            },
+            "names": {
+                "family": [
+                    "Atelier Construction Proof"
+                ],
+                "subfamily": [
+                    "Regular"
+                ],
+                "full": [
+                    "Atelier Construction Proof Regular"
+                ],
+                "version": [
+                    "Version 0.001"
+                ],
+                "postscript": [
+                    "AtelierConstructionProof-Regular"
+                ]
+            },
+            "unitsPerEm": 1000,
+            "globalBounds": {
+                "xMin": 42,
+                "yMin": -60,
+                "xMax": 610,
+                "yMax": 700
+            },
+            "verticalMetrics": {
+                "hheaAscender": 1000,
+                "hheaDescender": -200,
+                "typoAscender": 800,
+                "typoDescender": -200,
+                "winAscent": 1000,
+                "winDescent": 200
+            },
+            "weightClass": 400,
+            "fsSelection": 64,
+            "macStyle": 0,
+            "axes": [
+                {
+                    "tag": "wght",
+                    "minimum": 400.0,
+                    "default": 400.0,
+                    "maximum": 700.0
+                }
+            ],
+            "glyphBounds": {
+                ".notdef": {
+                    "xMin": 60,
+                    "yMin": -60,
+                    "xMax": 610,
+                    "yMax": 700
+                },
+                "n": {
+                    "xMin": 42,
+                    "yMin": 0,
+                    "xMax": 478,
+                    "yMax": 554
+                },
+                "o": {
+                    "xMin": 44,
+                    "yMin": 0,
+                    "xMax": 502,
+                    "yMax": 500
+                },
+                "space": null
+            }
+        },
+        {
+            "path": "build/Atelier-Construction-Proof-VF.woff2",
+            "sha256": "5f5d3f799930541ffeb884c4dcb59e4b51fba1092a99086984d057906434d306",
+            "bytes": 672,
+            "sfntVersion": "TrueType 0x00010000",
+            "flavor": "woff2",
+            "tables": [
+                "HVAR",
+                "OS/2",
+                "STAT",
+                "cmap",
+                "fvar",
+                "glyf",
+                "gvar",
+                "head",
+                "hhea",
+                "hmtx",
+                "loca",
+                "maxp",
+                "name",
+                "post"
+            ],
+            "glyphOrder": [
+                ".notdef",
+                "n",
+                "o",
+                "space"
+            ],
+            "cmap": {
+                "U+0020": "space",
+                "U+006E": "n",
+                "U+006F": "o"
+            },
+            "names": {
+                "family": [
+                    "Atelier Construction Proof"
+                ],
+                "subfamily": [
+                    "Regular"
+                ],
+                "full": [
+                    "Atelier Construction Proof Regular"
+                ],
+                "version": [
+                    "Version 0.001"
+                ],
+                "postscript": [
+                    "AtelierConstructionProof-Regular"
+                ]
+            },
+            "unitsPerEm": 1000,
+            "globalBounds": {
+                "xMin": 42,
+                "yMin": -60,
+                "xMax": 610,
+                "yMax": 700
+            },
+            "verticalMetrics": {
+                "hheaAscender": 1000,
+                "hheaDescender": -200,
+                "typoAscender": 800,
+                "typoDescender": -200,
+                "winAscent": 1000,
+                "winDescent": 200
+            },
+            "weightClass": 400,
+            "fsSelection": 64,
+            "macStyle": 0,
+            "axes": [
+                {
+                    "tag": "wght",
+                    "minimum": 400.0,
+                    "default": 400.0,
+                    "maximum": 700.0
+                }
+            ],
+            "glyphBounds": {
+                ".notdef": {
+                    "xMin": 60,
+                    "yMin": -60,
+                    "xMax": 610,
+                    "yMax": 700
+                },
+                "n": {
+                    "xMin": 42,
+                    "yMin": 0,
+                    "xMax": 478,
+                    "yMax": 554
+                },
+                "o": {
+                    "xMin": 44,
+                    "yMin": 0,
+                    "xMax": 502,
+                    "yMax": 500
+                },
+                "space": null
+            }
+        }
+    ],
+    "browserCompilerArtifact": {
+        "path": "qa/browser-compile-output.otf",
+        "sha256": "2b9bdaaba42f43ef2d226f23c6707f0d2365eee13c5216f0e0c3abb9b354d786",
+        "bytes": 2252,
+        "sfntVersion": "OTTO",
+        "flavor": null,
+        "tables": [
+            "CFF ",
+            "OS/2",
+            "cmap",
+            "head",
+            "hhea",
+            "hmtx",
+            "ltag",
+            "maxp",
+            "name",
+            "post"
+        ],
+        "glyphOrder": [
+            ".notdef",
+            "space",
+            "n",
+            "o"
+        ],
+        "cmap": {
+            "U+0020": "space",
+            "U+006E": "n",
+            "U+006F": "o"
+        },
+        "names": {
+            "family": [
+                "Atelier Construction Proof"
+            ],
+            "subfamily": [
+                "Regular"
+            ],
+            "full": [
+                "Atelier Construction Proof Regular"
+            ],
+            "version": [
+                "0.1"
+            ],
+            "postscript": [
+                "AtelierConstructionProof-Regular"
+            ]
+        },
+        "unitsPerEm": 1000,
+        "globalBounds": {
+            "xMin": 0,
+            "yMin": 0,
+            "xMax": 502,
+            "yMax": 572
+        },
+        "verticalMetrics": {
+            "hheaAscender": 800,
+            "hheaDescender": -200,
+            "typoAscender": 800,
+            "typoDescender": -200,
+            "winAscent": 572,
+            "winDescent": 0
+        },
+        "weightClass": 500,
+        "fsSelection": 64,
+        "macStyle": 0,
+        "axes": [],
+        "glyphBounds": {}
+    },
+    "checks": [
+        {
+            "artifact": "build/Atelier-Construction-Proof-Bold.ttf",
+            "check": "expected-cmap",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-Bold.ttf",
+            "check": "required-core-tables",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-Bold.ttf",
+            "check": "true-type-outlines",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-Bold.ttf",
+            "check": "bounds-fit-win-metrics",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-Bold.woff2",
+            "check": "expected-cmap",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-Bold.woff2",
+            "check": "required-core-tables",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-Bold.woff2",
+            "check": "true-type-outlines",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-Bold.woff2",
+            "check": "bounds-fit-win-metrics",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-Regular.ttf",
+            "check": "expected-cmap",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-Regular.ttf",
+            "check": "required-core-tables",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-Regular.ttf",
+            "check": "true-type-outlines",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-Regular.ttf",
+            "check": "bounds-fit-win-metrics",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-Regular.woff2",
+            "check": "expected-cmap",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-Regular.woff2",
+            "check": "required-core-tables",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-Regular.woff2",
+            "check": "true-type-outlines",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-Regular.woff2",
+            "check": "bounds-fit-win-metrics",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-VF.ttf",
+            "check": "expected-cmap",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-VF.ttf",
+            "check": "required-core-tables",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-VF.ttf",
+            "check": "true-type-outlines",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-VF.ttf",
+            "check": "bounds-fit-win-metrics",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-VF.woff2",
+            "check": "expected-cmap",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-VF.woff2",
+            "check": "required-core-tables",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-VF.woff2",
+            "check": "true-type-outlines",
+            "pass": true
+        },
+        {
+            "artifact": "build/Atelier-Construction-Proof-VF.woff2",
+            "check": "bounds-fit-win-metrics",
+            "pass": true
+        }
+    ]
+}

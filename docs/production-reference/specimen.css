@@ -1,0 +1,82 @@
+@font-face {
+    font-family: 'Atelier Construction Proof';
+    src: url('build/Atelier-Construction-Proof-Regular.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Atelier Construction Proof';
+    src: url('build/Atelier-Construction-Proof-Bold.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Atelier Construction Proof Variable';
+    src: url('build/Atelier-Construction-Proof-VF.woff2') format('woff2-variations');
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+:root {
+    color: #17140f;
+    background: #f2eddf;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+body {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: clamp(1rem, 4vw, 3rem);
+}
+
+h1,
+p {
+    margin: 0;
+}
+
+.note {
+    max-width: 70ch;
+    margin-top: 1rem;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.proofs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.proof {
+    min-width: 0;
+    border: 1px solid currentColor;
+    padding: 1rem;
+}
+
+.label {
+    font-size: 1rem;
+}
+
+.sample {
+    margin-top: 1rem;
+    overflow-wrap: anywhere;
+    font-family: 'Atelier Construction Proof', sans-serif;
+    font-size: clamp(3rem, 14vw, 8rem);
+    font-weight: 400;
+    line-height: 1;
+}
+
+.bold .sample {
+    font-weight: 700;
+}
+
+.variable .sample {
+    font-family: 'Atelier Construction Proof Variable', sans-serif;
+    font-variation-settings: 'wght' 550;
+}

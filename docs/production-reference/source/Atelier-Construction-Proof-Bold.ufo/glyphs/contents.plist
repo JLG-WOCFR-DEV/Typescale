@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>.notdef</key>
+    <string>_notdef.glif</string>
+    <key>space</key>
+    <string>uni0020.glif</string>
+    <key>n</key>
+    <string>uni006E.glif</string>
+    <key>o</key>
+    <string>uni006F.glif</string>
+  </dict>
+</plist>

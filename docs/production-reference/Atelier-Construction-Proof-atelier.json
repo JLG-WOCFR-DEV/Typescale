@@ -1,0 +1,395 @@
+{
+    "format": "atelier-project-v1",
+    "sourceFaceId": "garamond",
+    "familyName": "Atelier Construction Proof",
+    "glyphs": [
+        {
+            "char": "n",
+            "advance": 520,
+            "commands": [
+                {
+                    "command": "moveTo",
+                    "args": [
+                        41.6,
+                        0
+                    ]
+                },
+                {
+                    "command": "lineTo",
+                    "args": [
+                        41.6,
+                        500
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        41.6,
+                        572,
+                        260,
+                        572,
+                        478.4,
+                        500
+                    ]
+                },
+                {
+                    "command": "lineTo",
+                    "args": [
+                        478.4,
+                        0
+                    ]
+                },
+                {
+                    "command": "lineTo",
+                    "args": [
+                        398.4,
+                        0
+                    ]
+                },
+                {
+                    "command": "lineTo",
+                    "args": [
+                        398.4,
+                        468
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        398.4,
+                        507.6,
+                        260,
+                        507.6,
+                        121.6,
+                        468
+                    ]
+                },
+                {
+                    "command": "lineTo",
+                    "args": [
+                        121.6,
+                        0
+                    ]
+                },
+                {
+                    "command": "closePath",
+                    "args": []
+                }
+            ],
+            "source": "construction"
+        },
+        {
+            "char": "o",
+            "advance": 546,
+            "commands": [
+                {
+                    "command": "moveTo",
+                    "args": [
+                        502.32,
+                        250
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        502.32,
+                        388.07,
+                        399.65,
+                        500,
+                        273,
+                        500
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        146.35,
+                        500,
+                        43.68000000000001,
+                        388.07,
+                        43.68000000000001,
+                        250
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        43.68000000000001,
+                        111.93,
+                        146.35,
+                        0,
+                        273,
+                        0
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        399.65,
+                        0,
+                        502.32,
+                        111.93,
+                        502.32,
+                        250
+                    ]
+                },
+                {
+                    "command": "closePath",
+                    "args": []
+                },
+                {
+                    "command": "moveTo",
+                    "args": [
+                        422.32,
+                        250
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        422.32,
+                        156.11,
+                        355.47,
+                        80,
+                        273,
+                        80
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        190.53,
+                        80,
+                        123.68,
+                        156.11,
+                        123.68,
+                        250
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        123.68,
+                        343.89,
+                        190.53,
+                        420,
+                        273,
+                        420
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        355.47,
+                        420,
+                        422.32,
+                        343.89,
+                        422.32,
+                        250
+                    ]
+                },
+                {
+                    "command": "closePath",
+                    "args": []
+                }
+            ],
+            "source": "construction"
+        }
+    ],
+    "bold": [
+        {
+            "char": "n",
+            "advance": 520,
+            "commands": [
+                {
+                    "command": "moveTo",
+                    "args": [
+                        41.6,
+                        0
+                    ]
+                },
+                {
+                    "command": "lineTo",
+                    "args": [
+                        41.6,
+                        500
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        41.6,
+                        622.4,
+                        260,
+                        622.4,
+                        478.4,
+                        500
+                    ]
+                },
+                {
+                    "command": "lineTo",
+                    "args": [
+                        478.4,
+                        0
+                    ]
+                },
+                {
+                    "command": "lineTo",
+                    "args": [
+                        342.4,
+                        0
+                    ]
+                },
+                {
+                    "command": "lineTo",
+                    "args": [
+                        342.4,
+                        445.6
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        342.4,
+                        512.9200000000001,
+                        260,
+                        512.9200000000001,
+                        177.6,
+                        445.6
+                    ]
+                },
+                {
+                    "command": "lineTo",
+                    "args": [
+                        177.6,
+                        0
+                    ]
+                },
+                {
+                    "command": "closePath",
+                    "args": []
+                }
+            ],
+            "source": "construction"
+        },
+        {
+            "char": "o",
+            "advance": 546,
+            "commands": [
+                {
+                    "command": "moveTo",
+                    "args": [
+                        502.32,
+                        250
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        502.32,
+                        388.07,
+                        399.65,
+                        500,
+                        273,
+                        500
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        146.35,
+                        500,
+                        43.68000000000001,
+                        388.07,
+                        43.68000000000001,
+                        250
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        43.68000000000001,
+                        111.93,
+                        146.35,
+                        0,
+                        273,
+                        0
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        399.65,
+                        0,
+                        502.32,
+                        111.93,
+                        502.32,
+                        250
+                    ]
+                },
+                {
+                    "command": "closePath",
+                    "args": []
+                },
+                {
+                    "command": "moveTo",
+                    "args": [
+                        366.32,
+                        250
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        366.32,
+                        187.04,
+                        324.54,
+                        136,
+                        273,
+                        136
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        221.46,
+                        136,
+                        179.68,
+                        187.04,
+                        179.68,
+                        250
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        179.68,
+                        312.96,
+                        221.46,
+                        364,
+                        273,
+                        364
+                    ]
+                },
+                {
+                    "command": "bezierCurveTo",
+                    "args": [
+                        324.54,
+                        364,
+                        366.32,
+                        312.96,
+                        366.32,
+                        250
+                    ]
+                },
+                {
+                    "command": "closePath",
+                    "args": []
+                }
+            ],
+            "source": "construction"
+        }
+    ],
+    "settings": {},
+    "revisions": []
+}

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<designspace format="5.0">
+  <axes>
+    <axis tag="wght" name="Weight" minimum="400" maximum="700" default="400"/>
+  </axes>
+  <sources>
+    <source filename="Atelier-Construction-Proof-Regular.ufo" name="Regular" familyname="Atelier Construction Proof" stylename="Regular">
+      <location>
+        <dimension name="Weight" xvalue="400"/>
+      </location>
+    </source>
+    <source filename="Atelier-Construction-Proof-Bold.ufo" name="Bold" familyname="Atelier Construction Proof" stylename="Bold">
+      <location>
+        <dimension name="Weight" xvalue="700"/>
+      </location>
+    </source>
+  </sources>
+  <instances>
+    <instance familyname="Atelier Construction Proof" stylename="Regular" filename="instance_ttf/Atelier-Construction-Proof-Regular.ttf">
+      <location>
+        <dimension name="Weight" xvalue="400"/>
+      </location>
+    </instance>
+    <instance familyname="Atelier Construction Proof" stylename="Bold" filename="instance_ttf/Atelier-Construction-Proof-Bold.ttf">
+      <location>
+        <dimension name="Weight" xvalue="700"/>
+      </location>
+    </instance>
+  </instances>
+</designspace>

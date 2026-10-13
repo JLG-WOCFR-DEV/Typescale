@@ -1,0 +1,15 @@
+{
+    "date": "2026-09-19",
+    "browser": "Google Chrome",
+    "browserVersion": "not exposed by the inspection session",
+    "servedUrl": "http://127.0.0.1:8040/specimen.html",
+    "method": "Portly-managed local HTTP server and document.fonts after document.fonts.ready",
+    "documentFontsStatus": "loaded",
+    "checks": {
+        "regular400": true,
+        "bold700": true,
+        "variable550": true,
+        "proofCards": 3
+    },
+    "limits": "This confirms local Chrome loading for the three WOFF2 faces. It is not a macOS/Windows rendering matrix or a visual design review."
+}
