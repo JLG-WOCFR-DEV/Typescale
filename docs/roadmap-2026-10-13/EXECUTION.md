@@ -32,3 +32,15 @@ Contrat : [ROADMAP-TECHNIQUE.md](./ROADMAP-TECHNIQUE.md). Une entrée par lot, a
     - le dernier run « Quality » (29 août 2026) n’a pas démarré : « recent account payments have failed or your spending limit needs to be increased » ;
     - depuis, les seuls contrôles réels sont les jobs Portly locaux ;
     - à régler par l’utilisateur dans GitHub → Billing & plans. En attendant, H1 se valide par `npm run check` via Portly.
+
+## 2026-10-14 — Contrôle local à la place de la CI GitHub (Claude)
+
+- Décision de l’utilisateur : pas de GitHub Actions, contrôle en local.
+- `.github/workflows/quality.yml` supprimé.
+- Hook versionné `.githooks/pre-push` :
+    - lance `npm run check` comme job Portly (`portly temp`, puis `wait`) ;
+    - affiche les 60 dernières lignes en cas d’échec ;
+    - se replie sur `npm run check` direct si Portly est absent.
+- Script `prepare` dans `package.json` : `git config core.hooksPath .githooks` (activé à chaque `npm install`) ; déjà configuré sur ce dépôt.
+- Essai : job `tmp_3e91b809`, code 1 sur `oxfmt --check` (les 5 fichiers connus), push refusé comme attendu. Tout push reste bloqué jusqu’à **H1**.
+- Roadmap mise à jour : H1 devient « Remettre le contrôle local au vert », section 3 décrit le hook.

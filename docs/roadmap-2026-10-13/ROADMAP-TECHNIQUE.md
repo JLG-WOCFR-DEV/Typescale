@@ -17,12 +17,12 @@ Conséquences, à traiter comme des invariants :
 
 ## 1. Qui fait quoi
 
-| Agent           | À lui confier                                                                                                                                  | Ne pas lui confier seul                                                                                     |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **Codex**       | Architecture et code à risque : démarrage, découpage i18n, migration de stockage, refactor du shell, E2E, PWA                                  | Choix de formulation pédagogique ; décisions de licence                                                     |
-| **Grok**        | Lots bornés et mécaniques : CI, licences au build, hygiène du dépôt, dialogue de confirmation, tests, harmonisation de libellés, documentation | Migration de données utilisateur, modification du modèle de projet, moteur typographique, faits non sourcés |
-| **Relecteur**   | L’autre agent (Codex relit Grok, Grok relit Codex) ou Claude ; l’utilisateur pour tout texte pédagogique visible                               | —                                                                                                           |
-| **Utilisateur** | H0 (validation du découpage des commits), choix de formulation H11, pilote H14                                                                 | —                                                                                                           |
+| Agent           | À lui confier                                                                                                                                                   | Ne pas lui confier seul                                                                                     |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Codex**       | Architecture et code à risque : démarrage, découpage i18n, migration de stockage, refactor du shell, E2E, PWA                                                   | Choix de formulation pédagogique ; décisions de licence                                                     |
+| **Grok**        | Lots bornés et mécaniques : contrôle local vert, licences au build, hygiène du dépôt, dialogue de confirmation, tests, harmonisation de libellés, documentation | Migration de données utilisateur, modification du modèle de projet, moteur typographique, faits non sourcés |
+| **Relecteur**   | L’autre agent (Codex relit Grok, Grok relit Codex) ou Claude ; l’utilisateur pour tout texte pédagogique visible                                                | —                                                                                                           |
+| **Utilisateur** | H0 (validation du découpage des commits), choix de formulation H11, pilote H14                                                                                  | —                                                                                                           |
 
 Tailles : **S** = une tranche, **M** = 2–3 tranches, **L** = 4 ou plus. Ce ne sont pas des durées.
 
@@ -31,7 +31,7 @@ Tailles : **S** = une tranche, **M** = 2–3 tranches, **L** = 4 ou plus. Ce ne 
 | Vague | Lot                                  | Agent | Taille | Dépend de | Fichiers « propriétaires » (un seul agent à la fois)                              |
 | ----- | ------------------------------------ | ----- | ------ | --------- | --------------------------------------------------------------------------------- |
 | 0     | **H0** Sauvegarder le working tree   | Codex | S      | —         | Git uniquement                                                                    |
-| 0     | **H1** CI verte                      | Grok  | S      | H0a       | `.oxfmtrc.json`, `vite.config.ts`, `VariableFontRoom.test.tsx`                    |
+| 0     | **H1** Contrôle local vert           | Grok  | S      | H0a       | `.oxfmtrc.json`, `vite.config.ts`, `VariableFontRoom.test.tsx`                    |
 | 1     | **H2** Démarrage robuste             | Codex | S      | H1        | `src/main.tsx`, `src/bootstrap.ts` (nouveau), `src/App.tsx`                       |
 | 1     | **H3** Licences et fontes locales    | Grok  | M      | H1        | `scripts/`, `vite.config.ts`, `licenses/`, `project-reference-fonts.ts`           |
 | 1     | **H4** Hygiène du dépôt              | Grok  | S      | H0        | racine, `src-tauri/target*`, `.gitignore`, liens des docs                         |
@@ -70,7 +70,8 @@ Règles de coordination :
 - Vitest : deux workers par défaut pour les suites ciblées (`npx vitest run <fichiers> --maxWorkers=2`).
 - Interface bilingue : toute clé ajoutée existe en FR **et** EN (`src/i18n/resources/{fr,en}/`). Les mots-épreuves ne se traduisent pas.
 - Préserver les modifications existantes de `SpecimenRoom`, `FitHeadline` et `fit-headline*` (cf. HANDOFF-GROK §2).
-- Après H0, travailler sur une branche par lot (`h1-ci-verte`, `h5-i18n-split`…) et ouvrir une PR vers `main` ; pas de push direct sur `main` hormis H0.
+- **Pas de CI GitHub** (décision du 14 octobre) : le contrôle est local. Le hook versionné `.githooks/pre-push` lance `npm run check` comme job Portly et bloque le push en cas d’échec. Il est activé par `npm install` (script `prepare` → `core.hooksPath`) ; sinon `git config core.hooksPath .githooks`. Ne pas le contourner (`--no-verify`) sauf urgence notée dans le journal. Dans Codex, le push demande donc la permission Portly.
+- Après H0, travailler sur une branche par lot (`h1-controle-local`, `h5-i18n-split`…) et ouvrir une PR vers `main` ; pas de push direct sur `main` hormis H0.
 
 ## 4. Lots
 
@@ -95,7 +96,7 @@ Règles de coordination :
         - `feat: salles 22–25, guide de création, atlas, dossier de production` (tout `src/`, `scripts/`, `licenses/`, `package*.json`, configs) — le corps du message liste les fonctionnalités principales ;
         - `chore: preuves de production de référence` (`docs/production-reference/`).
     4. `git tag snapshot-2026-10-13` sur le dernier commit.
-2. **H0b — push** de `main` et du tag **après** H1 (pour que la CI distante soit verte).
+2. **H0b — push** de `main` et du tag (fait le 14 octobre, avant H1, par choix de l’utilisateur).
 
 **Critères.** `git status --short` vide (hors fichiers ignorés) ; aucun binaire de `local-fonts/` dans `git log --all --stat` ; le tag existe sur `origin`.
 
@@ -103,9 +104,9 @@ Règles de coordination :
 
 ---
 
-### H1 — Remettre la CI au vert (Grok, S)
+### H1 — Remettre le contrôle local au vert (Grok, S)
 
-**Constat.** `npm run check` échoue : `oxfmt --check` (5 fichiers) et 1 test sur 483.
+**Constat.** `npm run check` échoue : `oxfmt --check` (5 fichiers) et 1 test sur 483. Le hook `pre-push` bloque donc tout push jusqu’à ce lot.
 
 **Étapes.**
 
@@ -114,7 +115,7 @@ Règles de coordination :
 3. Formater les deux fichiers restants : `npx oxfmt --write ROADMAP-I18N-FR-EN.md src/lib/project-reference-fonts.test.ts` (via `portly temp`).
 4. `vite.config.ts` → `optimizeDeps.include: ['fontkit', 'opentype.js', 'ogl']`. Les journaux Portly du 13 octobre montrent `optimized dependencies changed. reloading` quand `opentype.js` est découvert, ce qui recharge toute la page en dev.
 
-**Critères.** `npm run check` exit 0 via Portly ; ouvrir successivement Fichier, Fonte et Livre sur le serveur de dev ne produit plus de rechargement complet (`portly logs Typescale_like/dev`).
+**Critères.** `npm run check` exit 0 via Portly et `git push` accepté par le hook sans `--no-verify` ; ouvrir successivement Fichier, Fonte et Livre sur le serveur de dev ne produit plus de rechargement complet (`portly logs Typescale_like/dev`).
 
 **Hors périmètre.** Toute autre migration de test (c’est H10a).
 

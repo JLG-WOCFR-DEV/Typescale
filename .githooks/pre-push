@@ -1,0 +1,35 @@
+#!/bin/sh
+# Contrôle qualité local avant chaque push (remplace la CI GitHub).
+# Lance `npm run check` comme job borné Portly (AGENTS.md) ; repli direct si Portly est absent.
+# Contournement d'urgence : git push --no-verify
+
+ROOT=$(git rev-parse --show-toplevel) || exit 1
+cd "$ROOT" || exit 1
+
+if ! command -v portly >/dev/null 2>&1; then
+    echo "pre-push : Portly introuvable, npm run check lancé directement."
+    exec npm run check
+fi
+
+json_field() {
+    node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const v=JSON.parse(s)[process.argv[1]];process.stdout.write(v===undefined?"":String(v))}catch{}})' "$1"
+}
+
+JOB=$(portly temp 'npm run check' --name 'pre-push-check' --path "$ROOT" --timeout 10m --json | json_field id)
+if [ -z "$JOB" ]; then
+    echo "pre-push : impossible de lancer le contrôle via Portly. Push annulé." >&2
+    exit 1
+fi
+
+echo "pre-push : npm run check (job Portly $JOB)…"
+CODE=$(portly wait "$JOB" --json | json_field exitCode)
+
+if [ "$CODE" = "0" ]; then
+    echo "pre-push : contrôle réussi."
+    exit 0
+fi
+
+echo "pre-push : contrôle en échec (code ${CODE:-inconnu}). Push annulé. Dernières lignes :" >&2
+portly logs "$JOB" --tail 60 --json |
+    node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const d=JSON.parse(s);for(const l of d.lines??d.logs??[])console.error(typeof l==="string"?l:(l.text??JSON.stringify(l)))}catch{console.error(s)}})'
+exit 1
