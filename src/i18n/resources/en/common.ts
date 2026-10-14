@@ -37,6 +37,9 @@ export const commonEn = {
         retryRoom: 'Retry room',
         retryFont: 'Retry typeface',
         reloadApp: 'Reload application',
+        shellErrorTitle: 'The atelier could not be displayed',
+        shellErrorMessage:
+            'Projects already saved remain in this browser. Reload the application to continue.',
     },
     brand: {
         eyebrow: 'Atelier',
@@ -82,6 +85,7 @@ export const commonEn = {
         french: 'Français',
         english: 'English',
         changed: 'Interface language changed to English',
+        failed: 'English could not be loaded; the interface stays in French.',
     },
     selectionGroups: {
         charsetCategories: 'Character categories',

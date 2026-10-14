@@ -76,3 +76,19 @@ Contrat : [ROADMAP-TECHNIQUE.md](./ROADMAP-TECHNIQUE.md). Une entrée par lot, a
     - Portly `tmp_a73b1eec` exit 0 (`npm run check`) ;
     - script de vérification de tous les liens Markdown relatifs des fichiers suivis : aucun lien cassé (deux faux positifs, des autoliens `<https://…(…)>` dans `ROADMAP-I18N-FR-EN.md`).
 - Écarts : aucun. `_archive/` et `output/` sont laissés en place, comme prévu.
+
+## 2026-10-14 — H2 Démarrage robuste (Claude)
+
+- Branche : `h2-demarrage`, fusionnée en avance rapide dans `main`.
+- Fichiers :
+    - `src/bootstrap.ts` (nouveau) : `bootstrap(deps)` testable, plus `renderStartupFailure`, un message statique bilingue en DOM pur avec bouton « Recharger · Reload » ;
+    - `src/lib/safe-storage.ts` (nouveau) : `safeLocalStorage()` ;
+    - `src/main.tsx` : délègue à `bootstrap` ;
+    - `src/components/ShellErrorBoundary.tsx` (nouveau) : englobe `<App />` ;
+    - `src/i18n/config.ts` : l’échec du pack de langue laisse l’app en français au lieu de rejeter le démarrage ;
+    - `src/i18n/use-locale.ts` : le changement de langue gère l’échec (annonce `language.failed`, préférence non écrite) et utilise le stockage sûr ;
+    - `common` FR/EN : `app.shellErrorTitle`, `app.shellErrorMessage`, `language.failed`.
+- Écart au contrat : le point 3 (« réessayer en `fr` ») est assuré dans `initI18n` lui-même, ce qui est plus sûr puisque sa promesse est mémorisée. Un appel ultérieur ne pourrait pas relancer l’initialisation.
+- Contrôles : Portly `tmp_5356bf31` exit 0. **491 tests / 110 fichiers** (8 nouveaux), lint, TypeScript, build, budget 3,59 Mo. Chunk d’entrée : 555 113 octets (+3 Ko).
+- Vérification navigateur : `?lang=en` puis `?lang=fr` sur `localhost:1420` ; langue, navigation et `<html lang>` corrects, aucune erreur console.
+- Limite : le blocage réel du chunk EN dans le navigateur n’a pas été simulé (le navigateur intégré ne bloque pas de requête). Le cas est couvert par le test `initI18n › stays in French when the English pack cannot load`.

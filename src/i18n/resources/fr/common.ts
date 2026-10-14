@@ -34,6 +34,9 @@ export const commonFr = {
         retryRoom: 'Réessayer la salle',
         retryFont: 'Réessayer la police',
         reloadApp: 'Recharger l’application',
+        shellErrorTitle: 'L’atelier n’a pas pu s’afficher',
+        shellErrorMessage:
+            'Les projets déjà enregistrés restent dans ce navigateur. Rechargez l’application pour reprendre.',
     },
     brand: {
         eyebrow: 'Atelier',
@@ -79,6 +82,7 @@ export const commonFr = {
         french: 'Français',
         english: 'English',
         changed: 'Interface passée en français',
+        failed: 'L’anglais n’a pas pu être chargé ; l’interface reste en français.',
     },
     selectionGroups: {
         charsetCategories: 'Catégories de caractères',

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { safeLocalStorage } from '../lib/safe-storage';
 import { ensureLocaleResources } from './config';
 import {
     localeFromSearch,
@@ -22,8 +23,14 @@ export function useLocaleController() {
     const selectLocale = useCallback(
         async (next: UiLocale) => {
             if (next === locale) return;
-            writeLocalePreference(window.localStorage, next);
-            await ensureLocaleResources(next);
+            try {
+                await ensureLocaleResources(next);
+            } catch {
+                setAnnouncement(i18n.t($ => $.language.failed));
+                return;
+            }
+            const storage = safeLocalStorage();
+            if (storage) writeLocalePreference(storage, next);
             await i18n.changeLanguage(next);
             document.documentElement.lang = next;
             history.replaceState(null, '', hrefFor(next));
@@ -36,10 +43,13 @@ export function useLocaleController() {
         const onPopState = () => {
             const explicit = localeFromSearch(window.location.search);
             if (!explicit || explicit === normalizeLocale(i18n.resolvedLanguage)) return;
-            void ensureLocaleResources(explicit).then(async () => {
-                await i18n.changeLanguage(explicit);
-                document.documentElement.lang = explicit;
-            });
+            void ensureLocaleResources(explicit).then(
+                async () => {
+                    await i18n.changeLanguage(explicit);
+                    document.documentElement.lang = explicit;
+                },
+                () => setAnnouncement(i18n.t($ => $.language.failed))
+            );
         };
         window.addEventListener('popstate', onPopState);
         return () => window.removeEventListener('popstate', onPopState);

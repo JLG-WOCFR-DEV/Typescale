@@ -42,8 +42,14 @@ export function initI18n(locale: UiLocale, options: { pseudo?: boolean } = {}): 
                 react: { useSuspense: false },
             })
             .then(async () => {
-                await ensureLocaleResources(resolved);
-                if (resolved !== 'fr') await i18n.changeLanguage(resolved);
+                if (resolved === 'fr') return;
+                try {
+                    await ensureLocaleResources(resolved);
+                    await i18n.changeLanguage(resolved);
+                } catch (error) {
+                    // French is bundled with the entry chunk: keep the atelier usable.
+                    console.error('Locale resources unavailable, staying in French', error);
+                }
             });
     }
     return initPromise;
