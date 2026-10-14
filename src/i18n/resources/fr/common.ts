@@ -47,6 +47,8 @@ export const commonFr = {
         search: 'Rechercher',
         resources: 'Ressources',
         settings: 'Réglages',
+        fontLicenses: 'Licences des polices',
+        opensInNewTab: '(nouvel onglet)',
 
         skipToContent: 'Aller au contenu',
         rooms: 'Salles',

@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { readProjectReferenceFiles } from './project-reference-fonts';
+import {
+    COURSE_FONTS_ONLY_KEY,
+    courseFontsOnly,
+    readProjectReferenceFiles,
+} from './project-reference-fonts';
 import { MAX_FONT_IMPORT_BYTES } from './import-limits';
 
 const entry = {
@@ -43,6 +47,21 @@ describe('optional project font pack', () => {
             '/__atelier-fonts/manifest.json',
             '/__atelier-fonts/garamond/regular.otf',
         ]);
+    });
+
+    it('shows the student view with ?polices=cours for the whole session', async () => {
+        sessionStorage.removeItem(COURSE_FONTS_ONLY_KEY);
+        history.replaceState(null, '', '/?polices=cours#/anatomie/garamond');
+        expect(await readProjectReferenceFiles()).toEqual([]);
+        expect(request).not.toHaveBeenCalled();
+
+        history.replaceState(null, '', '/?lang=en#/variable/garamond');
+        expect(courseFontsOnly()).toBe(true);
+
+        history.replaceState(null, '', '/?polices=locales#/variable/garamond');
+        expect(courseFontsOnly()).toBe(false);
+        expect(sessionStorage.getItem(COURSE_FONTS_ONLY_KEY)).toBeNull();
+        history.replaceState(null, '', '/');
     });
 
     it('keeps installations without a local pack and production builds independent of these files', async () => {

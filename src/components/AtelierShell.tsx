@@ -806,6 +806,15 @@ function AuxiliaryPanels({
                 >
                     {t($ => $.creationGuide.open, { ns: 'rooms' })}
                 </button>
+                <a
+                    href="./licenses/NOTICE.txt"
+                    target="_blank"
+                    rel="noopener"
+                    className="mt-2 flex min-h-11 w-full items-center justify-center border border-(--color-rule) px-2 text-ui-control"
+                >
+                    {t($ => $.navigation.fontLicenses)}
+                    <span className="sr-only"> {t($ => $.navigation.opensInNewTab)}</span>
+                </a>
             </div>
             <div
                 id={`${prefix}-settings`}

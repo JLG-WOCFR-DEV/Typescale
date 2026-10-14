@@ -50,6 +50,8 @@ export const commonEn = {
         search: 'Search',
         resources: 'Resources',
         settings: 'Settings',
+        fontLicenses: 'Font licenses',
+        opensInNewTab: '(new tab)',
 
         skipToContent: 'Skip to content',
         rooms: 'Rooms',

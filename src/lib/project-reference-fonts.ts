@@ -4,10 +4,26 @@ import type { ReferenceFontFile } from './reference-font-storage';
 
 const ROOT = '/__atelier-fonts/';
 const SLOTS = ['regular', 'italic', 'bold', 'boldItalic'];
+export const COURSE_FONTS_ONLY_KEY = 'atelier-dev-course-fonts-only';
+
+/**
+ * Student view in development: `?polices=cours` ignores this computer's fonts for the
+ * session, `?polices=locales` restores them. Hash navigation and language changes keep it.
+ */
+export function courseFontsOnly(search: string = window.location.search): boolean {
+    const mode = new URLSearchParams(search).get('polices');
+    try {
+        if (mode === 'cours') sessionStorage.setItem(COURSE_FONTS_ONLY_KEY, '1');
+        else if (mode === 'locales') sessionStorage.removeItem(COURSE_FONTS_ONLY_KEY);
+        return sessionStorage.getItem(COURSE_FONTS_ONLY_KEY) === '1';
+    } catch {
+        return mode === 'cours';
+    }
+}
 
 /** Load the optional pack served by Vite on this computer. No remote requests. */
 export async function readProjectReferenceFiles(): Promise<ReferenceFontFile[]> {
-    if (!import.meta.env.DEV || import.meta.env.MODE === 'test') return [];
+    if (!import.meta.env.DEV || import.meta.env.MODE === 'test' || courseFontsOnly()) return [];
     const response = await fetch(`${ROOT}manifest.json`);
     if (response.status === 404) return [];
     if (!response.ok) throw new Error('project-fonts');

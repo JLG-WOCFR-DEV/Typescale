@@ -80,6 +80,8 @@ portly wait <ID_RENVOYE> --json
 
 Le dossier `dist/` se copie sur une clé. Pour servir le build localement, utiliser `portly start Typescale_like/preview --json` → [http://127.0.0.1:4176](http://127.0.0.1:4176). Vite respecte le port fourni par Portly (`PORT`) ; sa valeur de preview par défaut hors Portly est 4173. Ne pas ouvrir `index.html` en `file://` : les woff2 et les modules refusent.
 
+Le build joint `licenses/` (OFL 1.1, Apache 2.0, liste des familles et copyrights dans `NOTICE.txt`), accessible depuis **Ressources → Licences des polices**. En développement, les fontes de `local-fonts/` remplacent les substituts ; `?polices=cours` montre l’app comme les étudiants la voient, `?polices=locales` revient aux fontes locales.
+
 Clavier : `←` `→` pour changer de salle hors des contrôles interactifs. `PageUp` et `PageDown` conservent leur fonction native de défilement.
 
 ## TD — salles 11 → 13

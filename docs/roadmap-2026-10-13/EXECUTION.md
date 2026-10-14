@@ -106,3 +106,33 @@ Contrat : [ROADMAP-TECHNIQUE.md](./ROADMAP-TECHNIQUE.md). Une entrée par lot, a
 - Contrôles : Portly `tmp_82986f10` exit 0, **495 tests / 111 fichiers**.
 - **Budget : 3 596 635 octets, marge de 3 365 octets.** H3 doit dédoublonner les licences et, au besoin, exclure `licenses/` du total (voir le contrat H3).
 - Vérification navigateur : `localhost:1420`, contrat d’apprentissage → « Réinitialiser la progression ». Dialogue modal, focus initial sur Annuler, Tab confiné, Échap et Annuler ferment sans effet (progression inchangée, 0/26), focus rendu au bouton.
+
+## 2026-10-14 — H3 Licences et fontes locales maîtrisées (Claude)
+
+- Branche : `h3-licences`, fusionnée en avance rapide dans `main`.
+- Fichiers :
+    - `scripts/licenses-plugin.ts` (nouveau) : `collectLicenses()` lit le `LICENSE` de chaque paquet `@fontsource*` de `dependencies` et reconnaît OFL 1.1 ou Apache 2.0 (build en échec sinon). Il émet `licenses/OFL-1.1.txt` (texte commun aux 14 paquets OFL, vérifié identique ; un texte divergent aurait son propre fichier), `licenses/Apache-2.0.txt` (Roboto Slab), `licenses/carbon-icons.txt` et `licenses/NOTICE.txt` (paquet, version, licence et copyright par famille). Les fichiers sont servis aussi en dev sous `/licenses/`.
+    - Garde de build : toute fonte du bundle dont la famille ne correspond à aucun paquet déclaré fait échouer le build.
+    - `vite.config.ts` : plugin branché ; imports `./scripts/*.ts` avec extension, ce qui fait disparaître l’avertissement `configLoader: 'native'` relevé en H1.
+    - `scripts/check-bundle-budget.mjs` :
+        - `licenses/` exclu du total, avec commentaire, sans relever la limite ;
+        - présence de `NOTICE.txt` et `OFL-1.1.txt` exigée ;
+        - **garde anti-fuite** : SHA-256 de chaque fonte de `dist/` comparé aux 71 fichiers de `local-fonts/` et aux 30 entrées du manifeste ;
+        - marge affichée.
+    - `src/lib/project-reference-fonts.ts` : `courseFontsOnly()`. `?polices=cours` ignore les fontes locales pour la session de l’onglet ; `?polices=locales` les rétablit.
+    - Ressources : lien « Licences des polices » → `./licenses/NOTICE.txt` (nouvel onglet annoncé aux lecteurs d’écran), clés FR/EN `navigation.fontLicenses` et `navigation.opensInNewTab`.
+    - Documentation : `README.md` et `local-fonts/README.md`. Ce dernier est local et ignoré par Git.
+- Constats en cours de lot :
+    - Roboto Slab est sous **Apache 2.0**, pas OFL ;
+    - Source Sans 3 et Source Serif 4 n’ont pour copyright que « Google Inc. » dans leur `LICENSE` ;
+    - pour Apache, le titulaire est lu dans l’annexe (« Copyright 2018 The Roboto Slab Project Authors ») et non dans le champ `author` du paquet (« Google Inc. »), qui était inexact.
+- Contrôles :
+    - Portly `tmp_73771ff3` exit 0, **500 tests / 112 fichiers** ;
+    - essai du garde-fou : une fonte de `local-fonts/` copiée dans `dist/assets` fait échouer `check:bundle` avec son nom, et le contrôle repasse une fois le fichier retiré.
+- Budget : 3 597 084 octets hors licences, **marge 2 916 octets**. H5 ne réduira pas le total ; H12 (PWA) dépassera, ce qui était prévu.
+- Vérification navigateur :
+    - `?polices=cours#/anatomie/garamond` : EB Garamond et bandeau « Substitut » ;
+    - le mode persiste sur `#/variable/garamond` sans le paramètre ;
+    - `/licenses/NOTICE.txt` est servi en `text/plain` ;
+    - le lien Ressources est visible et fait 44 px de haut ;
+    - l’onglet a été remis en `?polices=locales`.

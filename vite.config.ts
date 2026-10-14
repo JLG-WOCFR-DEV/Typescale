@@ -2,11 +2,12 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { localFontsPlugin } from './scripts/local-fonts-plugin';
+import { licensesPlugin } from './scripts/licenses-plugin.ts';
+import { localFontsPlugin } from './scripts/local-fonts-plugin.ts';
 
 export default defineConfig({
     base: './',
-    plugins: [react(), tailwindcss(), localFontsPlugin()],
+    plugins: [react(), tailwindcss(), localFontsPlugin(), licensesPlugin()],
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./src', import.meta.url)),
