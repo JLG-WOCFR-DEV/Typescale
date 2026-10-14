@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { useEffect, useRef, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FACES } from '../data/library';
+import { roomsFr } from '../i18n/resources/fr/rooms';
 import type { GlyphOutline, OutlineMetrics } from '../lib/font-outline';
 import { VariableFontRoom } from './VariableFontRoom';
 
@@ -81,7 +82,7 @@ describe('VariableFontRoom', () => {
 
     it('keeps compiled glyph inputs stable after the font outline loads', async () => {
         render(<VariableFontRoom face={FACES[0]} />);
-        expect(screen.getByRole('heading', { name: 'Deux dessins, un axe' })).toBeVisible();
+        expect(screen.getByRole('heading', { name: roomsFr.variableRoom.title })).toBeVisible();
 
         await new Promise(resolve => window.setTimeout(resolve, 20));
     });

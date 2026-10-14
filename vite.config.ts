@@ -13,7 +13,7 @@ export default defineConfig({
         },
     },
     optimizeDeps: {
-        include: ['fontkit'],
+        include: ['fontkit', 'opentype.js', 'ogl'],
     },
     server: {
         host: '127.0.0.1',

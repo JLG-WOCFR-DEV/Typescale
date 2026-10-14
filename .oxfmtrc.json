@@ -12,6 +12,7 @@
     "sortPackageJson": false,
     "ignorePatterns": [
         ".impeccable/**",
+        "docs/research/**",
         "output/playwright/i18n-qa/*.js",
         "output/playwright/project-qa/*.cjs",
         "output/playwright/project-qa/*.json",

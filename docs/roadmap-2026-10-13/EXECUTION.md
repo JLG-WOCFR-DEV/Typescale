@@ -44,3 +44,18 @@ Contrat : [ROADMAP-TECHNIQUE.md](./ROADMAP-TECHNIQUE.md). Une entrée par lot, a
 - Script `prepare` dans `package.json` : `git config core.hooksPath .githooks` (activé à chaque `npm install`) ; déjà configuré sur ce dépôt.
 - Essai : job `tmp_3e91b809`, code 1 sur `oxfmt --check` (les 5 fichiers connus), push refusé comme attendu. Tout push reste bloqué jusqu’à **H1**.
 - Roadmap mise à jour : H1 devient « Remettre le contrôle local au vert », section 3 décrit le hook.
+
+## 2026-10-14 — H1 Remettre le contrôle local au vert (Claude)
+
+- Branche : `h1-controle-local`, fusionnée en avance rapide dans `main` (pas de PR, sur demande de l’utilisateur).
+- Fichiers modifiés :
+    - `src/rooms/VariableFontRoom.test.tsx` : titre lu depuis `roomsFr.variableRoom.title` ;
+    - `.oxfmtrc.json` : `docs/research/**` ignoré ;
+    - `ROADMAP-I18N-FR-EN.md` et `src/lib/project-reference-fonts.test.ts` : formatés ;
+    - `vite.config.ts` : `optimizeDeps.include: ['fontkit', 'opentype.js', 'ogl']`.
+- Contrôles Portly : `tmp_10e0f739` exit 0. Format OK, lint OK, **483 tests / 108 fichiers**, TypeScript, build, budget 3,59 Mo (68 fontes, 1,44 Mo).
+- Vérification navigateur : `localhost:1420`, Spécimen puis Fichier, Fonte, Livre, Variable, Raster et Épreuve en Garamond. Un marqueur posé sur `window` survit à toute la séquence (aucun rechargement complet). Après le redémarrage dû au changement de config, les journaux du serveur de dev ne montrent plus « optimized dependencies changed. reloading ».
+- Écarts au contrat : aucun.
+- Limites / remarques :
+    - Vite signale que `vite.config.ts` importe `./scripts/local-fonts-plugin` sans extension, ce qui sera incompatible avec `configLoader: 'native'` dans une future version majeure. À traiter dans H3, qui touche ce plugin.
+    - Suivant : vague 1 (H2 Codex ; H3, H4, H8 Grok).

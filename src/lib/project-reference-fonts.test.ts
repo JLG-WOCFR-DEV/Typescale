@@ -71,12 +71,10 @@ describe('optional project font pack', () => {
             .mockResolvedValue({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) });
         await expect(readProjectReferenceFiles()).rejects.toThrow('project-fonts');
         request.mockReset();
-        request
-            .mockResolvedValueOnce(manifest())
-            .mockResolvedValueOnce({
-                ok: true,
-                arrayBuffer: async () => new ArrayBuffer(MAX_FONT_IMPORT_BYTES + 1),
-            });
+        request.mockResolvedValueOnce(manifest()).mockResolvedValueOnce({
+            ok: true,
+            arrayBuffer: async () => new ArrayBuffer(MAX_FONT_IMPORT_BYTES + 1),
+        });
         await expect(readProjectReferenceFiles()).rejects.toThrow('project-fonts');
     });
 });
