@@ -77,6 +77,9 @@ export const commonFr = {
             openReferenceFonts: 'Polices de référence',
         },
     },
+    confirm: {
+        cancel: 'Annuler',
+    },
     language: {
         label: 'Langue de l’interface',
         french: 'Français',

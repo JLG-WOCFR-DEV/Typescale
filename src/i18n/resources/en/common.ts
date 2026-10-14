@@ -80,6 +80,9 @@ export const commonEn = {
             openReferenceFonts: 'Reference fonts',
         },
     },
+    confirm: {
+        cancel: 'Cancel',
+    },
     language: {
         label: 'Interface language',
         french: 'Français',

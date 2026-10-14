@@ -334,7 +334,6 @@ describe('AtelierShell navigation', () => {
     });
 
     it('stores and resets completion independently of the active project', async () => {
-        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
         renderShell(<p>Contenu</p>);
         fireEvent.click(screen.getByText('Contrat d’apprentissage'));
 
@@ -355,12 +354,23 @@ describe('AtelierShell navigation', () => {
         ) as ProjectWorkspace;
         expect(workspace.projects[0]?.settings['learning.completed.specimen']).toBeUndefined();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Réinitialiser la progression' }));
-
-        expect(JSON.parse(localStorage.getItem(LEARNING_KEY) ?? '{}')).toMatchObject({
-            completed: [],
+        const resetButton = screen.getByRole('button', { name: 'Réinitialiser la progression' });
+        resetButton.focus();
+        fireEvent.click(resetButton);
+        const dialog = await screen.findByRole('dialog', {
+            name: /Réinitialiser les acquis des 26 salles/,
         });
-        expect(confirm).toHaveBeenCalledOnce();
+        expect(within(dialog).getByRole('button', { name: 'Annuler' })).toHaveFocus();
+        fireEvent.click(
+            within(dialog).getByRole('button', { name: 'Réinitialiser la progression' })
+        );
+
+        await waitFor(() =>
+            expect(JSON.parse(localStorage.getItem(LEARNING_KEY) ?? '{}')).toMatchObject({
+                completed: [],
+            })
+        );
+        await waitFor(() => expect(resetButton).toHaveFocus());
     });
 
     it('opens keyboard help from the registry and restores focus when closed', async () => {

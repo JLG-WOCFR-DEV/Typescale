@@ -9,10 +9,12 @@ import {
 import { projectFileStem } from '../lib/td-draft';
 import { downloadBlob } from '../lib/zip-store';
 import { ROOMS, ROOM_BY_ID, type RoomId } from '../rooms/registry';
+import { useConfirmDialog } from './ConfirmDialog';
 import { EvidenceNotes } from './EvidenceNotes';
 
 export function LearningContractPanel({ room, face }: { room: RoomId; face: Face }) {
     const { t } = useTranslation(['learning', 'course']);
+    const { confirm, dialog } = useConfirmDialog();
     const titleId = useId();
     const definition = ROOM_BY_ID[room];
     const { contract } = definition;
@@ -102,16 +104,15 @@ export function LearningContractPanel({ room, face }: { room: RoomId; face: Face
                             <button
                                 type="button"
                                 onClick={() => {
-                                    if (
-                                        window.confirm(
-                                            t($ => $.panel.resetConfirm, {
-                                                ns: 'learning',
-                                                total: progress.total,
-                                            })
-                                        )
-                                    ) {
-                                        progress.reset();
-                                    }
+                                    void confirm({
+                                        message: t($ => $.panel.resetConfirm, {
+                                            ns: 'learning',
+                                            total: progress.total,
+                                        }),
+                                        confirmLabel: t($ => $.panel.reset, { ns: 'learning' }),
+                                    }).then(confirmed => {
+                                        if (confirmed) progress.reset();
+                                    });
                                 }}
                                 className="min-h-11 border border-(--color-rule) px-3 text-ui-meta"
                             >
@@ -189,6 +190,7 @@ export function LearningContractPanel({ room, face }: { room: RoomId; face: Face
                     </div>
                 ) : null}
             </details>
+            {dialog}
         </section>
     );
 

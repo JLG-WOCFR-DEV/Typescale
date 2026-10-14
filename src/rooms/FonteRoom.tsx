@@ -1,6 +1,7 @@
 import { UiIcon } from '../components/UiIcon';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useConfirmDialog } from '../components/ConfirmDialog';
 import type { Face } from '../data/library';
 import { FONTE_LAYERS, type FonteLayerId } from '../data/fonte';
 import { groupOfChar, groupsWithStart, type CharsetGroupId } from '../data/charset-fr';
@@ -47,6 +48,7 @@ const FALLBACK_METRICS: OutlineMetrics = {
 
 export function FonteRoom({ face }: { face: Face }) {
     const { t, i18n } = useTranslation(['course', 'rooms']);
+    const { confirm, dialog } = useConfirmDialog();
     const artifactLocale = i18n.resolvedLanguage === 'en' ? 'en' : 'fr';
     const [layer, setLayer] = useProjectSetting<FonteLayerId>(face.id, 'font.layer', 'importer');
     const [char, setChar] = useProjectSetting(face.id, 'font.char', startChars(face)[0] ?? 'n');
@@ -295,12 +297,17 @@ export function FonteRoom({ face }: { face: Face }) {
                     onFamilyName={setFamilyName}
                     onDownloadProject={downloads.project}
                     onClear={() => {
-                        if (window.confirm(t($ => $.fonte.project.clearConfirm, { ns: 'rooms' })))
-                            clear();
+                        void confirm({
+                            message: t($ => $.fonte.project.clearConfirm, { ns: 'rooms' }),
+                            confirmLabel: t($ => $.fonte.aside.clear, { ns: 'rooms' }),
+                        }).then(confirmed => {
+                            if (confirmed) clear();
+                        });
                     }}
                 />
             </RoomFrame>
             <ProductionDossier face={face} />
+            {dialog}
         </>
     );
 }

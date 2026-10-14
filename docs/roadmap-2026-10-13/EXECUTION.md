@@ -92,3 +92,17 @@ Contrat : [ROADMAP-TECHNIQUE.md](./ROADMAP-TECHNIQUE.md). Une entrée par lot, a
 - Contrôles : Portly `tmp_5356bf31` exit 0. **491 tests / 110 fichiers** (8 nouveaux), lint, TypeScript, build, budget 3,59 Mo. Chunk d’entrée : 555 113 octets (+3 Ko).
 - Vérification navigateur : `?lang=en` puis `?lang=fr` sur `localhost:1420` ; langue, navigation et `<html lang>` corrects, aucune erreur console.
 - Limite : le blocage réel du chunk EN dans le navigateur n’a pas été simulé (le navigateur intégré ne bloque pas de requête). Le cas est couvert par le test `initI18n › stays in French when the English pack cannot load`.
+
+## 2026-10-14 — H8 Dialogue de confirmation (Claude)
+
+- Branche : `h8-confirmation`, fusionnée en avance rapide dans `main`.
+- Fichiers :
+    - `src/components/ConfirmDialog.tsx` (nouveau) : hook `useConfirmDialog()` → `{ confirm, dialog }`, `<dialog>` modal, `containDialogTab`, Échap = annuler, focus initial sur Annuler pour les actions destructrices, focus rendu au déclencheur, cibles de 44 px ;
+    - quatre appels remplacés : `FonteProjectManager` (supprimer, restaurer), `FonteRoom` (vider) et `LearningContractPanel` (réinitialiser) ; le bouton de confirmation reprend le libellé de l’action ;
+    - `common.confirm.cancel` FR/EN ;
+    - tests adaptés : `AtelierShell`, `ProjectHistory`, `I18nPilot` ; nouveau `ConfirmDialog.test.tsx` rendu sous `StrictMode`.
+- Écart au contrat : pas de `ConfirmProvider` dans `App.tsx`. Le hook est local au composant qui demande, ce qui garde les salles autonomes : elles sont rendues sans `App` dans les tests et via les loaders.
+- Défaut trouvé et corrigé pendant la recette : en développement, `StrictMode` rejoue l’effet d’ouverture alors que le dialogue est déjà modal. La première version mémorisait alors son propre bouton « Annuler » comme cible de retour, et le focus tombait sur `body` à la fermeture. Le déclencheur est désormais capturé à l’appel de `confirm()` et refocalisé une fois le dialogue retiré du DOM. Le test sous `StrictMode` couvre le cas.
+- Contrôles : Portly `tmp_82986f10` exit 0, **495 tests / 111 fichiers**.
+- **Budget : 3 596 635 octets, marge de 3 365 octets.** H3 doit dédoublonner les licences et, au besoin, exclure `licenses/` du total (voir le contrat H3).
+- Vérification navigateur : `localhost:1420`, contrat d’apprentissage → « Réinitialiser la progression ». Dialogue modal, focus initial sur Annuler, Tab confiné, Échap et Annuler ferment sans effet (progression inchangée, 0/26), focus rendu au bouton.

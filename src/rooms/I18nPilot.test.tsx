@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { FACES } from '../data/library';
 import { LANGUES } from '../data/composition';
@@ -63,7 +63,6 @@ describe('FR/EN pilot rooms', () => {
 
     it('creates projects and restores named milestones from accessible controls', async () => {
         await i18n.changeLanguage('en');
-        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
         render(<FonteRoom face={FACES[0]} />);
 
         const projectSelect = screen.getByLabelText('Active project');
@@ -80,9 +79,11 @@ describe('FR/EN pilot rooms', () => {
 
         fireEvent.change(familyInput, { target: { value: 'Changed family' } });
         fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
-        expect(familyInput).toHaveValue('Second family');
+        const dialog = await screen.findByRole('dialog');
+        expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Restore' }));
+        await waitFor(() => expect(familyInput).toHaveValue('Second family'));
         expect(screen.getByText('Before restore')).toBeVisible();
-        confirm.mockRestore();
     });
 
     it('keeps a custom specimen text when the room is remounted', async () => {
@@ -128,8 +129,6 @@ describe('FR/EN pilot rooms', () => {
                 bold: [],
             })
         );
-        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
-
         render(<FonteRoom face={FACES[0]} />);
 
         expect(screen.getByLabelText('Project / family name')).toHaveAccessibleDescription(
@@ -138,14 +137,21 @@ describe('FR/EN pilot rooms', () => {
         expect(screen.getByRole('button', { name: 'Export JSON' })).toBeVisible();
 
         fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+        let dialog = await screen.findByRole('dialog', {
+            name: 'Clear this project’s Regular and Bold glyphs?',
+        });
+        fireEvent(dialog, new Event('cancel', { cancelable: true }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
         let workspace = JSON.parse(localStorage.getItem(WORKSPACE_KEY) ?? '{}') as ProjectWorkspace;
         expect(workspace.projects[0].glyphs).toHaveLength(1);
 
-        confirm.mockReturnValue(true);
         fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
-        workspace = JSON.parse(localStorage.getItem(WORKSPACE_KEY) ?? '{}') as ProjectWorkspace;
-        expect(workspace.projects[0].glyphs).toEqual([]);
-        confirm.mockRestore();
+        dialog = await screen.findByRole('dialog');
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Clear' }));
+        await waitFor(() => {
+            workspace = JSON.parse(localStorage.getItem(WORKSPACE_KEY) ?? '{}') as ProjectWorkspace;
+            expect(workspace.projects[0].glyphs).toEqual([]);
+        });
     });
 
     it('announces a corrupt local draft instead of claiming it was saved', async () => {

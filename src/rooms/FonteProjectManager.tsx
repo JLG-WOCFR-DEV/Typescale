@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useConfirmDialog } from '../components/ConfirmDialog';
 import { deleteProjectAssets, duplicateProjectAssets } from '../lib/project-assets';
 import { MAX_PROJECTS } from '../lib/project-workspace';
 import { useTdDraft } from '../lib/td-draft';
 
 export function FonteProjectManager({ faceId }: { faceId: string }) {
     const { t, i18n } = useTranslation('rooms');
+    const { confirm, dialog } = useConfirmDialog();
     const {
         projectId,
         projects,
@@ -30,8 +32,12 @@ export function FonteProjectManager({ faceId }: { faceId: string }) {
         [i18n.resolvedLanguage]
     );
 
-    function onDelete() {
-        if (!window.confirm(t($ => $.fonte.project.deleteConfirm, { name: familyName }))) return;
+    async function onDelete() {
+        const confirmed = await confirm({
+            message: t($ => $.fonte.project.deleteConfirm, { name: familyName }),
+            confirmLabel: t($ => $.fonte.project.delete),
+        });
+        if (!confirmed) return;
         const removedId = projectId;
         deleteProject(t($ => $.fonte.project.defaultName, { count: projects.length }));
         setCapacityError(false);
@@ -47,8 +53,12 @@ export function FonteProjectManager({ faceId }: { faceId: string }) {
         setMilestoneLabel('');
     }
 
-    function onRestore(revisionId: string, label: string) {
-        if (!window.confirm(t($ => $.fonte.project.restoreConfirm, { name: label }))) return;
+    async function onRestore(revisionId: string, label: string) {
+        const confirmed = await confirm({
+            message: t($ => $.fonte.project.restoreConfirm, { name: label }),
+            confirmLabel: t($ => $.fonte.project.restore),
+        });
+        if (!confirmed) return;
         restoreRevision(
             revisionId,
             t($ => $.fonte.project.beforeRestore)
@@ -115,7 +125,7 @@ export function FonteProjectManager({ faceId }: { faceId: string }) {
                 </button>
                 <button
                     type="button"
-                    onClick={onDelete}
+                    onClick={() => void onDelete()}
                     className="min-h-11 px-3 text-ui-meta text-(--color-proof-text) underline"
                 >
                     {t($ => $.fonte.project.delete)}
@@ -173,7 +183,7 @@ export function FonteProjectManager({ faceId }: { faceId: string }) {
                             </span>
                             <button
                                 type="button"
-                                onClick={() => onRestore(revision.id, revision.label)}
+                                onClick={() => void onRestore(revision.id, revision.label)}
                                 className="min-h-11 shrink-0 px-2 underline"
                             >
                                 {t($ => $.fonte.project.restore)}
@@ -186,6 +196,7 @@ export function FonteProjectManager({ faceId }: { faceId: string }) {
                     {t($ => $.fonte.project.noMilestones)}
                 </p>
             )}
+            {dialog}
         </section>
     );
 }
