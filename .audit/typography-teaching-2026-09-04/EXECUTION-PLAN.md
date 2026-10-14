@@ -4,7 +4,7 @@
 
 ## Point de reprise — 5 septembre 2026
 
-G1 à G9 sont livrés, y compris la commande palette « Polices de référence ». Reprendre dans [GROK-HANDOFF.md](/Volumes/Dev/Code/Typescale_like/GROK-HANDOFF.md). Le [bilan du 5 septembre](/Volumes/Dev/Code/Typescale_like/.audit/typography-teaching-2026-09-04/FOLLOW-UP-2026-09-05.md) fait foi pour les corrections récentes et leurs limites ; ne pas déduire qu’un lot partiellement livré est entièrement validé.
+G1 à G9 sont livrés, y compris la commande palette « Polices de référence ». Reprendre dans [GROK-HANDOFF.md](../../docs/handoffs/GROK-HANDOFF.md). Le [bilan du 5 septembre](/Volumes/Dev/Code/Typescale_like/.audit/typography-teaching-2026-09-04/FOLLOW-UP-2026-09-05.md) fait foi pour les corrections récentes et leurs limites ; ne pas déduire qu’un lot partiellement livré est entièrement validé.
 
 Les attributions ASTRA/LUNA ci-dessous sont conservées comme historique de l’estimation. Grok reprend les travaux IA, sans remplacer les validations humaines.
 

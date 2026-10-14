@@ -2,7 +2,7 @@
 
 Établie le 13 octobre 2026 à partir du bilan du même jour : contrôles Portly (format, lint, typecheck, 483 tests, build, budget), parcours des 26 salles dans le navigateur intégré (desktop et 375 px), lecture du code de démarrage, du stockage, de l’i18n et du shell.
 
-Cette roadmap est **technique**. Elle ne remplace pas la roadmap produit [ROADMAP-ASTRA-SOL.md](../../ROADMAP-ASTRA-SOL.md) (T00–T12) ni les tickets Grok G00–G11 de [HANDOFF-GROK.md](../../HANDOFF-GROK.md). Ses lots portent le préfixe **H** pour ne pas se confondre avec R, L, G et T. Le journal de réalisation de ces lots est [EXECUTION.md](./EXECUTION.md) (à créer au premier lot livré).
+Cette roadmap est **technique**. Elle ne remplace pas la roadmap produit [ROADMAP-ASTRA-SOL.md](../../ROADMAP-ASTRA-SOL.md) (T00–T12) ni les tickets Grok G00–G11 de [HANDOFF-GROK.md](../handoffs/HANDOFF-GROK.md). Ses lots portent le préfixe **H** pour ne pas se confondre avec R, L, G et T. Le journal de réalisation de ces lots est [EXECUTION.md](./EXECUTION.md) (à créer au premier lot livré).
 
 ## 0. Décisions de l’utilisateur (13 octobre 2026)
 

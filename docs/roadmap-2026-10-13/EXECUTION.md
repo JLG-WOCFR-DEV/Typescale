@@ -59,3 +59,20 @@ Contrat : [ROADMAP-TECHNIQUE.md](./ROADMAP-TECHNIQUE.md). Une entrée par lot, a
 - Limites / remarques :
     - Vite signale que `vite.config.ts` importe `./scripts/local-fonts-plugin` sans extension, ce qui sera incompatible avec `configLoader: 'native'` dans une future version majeure. À traiter dans H3, qui touche ce plugin.
     - Suivant : vague 1 (H2 Codex ; H3, H4, H8 Grok).
+
+## 2026-10-14 — H4 Hygiène du dépôt (Claude)
+
+- Branche : `h4-hygiene`, fusionnée en avance rapide dans `main`.
+- Ce qui est fait :
+    - `src-tauri/target(1)` supprimé et `cargo clean` (14 761 fichiers, 8,6 Gio) : `src-tauri` passe d’environ 14,6 Go à 880 Ko ;
+    - douze fichiers jetables supprimés de la racine (`patch*.js|cjs`, `fix_spacing.cjs`, `rename.cjs`, `tsc*.txt|log`, `view_dump.txt`) et retirés de `.gitignore` ;
+    - les quatre handoffs Grok déplacés dans `docs/handoffs/` :
+        - liens relatifs internes réécrits en `../../` ;
+        - liens entrants corrigés dans `ROADMAP.md`, `ROADMAP-ASTRA-SOL.md`, `docs/roadmap-2026-09-19/{EXECUTION,SOURCES}.md`, `.audit/…/EXECUTION-PLAN.md` et la roadmap technique ;
+        - chemins des consignes du prompt Grok mis à jour ;
+        - addendum « travail commité, contrôle local » en tête de `HANDOFF-GROK.md` et du prompt ;
+    - `HANDOFF-GROK-STATE.json` déplacé sans modification : c’est un instantané historique.
+- Contrôles :
+    - Portly `tmp_a73b1eec` exit 0 (`npm run check`) ;
+    - script de vérification de tous les liens Markdown relatifs des fichiers suivis : aucun lien cassé (deux faux positifs, des autoliens `<https://…(…)>` dans `ROADMAP-I18N-FR-EN.md`).
+- Écarts : aucun. `_archive/` et `output/` sont laissés en place, comme prévu.

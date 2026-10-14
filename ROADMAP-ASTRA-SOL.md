@@ -2,7 +2,7 @@
 
 Établie le 19 septembre 2026, à partir du code actuel, d’une visite de l’app et de recherches documentaires. **Exécution démarrée : voir le [journal de livraison](docs/roadmap-2026-09-19/EXECUTION.md) pour les réalisations, validations et limites. Les critères ci-dessous restent le contrat de fin.**
 
-**Relais demandé vers Grok : lire [HANDOFF-GROK.md](HANDOFF-GROK.md) pour l’état actuel et les tickets exécutables ; [prompt prêt à coller](HANDOFF-GROK-PROMPT.md). Les critères T00–T11 ci-dessous restent inchangés.**
+**Relais demandé vers Grok : lire [HANDOFF-GROK.md](docs/handoffs/HANDOFF-GROK.md) pour l’état actuel et les tickets exécutables ; [prompt prêt à coller](docs/handoffs/HANDOFF-GROK-PROMPT.md). Les critères T00–T11 ci-dessous restent inchangés.**
 
 Ce document devient le plan de reprise pour la demande du 19 septembre. Les anciens plans R, L et G restent un historique : ne pas les additionner à ce backlog. Les corrections G1–G9, les contrats pédagogiques, l’import local et les salles Shaping/Interface existent déjà.
 

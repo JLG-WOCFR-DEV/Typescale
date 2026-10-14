@@ -16,7 +16,7 @@ Mise à jour : 5 septembre 2026.
 
 ## Reprise en cours
 
-Grok a repris le working tree le 5 septembre 2026. **G1 à G9 sont livrés**. Suite : pilote pédagogique, ou un lot L du plan. Lire la [passation Grok](/Volumes/Dev/Code/Typescale_like/GROK-HANDOFF.md).
+Grok a repris le working tree le 5 septembre 2026. **G1 à G9 sont livrés**. Suite : pilote pédagogique, ou un lot L du plan. Lire la [passation Grok](./docs/handoffs/GROK-HANDOFF.md).
 
 Le [bilan du 5 septembre](/Volumes/Dev/Code/Typescale_like/.audit/typography-teaching-2026-09-04/FOLLOW-UP-2026-09-05.md) complète les tableaux historiques ci-dessous : l’import local des polices et les corrections Interface sont livrés ; les contrats pédagogiques sont rédigés mais leur pilote humain reste à faire. Les étiquettes de modèles dans les anciens tableaux ne prescrivent pas le modèle de reprise.
 

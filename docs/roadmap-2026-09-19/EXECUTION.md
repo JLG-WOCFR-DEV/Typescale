@@ -145,7 +145,7 @@ T05 n’est pas déclaré entièrement clos : Bodoni, Univers et la sélection c
 
 ## Relais vers Grok demandé par l’utilisateur
 
-Le développement fonctionnel s’arrête pour cette transmission. [HANDOFF-GROK.md](../../HANDOFF-GROK.md) rassemble l’état vérifié, les invariants, la carte du code, les tickets G00–G11, les commandes et critères de sortie. [HANDOFF-GROK-PROMPT.md](../../HANDOFF-GROK-PROMPT.md) donne le message initial à coller. Le snapshot de fichiers est dans [HANDOFF-GROK-STATE.json](../../HANDOFF-GROK-STATE.json).
+Le développement fonctionnel s’arrête pour cette transmission. [HANDOFF-GROK.md](../handoffs/HANDOFF-GROK.md) rassemble l’état vérifié, les invariants, la carte du code, les tickets G00–G11, les commandes et critères de sortie. [HANDOFF-GROK-PROMPT.md](../handoffs/HANDOFF-GROK-PROMPT.md) donne le message initial à coller. Le snapshot de fichiers est dans [HANDOFF-GROK-STATE.json](../handoffs/HANDOFF-GROK-STATE.json).
 
 À la capture : branche main, HEAD 02bf4b19487496ec1e42db482e457a5ff38160d9, serveur Portly dev sain, aucun job temporaire du projet actif. Aucun changement de modèle effectif, commit, publication ou déploiement n’a été effectué. Le handoff ne clôt pas l’objectif T00–T11 et ne transforme pas les recettes humaines restantes en validations acquises.
 

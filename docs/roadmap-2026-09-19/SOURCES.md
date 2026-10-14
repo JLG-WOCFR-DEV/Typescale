@@ -72,7 +72,7 @@ Ces pages explicatives accompagnent les critères normatifs. Une capture ne dém
 - [Fichiers de fontes réellement chargés](../../src/data/font-files.ts).
 - [Rasterisation Canvas et seuillage](../../src/lib/raster.ts).
 - [Répertoire français existant](../../src/data/charset-fr.ts).
-- [Passation historique G1–G9](../../GROK-HANDOFF.md).
+- [Passation historique G1–G9](../handoffs/GROK-HANDOFF.md).
 
 Le code est la preuve des capacités existantes ; les fichiers de passation indiquent l’historique et les limites à revérifier. Leur ancien état de validation ne remplace pas une nouvelle recette.
 

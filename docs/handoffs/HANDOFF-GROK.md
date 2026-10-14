@@ -1,10 +1,12 @@
 # Handoff Grok — terminer Atelier typographie
 
-**Addendum fontes reçues :** trente WOFF2 Garamond Premier Pro ont été inspectés après la capture initiale. Lire [le mapping et la procédure d’intégration](docs/roadmap-2026-09-19/GARAMOND-PREMIER.md). Quatre styles Texte et quatre groupes optiques sont disponibles ; aucun binaire n’a été importé. Le journal peut contenir des travaux postérieurs à l’état initial ci-dessous : les préserver.
+**Addendum du 14 octobre 2026 :** tout le travail est désormais commité et poussé (tag `snapshot-2026-10-13`, puis lots H de [la roadmap technique](../roadmap-2026-10-13/ROADMAP-TECHNIQUE.md)). Les mentions de working tree non commité ci-dessous sont historiques. Les handoffs vivent dans `docs/handoffs/`. Le contrôle qualité est local : hook `.githooks/pre-push`, sans GitHub Actions.
+
+**Addendum fontes reçues :** trente WOFF2 Garamond Premier Pro ont été inspectés après la capture initiale. Lire [le mapping et la procédure d’intégration](../../docs/roadmap-2026-09-19/GARAMOND-PREMIER.md). Quatre styles Texte et quatre groupes optiques sont disponibles ; aucun binaire n’a été importé. Le journal peut contenir des travaux postérieurs à l’état initial ci-dessous : les préserver.
 
 **État de référence : 19 septembre 2026. Document de reprise opérationnelle, demandé par l’utilisateur avant changement de modèle.**
 
-Ce document décrit le travail restant ; il ne déclare pas l’application terminée. Les critères contractuels restent ceux de [ROADMAP-ASTRA-SOL.md](ROADMAP-ASTRA-SOL.md), lots T00–T11. Son tableau initial « ce qui existe » et ses anciens prompts représentent le point de départ, pas l’état présent. Le présent handoff et le [journal d’exécution](docs/roadmap-2026-09-19/EXECUTION.md) donnent l’avancement. T12 demeure facultatif et postérieur à la livraison.
+Ce document décrit le travail restant ; il ne déclare pas l’application terminée. Les critères contractuels restent ceux de [ROADMAP-ASTRA-SOL.md](../../ROADMAP-ASTRA-SOL.md), lots T00–T11. Son tableau initial « ce qui existe » et ses anciens prompts représentent le point de départ, pas l’état présent. Le présent handoff et le [journal d’exécution](../../docs/roadmap-2026-09-19/EXECUTION.md) donnent l’avancement. T12 demeure facultatif et postérieur à la livraison.
 
 **Validation globale finale du relais :** job Portly `tmp_e7e3d1f3`, terminé avec exit 0 le 19 septembre 2026 à 14:37:41 UTC. Format global, lint global, **344 tests / 86 fichiers avec deux workers**, TypeScript, build et budget passent sur le code transmis, y compris le dernier choix de glyphe `c`. Bundle : 3,58 Mo, 79 fontes / 1,75 Mo. Les mentions de contrôles plus anciens ci-dessous restent historiques ; il n’est pas nécessaire de refaire cette suite avant une nouvelle modification qui le justifie. Les validations humaines et multiplateformes restent ouvertes.
 
