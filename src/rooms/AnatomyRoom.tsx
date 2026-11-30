@@ -1,3 +1,4 @@
+import { useFirstScreenFit } from '../components/useFirstScreenFit';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaceLoadError } from '../components/FaceLoadError';
@@ -44,6 +45,7 @@ import { AnatomyComparison } from './AnatomyComparison';
 import { AnatomyPanorama } from '../components/AnatomyPanorama';
 
 export function AnatomyRoom({ face }: { face: Face }) {
+    const workbench = useFirstScreenFit('.anatomy-reference', '.anatomy-reference');
     const { t, i18n } = useTranslation('rooms');
     const [storedChar] = useProjectSetting(face.id, 'anatomy.char', 'n');
     const [storedTerm] = useProjectSetting<AnatomyTermId>(face.id, 'anatomy.term', 'stem');
@@ -154,7 +156,7 @@ export function AnatomyRoom({ face }: { face: Face }) {
                 <AnatomyModeSwitch mode={mode} groupId={modeGroupId} onMode={selectMode} />
             </header>
 
-            <div className="anatomy-workbench">
+            <div className="anatomy-workbench" ref={workbench}>
                 <div className="anatomy-reference">
                     <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
                         <AnnotationStatus

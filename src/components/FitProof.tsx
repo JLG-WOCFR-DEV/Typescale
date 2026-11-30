@@ -1,10 +1,12 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useFirstScreenFit } from './useFirstScreenFit';
 
 /** The sheet keeps its typography and line breaks while the fitted preview scales. */
 export function FitProof({ children }: { children: ReactNode }) {
     const { i18n } = useTranslation();
     const en = i18n.resolvedLanguage?.startsWith('en');
+    const root = useFirstScreenFit('.proof-fit-frame', '.proof-fit-controls');
     const sheet = useRef<HTMLDivElement>(null);
     const frame = useRef<HTMLDivElement>(null);
     const [fit, setFit] = useState(true);
@@ -36,7 +38,7 @@ export function FitProof({ children }: { children: ReactNode }) {
     }, []);
     const scale = fit ? layout.scale : 1;
     return (
-        <div className="min-w-0 px-4 py-3">
+        <div ref={root} className="min-w-0 px-4 py-3">
             <div ref={frame} className="proof-fit-frame">
                 <div style={{ height: layout.height ? layout.height * scale : undefined }}>
                     <div

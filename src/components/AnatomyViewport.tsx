@@ -17,7 +17,7 @@ const MIN_ZOOM = 50;
 const MAX_ZOOM = 400;
 const ZOOM_STEP = 25;
 const PADDING = 16;
-const LABEL_GUTTER = 104;
+const LABEL_GAP = 8;
 
 function clampPan(pan: Point, zoom: number, width: number, height: number): Point {
     const extra = Math.max(0, zoom / 100 - 1) / 2;
@@ -32,9 +32,10 @@ function layout(
     size: Size,
     zoom: number,
     pan: Point,
-    frameLines: readonly number[]
+    frameLines: readonly number[],
+    labelWidth: number
 ) {
-    const plotWidth = Math.max(1, size.width - LABEL_GUTTER);
+    const plotWidth = Math.max(1, size.width - labelWidth - 2 * LABEL_GAP);
     const left = Math.min(0, glyph.bbox.minX);
     const right = Math.max(glyph.advanceWidth, glyph.bbox.maxX);
     const top = Math.max(glyph.bbox.maxY, 0, ...frameLines);
@@ -52,6 +53,27 @@ function layout(
         x: plotWidth / 2 - ((left + right) / 2) * scale + offset.x,
         y: size.height / 2 + ((top + bottom) / 2) * scale + offset.y,
     };
+}
+
+/** Keep the labels in order even when zoom or panning moves their lines off-screen. */
+function placeGuideLabels(
+    guides: { id: string; y: number }[],
+    frame: { y: number; scale: number },
+    height: number
+) {
+    const positions = new Map<string, { y: number; direction: string }>();
+    const sorted = [...guides].sort((a, b) => b.y - a.y);
+    const spacing = 16;
+    let previous = PADDING - spacing;
+    for (const [index, guide] of sorted.entries()) {
+        const actual = frame.y - guide.y * frame.scale;
+        const last = height - PADDING - spacing * (sorted.length - index - 1);
+        const y = Math.min(last, Math.max(actual, previous + spacing));
+        const direction = actual < 0 ? '↑ ' : actual > height ? '↓ ' : '';
+        positions.set(guide.id, { y, direction });
+        previous = y;
+    }
+    return positions;
 }
 
 function useViewportSize() {
@@ -116,22 +138,27 @@ export function AnatomyViewport({ glyph, metrics, term, description, children }:
             y: overshoot,
             label: t($ => $.glyph.metrics.overshoot, { ns: 'common' }),
         });
+    const labels = useRef<SVGGElement>(null);
+    const [labelWidth, setLabelWidth] = useState(112);
+    const labelText = guides.map(guide => guide.label).join('\n');
+    useLayoutEffect(() => {
+        const group = labels.current;
+        if (!group?.getBBox) return;
+        const measure = () => setLabelWidth(Math.ceil(group.getBBox().width));
+        measure();
+        document.fonts?.addEventListener('loadingdone', measure);
+        return () => document.fonts?.removeEventListener('loadingdone', measure);
+    }, [labelText, size.width, size.height]);
     const activeGuideId = term === 'ascender' || term === 'descender' ? null : term;
     const frame = layout(
         glyph,
         size,
         zoom,
         pan,
-        guides.map(guide => guide.y)
+        guides.map(guide => guide.y),
+        labelWidth + (zoom > 100 ? 16 : 0)
     );
-    const labelPositions = new Map<string, number>();
-    let previousY = -Infinity;
-    for (const guide of [...guides].sort((a, b) => b.y - a.y)) {
-        const actualY = frame.y - guide.y * frame.scale;
-        const labelY = Math.max(actualY, previousY + 14);
-        labelPositions.set(guide.id, labelY);
-        previousY = labelY;
-    }
+    const labelPositions = placeGuideLabels(guides, frame, size.height);
     const moveBounds = useRef({ zoom, plotWidth: frame.plotWidth, height: size.height });
     useLayoutEffect(() => {
         moveBounds.current = { zoom, plotWidth: frame.plotWidth, height: size.height };
@@ -326,38 +353,41 @@ export function AnatomyViewport({ glyph, metrics, term, description, children }:
                                 {children}
                             </g>
                         </g>
-                        {guides.map(guide => (
-                            <text
-                                key={guide.id}
-                                x={frame.plotWidth + 8}
-                                y={labelPositions.get(guide.id)}
-                                fontSize={12}
-                                dominantBaseline="middle"
-                                fill={
-                                    guide.id === activeGuideId
-                                        ? 'var(--color-proof)'
-                                        : 'var(--color-ink-soft)'
-                                }
-                            >
-                                <title>
-                                    {guide.y} / {metrics.unitsPerEm} em ·{' '}
-                                    {guide.id === 'capheight'
-                                        ? metrics.capFromOs2
-                                            ? 'OS/2'
-                                            : 'H'
-                                        : guide.id === 'xheight'
-                                          ? metrics.xFromOs2
-                                              ? 'OS/2'
-                                              : 'x'
-                                          : guide.id === 'overshoot'
-                                            ? glyph.char
-                                            : guide.id === 'baseline'
-                                              ? '0'
-                                              : 'hhea'}
-                                </title>
-                                {guide.label}
-                            </text>
-                        ))}
+                        <g ref={labels} textAnchor="end">
+                            {guides.map(guide => (
+                                <text
+                                    key={guide.id}
+                                    x={size.width - LABEL_GAP}
+                                    y={labelPositions.get(guide.id)?.y}
+                                    fontSize={12}
+                                    dominantBaseline="middle"
+                                    fill={
+                                        guide.id === activeGuideId
+                                            ? 'var(--color-proof)'
+                                            : 'var(--color-ink-soft)'
+                                    }
+                                >
+                                    <title>
+                                        {guide.y} / {metrics.unitsPerEm} em ·{' '}
+                                        {guide.id === 'capheight'
+                                            ? metrics.capFromOs2
+                                                ? 'OS/2'
+                                                : 'H'
+                                            : guide.id === 'xheight'
+                                              ? metrics.xFromOs2
+                                                  ? 'OS/2'
+                                                  : 'x'
+                                              : guide.id === 'overshoot'
+                                                ? glyph.char
+                                                : guide.id === 'baseline'
+                                                  ? '0'
+                                                  : 'hhea'}
+                                    </title>
+                                    {labelPositions.get(guide.id)?.direction}
+                                    {guide.label}
+                                </text>
+                            ))}
+                        </g>
                     </svg>
                 )}
             </div>

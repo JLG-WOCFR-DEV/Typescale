@@ -1,3 +1,4 @@
+import { useFirstScreenFit } from '../components/useFirstScreenFit';
 import { useEffect, useRef, useState } from 'react';
 import {
     editorialGeometry,
@@ -30,7 +31,12 @@ export function EditorialPages({
     onPages: (count: number | null) => void;
 }) {
     const { copy, t, i18n } = useEditorialCopy();
-    const container = useRef<HTMLDivElement>(null);
+    const [firstScreenHeight, setFirstScreenHeight] = useState(Infinity);
+    const container = useFirstScreenFit(
+        '.editorial-spread-scroll',
+        '.proof-fit-controls',
+        setFirstScreenHeight
+    );
     const measure = useRef<HTMLDivElement>(null);
     const [layout, setLayout] = useState({ pages: 1, scale: 0.35, ready: false });
     const [fit, setFit] = useState(true);
@@ -66,7 +72,7 @@ export function EditorialPages({
                 ? Math.min(
                       1,
                       container.current.clientWidth / spreadWidth,
-                      availableHeight / pageHeight
+                      Math.min(availableHeight, firstScreenHeight) / pageHeight
                   )
                 : 1;
             setLayout(previous =>
@@ -98,6 +104,8 @@ export function EditorialPages({
         };
     }, [
         text,
+        container,
+        firstScreenHeight,
         fit,
         face.cssFamily,
         columnWidth,

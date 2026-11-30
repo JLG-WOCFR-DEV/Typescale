@@ -1,3 +1,4 @@
+import { useFirstScreenFit } from '../components/useFirstScreenFit';
 import { IconButton } from '../components/IconButton';
 import { useCallback, useEffect, useReducer, useState, type CSSProperties } from 'react';
 import type { Face } from '../data/library';
@@ -45,6 +46,10 @@ export function BookViewer({
     const onFailure = useCallback(() => setFailed(true), []);
     const onPart = useCallback((value: BookPartId) => dispatch({ type: 'part', value }), []);
     const isFlat = flat || failed || forced;
+    const visual = useFirstScreenFit(
+        isFlat ? '.book-diagram > svg' : '.book-canvas-host',
+        isFlat ? '.book-diagram-key' : '.book-orbit'
+    );
     const spread = BOOK_SPREADS[state.spread];
     return (
         <section className="book-viewer" aria-label={copy.model} data-keyboard-scope="local">
@@ -115,7 +120,7 @@ export function BookViewer({
                 </button>
             </div>
             <div className="book-explorer">
-                <div className="book-visual">
+                <div className="book-visual" ref={visual}>
                     {failed && <p role="status">{copy.unavailable}</p>}
                     {isFlat ? (
                         <BookDiagram state={state} copy={copy} />

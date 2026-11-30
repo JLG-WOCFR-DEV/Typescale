@@ -459,3 +459,10 @@ svg [role='button']:focus-visible {
     background: var(--color-ink);
     color: var(--color-paper);
 }
+
+.proof-fit-frame,
+.book-canvas-host,
+.book-diagram > svg,
+.anatomy-reference {
+    max-height: var(--first-screen-height, none);
+}

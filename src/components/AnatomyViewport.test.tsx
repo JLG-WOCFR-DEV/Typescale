@@ -89,6 +89,36 @@ describe('AnatomyViewport', () => {
         );
     }
 
+    it('reserves the rendered label width and keeps the right edge inside the SVG after fitting', () => {
+        const previous = Object.getOwnPropertyDescriptor(SVGElement.prototype, 'getBBox');
+        Object.defineProperty(SVGElement.prototype, 'getBBox', {
+            configurable: true,
+            value: () => new DOMRect(0, 0, 142.5, 200),
+        });
+        try {
+            renderViewport();
+            fireEvent.click(screen.getByRole('button', { name: 'Agrandir' }));
+            const svg = screen.getByRole('img', { name: 'Glyphe n' });
+            const zoomed = [...svg.querySelectorAll('g[text-anchor="end"] > text')];
+            expect(zoomed.some(label => label.textContent?.includes('↑'))).toBe(true);
+            expect(zoomed.some(label => label.textContent?.includes('↓'))).toBe(true);
+            expect(
+                zoomed.every(label => {
+                    const y = Number(label.getAttribute('y'));
+                    return y >= 8 && y <= 292;
+                })
+            ).toBe(true);
+            fireEvent.click(screen.getByRole('button', { name: 'Ajuster' }));
+            const labels = svg.querySelectorAll('g[text-anchor="end"] > text');
+            expect(labels).toHaveLength(5);
+            expect([...labels].every(label => label.getAttribute('x') === '492')).toBe(true);
+            expect(svg.querySelector('line')).toHaveAttribute('x2', '341');
+        } finally {
+            if (previous) Object.defineProperty(SVGElement.prototype, 'getBBox', previous);
+            else Reflect.deleteProperty(SVGElement.prototype, 'getBBox');
+        }
+    });
+
     it('keeps the zoom-out control readable when it is disabled', () => {
         renderViewport();
         const zoomOut = screen.getByRole('button', { name: 'Réduire' });
