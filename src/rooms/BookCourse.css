@@ -46,7 +46,7 @@
 }
 .book-canvas-host {
     position: relative;
-    height: clamp(280px, 40vw, 470px);
+    height: clamp(15rem, min(49vw, 58svh), 48rem);
     overflow: hidden;
     background: #ddd8cc;
 }
@@ -62,18 +62,24 @@
 }
 .book-marker {
     position: absolute;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0.25rem;
-    background: var(--color-paper);
-    color: var(--color-ink);
-    border: 1px solid var(--color-ink);
-    font-size: 0.875rem;
+    isolation: isolate;
+    width: 44px;
+    height: 44px;
     transform: translate(-50%, -50%);
+    border: 0;
+    color: #fff9ee;
+    font: 600 0.8125rem/1 var(--font-ui);
+    cursor: pointer;
 }
-.book-marker[aria-pressed='true'] {
-    background: var(--color-proof-text);
-    color: var(--color-paper);
+.book-marker::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 9px;
+    background: #922b32;
+    border: 1px solid #fff6e0;
+    border-radius: 50%;
+    box-shadow: 0 1px 5px #271b1859;
 }
 .book-marker-list {
     display: flex;
@@ -173,7 +179,7 @@
     max-height: 220px;
     margin-bottom: 1rem;
 }
-.book-diagram svg {
+.book-diagram > svg {
     width: 100%;
     min-height: 240px;
 }
@@ -208,14 +214,78 @@
         width: 100%;
     }
     .book-canvas-host {
-        height: 300px;
+        height: min(66svh, 22rem);
     }
 }
 @media (forced-colors: active) {
     .book-canvas-host {
         display: none;
     }
-    .book-diagram svg {
+    .book-diagram > svg {
         color: CanvasText;
     }
+}
+
+.book-viewer {
+    max-width: 100rem;
+    margin-inline: auto;
+}
+.book-fan {
+    margin-block-start: 1rem;
+}
+.book-fan input {
+    width: 100%;
+    accent-color: var(--color-proof-text);
+    min-height: 32px;
+}
+.book-edge-proof {
+    margin-block: 1.25rem 1.75rem;
+}
+.book-edge-map {
+    display: grid;
+    height: clamp(2.75rem, 7vw, 6rem);
+    overflow: hidden;
+    background: var(--color-paper-2);
+}
+.book-edge-map span {
+    display: block;
+    background-image: var(--book-edge-art);
+    background-size: 100% 1600%;
+}
+.book-edge-proof figcaption {
+    display: grid;
+    grid-template-columns: 3fr 4fr 3fr;
+    color: var(--color-ink-soft);
+    font-size: var(--text-ui-caption);
+}
+.book-edge-proof figcaption span {
+    border-inline-start: 1px solid currentColor;
+    padding: 0.35rem 0.5rem;
+}
+.book-viewer .course-button:not([aria-pressed='true']) {
+    border: 1px solid color-mix(in srgb, currentColor 65%, transparent);
+}
+
+.book-corner {
+    position: absolute;
+    bottom: 0.65rem;
+    border: 1px solid #5c594f;
+    background: #faf3de;
+    color: #263932;
+    height: 44px;
+    min-width: 48px;
+    font: 1.5rem/1 var(--font-ui);
+    touch-action: none;
+    cursor: grab;
+}
+.book-corner:active {
+    cursor: grabbing;
+}
+.book-corner-left {
+    left: 0.65rem;
+    border-radius: 0 0.6rem 0 0;
+}
+.book-corner-right {
+    right: 0.65rem;
+    border-radius: 0.6rem 0 0 0;
 }

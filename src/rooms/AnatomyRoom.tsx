@@ -61,7 +61,6 @@ export function AnatomyRoom({ face }: { face: Face }) {
         id: AnatomyExampleId;
     }>({ term, id: 'canonical' });
     const [exploreFaceId, setExploreFaceId] = useState<FaceId>(face.id);
-    const [showAllGuides, setShowAllGuides] = useState(false);
     const summaryRef = useRef<HTMLDivElement>(null);
     const modeGroupId = useId();
 
@@ -126,7 +125,6 @@ export function AnatomyRoom({ face }: { face: Face }) {
             canonicalChar: canonical.char,
             displayChar,
         });
-        if (nextMode === 'learn') setShowAllGuides(false);
         setProjectSettings(face.id, {
             'anatomy.mode': nextMode,
             'anatomy.char': nextChar,
@@ -156,112 +154,100 @@ export function AnatomyRoom({ face }: { face: Face }) {
                 <AnatomyModeSwitch mode={mode} groupId={modeGroupId} onMode={selectMode} />
             </header>
 
-            <AnatomyPanorama onSelectTerm={selectTerm} />
-
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)] lg:grid-rows-[auto_auto]">
-                <div
-                    ref={summaryRef}
-                    className="scroll-mt-2 border-b border-(--color-rule) px-4 py-4 sm:px-8 lg:col-start-2 lg:row-start-1 lg:border-l"
-                >
-                    <TermSummary
-                        active={active}
-                        activeCopy={activeCopy}
-                        glossLang={glossLang}
-                        current={index + 1}
-                        total={total}
-                        mode={mode}
-                        previous={previous}
-                        next={next}
-                        onTerm={selectTerm}
-                    />
+            <div className="anatomy-workbench">
+                <div className="anatomy-reference">
+                    <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
+                        <AnnotationStatus
+                            ready={annotation?.status === 'ready'}
+                            family={metrics?.familyName ?? anatomyFamilyLabel(displayFace)}
+                        />
+                    </div>
+                    <div className="mt-2 min-h-0 flex-1">
+                        {glyph && metrics && annotation ? (
+                            <GlyphCanvas
+                                glyph={glyph}
+                                metrics={metrics}
+                                term={term}
+                                annotation={annotation}
+                                label={activeCopy.title}
+                                description={activeCopy.definition}
+                            />
+                        ) : outline.status === 'error' ? (
+                            <FaceLoadError
+                                className="px-4"
+                                message={t($ => $.anatomy.status.fileError)}
+                                onRetry={outline.retry}
+                            />
+                        ) : (
+                            <p
+                                className="px-4 text-ui-control text-(--color-ink-soft)"
+                                role="status"
+                            >
+                                {outline.status === 'ready'
+                                    ? t($ => $.anatomy.status.missingGlyph)
+                                    : t($ => $.anatomy.status.loading)}
+                            </p>
+                        )}
+                    </div>
                 </div>
 
-                <section className="order-2 flex min-w-0 flex-col lg:order-none lg:col-start-1 lg:row-span-2 lg:row-start-1">
-                    {mode === 'learn' ? (
-                        <StudyExamples
+                <div className="min-w-0">
+                    <div
+                        ref={summaryRef}
+                        className="scroll-mt-2 border-b border-(--color-rule) px-4 py-4 sm:px-8 lg:col-start-2 lg:row-start-1 lg:border-l"
+                    >
+                        <TermSummary
                             active={active}
                             activeCopy={activeCopy}
-                            selected={studyExample}
-                            onSelect={selectStudyExample}
+                            glossLang={glossLang}
+                            current={index + 1}
+                            total={total}
+                            mode={mode}
+                            previous={previous}
+                            next={next}
+                            onTerm={selectTerm}
                         />
-                    ) : (
-                        <ExploreControls
-                            face={face}
-                            active={active}
-                            activeCopy={activeCopy}
-                            char={displayChar}
-                            faceId={displayFaceId}
-                            onChar={nextChar =>
-                                setProjectSettings(face.id, { 'anatomy.char': nextChar })
-                            }
-                            onFace={setExploreFaceId}
-                        />
-                    )}
-
-                    <div className="flex h-[min(50svh,32rem)] min-h-72 shrink-0 flex-col px-4 py-4 lg:h-[32rem]">
-                        <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
-                            <AnnotationStatus
-                                ready={annotation?.status === 'ready'}
-                                family={metrics?.familyName ?? anatomyFamilyLabel(displayFace)}
-                            />
-                            {mode === 'explore' && (
-                                <button
-                                    type="button"
-                                    aria-pressed={showAllGuides}
-                                    onClick={() => setShowAllGuides(value => !value)}
-                                    className="min-h-11 px-2 text-ui-meta underline-offset-4 hover:underline"
-                                >
-                                    {showAllGuides
-                                        ? t($ => $.anatomy.view.focusGuides)
-                                        : t($ => $.anatomy.view.showAllGuides)}
-                                </button>
-                            )}
-                        </div>
-                        <div className="mt-2 min-h-0 flex-1">
-                            {glyph && metrics && annotation ? (
-                                <GlyphCanvas
-                                    glyph={glyph}
-                                    metrics={metrics}
-                                    term={term}
-                                    annotation={annotation}
-                                    label={activeCopy.title}
-                                    description={activeCopy.definition}
-                                    showAllGuides={mode === 'explore' && showAllGuides}
-                                />
-                            ) : outline.status === 'error' ? (
-                                <FaceLoadError
-                                    className="px-4"
-                                    message={t($ => $.anatomy.status.fileError)}
-                                    onRetry={outline.retry}
-                                />
-                            ) : (
-                                <p
-                                    className="px-4 text-ui-control text-(--color-ink-soft)"
-                                    role="status"
-                                >
-                                    {outline.status === 'ready'
-                                        ? t($ => $.anatomy.status.missingGlyph)
-                                        : t($ => $.anatomy.status.loading)}
-                                </p>
-                            )}
-                        </div>
                     </div>
 
-                    {mode === 'explore' && metrics && glyph && (
-                        <MetricsTable glyph={glyph} metrics={metrics} />
-                    )}
-                </section>
+                    <section className="order-2 flex min-w-0 flex-col lg:order-none lg:col-start-1 lg:row-span-2 lg:row-start-1">
+                        {mode === 'learn' ? (
+                            <StudyExamples
+                                active={active}
+                                activeCopy={activeCopy}
+                                selected={studyExample}
+                                onSelect={selectStudyExample}
+                            />
+                        ) : (
+                            <ExploreControls
+                                face={face}
+                                active={active}
+                                activeCopy={activeCopy}
+                                char={displayChar}
+                                faceId={displayFaceId}
+                                onChar={nextChar =>
+                                    setProjectSettings(face.id, { 'anatomy.char': nextChar })
+                                }
+                                onFace={setExploreFaceId}
+                            />
+                        )}
 
-                <aside className="order-3 flex min-w-0 flex-col border-t border-(--color-rule) lg:order-none lg:col-start-2 lg:row-start-2 lg:border-t-0 lg:border-l">
-                    <TermNavigation term={term} glossLang={glossLang} onTerm={selectTerm} />
-                    <p className="shrink-0 border-t border-(--color-rule) px-4 py-3 text-ui-caption leading-relaxed text-(--color-ink-soft) sm:px-8">
-                        {t($ => $.anatomy.footer, {
-                            family: metrics ? ` (${metrics.familyName})` : '',
-                        })}
-                    </p>
-                </aside>
+                        {mode === 'explore' && metrics && glyph && (
+                            <MetricsTable glyph={glyph} metrics={metrics} />
+                        )}
+                    </section>
+
+                    <aside className="order-3 flex min-w-0 flex-col border-t border-(--color-rule) lg:order-none lg:col-start-2 lg:row-start-2 lg:border-t-0 lg:border-l">
+                        <TermNavigation term={term} glossLang={glossLang} onTerm={selectTerm} />
+                        <p className="shrink-0 border-t border-(--color-rule) px-4 py-3 text-ui-caption leading-relaxed text-(--color-ink-soft) sm:px-8">
+                            {t($ => $.anatomy.footer, {
+                                family: metrics ? ` (${metrics.familyName})` : '',
+                            })}
+                        </p>
+                    </aside>
+                    <AnatomyPanorama onSelectTerm={selectTerm} />
+                    <AnatomyComparison study={comparisonStudy} onStudy={setStoredComparisonId} />
+                </div>
             </div>
-            <AnatomyComparison study={comparisonStudy} onStudy={setStoredComparisonId} />
         </div>
     );
 }

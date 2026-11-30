@@ -16,23 +16,7 @@ export function createComparisonPdf(comparison: Comparison, labels: ComparisonEx
         const pages: PdfImage[] = [];
         for (let first = 0; first < renderer.lineCount; first += rows) {
             const canvas = renderer.render(first, rows);
-            const ctx = canvas.getContext('2d');
-            if (!ctx) throw new Error('Canvas unavailable');
-            const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-            const rgb = new Uint8Array(canvas.width * canvas.height * 3);
-            for (let source = 0, target = 0; source < rgba.length; source += 4) {
-                rgb[target++] = rgba[source];
-                rgb[target++] = rgba[source + 1];
-                rgb[target++] = rgba[source + 2];
-            }
-            const compressed = new Blob([rgb])
-                .stream()
-                .pipeThrough(new CompressionStream('deflate'));
-            pages.push({
-                width: canvas.width,
-                height: canvas.height,
-                data: new Uint8Array(await new Response(compressed).arrayBuffer()),
-            });
+            pages.push(await canvasImage(canvas));
         }
         return imagePdf(
             pages,
@@ -40,6 +24,28 @@ export function createComparisonPdf(comparison: Comparison, labels: ComparisonEx
             `${labels.settings}\n${labels.columns.map(column => `${column.heading}\n${column.details}`).join('\n')}\n${comparison.text}`
         );
     });
+}
+
+async function canvasImage(canvas: HTMLCanvasElement): Promise<PdfImage> {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas unavailable');
+    const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    const rgb = new Uint8Array(canvas.width * canvas.height * 3);
+    for (let source = 0, target = 0; source < rgba.length; source += 4) {
+        rgb[target++] = rgba[source];
+        rgb[target++] = rgba[source + 1];
+        rgb[target++] = rgba[source + 2];
+    }
+    const compressed = new Blob([rgb]).stream().pipeThrough(new CompressionStream('deflate'));
+    return {
+        width: canvas.width,
+        height: canvas.height,
+        data: new Uint8Array(await new Response(compressed).arrayBuffer()),
+    };
+}
+
+export async function specimenSheetPdf(canvas: HTMLCanvasElement, families: string) {
+    return imagePdf([await canvasImage(canvas)], 'Atelier — Google Fonts', families);
 }
 
 function pdfString(text: string) {

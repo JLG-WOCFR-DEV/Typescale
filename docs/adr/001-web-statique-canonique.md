@@ -20,3 +20,7 @@ Le squelette Tauri est différé et exclu des critères de release tant qu’un 
 - pas de promesse desktop implicite ;
 - les tests de release ciblent un serveur statique sur macOS et Windows ;
 - toute réactivation de Tauri exige un ADR qui précise le besoin natif, la sécurité, les mises à jour et la matrice de support.
+
+## Extension facultative du Spécimen
+
+Le catalogue Google Fonts est un index local versionné. Ouvrir le catalogue puis sélectionner une famille autorise son chargement depuis Google. Les textes saisis restent dans le navigateur. La comparaison de familles du cours et ses exports restent disponibles hors connexion. Une famille en ligne indisponible garde sa place et propose une nouvelle tentative. La version Tauri conserve sa politique réseau locale.

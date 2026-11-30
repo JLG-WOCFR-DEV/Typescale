@@ -50,7 +50,7 @@ export const roomsFr = {
         },
         copy: {
             translation:
-                'Le ductus (même mot en anglais) est l’ordre et la direction des traits. Un bec large tenu à 30° produit le contraste d’une humane : pas la pression, l’angle.',
+                'Le ductus décrit l’ordre et le sens des traits. Chaque trait numéroté commence au poser de l’outil et se termine au lever.',
             expansion:
                 'Translation : le bec est un segment. L’épaisseur naît de l’angle entre le fil du bec et le geste. Expansion : plume pointue, pression. C’est le contraste des didones, pas celui des garaldes.',
             noPen: '{{className}} n’hérite pas du calame. Le ruban à trait égal est honnête ; le bec, ici, est un anachronisme à tourner pour voir ce qui manque.',
@@ -2168,15 +2168,15 @@ export const roomsFr = {
             common: 'Commun / indéterminé',
         },
         aside: {
-            title: 'Ce que cette trace prouve',
-            body: 'Elle sépare la chaîne, ses formes normalisées, les graphèmes et des runs indicatifs avant de montrer le rendu final de la face sélectionnée.',
+            title: 'Ce que le lecteur voit',
+            body: 'Compare le mot affiché aux lettres saisies. Un accent peut être assemblé avec sa lettre et plusieurs lettres peuvent partager un seul dessin. La sélection et le copier-coller portent toujours sur le texte.',
             honesty:
-                'Les buffers ont été générés hors ligne avec hb-shape {{version}} puis figés et testés. HarfBuzz n’est pas exécuté dans le navigateur ; les lookups GSUB/GPOS intermédiaires ne sont pas encore exposés. Une direction RTL indicative n’est pas le résultat de l’algorithme bidi.',
+                'Les exemples enregistrés indiquent les glyphes et leur position pour une fonte précise. Ils ont été calculés avec HarfBuzz {{version}}. Changer librement le texte met à jour le rendu du navigateur.',
             segmentation: 'Segmentation active',
             intl: 'Intl.Segmenter · graphème',
             fallback: 'Repli par code point · moins précis',
-            nextTitle: 'Étape suivante',
-            next: 'Mesurer un moteur HarfBuzz WASM chargé à la demande, ajouter la trace des lookups et traiter le bidi mixte selon UAX #9.',
+            nextTitle: 'À observer',
+            next: 'Sélectionne un mot qui mélange deux écritures. Observe le déplacement du curseur et l’ordre des lettres à la copie.',
         },
     },
     interfaceLab: {

@@ -195,3 +195,29 @@ it('cleans partial allocations when a shader fails to initialize', () => {
     expect(gpu.programs.every(p => p.remove.mock.calls.length === 1)).toBe(true);
     expect(gpu.gl.deleteTexture).toHaveBeenCalledTimes(gpu.textures.length);
 });
+
+it('scrubs a leaf, can restore it and settles an interrupted cover hinge', () => {
+    const canvas = document.createElement('canvas');
+    const scene = createBookScene(canvas, bookCourseFr, 'serif', vi.fn(), vi.fn());
+    frame(1000);
+    const open = { ...INITIAL_BOOK, view: 'open' as const };
+    scene.update(open);
+    frame(1360);
+    expect(Number(canvas.dataset.openFraction)).toBeCloseTo(0.5);
+    vi.mocked(performance.now).mockReturnValue(1360);
+    scene.update(INITIAL_BOOK);
+    frame(1500);
+    expect(Number(canvas.dataset.openFraction)).toBeLessThan(0.5);
+    frame(2100);
+    expect(canvas.dataset.openFraction).toBe('0.000');
+    scene.update(open);
+    frame(2200);
+    scene.scrubTurn?.(1, 0.49);
+    frame(2216);
+    expect(canvas.dataset.turnFraction).toBe('0.490');
+    expect(frames.size).toBe(0);
+    scene.scrubTurn?.(1, null);
+    frame(2232);
+    expect(canvas).toHaveAttribute('aria-busy', 'false');
+    scene.dispose();
+});

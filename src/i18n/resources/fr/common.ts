@@ -144,6 +144,7 @@ export const commonFr = {
     glyph: {
         accessibleName: 'Glyphe {{char}}',
         metrics: {
+            overshoot: 'Dépassement',
             ascender: 'ascendantes',
             capHeight: 'capitales',
             xHeight: 'hauteur d’x',

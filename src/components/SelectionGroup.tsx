@@ -46,7 +46,7 @@ export function SelectionGroup({
             aria-label={label}
             aria-orientation={orientation}
             tabIndex={-1}
-            className={className}
+            className={`selection-group ${className ?? ''}`}
             onKeyDown={event => {
                 if (!ARROW_KEYS.has(event.key) && event.key !== 'Home' && event.key !== 'End') {
                     return;

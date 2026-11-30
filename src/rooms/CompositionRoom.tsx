@@ -1,3 +1,4 @@
+import { PunctuationMarks, PunctuationPractice } from './PunctuationPractice';
 import { RoomReferences } from '../components/RoomLink';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
@@ -34,7 +35,7 @@ const SPACE_INK: Record<SpaceId, { bar: string; dash?: string }> = {
 };
 
 export function CompositionRoom({ face }: { face: Face }) {
-    const { t } = useTranslation('rooms');
+    const { t, i18n } = useTranslation('rooms');
     const [layer, setLayer] = useProjectSetting<CompoLayerId>(face.id, 'composition.layer', 'noms');
     const [spaceId, setSpaceId] = useProjectSetting<SpaceId>(face.id, 'composition.space', 'fine');
     const [quoteId, setQuoteId] = useProjectSetting<QuoteKind>(face.id, 'composition.quote', 'fr');
@@ -258,6 +259,7 @@ export function CompositionRoom({ face }: { face: Face }) {
                     ready={ready}
                 />
             </div>
+            <PunctuationPractice en={i18n.resolvedLanguage === 'en'} family={face.cssFamily} />
             <CompositionExercises face={face} ready={ready} />
         </div>
     );
@@ -280,7 +282,7 @@ function CompositionAside({
     langId: LangId;
     ready: LoadedFace | null;
 }) {
-    const { t } = useTranslation('rooms');
+    const { t, i18n } = useTranslation('rooms');
     const space = SPACES.find(item => item.id === spaceId)!;
     const quote = QUOTES.find(item => item.id === quoteId)!;
     const rule = RULES.find(item => item.id === ruleId)!;
@@ -304,7 +306,11 @@ function CompositionAside({
                     </span>
                 </p>
                 <p className="mt-4 text-ui-body leading-relaxed text-(--color-ink-soft)">
-                    {t($ => $.composition.layers[layer].copy)}
+                    <PunctuationMarks
+                        en={i18n.resolvedLanguage === 'en'}
+                        family={face.cssFamily}
+                        text={t($ => $.composition.layers[layer].copy)}
+                    />
                 </p>
                 {layer === 'noms' && (
                     <>
@@ -321,7 +327,11 @@ function CompositionAside({
                             </span>
                         </p>
                         <p className="mt-2 text-ui-control leading-relaxed text-(--color-ink-soft)">
-                            {t($ => $.composition.spaces[spaceI18nKey(space.id)].body)}{' '}
+                            <PunctuationMarks
+                                en={i18n.resolvedLanguage === 'en'}
+                                family={face.cssFamily}
+                                text={t($ => $.composition.spaces[spaceI18nKey(space.id)].body)}
+                            />{' '}
                             {t($ => $.composition.spaces[spaceI18nKey(space.id)].wrap)}.
                         </p>
                         {ready && <SpaceCoverage ready={ready} />}
@@ -329,7 +339,11 @@ function CompositionAside({
                 )}
                 {layer === 'guillemets' && (
                     <p className="mt-4 text-ui-control leading-relaxed">
-                        {t($ => $.composition.quotes[quote.id].body)}
+                        <PunctuationMarks
+                            en={i18n.resolvedLanguage === 'en'}
+                            family={face.cssFamily}
+                            text={t($ => $.composition.quotes[quote.id].body)}
+                        />
                     </p>
                 )}
                 {layer === 'regles' && (
@@ -339,7 +353,11 @@ function CompositionAside({
                             ({t($ => $.composition.rules[rule.id].gloss)})
                         </span>
                         <span className="mt-2 block text-(--color-ink-soft)">
-                            {t($ => $.composition.rules[rule.id].note)}
+                            <PunctuationMarks
+                                en={i18n.resolvedLanguage === 'en'}
+                                family={face.cssFamily}
+                                text={t($ => $.composition.rules[rule.id].note)}
+                            />
                         </span>
                     </p>
                 )}
@@ -348,7 +366,11 @@ function CompositionAside({
                         <p className="mt-4 text-ui-control leading-relaxed">
                             {lang.quotes}
                             <span className="mt-2 block text-(--color-ink-soft)">
-                                {t($ => $.composition.languages[lang.id].punct)}
+                                <PunctuationMarks
+                                    en={i18n.resolvedLanguage === 'en'}
+                                    family={face.cssFamily}
+                                    text={t($ => $.composition.languages[lang.id].punct)}
+                                />
                             </span>
                         </p>
                         <p

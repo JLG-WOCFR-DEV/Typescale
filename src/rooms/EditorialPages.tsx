@@ -33,6 +33,7 @@ export function EditorialPages({
     const container = useRef<HTMLDivElement>(null);
     const measure = useRef<HTMLDivElement>(null);
     const [layout, setLayout] = useState({ pages: 1, scale: 0.35, ready: false });
+    const [fit, setFit] = useState(true);
     const [spreadIndex, setSpreadIndex] = useState(room === 'maquette' ? 1 : 0);
     const geometry = editorialGeometry(options);
     const pageWidth = geometry.width * MM_TO_PX;
@@ -56,7 +57,18 @@ export function EditorialPages({
                 gap,
                 options.columns
             );
-            const scale = Math.min(1, container.current.clientWidth / spreadWidth);
+            const toolbarHeight =
+                container.current.querySelector('.editorial-pagination')?.getBoundingClientRect()
+                    .height ?? 44;
+            const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+            const availableHeight = Math.max(120, viewportHeight - toolbarHeight - 100);
+            const scale = fit
+                ? Math.min(
+                      1,
+                      container.current.clientWidth / spreadWidth,
+                      availableHeight / pageHeight
+                  )
+                : 1;
             setLayout(previous =>
                 previous.pages === pages && previous.scale === scale && previous.ready
                     ? previous
@@ -86,6 +98,7 @@ export function EditorialPages({
         };
     }, [
         text,
+        fit,
         face.cssFamily,
         columnWidth,
         gap,
@@ -97,6 +110,7 @@ export function EditorialPages({
         options.chapterBreak,
         options.justify,
         spreadWidth,
+        pageHeight,
         i18n.resolvedLanguage,
         onPages,
     ]);
@@ -136,29 +150,43 @@ export function EditorialPages({
                         {copy.controls.next}
                     </button>
                 </div>
-                <div
-                    className="editorial-spread-wrap"
-                    style={{ height: pageHeight * layout.scale }}
-                >
+                <div className="editorial-spread-scroll">
                     <div
-                        className="editorial-spread"
+                        className="editorial-spread-wrap"
                         style={{
-                            width: spreadWidth,
-                            gap: 12 * MM_TO_PX,
-                            transform: `scale(${layout.scale})`,
+                            height: pageHeight * layout.scale,
+                            width: spreadWidth * layout.scale,
+                            marginInline: 'auto',
                         }}
                     >
-                        {spreads[current].map((page, side) => (
-                            <EditorialPage
-                                key={side === 0 ? 'left' : 'right'}
-                                face={face}
-                                options={options}
-                                text={text}
-                                page={page}
-                                side={side === 0 ? 'left' : 'right'}
-                            />
-                        ))}
+                        <div
+                            className="editorial-spread"
+                            style={{
+                                width: spreadWidth,
+                                gap: 12 * MM_TO_PX,
+                                transform: `scale(${layout.scale})`,
+                            }}
+                        >
+                            {spreads[current].map((page, side) => (
+                                <EditorialPage
+                                    key={side === 0 ? 'left' : 'right'}
+                                    face={face}
+                                    options={options}
+                                    text={text}
+                                    page={page}
+                                    side={side === 0 ? 'left' : 'right'}
+                                />
+                            ))}
+                        </div>
                     </div>
+                </div>
+                <div className="proof-fit-controls">
+                    <button type="button" aria-pressed={fit} onClick={() => setFit(true)}>
+                        {i18n.resolvedLanguage === 'en' ? 'Fit spread' : 'Ajuster la double page'}
+                    </button>
+                    <button type="button" aria-pressed={!fit} onClick={() => setFit(false)}>
+                        100 %
+                    </button>
                 </div>
                 <p className="mt-4 text-ui-caption text-(--color-ink-soft)">
                     {t($ => $.editorialWorkshop.labels.scale, {

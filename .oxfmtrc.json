@@ -20,6 +20,7 @@
         "docs/production-reference/Atelier-Construction-Proof-atelier.json",
         "docs/production-reference/qa/fontbakery.json",
         "docs/production-reference/qa/fontbakery.md",
-        "docs/production-reference/qa/inspection.json"
+        "docs/production-reference/qa/inspection.json",
+        "src/specimen-google/catalogue.json"
     ]
 }

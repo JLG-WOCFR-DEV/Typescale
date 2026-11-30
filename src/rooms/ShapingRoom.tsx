@@ -1,3 +1,4 @@
+import { ShapingPractice } from './ShapingPractice';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SubstituteBanner } from '../components/SubstituteBanner';
@@ -44,6 +45,7 @@ export function ShapingRoom({ face }: { face: Face }) {
                             </h1>
                         </div>
                     </header>
+                    <ShapingPractice en={locale === 'en'} />
 
                     <section className="mt-8" aria-labelledby="shaping-input-title">
                         <h2 id="shaping-input-title" className="text-ui-section font-medium">
@@ -186,13 +188,6 @@ export function ShapingRoom({ face }: { face: Face }) {
                             <p className="text-ui-meta leading-relaxed text-(--color-ink-soft)">
                                 {t($ => $.shaping.steps.shaping.note)}
                             </p>
-                            {trace && traceFont ? (
-                                <HarfBuzzTrace trace={trace} font={traceFont} />
-                            ) : (
-                                <p className="mt-4 border-l-2 border-(--color-rule) pl-4 text-ui-control leading-relaxed text-(--color-ink-soft)">
-                                    {t($ => $.shaping.trace.unavailable)}
-                                </p>
-                            )}
                             <h3 className="mt-8 text-ui-control font-medium">
                                 {t($ => $.shaping.trace.browserTitle)}
                             </h3>
@@ -214,29 +209,45 @@ export function ShapingRoom({ face }: { face: Face }) {
                     <p className="mt-4 text-ui-body leading-relaxed text-(--color-ink-soft)">
                         {t($ => $.shaping.aside.body)}
                     </p>
-                    <p className="mt-6 border-l-2 border-(--color-proof) pl-4 text-ui-control leading-relaxed text-(--color-proof-text)">
-                        {t($ => $.shaping.aside.honesty, {
-                            version: SHAPING_TRACES.generator.version,
-                        })}
-                    </p>
-                    <dl className="mt-8 space-y-4 text-ui-control">
-                        <div>
-                            <dt className="text-ui-caption tracking-[0.12em] text-(--color-ink-soft) uppercase">
-                                {t($ => $.shaping.aside.segmentation)}
-                            </dt>
-                            <dd className="mt-1">
-                                {pipeline.segmentation === 'intl-segmenter'
-                                    ? t($ => $.shaping.aside.intl)
-                                    : t($ => $.shaping.aside.fallback)}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt className="text-ui-caption tracking-[0.12em] text-(--color-ink-soft) uppercase">
-                                {t($ => $.shaping.aside.nextTitle)}
-                            </dt>
-                            <dd className="mt-1 leading-relaxed">{t($ => $.shaping.aside.next)}</dd>
-                        </div>
-                    </dl>
+                    <details className="mt-6">
+                        <summary className="cursor-pointer py-2 font-medium">
+                            {locale === 'en'
+                                ? 'How this example was made'
+                                : 'Comment cet exemple a été produit'}
+                        </summary>
+                        {trace && traceFont ? (
+                            <HarfBuzzTrace trace={trace} font={traceFont} />
+                        ) : (
+                            <p className="mt-4 border-l-2 border-(--color-rule) pl-4 text-ui-control leading-relaxed text-(--color-ink-soft)">
+                                {t($ => $.shaping.trace.unavailable)}
+                            </p>
+                        )}
+                        <p className="mt-6 border-l-2 border-(--color-proof) pl-4 text-ui-control leading-relaxed text-(--color-proof-text)">
+                            {t($ => $.shaping.aside.honesty, {
+                                version: SHAPING_TRACES.generator.version,
+                            })}
+                        </p>
+                        <dl className="mt-8 space-y-4 text-ui-control">
+                            <div>
+                                <dt className="text-ui-caption tracking-[0.12em] text-(--color-ink-soft) uppercase">
+                                    {t($ => $.shaping.aside.segmentation)}
+                                </dt>
+                                <dd className="mt-1">
+                                    {pipeline.segmentation === 'intl-segmenter'
+                                        ? t($ => $.shaping.aside.intl)
+                                        : t($ => $.shaping.aside.fallback)}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt className="text-ui-caption tracking-[0.12em] text-(--color-ink-soft) uppercase">
+                                    {t($ => $.shaping.aside.nextTitle)}
+                                </dt>
+                                <dd className="mt-1 leading-relaxed">
+                                    {t($ => $.shaping.aside.next)}
+                                </dd>
+                            </div>
+                        </dl>
+                    </details>
                 </aside>
             </div>
             <EncodingJourney face={face} />

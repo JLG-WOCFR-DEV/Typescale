@@ -45,3 +45,32 @@ it.each([
         expect(onStep).not.toHaveBeenCalled();
     }
 );
+
+it('teaches each pen lift and lets a student trace and retry from memory', async () => {
+    await i18n.changeLanguage('fr');
+    const user = userEvent.setup();
+    render(<DuctusRoom face={FACES[0]} />);
+    const character = screen.getByRole('combobox', { name: 'Caractère' });
+    expect(within(character).getAllByRole('option')).toHaveLength(119);
+    await user.selectOptions(character, 'É');
+    await user.click(screen.getByRole('radio', { name: 'Plume pointue' }));
+    expect(screen.getByRole('slider', { name: /Pression/ })).toBeVisible();
+    expect(screen.getByText('Trait 1/3')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Trait suivant' }));
+    expect(screen.getByText('Trait 2/3')).toBeVisible();
+    await user.click(screen.getByRole('radio', { name: 'Décalquer' }));
+    const sheet = screen.getByRole('group', { name: 'Planche de dessin · É' });
+    sheet.focus();
+    await user.keyboard(' {ArrowDown}{ArrowDown} ');
+    expect(screen.getByRole('button', { name: 'Effacer' })).toBeEnabled();
+    await user.click(screen.getByRole('radio', { name: 'Essai libre' }));
+    expect(screen.getByRole('button', { name: 'Effacer' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Revoir le modèle' }));
+    expect(screen.getByRole('button', { name: 'Masquer le modèle' })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+    );
+    await user.click(screen.getByRole('radio', { name: 'Décalquer' }));
+    await user.click(screen.getByRole('button', { name: 'Effacer' }));
+    expect(screen.getByRole('button', { name: 'Annuler le trait' })).toBeDisabled();
+});

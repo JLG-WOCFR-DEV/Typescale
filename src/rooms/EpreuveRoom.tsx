@@ -1,3 +1,5 @@
+import { FitProof } from '../components/FitProof';
+import { ProofPractice } from './ProofPractice';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
@@ -147,7 +149,7 @@ function useStoredProjectFont(
 }
 
 export function EpreuveRoom({ face }: { face: Face }) {
-    const { t } = useTranslation('rooms');
+    const { t, i18n } = useTranslation('rooms');
     const [layer, setLayer] = useProjectSetting<EpreuveLayerId>(face.id, 'proof.layer', 'page');
     const [source, setSource] = useProjectSetting<Source>(face.id, 'proof.source', 'cours');
     const fileRef = useRef<HTMLInputElement>(null);
@@ -188,6 +190,7 @@ export function EpreuveRoom({ face }: { face: Face }) {
             }),
         [correctCopy.title, correctCopy.deck, correctCopy.body, correctCopy.signature]
     );
+    const coverageChars = useMemo(() => Array.from(new Set([...required, 'É'])), [required]);
     const {
         fileUrl,
         fileName,
@@ -198,7 +201,7 @@ export function EpreuveRoom({ face }: { face: Face }) {
         fileLoaded,
         importError,
         onFile,
-    } = useStoredProjectFont(projectId, required, setSource);
+    } = useStoredProjectFont(projectId, coverageChars, setSource);
 
     useEffect(() => {
         if (fileLoaded && !fileBuffer && source === 'fichier') setSource('cours');
@@ -218,11 +221,11 @@ export function EpreuveRoom({ face }: { face: Face }) {
         if (source === 'fichier') return fileCover;
         if (!ready) return null;
         const have = new Set<string>();
-        for (const ch of required) {
+        for (const ch of coverageChars) {
             if (ready.hasGlyph(ch)) have.add(ch);
         }
         return have;
-    }, [source, glyphs, fileCover, ready, required]);
+    }, [source, glyphs, fileCover, ready, coverageChars]);
 
     const missing = cover ? required.filter(ch => !cover.has(ch)) : required;
 
@@ -360,7 +363,7 @@ export function EpreuveRoom({ face }: { face: Face }) {
                         </p>
                     )}
 
-                    <div className="flex min-h-0 flex-1 flex-col justify-center px-6 py-6">
+                    <FitProof>
                         {layer === 'convention' ? (
                             <div className="mx-auto grid w-full max-w-[52rem] gap-10 lg:grid-cols-2">
                                 <PageCard
@@ -393,7 +396,7 @@ export function EpreuveRoom({ face }: { face: Face }) {
                                 word={ordre.word}
                             />
                         )}
-                    </div>
+                    </FitProof>
 
                     <nav
                         className="grid grid-cols-2 border-t border-(--color-rule) px-2 py-2 sm:flex"
@@ -435,6 +438,12 @@ export function EpreuveRoom({ face }: { face: Face }) {
                     missingCount={missing.length}
                 />
             </div>
+            <ProofPractice
+                en={i18n.resolvedLanguage === 'en'}
+                faceId={face.id}
+                coverage={cover}
+                onInspect={setLayer}
+            />
         </div>
     );
 }

@@ -486,7 +486,6 @@ export function GlyphCanvas({
     annotation,
     label,
     description,
-    showAllGuides,
 }: {
     glyph: GlyphOutline;
     metrics: OutlineMetrics;
@@ -494,7 +493,6 @@ export function GlyphCanvas({
     annotation: ReturnType<typeof resolveAnatomyAnnotation>;
     label: string;
     description: string;
-    showAllGuides: boolean;
 }) {
     return (
         <AnatomyViewport
@@ -502,7 +500,6 @@ export function GlyphCanvas({
             metrics={metrics}
             term={term}
             description={`${label}. ${description}`}
-            showAllGuides={showAllGuides}
         >
             <path
                 d={glyph.d}

@@ -4,7 +4,7 @@ export const learningFr = {
     evidence: evidenceFr,
     panel: {
         entryObjective: 'Dans cette salle :',
-        title: 'Contrat d’apprentissage',
+        title: 'Énoncé du cours',
         summary: '{{group}} · {{level}} · {{minutes}} min · {{completed}}/{{total}}',
         summaryWithoutLevel: '{{group}} · {{minutes}} min · {{completed}}/{{total}}',
         prerequisites: 'Prérequis',
@@ -13,7 +13,7 @@ export const learningFr = {
         exercise: 'Exercice',
         deliverable: 'Preuve à conserver',
         successCriteria: 'Critères de réussite',
-        sources: 'Sources du contrat',
+        sources: 'Sources du cours',
         progress: 'Progression du cours : {{completed}} salle(s) sur {{total}}',
         markComplete: 'Marquer cette salle comme acquise',
         markIncomplete: 'Retirer cette salle des acquis',

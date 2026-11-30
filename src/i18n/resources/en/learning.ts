@@ -6,7 +6,7 @@ export const learningEn = {
     evidence: evidenceEn,
     panel: {
         entryObjective: 'In this room:',
-        title: 'Learning contract',
+        title: 'Course brief',
         summary: '{{group}} · {{level}} · {{minutes}} min · {{completed}}/{{total}}',
         summaryWithoutLevel: '{{group}} · {{minutes}} min · {{completed}}/{{total}}',
         prerequisites: 'Prerequisites',

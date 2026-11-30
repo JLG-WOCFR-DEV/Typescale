@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState, type Dispatch, type PointerEvent } from 'react';
 import type { Face } from '../data/library';
-import type { BookAction, BookPartId, BookState } from '../data/book-anatomy';
+import {
+    BOOK_SPREADS,
+    type BookAction,
+    type BookPartId,
+    type BookState,
+} from '../data/book-anatomy';
 import type { BookCopy } from '../lib/book-pages';
 import type { BookMarker, BookScene } from '../lib/book-scene';
 export default function BookCanvas({
@@ -65,6 +70,9 @@ export default function BookCanvas({
             engine.current = null;
         };
     }, [copy, face.cssFamily, language, onFailure]);
+    function scrub(direction: number, progress: number | null) {
+        engine.current?.scrubTurn?.(direction, progress);
+    }
     function move(event: PointerEvent<HTMLCanvasElement>) {
         const p = pointer.current;
         if (!p || p.id !== event.pointerId) return;
@@ -130,6 +138,20 @@ export default function BookCanvas({
                         }
                     }}
                 />
+                {state.view === 'open' &&
+                    [-1, 1].map(direction => {
+                        const next = state.spread + direction;
+                        if (next < 0 || next >= BOOK_SPREADS.length) return null;
+                        return (
+                            <TurnCorner
+                                key={direction}
+                                direction={direction}
+                                copy={copy}
+                                scrub={scrub}
+                                turn={() => dispatch({ type: 'spread', value: next })}
+                            />
+                        );
+                    })}
                 {markers.map((marker, i) => (
                     <button
                         key={marker.id}
@@ -152,5 +174,77 @@ export default function BookCanvas({
                 ))}
             </ol>
         </>
+    );
+}
+
+function TurnCorner({
+    direction,
+    copy,
+    scrub,
+    turn,
+}: {
+    direction: number;
+    copy: BookCopy;
+    scrub: (direction: number, progress: number | null) => void;
+    turn: () => void;
+}) {
+    const corner = useRef<{ id: number; start: number; progress: number; distance: number } | null>(
+        null
+    );
+    const skipClick = useRef(false);
+    return (
+        <button
+            type="button"
+            className={'book-corner book-corner-' + (direction > 0 ? 'right' : 'left')}
+            aria-label={copy.turnCorner + ' · ' + (direction > 0 ? copy.next : copy.previous)}
+            onPointerDown={e => {
+                if (!e.isPrimary) return;
+                skipClick.current = false;
+                corner.current = {
+                    id: e.pointerId,
+                    start: e.clientX,
+                    progress: 0,
+                    distance: 0,
+                };
+                e.currentTarget.setPointerCapture(e.pointerId);
+            }}
+            onPointerMove={e => {
+                const drag = corner.current;
+                if (!drag || drag.id !== e.pointerId) return;
+                drag.distance = Math.abs(e.clientX - drag.start);
+                if (drag.distance < 4) return;
+                drag.progress = Math.max(
+                    0,
+                    Math.min(
+                        1,
+                        ((drag.start - e.clientX) * direction) /
+                            Math.max(
+                                100,
+                                (e.currentTarget.parentElement?.clientWidth ?? 400) * 0.42
+                            )
+                    )
+                );
+                scrub(direction, drag.progress);
+            }}
+            onPointerUp={e => {
+                const drag = corner.current;
+                if (!drag || drag.id !== e.pointerId) return;
+                corner.current = null;
+                if (drag.distance < 4) return;
+                skipClick.current = true;
+                if (drag.progress > 0.24) turn();
+                else scrub(direction, null);
+            }}
+            onPointerCancel={() => {
+                corner.current = null;
+                scrub(direction, null);
+            }}
+            onClick={e => {
+                if (!skipClick.current || e.detail === 0) turn();
+                skipClick.current = false;
+            }}
+        >
+            {direction > 0 ? '↶' : '↷'}
+        </button>
     );
 }

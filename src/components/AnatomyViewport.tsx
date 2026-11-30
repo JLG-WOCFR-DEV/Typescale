@@ -10,7 +10,6 @@ type Props = {
     metrics: OutlineMetrics;
     term: AnatomyTermId;
     description?: string;
-    showAllGuides?: boolean;
     children: ReactNode;
 };
 
@@ -76,14 +75,7 @@ function useViewportSize() {
 
 // The zoomed viewport is a labelled region that owns documented pan gestures and arrow keys.
 /* oxlint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */
-export function AnatomyViewport({
-    glyph,
-    metrics,
-    term,
-    description,
-    showAllGuides = true,
-    children,
-}: Props) {
+export function AnatomyViewport({ glyph, metrics, term, description, children }: Props) {
     const { t } = useTranslation(['rooms', 'common']);
     const { ref, size } = useViewportSize();
     const [zoom, setZoom] = useState(100);
@@ -94,7 +86,7 @@ export function AnatomyViewport({
     const plotId = useId();
     const helpId = useId();
     const descriptionId = useId();
-    const allGuides = [
+    const guides = [
         {
             id: 'ascender',
             y: metrics.ascent,
@@ -117,24 +109,13 @@ export function AnatomyViewport({
             label: `hhea · ${t($ => $.glyph.metrics.descender, { ns: 'common' })}`,
         },
     ];
-    const metricTerms: AnatomyTermId[] = [
-        'ascender',
-        'descender',
-        'baseline',
-        'xheight',
-        'capheight',
-    ];
-    const guides = showAllGuides
-        ? allGuides
-        : allGuides.filter(guide =>
-              metricTerms.includes(term)
-                  ? term === 'ascender'
-                      ? guide.id === 'xheight' || guide.id === 'baseline'
-                      : term === 'descender'
-                        ? guide.id === 'baseline'
-                        : guide.id === term || guide.id === 'baseline'
-                  : guide.id === 'baseline' || guide.id === 'xheight'
-          );
+    const overshoot = /[oO0]/.test(glyph.char) && glyph.bbox.minY < 0 ? glyph.bbox.minY : null;
+    if (overshoot !== null)
+        guides.push({
+            id: 'overshoot',
+            y: overshoot,
+            label: t($ => $.glyph.metrics.overshoot, { ns: 'common' }),
+        });
     const activeGuideId = term === 'ascender' || term === 'descender' ? null : term;
     const frame = layout(
         glyph,
@@ -143,6 +124,14 @@ export function AnatomyViewport({
         pan,
         guides.map(guide => guide.y)
     );
+    const labelPositions = new Map<string, number>();
+    let previousY = -Infinity;
+    for (const guide of [...guides].sort((a, b) => b.y - a.y)) {
+        const actualY = frame.y - guide.y * frame.scale;
+        const labelY = Math.max(actualY, previousY + 14);
+        labelPositions.set(guide.id, labelY);
+        previousY = labelY;
+    }
     const moveBounds = useRef({ zoom, plotWidth: frame.plotWidth, height: size.height });
     useLayoutEffect(() => {
         moveBounds.current = { zoom, plotWidth: frame.plotWidth, height: size.height };
@@ -326,7 +315,8 @@ export function AnatomyViewport({
                                         : 'currentColor'
                                 }
                                 strokeWidth={guide.id === activeGuideId ? 1.5 : 1}
-                                opacity={guide.id === activeGuideId ? 1 : 0.22}
+                                strokeDasharray={guide.id === 'overshoot' ? '3 3' : undefined}
+                                opacity={guide.id === activeGuideId ? 1 : 0.48}
                             />
                         ))}
                         <g clipPath={`url(#${plotId})`}>
@@ -340,7 +330,7 @@ export function AnatomyViewport({
                             <text
                                 key={guide.id}
                                 x={frame.plotWidth + 8}
-                                y={frame.y - guide.y * frame.scale}
+                                y={labelPositions.get(guide.id)}
                                 fontSize={12}
                                 dominantBaseline="middle"
                                 fill={
@@ -349,6 +339,22 @@ export function AnatomyViewport({
                                         : 'var(--color-ink-soft)'
                                 }
                             >
+                                <title>
+                                    {guide.y} / {metrics.unitsPerEm} em ·{' '}
+                                    {guide.id === 'capheight'
+                                        ? metrics.capFromOs2
+                                            ? 'OS/2'
+                                            : 'H'
+                                        : guide.id === 'xheight'
+                                          ? metrics.xFromOs2
+                                              ? 'OS/2'
+                                              : 'x'
+                                          : guide.id === 'overshoot'
+                                            ? glyph.char
+                                            : guide.id === 'baseline'
+                                              ? '0'
+                                              : 'hhea'}
+                                </title>
                                 {guide.label}
                             </text>
                         ))}

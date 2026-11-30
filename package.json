@@ -8,7 +8,7 @@
     },
     "scripts": {
         "dev": "vite",
-        "typecheck": "tsc --noEmit",
+        "typecheck": "tsc --noEmit && tsc -p tsconfig.effect.json",
         "lint": "npm run lint:ox && npm run lint:eslint",
         "lint:ox": "oxlint --deny-warnings .",
         "lint:eslint": "eslint . --max-warnings 0",
@@ -26,6 +26,7 @@
         "prepare": "git config core.hooksPath .githooks || true"
     },
     "dependencies": {
+        "@effect/ui": "file:vendor/effect-ui-6679263.tgz",
         "@fontsource-variable/fraunces": "^5.3.0",
         "@fontsource/bodoni-moda": "^5.2.5",
         "@fontsource/cinzel": "^5.3.0",
@@ -41,6 +42,7 @@
         "@fontsource/roboto-slab": "^5.2.5",
         "@fontsource/source-sans-3": "^5.2.5",
         "@fontsource/source-serif-4": "^5.2.5",
+        "effect": "4.1.7",
         "fontkit": "^2.0.4",
         "i18next": "^26.4.0",
         "ogl": "1.0.11",

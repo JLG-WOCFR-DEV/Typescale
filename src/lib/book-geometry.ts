@@ -84,3 +84,46 @@ export function sewingTube(gl: OGLRenderingContext) {
         index: { data: new Uint16Array(ix) },
     });
 }
+
+// Each band stands for a group of leaves. Encoding its index in uv.x keeps
+// the full fanned block in a single draw while keeping each slice rigid.
+export function leafBands(gl: OGLRenderingContext, count = 20) {
+    const position: number[] = [],
+        normal: number[] = [],
+        uv: number[] = [],
+        index: number[] = [];
+    function face(corners: number[][], axis: number[], layer: number) {
+        const start = position.length / 3;
+        for (const point of corners) {
+            position.push(...point);
+            normal.push(...axis);
+            uv.push(layer, point[1] + 0.5);
+        }
+        index.push(start, start + 1, start + 2, start, start + 2, start + 3);
+    }
+    for (let i = 0; i < count; i++) {
+        const low = i / count - 0.5,
+            high = (i + 1) / count - 0.5;
+        const layer = i / (count - 1);
+        const a = [-0.5, low, -0.5],
+            b = [0.5, low, -0.5],
+            c = [0.5, low, 0.5],
+            d = [-0.5, low, 0.5];
+        const e = [-0.5, high, -0.5],
+            f = [0.5, high, -0.5],
+            g = [0.5, high, 0.5],
+            h = [-0.5, high, 0.5];
+        face([a, b, c, d], [0, -1, 0], layer);
+        face([e, h, g, f], [0, 1, 0], layer);
+        face([b, f, g, c], [1, 0, 0], layer);
+        face([a, b, f, e].reverse(), [0, 0, -1], layer);
+        face([d, c, g, h], [0, 0, 1], layer);
+        face([a, d, h, e], [-1, 0, 0], layer);
+    }
+    return new Geometry(gl, {
+        position: { size: 3, data: new Float32Array(position) },
+        normal: { size: 3, data: new Float32Array(normal) },
+        uv: { size: 2, data: new Float32Array(uv) },
+        index: { data: new Uint16Array(index) },
+    });
+}

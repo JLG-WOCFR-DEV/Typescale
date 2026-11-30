@@ -150,3 +150,19 @@ it('uses the complete annotated view in forced colors without mounting WebGL', (
         vi.unstubAllGlobals();
     }
 });
+
+it('keeps each original edge finish and the fanned artwork accessible in the flat viewer', async () => {
+    render(<LivreRoom face={DEFAULT_FACE} />);
+    await screen.findByText(/vue 3D est indisponible/);
+    const finish = screen.getByLabelText('Finition des tranches');
+    for (const value of ['sprinkled', 'stencil', 'panorama']) {
+        fireEvent.change(finish, { target: { value } });
+        expect(finish).toHaveValue(value);
+        expect(
+            screen.getByRole('figure', { name: 'Décor déployé des trois tranches' })
+        ).toBeVisible();
+    }
+    const fan = screen.getByRole('slider', { name: 'Éventail des feuillets' });
+    fireEvent.change(fan, { target: { value: '80' } });
+    expect(fan).toHaveValue('80');
+});

@@ -283,7 +283,7 @@ describe('AtelierShell navigation', () => {
     it('exposes the learning contract, evidence and source for the current room', async () => {
         renderShell(<p>Contenu</p>);
 
-        fireEvent.click(screen.getByText('Contrat d’apprentissage'));
+        fireEvent.click(screen.getByText('Énoncé du cours'));
 
         expect(await screen.findByRole('heading', { name: 'Objectifs' })).toBeVisible();
         expect(
@@ -335,7 +335,7 @@ describe('AtelierShell navigation', () => {
 
     it('stores and resets completion independently of the active project', async () => {
         renderShell(<p>Contenu</p>);
-        fireEvent.click(screen.getByText('Contrat d’apprentissage'));
+        fireEvent.click(screen.getByText('Énoncé du cours'));
 
         const mark = await screen.findByRole('button', {
             name: 'Marquer cette salle comme acquise',

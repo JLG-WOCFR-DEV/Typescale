@@ -1,3 +1,4 @@
+import { FigmaConstruction } from './FigmaConstruction';
 import { RoomReferences } from '../components/RoomLink';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -311,6 +312,7 @@ export function FigmaRoom({ face }: { face: Face }) {
 
                 <FigmaAside face={face} layer={layer} char={char} recipe={recipe} grid={grid} />
             </div>
+            <FigmaConstruction faceId={face.id} en={interfaceLocale === 'en'} />
         </div>
     );
 }

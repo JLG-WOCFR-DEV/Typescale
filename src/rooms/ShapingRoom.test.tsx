@@ -16,7 +16,10 @@ it('labels its input and announces the inspected units', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('3 code points, 1 graphèmes, 1 runs.');
     expect(screen.getByText('U+200D')).toBeVisible();
-    expect(screen.getByText(/HarfBuzz n’est pas exécuté dans le navigateur/)).toBeVisible();
+    const notes = screen.getByText('Comment cet exemple a été produit');
+    expect(notes.closest('details')).not.toHaveAttribute('open');
+    fireEvent.click(notes);
+    expect(screen.getByText(/calculés avec HarfBuzz/)).toBeVisible();
     expect(screen.getByText(/Pas de trace figée/)).toBeVisible();
 });
 
@@ -25,6 +28,7 @@ it('shows a versioned HarfBuzz glyph buffer for a tagged sample', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Ligature latine' }));
 
+    fireEvent.click(screen.getByText('Comment cet exemple a été produit'));
     expect(screen.getByRole('heading', { name: 'Trace HarfBuzz de référence' })).toBeVisible();
     expect(screen.getByText(/hb-shape 14\.3\.0 · EB Garamond/)).toBeVisible();
     expect(

@@ -1,3 +1,4 @@
+import { FitProof } from '../components/FitProof';
 import { useId, type CSSProperties } from 'react';
 import {
     editorialGeometry,
@@ -22,7 +23,7 @@ export function EditorialComparison({
     reading: boolean;
 }) {
     const { copy } = useEditorialCopy();
-    return (
+    const sheets = (
         <div className={`editorial-comparison${reading ? ' editorial-comparison-reading' : ''}`}>
             {[false, true].map(corrected => (
                 <section
@@ -43,6 +44,7 @@ export function EditorialComparison({
             ))}
         </div>
     );
+    return reading ? sheets : <FitProof>{sheets}</FitProof>;
 }
 
 export function EditionExtract({

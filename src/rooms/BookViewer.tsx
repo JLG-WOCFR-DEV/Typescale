@@ -1,5 +1,5 @@
 import { IconButton } from '../components/IconButton';
-import { useCallback, useEffect, useReducer, useState } from 'react';
+import { useCallback, useEffect, useReducer, useState, type CSSProperties } from 'react';
 import type { Face } from '../data/library';
 import {
     BOOK_SPREADS,
@@ -12,6 +12,7 @@ import {
     type BookPartId,
 } from '../data/book-anatomy';
 import type { BookCopy } from '../lib/book-pages';
+import { bookEdgeUrl } from '../lib/book-edge-art';
 import { BookDiagram } from './BookDiagram';
 import { BookSpread } from './BookSpread';
 import BookCanvas from './BookCanvas';
@@ -189,6 +190,12 @@ export function BookViewer({
                                             dispatch({ type: 'zoom', value: state.zoom - 0.15 })
                                         }
                                     />
+                                    <button
+                                        className="course-button"
+                                        onClick={() => dispatch({ type: 'zoom', value: 1 })}
+                                    >
+                                        {copy.fitBook}
+                                    </button>
                                     <IconButton
                                         icon="reset"
                                         label={copy.reset}
@@ -236,8 +243,52 @@ export function BookViewer({
                             ))}
                         </select>
                     </label>
+                    <label className="book-fan">
+                        {copy.fan}
+                        <input
+                            type="range"
+                            min="0"
+                            max="100"
+                            step="1"
+                            value={Math.round(state.fan * 100)}
+                            onChange={e =>
+                                dispatch({ type: 'fan', value: Number(e.target.value) / 100 })
+                            }
+                        />
+                    </label>
                 </div>
             </div>
+            <figure className="book-edge-proof" aria-label={copy.unfolded}>
+                <div
+                    aria-hidden="true"
+                    className="book-edge-map"
+                    style={
+                        {
+                            '--book-edge-art': 'url("' + bookEdgeUrl(state.finish) + '")',
+                        } as CSSProperties
+                    }
+                >
+                    {Array.from({ length: 16 }, (_, index) => (
+                        <span
+                            key={index}
+                            style={{
+                                backgroundPositionY: (index * 100) / 15 + '%',
+                                transform:
+                                    'translate(' +
+                                    (15 - index) * state.fan * 0.16 +
+                                    '%, ' +
+                                    (index - 7.5) * state.fan * 8 +
+                                    '%)',
+                            }}
+                        />
+                    ))}
+                </div>
+                <figcaption>
+                    <span>{copy.head}</span>
+                    <span>{copy.fore}</span>
+                    <span>{copy.tail}</span>
+                </figcaption>
+            </figure>
             <p className="book-scope">{copy.scope}</p>
             <p className="book-excerpt-note">{copy.excerpts}</p>
             <h3 className="book-spread-heading">{copy.spreads[spread.id].title}</h3>

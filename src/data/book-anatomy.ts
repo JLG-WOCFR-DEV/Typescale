@@ -1,6 +1,6 @@
 export type BookBinding = 'hardback' | 'paperback';
 export type BookView = 'closed' | 'open' | 'exploded';
-export type BookFinish = 'natural' | 'sprinkled';
+export type BookFinish = 'natural' | 'sprinkled' | 'stencil' | 'panorama';
 export const BOOK_SPREADS = [
     { id: 'halfTitle', folios: [0, 1] },
     { id: 'title', folios: [2, 3] },
@@ -38,6 +38,7 @@ export type BookState = {
     binding: BookBinding;
     view: BookView;
     finish: BookFinish;
+    fan: number;
     spread: number;
     part: BookPartId;
     yaw: number;
@@ -47,10 +48,11 @@ export type BookState = {
 export const INITIAL_BOOK: BookState = {
     binding: 'hardback',
     view: 'closed',
-    finish: 'natural',
+    finish: 'stencil',
+    fan: 0,
     spread: 0,
     part: 'front',
-    yaw: -0.52,
+    yaw: 0.78,
     pitch: 0.65,
     zoom: 1,
 };
@@ -58,6 +60,7 @@ export type BookAction =
     | { type: 'binding'; value: BookBinding }
     | { type: 'view'; value: BookView }
     | { type: 'finish'; value: BookFinish }
+    | { type: 'fan'; value: number }
     | { type: 'spread'; value: number }
     | { type: 'part'; value: BookPartId }
     | { type: 'orbit'; yaw: number; pitch: number }
@@ -88,6 +91,15 @@ export function bookReducer(state: BookState, action: BookAction): BookState {
                           ? 'block'
                           : 'front',
                 pitch: action.value === 'exploded' ? 0.4 : 0.65,
+            };
+        case 'fan':
+            return {
+                ...state,
+                fan: clamp(action.value, 0, 1),
+                part: 'finish',
+                view: 'closed',
+                yaw: 1.15,
+                pitch: 0.28,
             };
         case 'finish':
             return {

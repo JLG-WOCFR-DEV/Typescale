@@ -20,7 +20,10 @@ const LIMITS = {
     // 24,217 bytes (now 3,792,338).
     // No additional font files are shipped.
     // Preserve the existing 2,916-byte margin and the separate font limits.
-    totalBytes: 3_795_254,
+    // 2026-11: measured 4,147,571 bytes with the isolated Effect UI specimen
+    // (catalogue included), the drawing sheets, guided lessons and animated book.
+    // This is 355,233 bytes over the previous build, inside the 500 KiB pilot envelope.
+    totalBytes: 4_150_487,
     fontBytes: 2_000_000,
     fontFiles: 90,
 };

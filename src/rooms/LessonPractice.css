@@ -1,0 +1,90 @@
+.lesson-practice {
+    max-inline-size: 64rem;
+    margin-inline: auto;
+    padding: clamp(1.25rem, 4vw, 3rem);
+    color: var(--color-ink);
+    background: var(--color-paper);
+}
+.lesson-practice h2,
+.lesson-practice h3 {
+    font-weight: 550;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+}
+.lesson-practice h2 {
+    font-size: clamp(1.3rem, 2.2vw, 2rem);
+}
+.lesson-practice h3 {
+    font-size: 1.125rem;
+}
+.lesson-practice p,
+.lesson-practice ol,
+.lesson-practice dd,
+.lesson-practice figcaption {
+    max-width: 70ch;
+    margin-block: 0.65rem;
+    line-height: 1.55;
+}
+.lesson-practice .lesson-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+    margin-block: 0.8rem;
+}
+.lesson-practice :is(button, select, .lesson-download),
+.lesson-choice {
+    border: 1px solid var(--color-ink-muted);
+    color: var(--color-ink);
+    background: var(--color-paper);
+    border-radius: 0.2rem;
+    padding: 0.45rem 0.85rem;
+    min-height: 2.75rem;
+    font-size: 0.925rem;
+}
+.lesson-practice button[aria-pressed='true'] {
+    color: var(--color-paper);
+    background: var(--color-ink);
+}
+.lesson-practice :is(button, select, a, input):focus-visible,
+.lesson-choice:focus-visible {
+    outline: 2px solid var(--color-proof-text);
+    outline-offset: 3px;
+}
+.lesson-practice .lesson-figure {
+    border-block: 1px solid var(--color-rule);
+    padding-block: 1rem;
+    margin-block: 1rem;
+}
+.lesson-practice .lesson-columns {
+    display: grid;
+    gap: 1rem;
+}
+@media (min-width: 52rem) {
+    .lesson-practice .lesson-columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+.lesson-practice .lesson-source {
+    display: inline-block;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+.lesson-practice .lesson-feedback {
+    margin-block: 0.75rem;
+    border-inline-start: 2px solid var(--color-proof-text);
+    padding-inline-start: 0.8rem;
+}
+.lesson-practice .lesson-example {
+    font-size: clamp(2rem, 6vw, 4rem);
+    line-height: 1.1;
+}
+.punctuation-sample {
+    display: inline;
+    border-radius: 0.16em;
+    background: color-mix(in srgb, var(--color-proof-text) 12%, var(--color-paper));
+    color: var(--color-proof-text);
+    padding: 0.04em 0.18em;
+    font-weight: 650;
+    font-size: 1.12em;
+}

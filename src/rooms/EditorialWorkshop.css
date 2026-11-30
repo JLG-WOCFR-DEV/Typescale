@@ -392,3 +392,8 @@
         margin-right: 1.25rem;
     }
 }
+
+.editorial-spread-scroll {
+    overflow-x: auto;
+    max-width: 100%;
+}

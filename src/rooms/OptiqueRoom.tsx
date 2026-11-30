@@ -1,3 +1,4 @@
+import { OpticalPractice } from './OpticalPractice';
 import { RoomReferences } from '../components/RoomLink';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
@@ -99,6 +100,7 @@ export function OptiqueRoom({ face }: { face: Face }) {
                     </p>
                 </aside>
             </div>
+            <OpticalPractice en={glossLang === 'fr'} />
         </div>
     );
 }

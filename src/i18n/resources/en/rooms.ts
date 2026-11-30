@@ -53,7 +53,7 @@ export const roomsEn = {
         },
         copy: {
             translation:
-                'Ductus is the order and direction of strokes. A broad nib held at 30° creates a humanist contrast through angle, not pressure.',
+                'Ductus is the order and direction of strokes. Each numbered line begins where the tool touches the page and ends where you lift it.',
             expansion:
                 'Translation: the nib is a segment, and thickness comes from the angle between its edge and the movement. Expansion: a pointed pen responds to pressure. That is the contrast associated with didones, not garaldes.',
             noPen: '{{className}} does not inherit the broad-pen model. The even ribbon is honest; turning the nib here is an anachronism that reveals what is missing.',
@@ -2141,15 +2141,15 @@ export const roomsEn = {
             common: 'Common / undetermined',
         },
         aside: {
-            title: 'What this trace proves',
-            body: 'It separates the string, normalized forms, graphemes and indicative runs before showing the selected face’s final rendering.',
+            title: 'What the reader sees',
+            body: 'Compare the displayed word with the letters you typed. An accent can be positioned over its letter, and several letters can share a single drawing. Selection and copy still use the underlying text.',
             honesty:
-                'The buffers were generated offline with hb-shape {{version}}, then frozen and tested. HarfBuzz does not run in the browser; intermediate GSUB/GPOS lookups are not exposed yet. An indicative RTL direction is not the bidi algorithm’s result.',
+                'The recorded examples list glyphs and positions for one specific font. They were calculated with HarfBuzz {{version}}. When you edit the text freely, your browser updates its rendering.',
             segmentation: 'Active segmentation',
             intl: 'Intl.Segmenter · grapheme',
             fallback: 'Code-point fallback · less precise',
-            nextTitle: 'Next step',
-            next: 'Measure a lazy-loaded HarfBuzz WASM engine, add lookup traces and handle mixed bidi text under UAX #9.',
+            nextTitle: 'Try this',
+            next: 'Select a word that mixes two scripts. Watch the cursor move, then copy the letters and inspect their order.',
         },
     },
     interfaceLab: {

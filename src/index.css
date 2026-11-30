@@ -394,3 +394,68 @@ svg [role='button']:focus-visible {
         background: Canvas;
     }
 }
+
+.selection-group > [role='radio'] {
+    border-radius: 0.25rem;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 67%, transparent);
+}
+.selection-group > [aria-checked='true'] {
+    box-shadow:
+        inset 0 -3px currentColor,
+        inset 0 0 0 1px currentColor;
+}
+.selection-group > [role='radio']:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+}
+.anatomy-workbench {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+}
+.anatomy-reference {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--color-paper);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    height: min(82dvh, 52rem);
+}
+@media (max-width: 63.99rem) {
+    .anatomy-workbench {
+        display: block;
+    }
+    .anatomy-reference {
+        top: 3.5rem;
+        height: min(38dvh, 22rem);
+        padding: 0.25rem 0.75rem;
+        border-bottom: 1px solid var(--color-rule);
+    }
+    .anatomy-workbench [class*='scroll-mt'] {
+        scroll-margin-top: calc(38dvh + 4rem);
+    }
+}
+
+.proof-fit-frame {
+    height: clamp(12rem, calc(100dvh - 15rem), 54rem);
+    overflow: auto;
+    align-content: safe center;
+}
+.proof-fit-controls {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+.proof-fit-controls button {
+    min-height: 2.75rem;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid currentColor;
+    border-radius: 0.25rem;
+}
+.proof-fit-controls [aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+}

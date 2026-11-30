@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
+import { WritingStudy } from './WritingStudy';
 import { ERAS, type Era, type EraId } from '../data/writing';
 import { SubstituteBanner } from '../components/SubstituteBanner';
 import { useProjectSetting } from '../lib/td-draft';
@@ -186,6 +187,7 @@ export function WritingRoom({ face }: { face: Face }) {
                     </div>
                 </aside>
             </div>
+            <WritingStudy key={eraId} era={eraId} en={glossLang === 'fr'} />
         </div>
     );
 }

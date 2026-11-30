@@ -2,6 +2,8 @@
 
 Cours de Master — édition contemporaine et numérique. Vingt-six salles, hash routing, faces OFL avec bandeau substitut.
 
+Le Spécimen compare jusqu’à quatre familles Google Fonts dans un catalogue de 1 961 familles. La recherche et les réglages des variantes utilisent Effect UI, avec un snapshot archivé dans `vendor/`. Le téléchargement des fontes est facultatif et géré par Effect.ts. Ductus propose 119 caractères à tracer selon trois outils. Le Livre permet d’ouvrir la couverture, de manipuler un feuillet et d’examiner trois décors de tranche.
+
 ## Lancer
 
 ```bash
@@ -24,9 +26,9 @@ Les adresses sont des hash : `#/composition/garamond`, `#/approche/franklin`. Pa
 
 La famille active reste accessible dans la barre latérale sur ordinateur et dans le dialogue « Salles » sur mobile. Les commandes secondaires sont regroupées dans deux panneaux fermés par défaut : **Ressources** (polices de référence, atlas, guide) et **Réglages** (confort de lecture, langue lorsque la prévisualisation l’autorise). Un seul panneau s’ouvre à la fois ; ses options défilent sans masquer toute la liste des salles. En paysage mobile à 667 × 375, les salles et ces commandes occupent deux colonnes.
 
-Le confort de lecture est une préférence globale persistante, accessible dans Réglages : Standard, Confort ou Projection. Le contrat d’apprentissage reste repliable au début de la salle et le bandeau de substitution reste visible. L’icône clavier et le raccourci `?` ouvrent l’aide ; l’entrée visible **Rechercher** et `⌘/Ctrl K` ouvrent la palette. Les dialogues contiennent le parcours Tab / Maj Tab ; Échap ferme le dialogue et rend le focus au bouton d’ouverture. Choisir une salle place le focus sur le contenu.
+Le confort de lecture est une préférence globale persistante, accessible dans Réglages : Standard, Confort ou Projection. L’énoncé du cours reste repliable au début de la salle et le bandeau de substitution reste visible. L’icône clavier et le raccourci `?` ouvrent l’aide ; l’entrée visible **Rechercher** et `⌘/Ctrl K` ouvrent la palette. Les dialogues contiennent le parcours Tab / Maj Tab ; Échap ferme le dialogue et rend le focus au bouton d’ouverture. Choisir une salle place le focus sur le contenu.
 
-Chaque salle affiche son premier objectif même lorsque le contrat est fermé. La recherche porte sur les notions, les titres, les résumés et les objectifs des 26 salles, en français ou en anglais ; elle accepte les recherches sans accents et les variantes d’apostrophes ou de traits d’union. Par exemple, `hauteur x` mène à Anatomie et `espace insecable` à Composition. Les résultats indiquent les notions abordées et les correspondances de titre ou de numéro passent en premier.
+Chaque salle affiche son premier objectif même lorsque l’énoncé du cours est replié. La recherche porte sur les notions, les titres, les résumés et les objectifs des 26 salles, en français ou en anglais ; elle accepte les recherches sans accents et les variantes d’apostrophes ou de traits d’union. Par exemple, `hauteur x` mène à Anatomie et `espace insecable` à Composition. Les résultats indiquent les notions abordées et les correspondances de titre ou de numéro passent en premier.
 
 Les prérequis, les renvois numérotés de fin de salle et la navigation en pied de page sont des liens qui conservent la famille active et la langue. Les liens précédente/suivante du pied de page s’arrêtent aux extrémités du cours ; les raccourcis clavier conservent leur parcours circulaire. Les liens natifs restent ouvrables dans un autre onglet.
 

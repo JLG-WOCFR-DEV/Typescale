@@ -7,7 +7,10 @@ import { FitHeadline } from '../components/FitHeadline';
 import { SubstituteBanner } from '../components/SubstituteBanner';
 import { useTranslation } from 'react-i18next';
 import { useProjectSetting } from '../lib/td-draft';
+import { lazy, Suspense } from 'react';
 import { SpecimenComparison } from './SpecimenComparison';
+
+const GoogleSpecimen = lazy(() => import('../specimen-google/GoogleSpecimen'));
 
 const MOOD: Record<
     SpecimenMood,
@@ -158,6 +161,10 @@ export function SpecimenRoom({ face, onFace }: { face: Face; onFace?: (id: FaceI
                     {t($ => $.specimen.customTextHint, { ns: 'rooms' })}
                 </p>
             </section>
+
+            <Suspense fallback={null}>
+                <GoogleSpecimen faceId={face.id} sample={customText || primaryPhrase.text} />
+            </Suspense>
 
             <section className="grid min-h-[260px] grid-cols-1 md:grid-cols-2">
                 <div

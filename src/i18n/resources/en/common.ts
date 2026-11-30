@@ -146,6 +146,7 @@ export const commonEn = {
     glyph: {
         accessibleName: 'Glyph {{char}}',
         metrics: {
+            overshoot: 'Overshoot',
             ascender: 'ascenders',
             capHeight: 'cap height',
             xHeight: 'x-height',

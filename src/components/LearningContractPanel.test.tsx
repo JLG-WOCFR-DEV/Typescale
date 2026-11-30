@@ -28,7 +28,7 @@ describe('LearningContractPanel', () => {
 
     it('offers direct links to prerequisites using the active face', async () => {
         render(<LearningContractPanel room="echelle" face={FACES[0]} />);
-        fireEvent.click(screen.getByText('Contrat d’apprentissage'));
+        fireEvent.click(screen.getByText('Énoncé du cours'));
         expect(await screen.findByRole('link', { name: '00 Spécimen' })).toHaveAttribute(
             'href',
             `#/specimen/${FACES[0].id}`
@@ -42,7 +42,7 @@ describe('LearningContractPanel', () => {
         ).not.toBeInTheDocument();
         expect(screen.queryByRole('heading', { name: 'Objectifs' })).not.toBeInTheDocument();
 
-        fireEvent.click(screen.getByText('Contrat d’apprentissage'));
+        fireEvent.click(screen.getByText('Énoncé du cours'));
 
         expect(
             await screen.findByRole('button', { name: /Exporter la progression JSON/i })

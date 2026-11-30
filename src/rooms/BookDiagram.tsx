@@ -1,3 +1,4 @@
+import { bookEdgeUrl } from '../lib/book-edge-art';
 import type { BookCopy } from '../lib/book-pages';
 import { BOOK_SPREADS, type BookState, type BookPartId } from '../data/book-anatomy';
 export function BookDiagram({ state, copy }: { state: BookState; copy: BookCopy }) {
@@ -107,18 +108,38 @@ export function BookDiagram({ state, copy }: { state: BookState; copy: BookCopy 
                             />
                         </>
                     )}
-                    {state.finish === 'sprinkled' &&
-                        closed &&
-                        Array.from({ length: 35 }, (_, i) => (
-                            <circle
-                                key={i}
-                                cx={402 + (i % 3) * 2}
-                                cy={61 + i * 5.1}
-                                r=".8"
-                                fill="var(--color-proof-text)"
-                                stroke="none"
-                            />
-                        ))}
+                    {closed && (
+                        <svg
+                            x="399"
+                            y="56"
+                            width={11 + state.fan * 42}
+                            height="194"
+                            viewBox="0 0 128 614"
+                            preserveAspectRatio="none"
+                            overflow="hidden"
+                        >
+                            <g transform="translate(128 0) rotate(90)">
+                                <image
+                                    x="-461"
+                                    width="1536"
+                                    height="128"
+                                    href={bookEdgeUrl(state.finish)}
+                                    preserveAspectRatio="none"
+                                />
+                                {Array.from({ length: 11 }, (_, i) => (
+                                    <line
+                                        key={i}
+                                        x1="0"
+                                        x2="614"
+                                        y1={((i + 1) * 128) / 12}
+                                        y2={((i + 1) * 128) / 12}
+                                        stroke="var(--color-paper)"
+                                        strokeWidth={state.fan * 3}
+                                    />
+                                ))}
+                            </g>
+                        </svg>
+                    )}
                 </g>
                 <g aria-hidden="true" stroke="var(--color-proof-text)" strokeWidth="2">
                     {state.part === 'sewing' && <path d="M67 130H87" fill="none" />}

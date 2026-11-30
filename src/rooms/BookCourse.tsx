@@ -28,6 +28,15 @@ export function BookCourse(props: CourseProps) {
                             <p>{copy.jaspage}</p>
                             <p>{copy.jaspageNote}</p>
                             <p className="course-source">
+                                <a href="https://community.fairyloot.com/when-the-moon-hatched-by-sarah-a-parker-2/">
+                                    When the Moon Hatched · FairyLoot, 2024
+                                </a>
+                                {' · '}
+                                <a href="https://community.fairyloot.com/phantasma-enchantra-by-kaylie-smith/">
+                                    Phantasma &amp; Enchantra · FairyLoot, 2025
+                                </a>
+                            </p>
+                            <p className="course-source">
                                 <a href="https://kitcat.bnf.fr/manuel-format/manuel-de-catalogage-des-manuscrits-medievaux">
                                     {copy.finishSource}
                                 </a>

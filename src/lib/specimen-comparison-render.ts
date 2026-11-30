@@ -20,7 +20,7 @@ export type ComparisonRenderer = {
 };
 
 /** Preserve explicit line breaks and whitespace; split long words at grapheme boundaries. */
-function wrap(ctx: CanvasRenderingContext2D, text: string, width: number) {
+export function wrapComparisonText(ctx: CanvasRenderingContext2D, text: string, width: number) {
     const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
     const lines: string[] = [];
     for (const paragraph of text.replace(/\r\n?/g, '\n').split('\n')) {
@@ -75,17 +75,17 @@ export async function withComparisonRenderer<T>(
         const ctx = canvas.getContext('2d');
         if (!ctx) throw new Error('Canvas unavailable');
         ctx.font = `500 24px ${UI}`;
-        const title = wrap(ctx, labels.title, WIDTH - PAD * 2);
+        const title = wrapComparisonText(ctx, labels.title, WIDTH - PAD * 2);
         ctx.font = `400 16px ${UI}`;
-        const settings = wrap(ctx, labels.settings, WIDTH - PAD * 2);
+        const settings = wrapComparisonText(ctx, labels.settings, WIDTH - PAD * 2);
         const headerY = PAD + title.length * 32 + 8 + settings.length * 24 + PAD;
         const columns = faces.map((face, index) => {
             ctx.font = `500 22px ${UI}`;
-            const heading = wrap(ctx, labels.columns[index].heading, MEASURE);
+            const heading = wrapComparisonText(ctx, labels.columns[index].heading, MEASURE);
             ctx.font = `400 16px ${UI}`;
-            const details = wrap(ctx, labels.columns[index].details, MEASURE);
+            const details = wrapComparisonText(ctx, labels.columns[index].details, MEASURE);
             ctx.font = `400 ${comparison.size}px "${face.family}"`;
-            const text = wrap(ctx, comparison.text, MEASURE);
+            const text = wrapComparisonText(ctx, comparison.text, MEASURE);
             const metrics = text.map(line => ctx.measureText(line));
             return {
                 face,

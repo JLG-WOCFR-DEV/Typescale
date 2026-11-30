@@ -1,0 +1,9 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": { "exactOptionalPropertyTypes": true, "resolveJsonModule": true },
+    "include": [
+        "src/specimen-google/picker.ts",
+        "src/specimen-google/variants.ts",
+        "src/specimen-google/catalogue.ts"
+    ]
+}
