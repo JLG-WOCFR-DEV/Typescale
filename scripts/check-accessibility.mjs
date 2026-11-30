@@ -357,6 +357,13 @@ async function extraViews(page, cdp, profile, room) {
             await scanView(index === 1 ? 'tracing' : 'freehand');
         }
     }
+    if (room === 'anatomie') {
+        const explore = page.getByRole('radio', { name: /^(Explorer|Explore)/ }).first();
+        await explore.focus();
+        await explore.press('Space');
+        assert.equal(await explore.isChecked(), true);
+        await scanView('explore');
+    }
     if (room === 'interface') {
         const groups = page
             .locator('main .selection-group')
@@ -406,6 +413,17 @@ async function extraViews(page, cdp, profile, room) {
                 'Search did not restore focus'
             );
         }
+        if (await mobileMenu.count()) await mobileMenu.click();
+        await page.locator('button[aria-controls$="-resources"]:visible').click();
+        await page
+            .getByRole('button', { name: /Créer sa première fonte|Create your first typeface/ })
+            .click();
+        const guideMode = page.locator('input[name=creation-guide-mode]').last();
+        await guideMode.focus();
+        await guideMode.press('Space');
+        assert.equal(await guideMode.isChecked(), true);
+        await scanView('creation-guide');
+        await page.getByRole('button', { name: /Fermer le guide|Close guide/ }).click();
     }
 }
 

@@ -51,11 +51,7 @@ export function AnatomyModeSwitch({
                         returnObjects: true,
                     }) as { label: string; description: string };
                     return (
-                        <label
-                            key={item.id}
-                            className="min-w-0 cursor-pointer"
-                            aria-label={copy.label}
-                        >
+                        <label key={item.id} className="min-w-0 cursor-pointer">
                             <input
                                 className="peer sr-only"
                                 type="radio"
@@ -223,11 +219,7 @@ export function StudyExamples({
                             : role.label;
                     const on = selected.id === example.id;
                     return (
-                        <label
-                            key={example.id}
-                            className="min-w-0 cursor-pointer"
-                            aria-label={roleLabel}
-                        >
+                        <label key={example.id} className="min-w-0 cursor-pointer">
                             <input
                                 className="peer sr-only"
                                 type="radio"
@@ -332,15 +324,7 @@ export function ExploreControls({
                     </legend>
                     <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
                         {candidateFaces.map(item => (
-                            <label
-                                key={item.id}
-                                className="cursor-pointer"
-                                aria-label={
-                                    item.id === face.id
-                                        ? `${anatomyFamilyLabel(item)} · ${t($ => $.anatomy.examples.projectFace)}`
-                                        : anatomyFamilyLabel(item)
-                                }
-                            >
+                            <label key={item.id} className="cursor-pointer">
                                 <input
                                     className="peer sr-only"
                                     type="radio"
@@ -441,16 +425,13 @@ export function TermNavigation({
                             }) as AnatomyTermCopy;
                             const on = item.id === term;
                             return (
-                                <label
-                                    key={item.id}
-                                    className="block cursor-pointer"
-                                    aria-label={`${localized.title} ${localized.gloss}`}
-                                >
+                                <label key={item.id} className="block cursor-pointer">
                                     <input
                                         className="peer sr-only"
                                         type="radio"
                                         name={groupId}
                                         checked={on}
+                                        aria-label={`${localized.title} ${localized.gloss}`}
                                         ref={on ? activeRef : undefined}
                                         onChange={() => onTerm(item.id)}
                                     />

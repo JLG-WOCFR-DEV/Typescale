@@ -5,6 +5,7 @@
         "correctness": "error"
     },
     "rules": {
+        "jsx-a11y/label-has-associated-control": ["error", { "depth": 5 }],
         "jsx-a11y/prefer-tag-over-role": "off",
         "react/set-state-in-effect": "off",
         "vitest/require-mock-type-parameters": "off",

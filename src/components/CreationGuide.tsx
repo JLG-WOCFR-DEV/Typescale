@@ -200,7 +200,6 @@ export function CreationGuide({ face, onClose }: { face: Face; onClose: () => vo
                                     <label
                                         key={option}
                                         htmlFor={`${modeControlId}-${option}`}
-                                        aria-label={copy.modes[option].label}
                                         className="grid min-h-11 cursor-pointer grid-cols-[1.25rem_1fr] gap-x-2 border border-(--color-rule) p-3 has-checked:border-(--color-ink)"
                                     >
                                         <input
