@@ -1,3 +1,4 @@
+import { RoomReferences } from '../components/RoomLink';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
 import { ITALIQUE_LAYERS, SLANT_TAN, italiqueFor, type ItaliqueLayerId } from '../data/italique';
@@ -217,7 +218,9 @@ export function ItaliqueRoom({ face }: { face: Face }) {
                     </p>
                 </div>
                 <p className="px-8 py-8 text-ui-meta leading-relaxed text-(--color-ink-soft)">
-                    {t($ => $.italic.details.next)}
+                    <RoomReferences faceId={face.id}>
+                        {t($ => $.italic.details.next)}
+                    </RoomReferences>
                 </p>
             </RoomAside>
         </RoomFrame>

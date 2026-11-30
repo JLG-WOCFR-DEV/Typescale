@@ -1,31 +1,153 @@
 export const courseFr = {
     rooms: {
-        impression: { title: 'Impression', blurb: 'Encres, passages et prépresse.' },
-        maquette: { title: 'Maquette', blurb: 'Construire la double page.' },
-        livre: { title: 'Livre', blurb: 'Conduire une lecture longue.' },
-        edition: { title: 'Édition', blurb: 'Paragraphes et voix du texte.' },
-        specimen: { title: 'Spécimen', blurb: 'Juger une face.' },
-        ductus: { title: 'Ductus', blurb: 'Ordre et direction des traits.' },
-        histoire: { title: 'Écriture', blurb: 'De la pierre au romain.' },
-        anatomie: { title: 'Anatomie', blurb: 'Nommer les parties.' },
-        classification: { title: 'Classification', blurb: 'Familles de caractères et limites.' },
-        machine: { title: 'Machine', blurb: 'Chasse fixe, Selectric.' },
-        fichier: { title: 'Fichier', blurb: 'Bézier, tables, variable.' },
-        raster: { title: 'Raster', blurb: 'Aliasing, hinting, opsz.' },
-        espace: { title: 'Espacement', blurb: 'Approche, crénage, interlignage.' },
-        echelle: { title: 'Échelle', blurb: 'Hiérarchie, rythme.' },
-        appariement: { title: 'Appariement', blurb: 'Associer des polices.' },
-        figma: { title: 'Vers Figma', blurb: 'Construire un glyphe.' },
-        fonte: { title: 'Fonte', blurb: 'Du SVG à la fonte.' },
-        variable: { title: 'Variable', blurb: 'Deux masters, un axe.' },
-        italique: { title: 'Italique', blurb: 'Romain, italique et oblique.' },
-        epreuve: { title: 'Épreuve', blurb: 'Composer une page.' },
-        composition: { title: 'Composition', blurb: 'Espaces, langues.' },
-        approche: { title: 'Approche', blurb: 'nnnn, nonon.' },
-        optique: { title: 'Optique', blurb: 'Adapter le dessin au corps.' },
-        neural: { title: 'Neural', blurb: 'Rêve, NIV, script.' },
-        shaping: { title: 'Shaping', blurb: 'Du texte aux glyphes.' },
-        interface: { title: 'Interface', blurb: 'Tester la typo en produit.' },
+        impression: {
+            title: 'Impression',
+            blurb: 'Encres, passages et prépresse.',
+            concepts:
+                'Encres · Surimpression · Défonce · Repiquage · Trame · Prépresse · Pantone · CMJN',
+        },
+        maquette: {
+            title: 'Maquette',
+            blurb: 'Construire la double page.',
+            concepts: 'Gris typographique · Marges · Blancs · Grille · Double page · Hiérarchie',
+        },
+        livre: {
+            title: 'Livre',
+            blurb: 'Conduire une lecture longue.',
+            concepts:
+                'Reliure · Broché · Cahiers · Dos · Couverture · Tranches · Jaspure · Pagination',
+        },
+        edition: {
+            title: 'Édition',
+            blurb: 'Paragraphes et voix du texte.',
+            concepts: 'Paragraphe · Alinéa · Retrait · Lettrine · Ouverture · Légendes · Tableaux',
+        },
+        specimen: {
+            title: 'Spécimen',
+            blurb: 'Juger une face.',
+            concepts: 'Pangramme · Accents · Diacritiques · Cascade de corps · Substitut',
+        },
+        ductus: {
+            title: 'Ductus',
+            blurb: 'Ordre et direction des traits.',
+            concepts:
+                'Calligraphie · Calame · Plume · Tracé · Translation · Expansion · Contreforme',
+        },
+        histoire: {
+            title: 'Écriture',
+            blurb: 'De la pierre au romain.',
+            concepts:
+                'Histoire de l’écriture · Capitale romaine · Caroline · Gothique · Humanistique · Imprimerie',
+        },
+        anatomie: {
+            title: 'Anatomie',
+            blurb: 'Nommer les parties.',
+            concepts:
+                'Hauteur d’x · Empattement · Contreforme · Hampe · Jambage · Axe · Plein et délié',
+        },
+        classification: {
+            title: 'Classification',
+            blurb: 'Familles de caractères et limites.',
+            concepts: 'Vox · Humane · Garalde · Réale · Didone · Mécane · Linéale · Familles',
+        },
+        machine: {
+            title: 'Machine',
+            blurb: 'Chasse fixe, Selectric.',
+            concepts:
+                'Chasse fixe · Monospace · Selectric · Largeur des caractères · Machine à écrire',
+        },
+        fichier: {
+            title: 'Fichier',
+            blurb: 'Bézier, tables, variable.',
+            concepts:
+                'Bézier · Contours · OpenType · Tables · TTF · OTF · WOFF2 · Encodage · Unicode · UTF-8',
+        },
+        raster: {
+            title: 'Raster',
+            blurb: 'Aliasing, hinting, opsz.',
+            concepts: 'Aliasing · Anticrénelage · Hinting · Pixels · Bitmap · Rastérisation',
+        },
+        espace: {
+            title: 'Espacement',
+            blurb: 'Approche, crénage, interlignage.',
+            concepts:
+                'Crénage · Kerning · Approche · Interlettrage · Tracking · Interlignage · Chasse',
+        },
+        echelle: {
+            title: 'Échelle',
+            blurb: 'Hiérarchie, rythme.',
+            concepts:
+                'Hiérarchie · Ratio · Corps · Interligne · Rythme vertical · Mesure · Longueur de ligne',
+        },
+        appariement: {
+            title: 'Appariement',
+            blurb: 'Associer des polices.',
+            concepts:
+                'Associer des polices · Pairing · Contraste · Harmonie · Titre et texte · Familles',
+        },
+        figma: {
+            title: 'Vers Figma',
+            blurb: 'Construire un glyphe.',
+            concepts:
+                'Dessin de glyphe · Plugin Figma · SVG · Lettres de référence · Guides · Kit TD',
+        },
+        fonte: {
+            title: 'Fonte',
+            blurb: 'Du SVG à la fonte.',
+            concepts:
+                'Import SVG · Export TTF · UFO · Fontra · Compilation · Glyphes · Projet · Masters',
+        },
+        variable: {
+            title: 'Variable',
+            blurb: 'Deux masters, un axe.',
+            concepts:
+                'Fonte variable · Axe wght · Graisse · Interpolation · Masters · Regular · Bold',
+        },
+        italique: {
+            title: 'Italique',
+            blurb: 'Romain, italique et oblique.',
+            concepts: 'Romain · Italique · Oblique · Inclinaison · Cursivité',
+        },
+        epreuve: {
+            title: 'Épreuve',
+            blurb: 'Composer une page.',
+            concepts:
+                'Épreuve typographique · Police importée · Couverture des glyphes · Texte · Impression',
+        },
+        composition: {
+            title: 'Composition',
+            blurb: 'Espaces, langues.',
+            concepts:
+                'Espace insécable · Espace fine · Ponctuation · Guillemets · Unicode · Langues · Entités HTML',
+        },
+        approche: {
+            title: 'Approche',
+            blurb: 'nnnn, nonon.',
+            concepts:
+                'Approche dessinée · Sidebearings · Lettres de contrôle · Rythme · n · o · H · O',
+        },
+        optique: {
+            title: 'Optique',
+            blurb: 'Adapter le dessin au corps.',
+            concepts: 'Corps optique · Axe opsz · Taille optique · Zoom · Font optical sizing',
+        },
+        neural: {
+            title: 'Neural',
+            blurb: 'Rêve, NIV, script.',
+            concepts: 'Intelligence artificielle · IA · Réseaux · Génération · Provenance · Script',
+        },
+        shaping: {
+            title: 'Shaping',
+            blurb: 'Du texte aux glyphes.',
+            concepts:
+                'Ligatures · Substitution · GSUB · GPOS · HarfBuzz · Graphèmes · NFC · NFD · Bidi · Arabe · Emoji',
+        },
+        interface: {
+            title: 'Interface',
+            blurb: 'Tester la typo en produit.',
+            concepts:
+                'Lisibilité · Accessibilité · Reflow · Responsive · RTL · Webfont · Chargement · Densité',
+        },
     },
     vox: {
         humane: 'Humane',

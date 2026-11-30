@@ -4,6 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { containDialogTab } from '../lib/dialog-focus';
 import { APP_COMMANDS, type AppCommandId } from '../data/commands';
 import { ROOMS, type RoomId } from '../rooms/registry';
+import {
+    matchesCourseSearch,
+    normalizeCourseSearch,
+    searchCourseRooms,
+} from '../lib/course-search';
 
 export type CommandDialogMode = 'palette' | 'help';
 
@@ -26,7 +31,7 @@ export function CommandDialog({
     onClose,
     fallbackFocusRef,
 }: Props) {
-    const { t } = useTranslation(['common', 'course']);
+    const { t } = useTranslation(['common', 'course', 'learning']);
     const dialogRef = useRef<HTMLDialogElement>(null);
     const searchRef = useRef<HTMLInputElement>(null);
     const closeRef = useRef<HTMLButtonElement>(null);
@@ -50,21 +55,27 @@ export function CommandDialog({
         if (mode === 'palette') setQuery('');
     }, [mode]);
 
-    const normalizedQuery = query.trim().toLocaleLowerCase();
+    const normalizedQuery = normalizeCourseSearch(query);
     const rooms = useMemo(
         () =>
-            ROOMS.filter(item => {
-                if (!normalizedQuery) return true;
-                const title = t($ => $.rooms[item.id].title, { ns: 'course' });
-                return `${item.num} ${title}`.toLocaleLowerCase().includes(normalizedQuery);
-            }),
+            searchCourseRooms(
+                ROOMS.map(item => ({
+                    id: item.id,
+                    number: item.num,
+                    title: t($ => $.rooms[item.id].title, { ns: 'course' }),
+                    blurb: t($ => $.rooms[item.id].blurb, { ns: 'course' }),
+                    concepts: t($ => $.rooms[item.id].concepts, { ns: 'course' }),
+                    objectives: `${t($ => $.rooms[item.id].objective1, { ns: 'learning' })} ${t($ => $.rooms[item.id].objective2, { ns: 'learning' })}`,
+                })),
+                normalizedQuery
+            ),
         [normalizedQuery, t]
     );
     const commands = APP_COMMANDS.filter(command => {
         if (command.id === 'openPalette') return false;
         if (!normalizedQuery) return true;
         const label = t($ => $.commands.items[command.id], { ns: 'common' });
-        return `${label} ${command.shortcut}`.toLocaleLowerCase().includes(normalizedQuery);
+        return matchesCourseSearch(`${label} ${command.shortcut}`, normalizedQuery);
     });
 
     function requestClose() {
@@ -157,24 +168,45 @@ export function CommandDialog({
                         >
                             {t($ => $.commands.rooms)}
                         </h2>
+                        {normalizedQuery && rooms.length > 0 && (
+                            <p
+                                className="mt-2 text-ui-caption text-(--color-ink-soft)"
+                                role="status"
+                            >
+                                {t($ => $.commands.resultCount, { count: rooms.length })}
+                            </p>
+                        )}
                         {rooms.length > 0 ? (
-                            <div className="mt-2 grid gap-1 sm:grid-cols-2">
+                            <div
+                                className={`mt-2 grid gap-1 ${normalizedQuery ? '' : 'sm:grid-cols-2'}`}
+                            >
                                 {rooms.map(item => (
                                     <button
                                         key={item.id}
                                         type="button"
                                         aria-current={item.id === room ? 'page' : undefined}
+                                        aria-labelledby={`search-room-${item.id}`}
+                                        aria-describedby={`search-room-${item.id}-description`}
                                         onClick={() => {
                                             onRoom(item.id);
                                             requestClose();
                                         }}
-                                        className="flex min-h-11 items-center gap-3 border border-(--color-rule) px-3 text-left text-ui-control aria-[current=page]:border-(--color-ink) aria-[current=page]:font-medium"
+                                        className="min-h-11 border border-(--color-rule) px-3 py-3 text-left text-ui-control hover:border-(--color-ink) aria-[current=page]:border-(--color-ink)"
                                     >
-                                        <span className="tabular text-ui-caption text-(--color-ink-soft)">
-                                            {item.num}
+                                        <span
+                                            id={`search-room-${item.id}`}
+                                            className="block font-medium"
+                                        >
+                                            <span className="mr-3 tabular text-ui-caption text-(--color-ink-soft)">
+                                                {item.number}
+                                            </span>{' '}
+                                            {item.title}
                                         </span>
-                                        <span>
-                                            {t($ => $.rooms[item.id].title, { ns: 'course' })}
+                                        <span
+                                            id={`search-room-${item.id}-description`}
+                                            className="mt-1 block text-ui-caption leading-relaxed text-(--color-ink-soft)"
+                                        >
+                                            {normalizedQuery ? item.concepts : item.blurb}
                                         </span>
                                     </button>
                                 ))}

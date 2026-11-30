@@ -41,6 +41,7 @@ import {
     type AnatomyTermCopy,
 } from './AnatomyPanels';
 import { AnatomyComparison } from './AnatomyComparison';
+import { AnatomyPanorama } from '../components/AnatomyPanorama';
 
 export function AnatomyRoom({ face }: { face: Face }) {
     const { t, i18n } = useTranslation('rooms');
@@ -154,6 +155,8 @@ export function AnatomyRoom({ face }: { face: Face }) {
                 </div>
                 <AnatomyModeSwitch mode={mode} groupId={modeGroupId} onMode={selectMode} />
             </header>
+
+            <AnatomyPanorama onSelectTerm={selectTerm} />
 
             <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)] lg:grid-rows-[auto_auto]">
                 <div

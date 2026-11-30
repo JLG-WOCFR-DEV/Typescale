@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { createProject, getActiveProject, setProjectSetting } from './lib/project-workspace';
@@ -30,6 +31,25 @@ function remember(room = 'composition', faceId = 'jenson') {
 }
 
 describe('session resume', () => {
+    it('finds a concept and continues by keyboard while preserving the active face and language', async () => {
+        history.replaceState(null, '', '?lang=fr#/specimen/jenson');
+        render(<App />);
+        await screen.findByText('Atelier specimen');
+        fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+        const dialog = screen.getByRole('dialog', { name: 'Palette de commandes' });
+        fireEvent.change(within(dialog).getByRole('searchbox'), { target: { value: 'hauteur x' } });
+        fireEvent.click(within(dialog).getByRole('button', { name: '03 Anatomie' }));
+        await screen.findByText('Atelier anatomie');
+        expect(window.location.hash).toBe('#/anatomie/jenson');
+        await waitFor(() => expect(screen.getByRole('main')).toHaveFocus());
+        const next = screen.getByRole('link', { name: 'Salle suivante 04 Classification' });
+        next.focus();
+        await userEvent.keyboard('{Enter}');
+        await screen.findByText('Atelier classification');
+        expect(window.location.hash).toBe('#/classification/jenson');
+        expect(window.location.search).toBe('?lang=fr');
+        await waitFor(() => expect(screen.getByRole('main')).toHaveFocus());
+    });
     it('arrives at the focused course start through an internal course link', async () => {
         history.replaceState(null, '', '?lang=fr#/livre/inter');
         render(<App />);

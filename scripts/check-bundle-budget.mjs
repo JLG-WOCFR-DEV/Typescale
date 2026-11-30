@@ -4,10 +4,20 @@ import { extname, join, relative, resolve } from 'node:path';
 
 const DIST_DIR = resolve('dist');
 const LIMITS = {
-    // Sept. 2026: the bilingual creation guide, production dossier and file inspector
-    // bring the measured static distribution to 3.514 MB. Reserve 86 KB for the
-    // remaining documented lessons; keep the separate font limits unchanged.
-    totalBytes: 3_600_000,
+    // Oct. 2026: concept search/objectives/links add 10,007 bytes to H3's
+    // 3,597,084-byte distribution; Specimen A/B adds a measured 8,591 bytes
+    // (3,615,682); its IndexedDB persistence adds 4,738 bytes (3,620,420).
+    // Swapping and the PNG exporter add 4,885 bytes (3,625,305).
+    // PDF export and asynchronous download cleanup add 3,249 bytes (now 3,628,554).
+    // Nov. 2026: Shell redesign + theme switcher, TypeFamiliesGuide, AnatomyPanorama + Quiz,
+    // TypeScaleStudio, PairingApplications, and BezierGlyphEditor (curvature combs + live
+    // master editing) add 103,677 bytes across lazy-loaded rooms (now 3,732,231).
+    // The in-browser variable font compiler (glyf/gvar/fvar/HVAR/STAT writer), the pen-tool
+    // geometry and the rebuilt glyph editor (insert/delete/convert, master mirroring,
+    // zoom, bilingual copy) add a measured 35,890 bytes (now 3,768,121).
+    // No additional font files are shipped.
+    // Preserve the existing 2,916-byte margin and the separate font limits.
+    totalBytes: 3_771_037,
     fontBytes: 2_000_000,
     fontFiles: 90,
 };

@@ -1,3 +1,4 @@
+import { RoomReferences } from '../components/RoomLink';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
@@ -219,7 +220,7 @@ export function FileRoom({ face }: { face: Face }) {
                         </p>
                     )}
                     <p className="mt-8 text-ui-meta leading-relaxed text-(--color-ink-soft)">
-                        {t($ => $.file.next)}
+                        <RoomReferences faceId={face.id}>{t($ => $.file.next)}</RoomReferences>
                     </p>
                 </div>
             </RoomAside>

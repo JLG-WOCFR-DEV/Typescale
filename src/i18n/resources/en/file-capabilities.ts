@@ -62,7 +62,7 @@ export const fileCapabilitiesEn = {
     coverageScope:
         'The nominal cmap describes code points, not complete language support or the shaping result.',
     queryEmpty: 'Enter text to query the nominal mapping.',
-    querySample: 'Hamburgefontsiv 0123',
+    querySample: 'The quick brown fox 0123',
     codePointsNone: 'none',
     styleScope:
         'The subfamily and angle are file metadata. They do not prove how an italic was drawn.',

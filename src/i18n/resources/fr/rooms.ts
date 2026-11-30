@@ -11,6 +11,7 @@ import { encodingJourneyFr } from './encoding-journey';
 import { compositionExercisesFr } from './composition-exercises';
 import { pairingWorkshopFr } from './pairing-workshop';
 import { anatomyComparisonsFr } from './anatomy-comparisons';
+import { glyphEditorFr } from './glyph-editor';
 export const roomsFr = {
     bookCourse: bookCourseFr,
     pageCourse: pageCourseFr,
@@ -25,6 +26,7 @@ export const roomsFr = {
     compositionExercises: compositionExercisesFr,
     pairingWorkshop: pairingWorkshopFr,
     anatomyComparisons: anatomyComparisonsFr,
+    glyphEditor: glyphEditorFr,
     ductus: {
         roomLabel: '01 · Ductus',
         title: 'Le tracé des lettres',
@@ -660,7 +662,7 @@ export const roomsFr = {
             space: 'espace',
             units: 'u.e.',
         },
-        samples: { mm: 'millimètre', im: 'i / m', av: 'AV', ham: 'Hamburgevons' },
+        samples: { mm: 'millimètre', im: 'i / m', av: 'AV', ham: 'Renard vif' },
         copy: {
             body: 'Courier, dessiné par Howard Kettler pour IBM en 1955, est à chasse fixe : i, m, point et W occupent la même largeur. Sur une machine mécanique à espacement constant, le chariot qui porte le papier se déplace d’un pas à chaque frappe.',
             selectric:
@@ -1086,18 +1088,21 @@ export const roomsFr = {
             axe: {
                 title: 'Axe',
                 gloss: 'Axis',
-                copy: 'Le curseur montre l’interpolation. Le mot de preuve change avec la famille. Instance OTF = une graisse figée. La VF, c’est Fontra / fontmake.',
+                copy: 'Le curseur parcourt une vraie fonte variable, compilée ici à partir de vos deux masters : un seul fichier, toutes les graisses de 400 à 700. Le mot de preuve change avec la famille. L’instance OTF, elle, fige une graisse.',
             },
             fontmake: {
                 title: 'fontmake',
                 gloss: 'Compile',
-                copy: 'Zip → Fontra Pak → vérifier que les lettres de référence interpolent → Export TTF. Windows et macOS installent le même fichier.',
+                copy: 'Le .ttf variable compilé ici suffit pour essayer la fonte. Une famille livrable demande davantage (crénage, hinting, noms complets) : Zip → Fontra Pak → vérifier que les lettres de référence interpolent → Export TTF. Windows et macOS installent le même fichier.',
             },
         },
         controls: {
             regular: 'Regular 400',
             bold: 'Bold 700',
             instance: 'Instance OTF',
+            variableFont: 'Fonte variable .ttf',
+            glyph: 'Glyphe du master',
+            quickWeight: 'Aperçu de l’axe : graisse {{value}}',
             copied: 'Copié',
             copyFontmake: 'Copier fontmake',
             package: 'UFO + designspace',
@@ -1120,10 +1125,34 @@ export const roomsFr = {
             compatible: 'n : {{count}} commandes, compatibles. o : {{o}}{{source}}',
             yes: 'compatibles',
             figmaSource: ' · masters Figma (salle 12).',
-            frozen: 'Instance figée à wght {{weight}}. La fonte variable, c’est fontmake sur le designspace.',
+            frozen: 'Graisse {{weight}} : une position sur l’axe, lue dans le même fichier. « Instance OTF » la fige dans un fichier statique.',
             honesty:
                 'Si Figma a ajouté des points sur le Bold, Fontra refusera l’axe. On corrige les calques, on réexporte atelier.json.',
             next: 'L’italique n’est pas ce romain penché. Salle 14.',
+        },
+    },
+    variableFile: {
+        live: 'Fonte variable compilée ici',
+        liveNote: 'Un seul fichier ; le curseur ne fait que déplacer une position sur son axe.',
+        unavailable:
+            'Ce navigateur ne peut pas charger la fonte compilée ; le téléchargement reste possible.',
+        instances: 'Les instances nommées du fichier',
+        inside: 'Dans le fichier',
+        insideIntro:
+            'Un seul dessin est stocké en entier : le Regular. Le Bold n’existe que sous forme d’écarts, point par point.',
+        size: '{{bytes}} octets · {{glyphs}} glyphes · {{points}} points',
+        tableBytes: '{{value}} o',
+        tables: {
+            glyf: 'Le contour du Regular, en courbes quadratiques.',
+            gvar: 'Pour chaque point, son déplacement vers le Bold.',
+            fvar: 'L’axe wght, de 400 à 700, et ses instances nommées.',
+            HVAR: 'La variation des chasses le long de l’axe.',
+            STAT: 'Les noms de styles affichés dans les menus.',
+        },
+        frozenTitle: 'Glyphes figés sur l’axe',
+        frozen: {
+            'missing-bold': '« {{char}} » : pas de dessin dans le master Bold.',
+            incompatible: '« {{char}} » : les deux masters n’ont pas la même structure.',
         },
     },
     spacingWorkshop: {
@@ -1579,6 +1608,51 @@ export const roomsFr = {
         },
     },
     specimen: {
+        comparison: {
+            title: 'Comparateur A/B',
+            startHint: 'Épinglez cette police, puis choisissez une seconde famille à comparer.',
+            activeHint: 'A garde la police épinglée. B suit la famille active du cours.',
+            pin: 'Épingler en A',
+            repin: 'Remplacer A par B',
+            swap: 'Permuter A et B',
+            exportPng: 'Exporter en PNG',
+            exportPdf: 'Exporter en PDF',
+            exportingPdf: 'Création du PDF…',
+            exportedPdf: 'Téléchargement du PDF lancé.',
+            exportPdfError:
+                'Le PDF n’a pas pu être créé. Vérifiez le chargement des deux polices, puis réessayez.',
+            exporting: 'Export en cours…',
+            exported: 'Téléchargement du PNG lancé.',
+            exportError:
+                'Le PNG n’a pas pu être créé. Vérifiez le chargement des deux polices, puis réessayez.',
+            clear: 'Fermer la comparaison',
+            pinned: 'A · Épinglé',
+            current: 'B · À comparer',
+            chooseB: 'Police B',
+            text: 'Texte commun à A et B',
+            size: 'Corps commun',
+            settings: 'Romain · interligne 1,4 · approche 0',
+            rendered: 'Fonte affichée : {{family}}',
+            local: 'fichier importé',
+            substitute: 'substitut du cours',
+            bundled: 'fonte embarquée',
+            sameFile:
+                'A et B utilisent le même fichier de fonte. Choisissez une autre police pour observer une différence.',
+            session:
+                'Comparaison enregistrée dans ce navigateur : les deux polices, le texte et le corps seront restaurés après rechargement.',
+            restoring: 'Restauration de la comparaison…',
+            saving: 'Enregistrement de la comparaison…',
+            saveError:
+                'Les derniers changements ne sont pas enregistrés. Ils risquent d’être perdus après rechargement.',
+            restoreError:
+                'La comparaison enregistrée n’a pas pu être restaurée. Réessayez ou épinglez une nouvelle comparaison.',
+            retryStorage: 'Réessayer la sauvegarde locale',
+            retryRestore: 'Réessayer la restauration',
+            loading: 'Chargement de la fonte…',
+            error: 'La fonte n’a pas pu être chargée. Réessayez pour afficher le spécimen.',
+            retry: 'Réessayer',
+            empty: 'Saisissez un texte commun pour comparer les deux polices.',
+        },
         customText: 'Mon texte de spécimen',
         customTextPlaceholder: 'Saisissez un titre, une phrase ou un mot-test…',
         customTextHint:
@@ -1588,9 +1662,9 @@ export const roomsFr = {
         waterfall: 'Cascade',
         bodyText: 'Texte courant',
         note: 'Note',
-        testWordLabel: 'Mot-test typographique · non lexical',
+        testWordLabel: 'Pangrammes typographiques · phrase complète',
         testWordBody:
-            'Hamburgevons rassemble droites, rondes, diagonales et courbes pour juger rapidement le dessin et l’espacement d’une fonte.',
+            'Un pangramme comme « Portez ce vieux whisky au juge blond qui fume. » ou « The quick brown fox jumps over the lazy dog. » réunit toutes les lettres de l’alphabet dans un vrai rythme de lecture pour juger à la fois dessin, proportions, accents et espacement.',
         samples: {
             hamburge: 'Mot-test',
             hamburgevons: 'Mot-test',

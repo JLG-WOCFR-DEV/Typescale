@@ -184,13 +184,29 @@ export function App() {
                         </p>
                     }
                 >
-                    <RoomView key={roomRenderKey} room={room} face={face} attempt={roomAttempt} />
+                    <RoomView
+                        key={room === 'specimen' ? `${room}:${roomAttempt}` : roomRenderKey}
+                        room={room}
+                        face={face}
+                        attempt={roomAttempt}
+                        onFace={onFace}
+                    />
                 </Suspense>
             </RoomErrorBoundary>
         </AtelierShell>
     );
 }
 
-function RoomView({ room, face, attempt }: { room: RoomId; face: Face; attempt: number }) {
-    return createElement(roomComponent(room, attempt), { face });
+function RoomView({
+    room,
+    face,
+    attempt,
+    onFace,
+}: {
+    room: RoomId;
+    face: Face;
+    attempt: number;
+    onFace: (id: FaceId) => void;
+}) {
+    return createElement(roomComponent(room, attempt), { face, onFace });
 }

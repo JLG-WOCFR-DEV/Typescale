@@ -12,11 +12,19 @@ import { I18N_PREVIEW_ENABLED } from '../i18n/preview';
 import { useLearningProgress } from '../lib/learning-progress';
 import { useProjectHistory } from '../lib/td-draft';
 import { useReadingPreference } from '../lib/reading-preference';
+import {
+    cycleThemeMode,
+    setThemeMode,
+    THEME_MODES,
+    useThemeMode,
+    type ThemeMode,
+} from '../lib/theme-preference';
 import { getWorkspaceSnapshot, MAX_PROJECTS } from '../lib/project-workspace';
 import { WorkspaceNotice } from './WorkspaceNotice';
 import { LEARNING_GROUPS, ROOMS, ROOM_BY_ID, type RoomId } from '../rooms/registry';
 import { ReadingPreference } from './ReadingPreference';
 import { LearningContractPanel } from './LearningContractPanel';
+import { RoomPagination } from './RoomPagination';
 import { CommandDialog, type CommandDialogMode } from './CommandDialog';
 import { useReferenceFonts } from '../lib/reference-fonts';
 import { containDialogTab } from '../lib/dialog-focus';
@@ -101,6 +109,7 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, onPlace, chil
     const [atlasOpen, setAtlasOpen] = useState(false);
     const [guideOpen, setGuideOpen] = useState(false);
     const [auxiliaryPanel, setAuxiliaryPanel] = useState<'resources' | 'settings' | null>(null);
+    const themeMode = useThemeMode();
     useReadingPreference();
     const [commandDialogMode, setCommandDialogMode] = useState<CommandDialogMode | null>(null);
     const mobileDialogRef = useRef<HTMLDialogElement>(null);
@@ -387,6 +396,7 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, onPlace, chil
                                         prefix="mobile"
                                         panel={auxiliaryPanel}
                                         onPanel={setAuxiliaryPanel}
+                                        themeMode={themeMode}
                                         localeController={localeController}
                                         onHelp={() => runCommand('openHelp')}
                                         onSearch={() => runCommand('openPalette')}
@@ -413,14 +423,66 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, onPlace, chil
             )}
 
             {isDesktop && (
-                <aside className="course-sidebar sticky top-0 flex h-dvh w-[240px] shrink-0 flex-col overflow-y-auto border-r border-(--color-rule) bg-(--color-paper-2)">
-                    <div className="border-b border-(--color-rule) px-4 py-5">
-                        <p className="text-ui-caption tracking-[0.18em] text-(--color-ink-soft) uppercase">
-                            {t($ => $.brand.eyebrow)}
-                        </p>
-                        <p className="mt-1 font-[family-name:var(--font-ui)] text-ui-body font-medium">
-                            {t($ => $.brand.name)}
-                        </p>
+                <aside className="course-sidebar sticky top-0 flex h-dvh w-[268px] shrink-0 flex-col overflow-y-auto border-r border-(--color-rule) bg-(--color-paper-2)">
+                    <div className="border-b border-(--color-rule) px-4 py-4">
+                        <div className="flex items-center justify-between gap-2">
+                            <div className="flex min-w-0 items-center gap-3">
+                                <span
+                                    aria-hidden="true"
+                                    className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-(--color-ink) text-[1.15rem] leading-none text-(--color-paper)"
+                                    style={{ fontFamily: face.cssFamily }}
+                                >
+                                    Aa
+                                </span>
+                                <div className="min-w-0">
+                                    <p className="truncate text-[0.7rem] font-medium tracking-[0.18em] text-(--color-ink-muted) uppercase">
+                                        {t($ => $.brand.eyebrow)}
+                                    </p>
+                                    <p className="truncate font-[family-name:var(--font-ui)] text-ui-body font-semibold tracking-[-0.01em]">
+                                        {t($ => $.brand.name)}
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={cycleThemeMode}
+                                title={
+                                    themeMode === 'dark'
+                                        ? 'Thème sombre (cliquer pour auto)'
+                                        : themeMode === 'light'
+                                          ? 'Thème clair (cliquer pour sombre)'
+                                          : 'Thème auto (cliquer pour clair)'
+                                }
+                                aria-label={
+                                    themeMode === 'dark'
+                                        ? 'Thème : sombre'
+                                        : themeMode === 'light'
+                                          ? 'Thème : clair'
+                                          : 'Thème : système'
+                                }
+                                className="flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-(--color-rule) bg-(--color-surface) text-ui-caption text-(--color-ink-soft) transition-colors hover:border-(--color-ink) hover:text-(--color-ink)"
+                            >
+                                <span aria-hidden="true">
+                                    {themeMode === 'dark' ? '☾' : themeMode === 'light' ? '☀' : '◐'}
+                                </span>
+                            </button>
+                        </div>
+                        <div className="mt-3 flex items-center gap-2.5">
+                            <div
+                                className="h-1.5 flex-1 overflow-hidden rounded-full bg-(--color-rule)"
+                                aria-hidden="true"
+                            >
+                                <div
+                                    className="h-full rounded-full bg-(--color-ink) transition-all duration-300"
+                                    style={{
+                                        width: `${Math.round((learningProgress.count / Math.max(1, learningProgress.total)) * 100)}%`,
+                                    }}
+                                />
+                            </div>
+                            <span className="tabular text-[0.75rem] font-medium text-(--color-ink-muted)">
+                                {learningProgress.count}/{learningProgress.total}
+                            </span>
+                        </div>
                     </div>
                     <div data-room-navigation="desktop" className="flex min-h-44 flex-1 flex-col">
                         <RoomNavigation
@@ -431,15 +493,16 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, onPlace, chil
                                 focusMainAfterRoomChangeRef.current = true;
                                 queueMicrotask(focusMain);
                             }}
-                            className="min-h-44 flex-1 overflow-y-auto py-2"
+                            className="min-h-44 flex-1 overflow-y-auto px-2 py-2"
                         />
                     </div>
-                    <div className="navigation-tools shrink-0 overflow-y-auto border-t border-(--color-rule)">
+                    <div className="navigation-tools shrink-0 overflow-y-auto border-t border-(--color-rule) bg-(--color-paper-2)">
                         <FacePicker id="course-face" face={face} onFace={onFace} />
                         <AuxiliaryPanels
                             prefix="desktop"
                             panel={auxiliaryPanel}
                             onPanel={setAuxiliaryPanel}
+                            themeMode={themeMode}
                             localeController={localeController}
                             onHelp={() => setCommandDialogMode('help')}
                             onSearch={() => setCommandDialogMode('palette')}
@@ -517,6 +580,7 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, onPlace, chil
                     <>
                         <LearningContractPanel room={room} face={face} />
                         {children}
+                        <RoomPagination room={room} faceId={face.id} />
                     </>
                 )}
             </main>
@@ -608,61 +672,81 @@ function RoomNavigation({
         <nav aria-label={t($ => $.navigation.roomList, { ns: 'common' })} className={className}>
             {LEARNING_GROUPS.map(group => {
                 const groupRooms = ROOMS.filter(item => item.contract.group === group);
+                const groupDone = groupRooms.filter(item => completed?.has(item.id)).length;
                 const labelId = `${groupLabelPrefix}-${group}`;
                 return (
-                    <div key={group} role="group" aria-labelledby={labelId} className="py-1">
-                        <p
-                            id={labelId}
-                            className="px-4 pt-2 pb-1 text-ui-micro font-medium tracking-[0.16em] text-(--color-ink-soft) uppercase"
-                        >
-                            {t($ => $.groups[group], { ns: 'learning' })}
-                        </p>
-                        {groupRooms.map(item => {
-                            const active = item.id === room;
-                            const done = completed?.has(item.id) ?? false;
-                            const title = t($ => $.rooms[item.id].title);
-                            return (
-                                <button
-                                    key={item.id}
-                                    type="button"
-                                    data-room={item.id}
-                                    aria-label={`${item.num} ${title}${
-                                        done
-                                            ? ` · ${t($ => $.panel.completedStatus, {
-                                                  ns: 'learning',
-                                              })}`
-                                            : ''
-                                    }`}
-                                    aria-current={active ? 'page' : undefined}
-                                    onClick={() => {
-                                        onNavigate?.();
-                                        onRoom(item.id);
-                                        onSelect?.();
-                                    }}
-                                    className={`flex min-h-11 w-full items-center gap-3 px-4 text-left transition-colors ${
-                                        active
-                                            ? 'bg-(--color-ink) text-(--color-paper)'
-                                            : 'text-(--color-ink-soft) hover:text-(--color-ink)'
-                                    }`}
+                    <div key={group} role="group" aria-labelledby={labelId} className="mb-2 py-0.5">
+                        <div className="flex items-center justify-between px-3 pt-2.5 pb-1">
+                            <p
+                                id={labelId}
+                                className="text-[0.72rem] font-semibold tracking-[0.14em] text-(--color-ink-muted) uppercase"
+                            >
+                                {t($ => $.groups[group], { ns: 'learning' })}
+                            </p>
+                            {groupDone > 0 && (
+                                <span
+                                    aria-hidden="true"
+                                    className="tabular text-[0.7rem] text-(--color-gloss)"
                                 >
-                                    <span
-                                        className={`w-5 font-medium tabular text-ui-caption ${
+                                    {groupDone}/{groupRooms.length}
+                                </span>
+                            )}
+                        </div>
+                        <div className="space-y-0.5">
+                            {groupRooms.map(item => {
+                                const active = item.id === room;
+                                const done = completed?.has(item.id) ?? false;
+                                const title = t($ => $.rooms[item.id].title);
+                                return (
+                                    <button
+                                        key={item.id}
+                                        type="button"
+                                        data-room={item.id}
+                                        aria-label={`${item.num} ${title}${
+                                            done
+                                                ? ` · ${t($ => $.panel.completedStatus, {
+                                                      ns: 'learning',
+                                                  })}`
+                                                : ''
+                                        }`}
+                                        aria-current={active ? 'page' : undefined}
+                                        onClick={() => {
+                                            onNavigate?.();
+                                            onRoom(item.id);
+                                            onSelect?.();
+                                        }}
+                                        className={`flex min-h-11 w-full items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-left transition-colors ${
                                             active
-                                                ? 'text-(--color-paper-soft)'
-                                                : 'text-(--color-ink-muted)'
+                                                ? 'bg-(--color-ink) font-medium text-(--color-paper)'
+                                                : 'text-(--color-ink-soft) hover:bg-(--color-surface) hover:text-(--color-ink)'
                                         }`}
                                     >
-                                        {item.num}
-                                    </span>
-                                    <span className="text-ui-control">{title}</span>
-                                    {done && (
-                                        <span aria-hidden="true" className="ml-auto text-ui-meta">
-                                            ✓
+                                        <span
+                                            className={`w-5 shrink-0 font-medium tabular text-[0.78rem] ${
+                                                active
+                                                    ? 'text-(--color-paper-soft)'
+                                                    : 'text-(--color-ink-muted)'
+                                            }`}
+                                        >
+                                            {item.num}
                                         </span>
-                                    )}
-                                </button>
-                            );
-                        })}
+                                        <span className="truncate text-ui-control">{title}</span>
+                                        {done && (
+                                            <span
+                                                aria-hidden="true"
+                                                className={`ml-auto text-ui-caption font-semibold ${
+                                                    active
+                                                        ? 'text-(--color-gloss-inverted)'
+                                                        : 'text-(--color-gloss)'
+                                                }`}
+                                            >
+                                                ✓
+                                            </span>
+                                        )}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
                 );
             })}
@@ -720,6 +804,7 @@ function AuxiliaryPanels({
     prefix,
     panel,
     onPanel,
+    themeMode,
     localeController,
     onHelp,
     onSearch,
@@ -731,6 +816,7 @@ function AuxiliaryPanels({
     prefix: string;
     panel: 'resources' | 'settings' | null;
     onPanel: (panel: 'resources' | 'settings' | null) => void;
+    themeMode: ThemeMode;
     localeController: ReturnType<typeof useLocaleController>;
     onHelp: () => void;
     onSearch: () => void;
@@ -821,6 +907,7 @@ function AuxiliaryPanels({
                 hidden={panel !== 'settings'}
                 className="auxiliary-options border-t border-(--color-rule)"
             >
+                <ThemePicker mode={themeMode} />
                 <ReadingPreference compact />
                 {I18N_PREVIEW_ENABLED && (
                     <LanguagePicker
@@ -828,6 +915,45 @@ function AuxiliaryPanels({
                         className="border-t border-(--color-rule) px-4 py-3"
                     />
                 )}
+            </div>
+        </div>
+    );
+}
+
+function ThemePicker({ mode }: { mode: ThemeMode }) {
+    const { i18n } = useTranslation('common');
+    const isEn = i18n.resolvedLanguage?.startsWith('en');
+    const labels: Record<ThemeMode, string> = isEn
+        ? { system: 'Auto', light: 'Light', dark: 'Dark' }
+        : { system: 'Auto', light: 'Clair', dark: 'Sombre' };
+    return (
+        <div className="border-b border-(--color-rule) px-4 py-3">
+            <p className="text-ui-caption tracking-[0.16em] text-(--color-ink-soft) uppercase">
+                {isEn ? 'Appearance' : 'Apparence'}
+            </p>
+            <div className="mt-2 flex gap-1">
+                {THEME_MODES.map(option => {
+                    const active = mode === option;
+                    return (
+                        <button
+                            key={option}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setThemeMode(option)}
+                            className="flex min-h-10 flex-1 items-center justify-center rounded-[var(--radius-sm)] border border-(--color-rule) px-2 text-ui-caption font-medium transition-colors"
+                            style={
+                                active
+                                    ? {
+                                          background: 'var(--color-ink)',
+                                          color: 'var(--color-paper)',
+                                      }
+                                    : undefined
+                            }
+                        >
+                            {labels[option]}
+                        </button>
+                    );
+                })}
             </div>
         </div>
     );

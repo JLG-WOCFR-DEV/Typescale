@@ -287,7 +287,7 @@ describe('AtelierShell navigation', () => {
 
         expect(await screen.findByRole('heading', { name: 'Objectifs' })).toBeVisible();
         expect(
-            screen.getByText(
+            within(screen.getByRole('heading', { name: 'Objectifs' }).parentElement!).getByText(
                 'Décrire une face à partir de formes observables plutôt que d’une impression générale.'
             )
         ).toBeVisible();
@@ -461,7 +461,7 @@ describe('AtelierShell navigation', () => {
 
         const dialog = screen.getByRole('dialog', { name: 'Palette de commandes' });
         const search = within(dialog).getByRole('searchbox', {
-            name: 'Rechercher une salle ou une commande',
+            name: 'Rechercher une notion, une salle ou une commande',
         });
         fireEvent.change(search, { target: { value: 'Neural' } });
         fireEvent.click(within(dialog).getByRole('button', { name: /19.*Neural/ }));
@@ -480,7 +480,7 @@ describe('AtelierShell navigation', () => {
         fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
         const palette = screen.getByRole('dialog', { name: 'Palette de commandes' });
         const search = within(palette).getByRole('searchbox', {
-            name: 'Rechercher une salle ou une commande',
+            name: 'Rechercher une notion, une salle ou une commande',
         });
         fireEvent.change(search, { target: { value: 'référence' } });
         fireEvent.click(within(palette).getByRole('button', { name: 'Polices de référence' }));

@@ -1,3 +1,4 @@
+import { RoomReferences } from '../components/RoomLink';
 import { useTranslation } from 'react-i18next';
 import { RoomAside } from '../components/RoomFrame';
 import { TdOrdreBlock } from '../components/TdOrdreBlock';
@@ -93,7 +94,9 @@ export function VariableAside({
                 </p>
             </div>
             <p className="px-8 py-8 text-ui-meta leading-relaxed text-(--color-ink-soft)">
-                {t($ => $.variableRoom.details.next)}
+                <RoomReferences faceId={faceId}>
+                    {t($ => $.variableRoom.details.next)}
+                </RoomReferences>
             </p>
         </RoomAside>
     );

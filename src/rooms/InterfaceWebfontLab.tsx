@@ -11,7 +11,7 @@ import {
 
 const DISPLAYS: readonly FontDisplayStrategy[] = ['block', 'swap', 'fallback', 'optional'];
 const RECIPES: readonly WebfontRecipeId[] = ['static-regular', 'static-family', 'variable'];
-const PROBE = 'Hamburgevons';
+const PROBE = 'The quick brown fox';
 
 export function InterfaceWebfontLab({
     display,

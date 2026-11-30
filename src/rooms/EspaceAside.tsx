@@ -1,3 +1,5 @@
+import { RoomReferences } from '../components/RoomLink';
+import type { FaceId } from '../data/library';
 import { useTranslation } from 'react-i18next';
 import { RoomAside } from '../components/RoomFrame';
 import { ESPACE_LAYERS, ESPACE_PAIRS, type EspaceLayerId } from '../data/espace';
@@ -5,6 +7,7 @@ import { formatEm, formatUnits, leadingCollides } from '../lib/espace-metrics';
 import type { OutlineMetrics, ShapedGlyph } from '../lib/font-outline';
 
 export function EspaceAside({
+    faceId,
     layer,
     selected,
     metrics,
@@ -17,6 +20,7 @@ export function EspaceAside({
     metric,
     leading,
 }: {
+    faceId: FaceId;
     layer: EspaceLayerId;
     selected: ShapedGlyph | null;
     metrics: OutlineMetrics | null;
@@ -99,7 +103,7 @@ export function EspaceAside({
                 </p>
             </div>
             <p className="px-8 py-8 text-ui-meta leading-relaxed text-(--color-ink-soft)">
-                {t($ => $.spacing.details.next)}
+                <RoomReferences faceId={faceId}>{t($ => $.spacing.details.next)}</RoomReferences>
             </p>
         </RoomAside>
     );

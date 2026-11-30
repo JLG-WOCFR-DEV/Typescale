@@ -1,3 +1,4 @@
+import { RoomReferences } from '../components/RoomLink';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
@@ -285,7 +286,9 @@ export function ApprocheRoom({ face }: { face: Face }) {
                         </p>
                     </div>
                     <p className="px-8 py-8 text-ui-meta leading-relaxed text-(--color-ink-soft)">
-                        {t($ => $.spacingWorkshop.next)}
+                        <RoomReferences faceId={face.id}>
+                            {t($ => $.spacingWorkshop.next)}
+                        </RoomReferences>
                     </p>
                 </aside>
             </div>

@@ -1,3 +1,4 @@
+import { RoomReferences } from '../components/RoomLink';
 import { UiIcon } from '../components/UiIcon';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +12,12 @@ import { CharsetPicker } from '../components/CharsetPicker';
 import { RoomAside, RoomFrame, RoomStage } from '../components/RoomFrame';
 import { TdOrdreBlock, TdWord, type TdOrdreCopy } from '../components/TdOrdreBlock';
 import { GlyphStage, MetricLines } from '../components/GlyphStage';
+import {
+    BezierGlyphEditor,
+    type GlyphEdit,
+    type GlyphEditMeta,
+} from '../components/BezierGlyphEditor';
+import { cloneCommands } from '../lib/bezier-studio';
 import { ProductionDossier } from './ProductionDossier';
 import { FonteProjectManager } from './FonteProjectManager';
 import { useFaceOutline, type GlyphOutline, type OutlineMetrics } from '../lib/font-outline';
@@ -19,6 +26,7 @@ import {
     DEFAULT_FAMILY_NAME,
     effectiveFamilyName,
     projectFileStem,
+    useProjectHistory,
     useProjectSetting,
     useTdDraft,
     type DraftStorageStatus,
@@ -82,6 +90,8 @@ export function FonteRoom({ face }: { face: Face }) {
         remove,
         clear,
     } = useTdDraft(face.id);
+    const { canUndo, canRedo, undo, redo } = useProjectHistory(face.id);
+    const projectHistory = { canUndo, canRedo, undo, redo };
     const projectFamily = effectiveFamilyName(familyName);
     const projectStem = projectFileStem(familyName);
     const [copied, copyCmd] = useCopyCommand(projectStem);
@@ -197,6 +207,38 @@ export function FonteRoom({ face }: { face: Face }) {
         setWarn([]);
     }
 
+    function traceCurrentCourseGlyph() {
+        if (!course) return;
+        upsert({
+            char,
+            advance: course.advanceWidth,
+            commands: cloneCommands(course.commands),
+            source: 'construction',
+        });
+        setWarn([]);
+    }
+
+    function updateCurrentBezier(edit: GlyphEdit, meta?: GlyphEditMeta) {
+        const next: TdGlyph = {
+            char,
+            advance: edit.advance,
+            commands: edit.commands,
+            source: current?.source ?? 'construction',
+        };
+        // Replace in place: the glyph keeps its rank in the font while it is edited.
+        const companion = edit.companion;
+        setMasters(
+            current ? glyphs.map(glyph => (glyph.char === char ? next : glyph)) : [...glyphs, next],
+            companion
+                ? bold.map(glyph =>
+                      glyph.char === char ? { ...glyph, commands: companion } : glyph
+                  )
+                : bold,
+            undefined,
+            meta
+        );
+    }
+
     async function importFile(file: File) {
         if (file.size > MAX_TEXT_IMPORT_BYTES) {
             setWarn([
@@ -263,10 +305,16 @@ export function FonteRoom({ face }: { face: Face }) {
                         orderNote={orderCopy.wordNote}
                         metrics={metrics}
                         stageGlyph={stageGlyph}
+                        courseGlyph={course}
+                        char={char}
                         current={current}
+                        boldCurrent={bold.find(glyph => glyph.char === char) ?? null}
+                        history={projectHistory}
                         glyphs={glyphs}
                         bold={bold}
                         drag={drag}
+                        onEditBezier={updateCurrentBezier}
+                        onTraceReference={course ? traceCurrentCourseGlyph : undefined}
                         onPaste={onPaste}
                         onDragOver={event => {
                             event.preventDefault();
@@ -343,10 +391,16 @@ function FonteStage({
     orderNote,
     metrics,
     stageGlyph,
+    courseGlyph,
+    char,
     current,
+    boldCurrent,
+    history,
     glyphs,
     bold,
     drag,
+    onEditBezier,
+    onTraceReference,
     onPaste,
     onDragOver,
     onDragLeave,
@@ -364,16 +418,24 @@ function FonteStage({
     orderNote: string;
     metrics: OutlineMetrics | null;
     stageGlyph: GlyphOutline | null;
+    courseGlyph: GlyphOutline | null;
+    char: string;
     current: TdGlyph | null;
+    boldCurrent: TdGlyph | null;
+    history: { canUndo: boolean; canRedo: boolean; undo: () => void; redo: () => void };
     glyphs: TdGlyph[];
     bold: TdGlyph[];
     drag: boolean;
+    onEditBezier: (edit: GlyphEdit, meta?: GlyphEditMeta) => void;
+    onTraceReference?: () => void;
     onPaste: React.ClipboardEventHandler<HTMLDivElement>;
     onDragOver: React.DragEventHandler<HTMLDivElement>;
     onDragLeave: React.DragEventHandler<HTMLDivElement>;
     onDrop: React.DragEventHandler<HTMLDivElement>;
 }) {
-    const { t } = useTranslation('rooms');
+    const { t, i18n } = useTranslation('rooms');
+    const isEn = i18n.resolvedLanguage?.startsWith('en');
+    const [liveSample, setLiveSample] = useState('');
 
     return (
         <div
@@ -405,13 +467,99 @@ function FonteStage({
                 />
             ) : stageGlyph && metrics ? (
                 <div
-                    className="relative"
+                    className="relative space-y-4"
                     style={{
                         outline: drag ? '2px solid var(--color-ink)' : undefined,
                         outlineOffset: 8,
                     }}
                 >
-                    <Cadran glyph={stageGlyph} metrics={metrics} drawn={!!current} />
+                    {current ? (
+                        <BezierGlyphEditor
+                            key={char}
+                            char={char}
+                            commands={current.commands}
+                            advance={current.advance}
+                            metrics={metrics}
+                            companion={
+                                boldCurrent
+                                    ? {
+                                          commands: boldCurrent.commands,
+                                          label: t($ => $.glyphEditor.labels.boldMaster),
+                                      }
+                                    : null
+                            }
+                            ghost={
+                                courseGlyph
+                                    ? {
+                                          d: courseGlyph.d,
+                                          label: t($ => $.glyphEditor.labels.reference, {
+                                              face: faceName,
+                                          }),
+                                      }
+                                    : null
+                            }
+                            history={history}
+                            onChange={onEditBezier}
+                            onLoadReference={onTraceReference}
+                            referenceLabel={t($ => $.glyphEditor.labels.resetFrom, {
+                                char,
+                                face: faceName,
+                            })}
+                        />
+                    ) : (
+                        <div>
+                            <Cadran glyph={stageGlyph} metrics={metrics} drawn={false} />
+                            {onTraceReference && (
+                                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-(--color-rule) bg-(--color-surface) px-4 py-3">
+                                    <p className="m-0 text-ui-meta text-(--color-ink-soft)">
+                                        {isEn
+                                            ? `Want to sculpt “${char}” directly in the browser like Katagami / Runebender?`
+                                            : `Envie de sculpter « ${char} » directement en Bézier (façon Katagami / Runebender) ?`}
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={onTraceReference}
+                                        className="studio-pill min-h-10 bg-(--color-ink) px-4 text-ui-caption font-semibold text-(--color-paper)"
+                                    >
+                                        {isEn
+                                            ? `Edit “${char}” in Bézier Studio →`
+                                            : `Sculpter « ${char} » en Bézier →`}
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                    {fontUrl && (
+                        <div className="studio-card p-4">
+                            <style>{liveFontFaceCss('Atelier TD Inline Live', fontUrl)}</style>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="studio-badge text-(--color-gloss)">
+                                    {isEn
+                                        ? 'Live compiled OTF preview'
+                                        : 'Aperçu OTF compilé en direct'}
+                                </span>
+                                <input
+                                    type="text"
+                                    aria-label={
+                                        isEn ? 'Live font preview text' : 'Texte d’aperçu en direct'
+                                    }
+                                    value={liveSample}
+                                    onChange={e => setLiveSample(e.target.value)}
+                                    placeholder={proof}
+                                    className="min-h-9 rounded-[var(--radius-sm)] border border-(--color-rule) bg-(--color-paper) px-2.5 text-ui-caption"
+                                />
+                            </div>
+                            <p
+                                className="m-0 mt-3 text-[clamp(2rem,5vw,3.4rem)] leading-tight"
+                                style={{
+                                    fontFamily:
+                                        "'Atelier TD Inline Live', IBM Plex Sans, sans-serif",
+                                }}
+                            >
+                                {liveSample || proof}
+                            </p>
+                        </div>
+                    )}
                     <TdWord word={orderWord} cssFamily={cssFamily} note={orderNote} />
                 </div>
             ) : (
@@ -616,7 +764,7 @@ function FonteAside({
     onDownloadProject,
     onClear,
 }: {
-    faceId: string;
+    faceId: Face['id'];
     layer: FonteLayerId;
     ordre: ReturnType<typeof ordreFor>;
     orderCopy: TdOrdreCopy;
@@ -749,7 +897,7 @@ function FonteAside({
                 </p>
             </div>
             <p className="px-8 py-8 text-ui-meta leading-relaxed text-(--color-ink-soft)">
-                {t($ => $.fonte.aside.next)}
+                <RoomReferences faceId={faceId}>{t($ => $.fonte.aside.next)}</RoomReferences>
             </p>
         </RoomAside>
     );

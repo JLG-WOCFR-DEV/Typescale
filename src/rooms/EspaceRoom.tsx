@@ -16,7 +16,7 @@ export function EspaceRoom({ face }: { face: Face }) {
     const [word, setWord] = useProjectSetting<(typeof ESPACE_WORDS)[number]>(
         face.id,
         'space.word',
-        'Hamburgevons'
+        'Renard vif'
     );
     const [customWord, setCustomWord] = useProjectSetting(face.id, 'space.customText', '');
     const [tracking, setTracking] = useProjectSetting(face.id, 'space.tracking', 0);
@@ -86,7 +86,7 @@ export function EspaceRoom({ face }: { face: Face }) {
                                                 : undefined,
                                     }}
                                 >
-                                    <span lang={w === 'Hamburgevons' ? 'zxx' : undefined}>{w}</span>
+                                    <span>{w}</span>
                                 </button>
                             ))}
                         </div>
@@ -271,6 +271,7 @@ export function EspaceRoom({ face }: { face: Face }) {
             </RoomStage>
 
             <EspaceAside
+                faceId={face.id}
                 layer={layer}
                 selected={selected}
                 metrics={metrics}

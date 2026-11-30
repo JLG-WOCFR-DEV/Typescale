@@ -1,3 +1,4 @@
+import { RoomReferences } from '../components/RoomLink';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
@@ -411,7 +412,9 @@ function FigmaAside({
                 </p>
             </div>
             <p className="px-8 py-8 text-ui-meta leading-relaxed text-(--color-ink-soft)">
-                {t($ => $.figmaRoom.details.next, { ns: 'rooms' })}
+                <RoomReferences faceId={face.id}>
+                    {t($ => $.figmaRoom.details.next, { ns: 'rooms' })}
+                </RoomReferences>
             </p>
         </aside>
     );

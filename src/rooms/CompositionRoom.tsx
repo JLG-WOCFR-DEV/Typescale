@@ -1,3 +1,4 @@
+import { RoomReferences } from '../components/RoomLink';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
 import {
@@ -372,7 +373,7 @@ function CompositionAside({
                 </p>
             </div>
             <p className="px-8 py-8 text-ui-meta leading-relaxed text-(--color-ink-soft)">
-                {t($ => $.composition.next)}
+                <RoomReferences faceId={face.id}>{t($ => $.composition.next)}</RoomReferences>
             </p>
         </aside>
     );

@@ -1,8 +1,8 @@
 import type { ComponentType } from 'react';
-import type { Face } from '../data/library';
+import type { Face, FaceId } from '../data/library';
 import { LEARNING_CONTRACTS, LEARNING_GROUPS } from '../data/learning';
 
-export type RoomComponent = ComponentType<{ face: Face }>;
+export type RoomComponent = ComponentType<{ face: Face; onFace?: (id: FaceId) => void }>;
 
 export type RoomDefinition = {
     id: string;

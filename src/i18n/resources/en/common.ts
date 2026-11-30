@@ -47,6 +47,7 @@ export const commonEn = {
         mobile: 'Atelier typography',
     },
     navigation: {
+        continueCourse: 'Continue the course',
         search: 'Search',
         resources: 'Resources',
         settings: 'Settings',
@@ -66,11 +67,12 @@ export const commonEn = {
         helpTitle: 'Keyboard shortcuts',
         helpIntro:
             'Navigation and project shortcuts do not run while an interactive control already owns the keyboard.',
-        searchLabel: 'Search for a room or command',
-        searchPlaceholder: 'E.g. anatomy, next room…',
+        searchLabel: 'Search for a concept, room or command',
+        searchPlaceholder: 'E.g. ligature, x-height, non-breaking space…',
         actions: 'Commands',
         rooms: 'Rooms',
-        noResults: 'No room matches this search.',
+        resultCount: 'Rooms found: {{count}}',
+        noResults: 'No room found. Try another concept or a room number.',
         openHelp: 'Show keyboard shortcuts',
         items: {
             previousRoom: 'Previous room',

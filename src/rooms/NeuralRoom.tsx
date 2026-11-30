@@ -1,3 +1,4 @@
+import { RoomReferences } from '../components/RoomLink';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
 import { NEURAL_LAYERS, NEURAL_LINKS, type NeuralLayerId } from '../data/neural';
@@ -128,7 +129,11 @@ export function NeuralRoom({ face }: { face: Face }) {
                                 </a>
                             </li>
                         ))}
-                        <li className="mt-4">{t($ => $.neural.next)}</li>
+                        <li className="mt-4">
+                            <RoomReferences faceId={face.id}>
+                                {t($ => $.neural.next)}
+                            </RoomReferences>
+                        </li>
                     </ul>
                 </aside>
             </div>

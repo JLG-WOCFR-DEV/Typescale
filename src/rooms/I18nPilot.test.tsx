@@ -19,17 +19,15 @@ vi.mock('../lib/font-outline', async importOriginal => {
 });
 
 describe('FR/EN pilot rooms', () => {
-    it('explains Hamburgevons in English and marks it as non-lexical', async () => {
+    it('explains typographic pangrams in English and shows the fox pangram', async () => {
         await i18n.changeLanguage('en');
-        const { container } = render(<SpecimenRoom face={FACES[0]} />);
+        render(<SpecimenRoom face={FACES[0]} />);
 
-        expect(screen.getByText('Typographic test word · non-lexical')).toBeVisible();
-        expect(screen.getByText(/combines straight, round and diagonal strokes/i)).toBeVisible();
+        expect(screen.getByText('Typographic pangrams · full alphabet')).toBeVisible();
+        expect(screen.getByText(/exercises every letter in real reading rhythm/i)).toBeVisible();
         expect(
-            [...container.querySelectorAll('[lang="zxx"]')].some(
-                node => node.textContent === 'Hamburgevons'
-            )
-        ).toBe(true);
+            screen.getAllByText('The quick brown fox jumps over the lazy dog.').length
+        ).toBeGreaterThan(0);
     });
 
     it('keeps each Composition example in its own content language', async () => {

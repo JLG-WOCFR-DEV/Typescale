@@ -11,6 +11,7 @@ import { encodingJourneyEn } from './encoding-journey';
 import { compositionExercisesEn } from './composition-exercises';
 import { pairingWorkshopEn } from './pairing-workshop';
 import { anatomyComparisonsEn } from './anatomy-comparisons';
+import { glyphEditorEn } from './glyph-editor';
 import type { LocaleShape } from '../../catalog-shape';
 import { roomsFr } from '../fr/rooms';
 
@@ -28,6 +29,7 @@ export const roomsEn = {
     compositionExercises: compositionExercisesEn,
     pairingWorkshop: pairingWorkshopEn,
     anatomyComparisons: anatomyComparisonsEn,
+    glyphEditor: glyphEditorEn,
     ductus: {
         roomLabel: '01 · Ductus',
         title: 'The hand before metal type',
@@ -652,7 +654,7 @@ export const roomsEn = {
             space: 'space',
             units: 'font units',
         },
-        samples: { mm: 'millimetre', im: 'i / m', av: 'AV', ham: 'Hamburgevons' },
+        samples: { mm: 'millimetre', im: 'i / m', av: 'AV', ham: 'Quick fox' },
         copy: {
             body: 'IBM, Howard Kettler, 1955. Every character pays the same rent: narrow i and wide m, period and W. The carriage cannot move back half an em. There is no kerning because the metal typebars would collide.',
             selectric:
@@ -1071,18 +1073,21 @@ export const roomsEn = {
             axe: {
                 title: 'Axis',
                 gloss: 'Axe',
-                copy: 'The slider shows interpolation. The proof word changes with the family. An OTF instance is one frozen weight; the variable font comes from Fontra or fontmake.',
+                copy: 'The slider travels through a real variable font, compiled here from your two masters: one file, every weight from 400 to 700. The proof word changes with the family. An OTF instance freezes one weight.',
             },
             fontmake: {
                 title: 'fontmake',
                 gloss: 'Compile',
-                copy: 'Open the zip in Fontra Pak, verify that the reference letters interpolate, then export TTF. Windows and macOS install the same file.',
+                copy: 'The variable .ttf compiled here is enough to try the font. A family you can ship needs more (kerning, hinting, complete names): open the zip in Fontra Pak, verify that the reference letters interpolate, then export TTF. Windows and macOS install the same file.',
             },
         },
         controls: {
             regular: 'Regular 400',
             bold: 'Bold 700',
             instance: 'OTF instance',
+            variableFont: 'Variable font .ttf',
+            glyph: 'Master glyph',
+            quickWeight: 'Axis preview: weight {{value}}',
             copied: 'Copied',
             copyFontmake: 'Copy fontmake',
             package: 'UFO + designspace',
@@ -1104,10 +1109,33 @@ export const roomsEn = {
             compatible: 'n: {{count}} compatible commands. o: {{o}}{{source}}',
             yes: 'compatible',
             figmaSource: ' · Figma masters from room 12.',
-            frozen: 'Instance frozen at wght {{weight}}. Build the variable font with fontmake from the designspace.',
+            frozen: 'Weight {{weight}}: one position on the axis, read from the same file. “OTF instance” freezes it into a static file.',
             honesty:
                 'If Figma added points to Bold, Fontra will reject the axis. Correct the layers and export atelier.json again.',
             next: 'Italic is not a slanted roman. Room 14.',
+        },
+    },
+    variableFile: {
+        live: 'Variable font compiled here',
+        liveNote: 'One file; the slider only moves a position along its axis.',
+        unavailable: 'This browser cannot load the compiled font; you can still download it.',
+        instances: 'The named instances of the file',
+        inside: 'Inside the file',
+        insideIntro:
+            'Only one drawing is stored in full: the Regular. The Bold exists only as offsets, point by point.',
+        size: '{{bytes}} bytes · {{glyphs}} glyphs · {{points}} points',
+        tableBytes: '{{value}} B',
+        tables: {
+            glyf: 'The Regular outline, as quadratic curves.',
+            gvar: 'For each point, its move towards the Bold.',
+            fvar: 'The wght axis, from 400 to 700, and its named instances.',
+            HVAR: 'How advance widths vary along the axis.',
+            STAT: 'The style names shown in font menus.',
+        },
+        frozenTitle: 'Glyphs frozen on the axis',
+        frozen: {
+            'missing-bold': '“{{char}}”: no drawing in the Bold master.',
+            incompatible: '“{{char}}”: the two masters do not share a structure.',
         },
     },
     spacingWorkshop: {
@@ -1556,6 +1584,50 @@ export const roomsEn = {
         },
     },
     specimen: {
+        comparison: {
+            title: 'A/B comparison',
+            startHint: 'Pin this typeface, then choose a second family to compare.',
+            activeHint: 'A keeps the pinned typeface. B follows the active course family.',
+            pin: 'Pin as A',
+            repin: 'Replace A with B',
+            swap: 'Swap A and B',
+            exportPng: 'Export as PNG',
+            exportPdf: 'Export as PDF',
+            exportingPdf: 'Creating PDF…',
+            exportedPdf: 'PDF download started.',
+            exportPdfError:
+                'The PDF could not be created. Check that both fonts can load, then try again.',
+            exporting: 'Exporting…',
+            exported: 'PNG download started.',
+            exportError:
+                'The PNG could not be created. Check that both fonts can load, then try again.',
+            clear: 'Close comparison',
+            pinned: 'A · Pinned',
+            current: 'B · Compare',
+            chooseB: 'Typeface B',
+            text: 'Shared text for A and B',
+            size: 'Shared size',
+            settings: 'Roman · line height 1.4 · tracking 0',
+            rendered: 'Rendered font: {{family}}',
+            local: 'imported file',
+            substitute: 'course substitute',
+            bundled: 'bundled font',
+            sameFile:
+                'A and B use the same font file. Choose another typeface to see a difference.',
+            session:
+                'Comparison saved in this browser: both typefaces, text and size will be restored after reloading.',
+            restoring: 'Restoring comparison…',
+            saving: 'Saving comparison…',
+            saveError: 'The latest changes have not been saved. They may be lost after reloading.',
+            restoreError:
+                'The saved comparison could not be restored. Try again or pin a new comparison.',
+            retryStorage: 'Retry local storage',
+            retryRestore: 'Retry restoring',
+            loading: 'Loading font…',
+            error: 'The font could not be loaded. Try again to display the specimen.',
+            retry: 'Try again',
+            empty: 'Enter shared text to compare the two typefaces.',
+        },
         customText: 'My specimen text',
         customTextPlaceholder: 'Enter a title, phrase or test word…',
         customTextHint:
@@ -1565,9 +1637,9 @@ export const roomsEn = {
         waterfall: 'Waterfall',
         bodyText: 'Text setting',
         note: 'Note',
-        testWordLabel: 'Typographic test word · non-lexical',
+        testWordLabel: 'Typographic pangrams · full alphabet',
         testWordBody:
-            'Hamburgevons combines straight, round and diagonal strokes with S-curves to assess a typeface’s drawing and spacing quickly.',
+            'A pangram such as “The quick brown fox jumps over the lazy dog.” or its French counterpart “Portez ce vieux whisky au juge blond qui fume.” exercises every letter in real reading rhythm to evaluate proportions, spacing and diacritics.',
         samples: {
             hamburge: 'Test word',
             hamburgevons: 'Test word',

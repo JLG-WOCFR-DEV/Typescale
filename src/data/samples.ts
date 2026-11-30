@@ -26,24 +26,24 @@ export interface Sample {
 export const SAMPLES: Sample[] = [
     {
         id: 'hamburge',
-        lang: 'zxx',
+        lang: 'fr',
         kind: 'judgment',
-        label: 'Hamburgefontsiv',
-        text: 'Hamburgefontsiv',
+        label: 'Pangramme français',
+        text: 'Portez ce vieux whisky au juge blond qui fume.',
     },
     {
         id: 'hamburgevons',
-        lang: 'zxx',
+        lang: 'en',
         kind: 'judgment',
-        label: 'Hamburgevons',
-        text: 'Hamburgevons',
+        label: 'Fox pangram',
+        text: 'The quick brown fox jumps over the lazy dog.',
     },
     {
         id: 'handgloves',
-        lang: 'en',
+        lang: 'fr',
         kind: 'judgment',
-        label: 'Handgloves',
-        text: 'Handgloves',
+        label: 'Pangramme accentué',
+        text: 'Voix ambiguë d’un cœur qui au zéphyr préfère les jattes de kiwi.',
     },
     {
         id: 'whisky',

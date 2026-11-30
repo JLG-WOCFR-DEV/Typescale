@@ -5,6 +5,7 @@ import { evidenceEn } from './evidence';
 export const learningEn = {
     evidence: evidenceEn,
     panel: {
+        entryObjective: 'In this room:',
         title: 'Learning contract',
         summary: '{{group}} · {{level}} · {{minutes}} min · {{completed}}/{{total}}',
         summaryWithoutLevel: '{{group}} · {{minutes}} min · {{completed}}/{{total}}',

@@ -11,6 +11,7 @@ import { downloadBlob } from '../lib/zip-store';
 import { ROOMS, ROOM_BY_ID, type RoomId } from '../rooms/registry';
 import { useConfirmDialog } from './ConfirmDialog';
 import { EvidenceNotes } from './EvidenceNotes';
+import { RoomLink } from './RoomLink';
 
 export function LearningContractPanel({ room, face }: { room: RoomId; face: Face }) {
     const { t } = useTranslation(['learning', 'course']);
@@ -36,23 +37,40 @@ export function LearningContractPanel({ room, face }: { room: RoomId; face: Face
     return (
         <section
             aria-labelledby={titleId}
-            className="border-b border-(--color-rule) bg-(--color-paper-2)"
+            className="border-b border-(--color-rule) bg-(--color-surface)"
         >
+            <div className="mx-auto flex max-w-[92rem] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 pt-3 pb-1 md:px-8">
+                <p className="min-w-0 flex-1 text-ui-meta leading-relaxed text-(--color-ink-soft)">
+                    <span className="mr-2 inline-block rounded-full bg-(--color-paper-2) px-2.5 py-0.5 text-[0.72rem] font-semibold tracking-[0.08em] text-(--color-ink) uppercase">
+                        {t($ => $.panel.entryObjective)}
+                    </span>
+                    <span className="text-(--color-ink)">{objectives[0]}</span>
+                </p>
+            </div>
             <details
                 ref={detailsRef}
-                className="course-contract group mx-auto max-w-[92rem] px-5 py-3 md:px-8"
+                className="course-contract group mx-auto max-w-[92rem] px-5 pb-2 md:px-8"
                 onToggle={event => setOpen(event.currentTarget.open)}
             >
                 <summary
-                    className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-ink)"
+                    className="flex min-h-10 cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[var(--radius-sm)] py-1 text-(--color-ink-soft) transition-colors hover:text-(--color-ink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-ink)"
                     onClick={() => {
                         queueMicrotask(() => setOpen(Boolean(detailsRef.current?.open)));
                     }}
                 >
-                    <span id={titleId} className="min-w-0 text-ui-control font-medium">
+                    <span
+                        id={titleId}
+                        className="inline-flex min-w-0 items-center gap-2 text-ui-caption font-semibold tracking-[0.06em] uppercase"
+                    >
+                        <span
+                            aria-hidden="true"
+                            className="inline-block transition-transform group-open:rotate-90"
+                        >
+                            ▸
+                        </span>
                         {t($ => $.panel.title, { ns: 'learning' })}
                     </span>
-                    <span className="min-w-0 text-ui-caption leading-relaxed text-(--color-ink-soft)">
+                    <span className="min-w-0 text-ui-caption leading-relaxed text-(--color-ink-muted)">
                         {t($ => (group === level ? $.panel.summaryWithoutLevel : $.panel.summary), {
                             ns: 'learning',
                             group,
@@ -125,15 +143,9 @@ export function LearningContractPanel({ room, face }: { room: RoomId; face: Face
                             ) : (
                                 <ul className="list-disc pl-5">
                                     {contract.prerequisites.map(prerequisite => {
-                                        const prerequisiteRoom = ROOM_BY_ID[prerequisite];
                                         return (
                                             <li key={prerequisite}>
-                                                <span className="mr-1 tabular text-(--color-ink-soft)">
-                                                    {prerequisiteRoom.num}
-                                                </span>
-                                                {t($ => $.rooms[prerequisite].title, {
-                                                    ns: 'course',
-                                                })}
+                                                <RoomLink room={prerequisite} faceId={face.id} />
                                             </li>
                                         );
                                     })}

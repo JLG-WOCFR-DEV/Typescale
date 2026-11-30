@@ -1,3 +1,4 @@
+import { RoomReferences } from '../components/RoomLink';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
@@ -13,6 +14,7 @@ import {
 } from '../data/echelle';
 import { RoomAside, RoomFrame, RoomHeader, RoomStage } from '../components/RoomFrame';
 import { SelectionGroup } from '../components/SelectionGroup';
+import { TypeScaleStudio } from '../components/TypeScaleStudio';
 import { metricLineEm, useFaceOutline, type LoadedFace } from '../lib/font-outline';
 import { useProjectSetting } from '../lib/td-draft';
 
@@ -61,196 +63,217 @@ export function EchelleRoom({ face }: { face: Face }) {
     );
 
     return (
-        <RoomFrame face={face}>
-            <RoomStage>
-                <RoomHeader
-                    title={t($ => $.scale.title)}
-                    label={t($ => $.scale.roomLabel)}
-                    titleClassName="max-w-[22ch]"
-                />
-
-                {layer === 'roles' && (
-                    <SelectionGroup
-                        label={t($ => $.scale.controls.modeOptions)}
-                        selectedId={mode}
-                        onSelect={id => setMode(id as RoleMode)}
-                        options={ECHELLE_MODES.map(m => ({
-                            id: m.id,
-                            label: t($ => $.scale.modes[m.id].title),
-                        }))}
-                        className="flex flex-wrap gap-1 px-8 pt-6"
-                        buttonClassName="min-h-11 px-4 text-ui-control"
-                        buttonStyle={(_, selected) => ({
-                            background: selected ? 'var(--color-ink)' : undefined,
-                            color: selected ? 'var(--color-paper)' : 'var(--color-ink-soft)',
-                        })}
+        <div>
+            <RoomFrame face={face}>
+                <RoomStage>
+                    <RoomHeader
+                        title={t($ => $.scale.title)}
+                        label={t($ => $.scale.roomLabel)}
+                        titleClassName="max-w-[22ch]"
                     />
-                )}
 
-                {layer === 'rapport' && (
-                    <div className="flex flex-wrap items-end justify-between gap-4 px-8 pt-6">
-                        <SelectionGroup
-                            label={t($ => $.scale.controls.ratioOptions)}
-                            selectedId={ratioId}
-                            onSelect={id => setRatioId(id as (typeof ECHELLE_RATIOS)[number]['id'])}
-                            options={ECHELLE_RATIOS.map(r => ({
-                                id: r.id,
-                                accessibleLabel: `${t(
-                                    $ => $.scale.ratios[ECHELLE_RATIO_I18N_KEY[r.id]].title
-                                )} · ${r.value}`,
-                                label: (
-                                    <>
-                                        {t($ => $.scale.ratios[ECHELLE_RATIO_I18N_KEY[r.id]].title)}
-                                        <span className="ml-2 tabular text-(--color-ink-muted) group-aria-checked:text-(--color-paper-soft)">
-                                            {r.value}
-                                        </span>
-                                    </>
-                                ),
-                            }))}
-                            className="flex flex-wrap gap-1"
-                            buttonClassName="group min-h-11 px-3 text-ui-control"
-                            buttonStyle={(_, selected) => ({
-                                background: selected ? 'var(--color-ink)' : undefined,
-                                color: selected ? 'var(--color-paper)' : 'var(--color-ink-soft)',
-                            })}
-                        />
-                        <SelectionGroup
-                            label={t($ => $.scale.controls.baseOptions)}
-                            selectedId={String(base)}
-                            onSelect={id => setBase(Number(id) as (typeof ECHELLE_BASES)[number])}
-                            options={ECHELLE_BASES.map(n => ({
-                                id: String(n),
-                                label: `${n} px`,
-                            }))}
-                            className="flex gap-1"
-                            buttonClassName="min-h-11 px-3 text-ui-control tabular"
-                            buttonStyle={(_, selected) => ({
-                                background: selected ? 'var(--color-ink)' : undefined,
-                                color: selected ? 'var(--color-paper)' : 'var(--color-ink-soft)',
-                            })}
-                        />
-                    </div>
-                )}
-
-                {layer === 'mesure' && (
-                    <div className="flex flex-wrap items-end justify-between gap-4 px-8 pt-6">
-                        <label className="flex min-w-[16rem] flex-1 flex-col gap-1 text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase">
-                            {t($ => $.scale.controls.measure, { value: ch })}
-                            <input
-                                type="range"
-                                min={40}
-                                max={100}
-                                step={1}
-                                value={ch}
-                                onChange={e => setCh(Number(e.target.value))}
-                                className="w-full accent-(--color-ink)"
-                                aria-label={t($ => $.scale.controls.measureLabel)}
-                            />
-                        </label>
-                        <SelectionGroup
-                            label={t($ => $.scale.controls.measureOptions)}
-                            selectedId={String(ch)}
-                            onSelect={id => setCh(Number(id))}
-                            options={ECHELLE_CH.map(n => ({ id: String(n), label: n }))}
-                            className="flex gap-1"
-                            buttonClassName="min-h-11 px-3 text-ui-control tabular"
-                            buttonStyle={(_, selected) => ({
-                                background: selected ? 'var(--color-ink)' : undefined,
-                                color: selected ? 'var(--color-paper)' : 'var(--color-ink-soft)',
-                            })}
-                        />
-                    </div>
-                )}
-
-                <div className="flex min-h-0 flex-1 flex-col justify-center px-8 py-8">
-                    <PageStage
-                        face={face}
-                        page={page}
-                        measureCh={layer === 'mesure' ? ch : null}
-                        tooWide={layer === 'mesure' && ch >= 85}
-                    />
-                </div>
-
-                <nav
-                    className="flex flex-wrap border-t border-(--color-rule) px-2 py-2"
-                    aria-label={t($ => $.scale.layerNavigation)}
-                >
-                    {ECHELLE_LAYERS.map(l => {
-                        const on = l.id === layer;
-                        const localized = t($ => $.scale.layers[l.id], {
-                            returnObjects: true,
-                        });
-                        return (
-                            <button
-                                key={l.id}
-                                type="button"
-                                onClick={() => setLayer(l.id)}
-                                aria-current={on ? 'true' : undefined}
-                                className="min-h-11 min-w-0 flex-1 basis-32 px-3 py-2 text-left break-words"
-                                style={{
-                                    color: on ? 'var(--color-ink)' : 'var(--color-ink-muted)',
-                                    boxShadow: on ? 'inset 0 -2px 0 var(--color-ink)' : undefined,
-                                }}
-                            >
-                                <span className="block text-ui-caption tracking-[0.14em] text-(--color-gloss) uppercase">
-                                    ({localized.gloss})
-                                </span>
-                                <span className="block text-ui-control">{localized.title}</span>
-                            </button>
-                        );
-                    })}
-                </nav>
-            </RoomStage>
-
-            <RoomAside>
-                <div className="border-b border-(--color-rule) px-8 py-8">
-                    <p className="text-ui-section leading-tight tracking-[-0.02em]">
-                        {metaCopy.title}
-                        <span
-                            lang={glossLang}
-                            className="ml-2 text-ui-control tracking-normal text-(--color-gloss)"
-                        >
-                            ({metaCopy.gloss})
-                        </span>
-                    </p>
-                    <p className="mt-4 text-ui-body leading-relaxed text-(--color-ink-soft)">
-                        {metaCopy.copy}
-                    </p>
                     {layer === 'roles' && (
-                        <p className="mt-4 text-ui-control leading-relaxed text-(--color-ink)">
-                            {modeCopy.detail}
-                        </p>
+                        <SelectionGroup
+                            label={t($ => $.scale.controls.modeOptions)}
+                            selectedId={mode}
+                            onSelect={id => setMode(id as RoleMode)}
+                            options={ECHELLE_MODES.map(m => ({
+                                id: m.id,
+                                label: t($ => $.scale.modes[m.id].title),
+                            }))}
+                            className="flex flex-wrap gap-1 px-8 pt-6"
+                            buttonClassName="min-h-11 px-4 text-ui-control"
+                            buttonStyle={(_, selected) => ({
+                                background: selected ? 'var(--color-ink)' : undefined,
+                                color: selected ? 'var(--color-paper)' : 'var(--color-ink-soft)',
+                            })}
+                        />
                     )}
+
                     {layer === 'rapport' && (
-                        <p className="mt-4 text-ui-control leading-relaxed text-(--color-ink)">
-                            {t($ => $.scale.details.ratio, {
-                                title: ratioCopy.title,
-                                gloss: ratioCopy.gloss,
-                                value: ratio.value,
-                                sizes: `${fmtPx(sizes.labeur)} / ${fmtPx(sizes.chapo)} / ${fmtPx(sizes.titre)}`,
-                            })}
-                        </p>
+                        <div className="flex flex-wrap items-end justify-between gap-4 px-8 pt-6">
+                            <SelectionGroup
+                                label={t($ => $.scale.controls.ratioOptions)}
+                                selectedId={ratioId}
+                                onSelect={id =>
+                                    setRatioId(id as (typeof ECHELLE_RATIOS)[number]['id'])
+                                }
+                                options={ECHELLE_RATIOS.map(r => ({
+                                    id: r.id,
+                                    accessibleLabel: `${t(
+                                        $ => $.scale.ratios[ECHELLE_RATIO_I18N_KEY[r.id]].title
+                                    )} · ${r.value}`,
+                                    label: (
+                                        <>
+                                            {t(
+                                                $ =>
+                                                    $.scale.ratios[ECHELLE_RATIO_I18N_KEY[r.id]]
+                                                        .title
+                                            )}
+                                            <span className="ml-2 tabular text-(--color-ink-muted) group-aria-checked:text-(--color-paper-soft)">
+                                                {r.value}
+                                            </span>
+                                        </>
+                                    ),
+                                }))}
+                                className="flex flex-wrap gap-1"
+                                buttonClassName="group min-h-11 px-3 text-ui-control"
+                                buttonStyle={(_, selected) => ({
+                                    background: selected ? 'var(--color-ink)' : undefined,
+                                    color: selected
+                                        ? 'var(--color-paper)'
+                                        : 'var(--color-ink-soft)',
+                                })}
+                            />
+                            <SelectionGroup
+                                label={t($ => $.scale.controls.baseOptions)}
+                                selectedId={String(base)}
+                                onSelect={id =>
+                                    setBase(Number(id) as (typeof ECHELLE_BASES)[number])
+                                }
+                                options={ECHELLE_BASES.map(n => ({
+                                    id: String(n),
+                                    label: `${n} px`,
+                                }))}
+                                className="flex gap-1"
+                                buttonClassName="min-h-11 px-3 text-ui-control tabular"
+                                buttonStyle={(_, selected) => ({
+                                    background: selected ? 'var(--color-ink)' : undefined,
+                                    color: selected
+                                        ? 'var(--color-paper)'
+                                        : 'var(--color-ink-soft)',
+                                })}
+                            />
+                        </div>
                     )}
-                    {layer === 'mesure' && stats && (
-                        <p className="mt-4 text-ui-control leading-relaxed text-(--color-ink)">
-                            {t($ => $.scale.details.measure, {
-                                zero: stats.zeroEm.toFixed(3),
-                                mean: stats.meanEm.toFixed(3),
-                                ch,
-                                signs: stats.signesInCh.toFixed(0),
-                                for66: stats.chFor66.toFixed(0),
-                            })}
-                        </p>
+
+                    {layer === 'mesure' && (
+                        <div className="flex flex-wrap items-end justify-between gap-4 px-8 pt-6">
+                            <label className="flex min-w-[16rem] flex-1 flex-col gap-1 text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase">
+                                {t($ => $.scale.controls.measure, { value: ch })}
+                                <input
+                                    type="range"
+                                    min={40}
+                                    max={100}
+                                    step={1}
+                                    value={ch}
+                                    onChange={e => setCh(Number(e.target.value))}
+                                    className="w-full accent-(--color-ink)"
+                                    aria-label={t($ => $.scale.controls.measureLabel)}
+                                />
+                            </label>
+                            <SelectionGroup
+                                label={t($ => $.scale.controls.measureOptions)}
+                                selectedId={String(ch)}
+                                onSelect={id => setCh(Number(id))}
+                                options={ECHELLE_CH.map(n => ({ id: String(n), label: n }))}
+                                className="flex gap-1"
+                                buttonClassName="min-h-11 px-3 text-ui-control tabular"
+                                buttonStyle={(_, selected) => ({
+                                    background: selected ? 'var(--color-ink)' : undefined,
+                                    color: selected
+                                        ? 'var(--color-paper)'
+                                        : 'var(--color-ink-soft)',
+                                })}
+                            />
+                        </div>
                     )}
-                    <p className="mt-4 text-ui-meta leading-relaxed text-(--color-ink-soft)">
-                        {t($ => $.scale.details.honesty)}
+
+                    <div className="flex min-h-0 flex-1 flex-col justify-center px-8 py-8">
+                        <PageStage
+                            face={face}
+                            page={page}
+                            measureCh={layer === 'mesure' ? ch : null}
+                            tooWide={layer === 'mesure' && ch >= 85}
+                        />
+                    </div>
+
+                    <nav
+                        className="flex flex-wrap border-t border-(--color-rule) px-2 py-2"
+                        aria-label={t($ => $.scale.layerNavigation)}
+                    >
+                        {ECHELLE_LAYERS.map(l => {
+                            const on = l.id === layer;
+                            const localized = t($ => $.scale.layers[l.id], {
+                                returnObjects: true,
+                            });
+                            return (
+                                <button
+                                    key={l.id}
+                                    type="button"
+                                    onClick={() => setLayer(l.id)}
+                                    aria-current={on ? 'true' : undefined}
+                                    className="min-h-11 min-w-0 flex-1 basis-32 px-3 py-2 text-left break-words"
+                                    style={{
+                                        color: on ? 'var(--color-ink)' : 'var(--color-ink-muted)',
+                                        boxShadow: on
+                                            ? 'inset 0 -2px 0 var(--color-ink)'
+                                            : undefined,
+                                    }}
+                                >
+                                    <span className="block text-ui-caption tracking-[0.14em] text-(--color-gloss) uppercase">
+                                        ({localized.gloss})
+                                    </span>
+                                    <span className="block text-ui-control">{localized.title}</span>
+                                </button>
+                            );
+                        })}
+                    </nav>
+                </RoomStage>
+
+                <RoomAside>
+                    <div className="border-b border-(--color-rule) px-8 py-8">
+                        <p className="text-ui-section leading-tight tracking-[-0.02em]">
+                            {metaCopy.title}
+                            <span
+                                lang={glossLang}
+                                className="ml-2 text-ui-control tracking-normal text-(--color-gloss)"
+                            >
+                                ({metaCopy.gloss})
+                            </span>
+                        </p>
+                        <p className="mt-4 text-ui-body leading-relaxed text-(--color-ink-soft)">
+                            {metaCopy.copy}
+                        </p>
+                        {layer === 'roles' && (
+                            <p className="mt-4 text-ui-control leading-relaxed text-(--color-ink)">
+                                {modeCopy.detail}
+                            </p>
+                        )}
+                        {layer === 'rapport' && (
+                            <p className="mt-4 text-ui-control leading-relaxed text-(--color-ink)">
+                                {t($ => $.scale.details.ratio, {
+                                    title: ratioCopy.title,
+                                    gloss: ratioCopy.gloss,
+                                    value: ratio.value,
+                                    sizes: `${fmtPx(sizes.labeur)} / ${fmtPx(sizes.chapo)} / ${fmtPx(sizes.titre)}`,
+                                })}
+                            </p>
+                        )}
+                        {layer === 'mesure' && stats && (
+                            <p className="mt-4 text-ui-control leading-relaxed text-(--color-ink)">
+                                {t($ => $.scale.details.measure, {
+                                    zero: stats.zeroEm.toFixed(3),
+                                    mean: stats.meanEm.toFixed(3),
+                                    ch,
+                                    signs: stats.signesInCh.toFixed(0),
+                                    for66: stats.chFor66.toFixed(0),
+                                })}
+                            </p>
+                        )}
+                        <p className="mt-4 text-ui-meta leading-relaxed text-(--color-ink-soft)">
+                            {t($ => $.scale.details.honesty)}
+                        </p>
+                    </div>
+                    <p className="px-8 py-8 text-ui-meta leading-relaxed text-(--color-ink-soft)">
+                        <RoomReferences faceId={face.id}>
+                            {t($ => $.scale.details.next)}
+                        </RoomReferences>
                     </p>
-                </div>
-                <p className="px-8 py-8 text-ui-meta leading-relaxed text-(--color-ink-soft)">
-                    {t($ => $.scale.details.next)}
-                </p>
-            </RoomAside>
-        </RoomFrame>
+                </RoomAside>
+            </RoomFrame>
+            <TypeScaleStudio face={face} />
+        </div>
     );
 }
 

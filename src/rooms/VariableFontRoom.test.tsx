@@ -56,38 +56,34 @@ vi.mock('../lib/font-outline', async importOriginal => {
     };
 });
 
-vi.mock('../lib/compile-font', async importOriginal => {
-    const actual = await importOriginal<typeof import('../lib/compile-font')>();
-    return {
-        ...actual,
-        useCompiledFace: (_metrics: unknown, _style: unknown, glyphs: unknown[]) => {
-            const [url, setUrl] = useState<string | null>(null);
-            const renderCount = useRef(0);
-            renderCount.current += 1;
-            if (renderCount.current > 5) {
-                throw new Error('compiled glyph inputs changed on every render');
-            }
-            useEffect(() => {
-                setUrl(current => (current === 'fixture:a' ? 'fixture:b' : 'fixture:a'));
-            }, [glyphs]);
-            return url;
-        },
-    };
-});
+vi.mock('../lib/use-variable-face', () => ({
+    useVariableFace: (_metrics: unknown, _family: unknown, masters: unknown) => {
+        const [face, setFace] = useState<null | { family: null; font: unknown }>(null);
+        const renderCount = useRef(0);
+        renderCount.current += 1;
+        if (renderCount.current > 5) {
+            throw new Error('master inputs changed on every render');
+        }
+        useEffect(() => {
+            setFace(null);
+        }, [masters]);
+        return face;
+    },
+}));
 
 describe('VariableFontRoom', () => {
     afterEach(() => {
         vi.restoreAllMocks();
     });
 
-    it('keeps compiled glyph inputs stable after the font outline loads', async () => {
+    it('keeps master inputs stable after the font outline loads', async () => {
         render(<VariableFontRoom face={FACES[0]} />);
         expect(screen.getByRole('heading', { name: roomsFr.variableRoom.title })).toBeVisible();
 
         await new Promise(resolve => window.setTimeout(resolve, 20));
     });
 
-    it('keeps compiled glyph inputs stable when Figma masters are restored', async () => {
+    it('keeps master inputs stable when Figma masters are restored', async () => {
         localStorage.setItem(
             'atelier-td-font-v3:garamond',
             JSON.stringify({

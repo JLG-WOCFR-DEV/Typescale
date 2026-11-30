@@ -1,3 +1,4 @@
+import { RoomReferences } from '../components/RoomLink';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
@@ -211,7 +212,7 @@ export function RasterRoom({ face }: { face: Face }) {
                     </p>
                 </div>
                 <p className="px-8 py-8 text-ui-meta leading-relaxed text-(--color-ink-soft)">
-                    {t($ => $.raster.next)}
+                    <RoomReferences faceId={face.id}>{t($ => $.raster.next)}</RoomReferences>
                 </p>
             </RoomAside>
             {layer === 'hinting' && <HintingComparison />}
@@ -293,7 +294,7 @@ function OpszRow({ px }: { px: 11 | 72 }) {
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <figure>
                     <p
-                        lang="zxx"
+                        lang="fr"
                         className="leading-none"
                         style={{
                             fontFamily: FRAUNCES_VAR,
@@ -302,7 +303,7 @@ function OpszRow({ px }: { px: 11 | 72 }) {
                             fontVariationSettings: `"wght" 400`,
                         }}
                     >
-                        Hamburgevons
+                        Portez ce vieux whisky
                     </p>
                     <figcaption className="mt-2 text-ui-meta text-(--color-ink-soft)">
                         {t($ => $.raster.labels.auto, { size: px })}
@@ -310,7 +311,7 @@ function OpszRow({ px }: { px: 11 | 72 }) {
                 </figure>
                 <figure>
                     <p
-                        lang="zxx"
+                        lang="fr"
                         className="leading-none"
                         style={{
                             fontFamily: FRAUNCES_VAR,
@@ -319,7 +320,7 @@ function OpszRow({ px }: { px: 11 | 72 }) {
                             fontVariationSettings: `"opsz" 144, "wght" 400`,
                         }}
                     >
-                        Hamburgevons
+                        Portez ce vieux whisky
                     </p>
                     <figcaption className="mt-2 text-ui-meta text-(--color-ink-soft)">
                         {t($ => $.raster.labels.forced)}

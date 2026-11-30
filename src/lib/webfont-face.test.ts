@@ -17,11 +17,20 @@ describe('liveFontFaceCss', () => {
     });
 
     it('interdit une @font-face live sans font-display dans les salles d’épreuve', () => {
-        for (const file of ['FonteRoom.tsx', 'VariableStages.tsx', 'EpreuveRoom.tsx']) {
+        for (const file of ['FonteRoom.tsx', 'EpreuveRoom.tsx']) {
             const source = readFileSync(join(SRC, 'rooms', file), 'utf8');
             const faces = source.match(/@font-face\{[^}]+\}/g) ?? [];
             expect(faces, file).toEqual([]);
             expect(source).toContain('liveFontFaceCss(');
         }
+    });
+
+    it('charge la fonte variable par l’API FontFace, sans règle @font-face', () => {
+        // The family is swapped only once loaded, so the proof never waits on it.
+        const stage = readFileSync(join(SRC, 'rooms', 'VariableStages.tsx'), 'utf8');
+        expect(stage).not.toContain('@font-face');
+        const hook = readFileSync(join(SRC, 'lib', 'use-variable-face.ts'), 'utf8');
+        expect(hook).toContain('new FontFace(');
+        expect(hook).toContain('document.fonts.add(');
     });
 });

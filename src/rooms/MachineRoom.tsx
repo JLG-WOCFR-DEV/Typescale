@@ -1,3 +1,4 @@
+import { RoomReferences } from '../components/RoomLink';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FACES, type Face } from '../data/library';
@@ -241,7 +242,9 @@ export function MachineRoom({ face }: { face: Face }) {
                             )}
                         </div>
                         <p className="mt-8 text-ui-meta leading-relaxed text-(--color-ink-soft)">
-                            {t($ => $.machine.copy.next, { ns: 'rooms' })}
+                            <RoomReferences faceId={face.id}>
+                                {t($ => $.machine.copy.next, { ns: 'rooms' })}
+                            </RoomReferences>
                         </p>
                     </div>
                 </aside>

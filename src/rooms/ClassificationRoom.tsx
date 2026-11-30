@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Face, VoxClass } from '../data/library';
+import type { Face, FaceId, VoxClass } from '../data/library';
 import { FACES, VOX_I18N_KEY } from '../data/library';
 import { DRILL, VOX_ENTRIES, faceFor, type DrillItem } from '../data/vox';
 import { SubstituteBanner } from '../components/SubstituteBanner';
+import { TypeFamiliesGuide } from '../components/TypeFamiliesGuide';
 import { useProjectSetting } from '../lib/td-draft';
 
 const DRILL_I18N_KEY = {
@@ -15,8 +16,15 @@ const DRILL_I18N_KEY = {
     'mono-m': 'monoM',
 } as const;
 
-export function ClassificationRoom({ face }: { face: Face }) {
-    const { t } = useTranslation(['course', 'rooms']);
+export function ClassificationRoom({
+    face,
+    onFace,
+}: {
+    face: Face;
+    onFace?: (id: FaceId) => void;
+}) {
+    const { t, i18n } = useTranslation(['course', 'rooms']);
+    const isEn = i18n.resolvedLanguage?.startsWith('en');
     const [klass, setKlass] = useProjectSetting<VoxClass>(
         face.id,
         'classification.class',
@@ -89,141 +97,150 @@ export function ClassificationRoom({ face }: { face: Face }) {
                     }}
                 />
             ) : (
-                <div className="grid min-h-[calc(100vh-2.5rem)] grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">
-                    <section className="flex min-h-[70vh] flex-col">
-                        <header className="flex flex-col items-start justify-between gap-4 px-8 pt-8 sm:flex-row sm:items-baseline">
-                            <h1 className="text-[clamp(1.75rem,3vw,2.35rem)] tracking-[-0.03em]">
-                                {t($ => $.classification.title, { ns: 'rooms' })}
-                            </h1>
-                            <p className="min-w-0 text-ui-caption tracking-[0.16em] text-(--color-ink-soft) uppercase [overflow-wrap:anywhere]">
-                                {t($ => $.classification.roomLabel, { ns: 'rooms' })}
-                            </p>
-                        </header>
+                <>
+                    <TypeFamiliesGuide onFace={onFace} />
+                    <div className="grid min-h-[calc(100vh-2.5rem)] grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">
+                        <section className="flex min-h-[70vh] flex-col">
+                            <header className="flex flex-col items-start justify-between gap-4 px-8 pt-8 sm:flex-row sm:items-baseline">
+                                <h1 className="text-[clamp(1.75rem,3vw,2.35rem)] tracking-[-0.03em]">
+                                    {t($ => $.classification.title, { ns: 'rooms' })}
+                                </h1>
+                                <p className="min-w-0 text-ui-caption tracking-[0.16em] text-(--color-ink-soft) uppercase [overflow-wrap:anywhere]">
+                                    {t($ => $.classification.roomLabel, { ns: 'rooms' })}
+                                </p>
+                            </header>
 
-                        <div className="flex min-h-0 flex-1 flex-col justify-between px-8 py-6">
-                            <p
-                                className="leading-[0.8] tracking-[-0.04em]"
-                                style={{
-                                    fontFamily: face.cssFamily,
-                                    fontSize: 'clamp(6.5rem, 20vw, 14rem)',
-                                }}
-                            >
-                                a
-                            </p>
-                            <div className="max-w-[38rem] pb-4">
-                                <p className="text-ui-lead leading-snug">
-                                    {t($ => $.classification.currentClass, {
-                                        ns: 'rooms',
-                                        faceName,
-                                        className,
-                                    })}
-                                    {belongs
-                                        ? t($ => $.classification.belongs, { ns: 'rooms' })
-                                        : t($ => $.classification.different, {
-                                              ns: 'rooms',
-                                              className: openClassName,
-                                          })}
+                            <div className="flex min-h-0 flex-1 flex-col justify-between px-8 py-6">
+                                <p
+                                    className="leading-[0.8] tracking-[-0.04em]"
+                                    style={{
+                                        fontFamily: face.cssFamily,
+                                        fontSize: 'clamp(6.5rem, 20vw, 14rem)',
+                                    }}
+                                >
+                                    a
+                                </p>
+                                <div className="max-w-[38rem] pb-4">
+                                    <p className="text-ui-lead leading-snug">
+                                        {t($ => $.classification.currentClass, {
+                                            ns: 'rooms',
+                                            faceName,
+                                            className,
+                                        })}
+                                        {belongs
+                                            ? t($ => $.classification.belongs, { ns: 'rooms' })
+                                            : t($ => $.classification.different, {
+                                                  ns: 'rooms',
+                                                  className: openClassName,
+                                              })}
+                                    </p>
+                                    <p className="mt-3 text-ui-control leading-relaxed text-(--color-ink-soft)">
+                                        {t($ => $.classification.methodology, { ns: 'rooms' })}
+                                    </p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <aside className="flex min-w-0 flex-col border-t border-(--color-rule) [container-type:inline-size] lg:border-t-0 lg:border-l">
+                            <div className="border-b border-(--color-rule) px-8 py-8">
+                                <p className="text-ui-section leading-tight tracking-[-0.02em]">
+                                    {openClassName}
+                                    <span className="ml-2 text-ui-control tracking-normal text-(--color-ink-soft)">
+                                        {entryCopy.period}
+                                    </span>
+                                </p>
+                                <p className="mt-3 text-ui-control text-(--color-ink)">
+                                    {entryCopy.cue}
                                 </p>
                                 <p className="mt-3 text-ui-control leading-relaxed text-(--color-ink-soft)">
-                                    {t($ => $.classification.methodology, { ns: 'rooms' })}
+                                    {entryCopy.definition}
                                 </p>
-                            </div>
-                        </div>
-                    </section>
-
-                    <aside className="flex min-w-0 flex-col border-t border-(--color-rule) [container-type:inline-size] lg:border-t-0 lg:border-l">
-                        <div className="border-b border-(--color-rule) px-8 py-8">
-                            <p className="text-ui-section leading-tight tracking-[-0.02em]">
-                                {openClassName}
-                                <span className="ml-2 text-ui-control tracking-normal text-(--color-ink-soft)">
-                                    {entryCopy.period}
-                                </span>
-                            </p>
-                            <p className="mt-3 text-ui-control text-(--color-ink)">
-                                {entryCopy.cue}
-                            </p>
-                            <p className="mt-3 text-ui-control leading-relaxed text-(--color-ink-soft)">
-                                {entryCopy.definition}
-                            </p>
-                            {example ? (
-                                <p
-                                    lang="zxx"
-                                    className="mt-6 text-[clamp(1.5rem,8cqi,2.75rem)] leading-none break-words"
-                                    style={{ fontFamily: example.cssFamily }}
-                                >
-                                    Hamburgevons
-                                </p>
-                            ) : (
-                                <p className="mt-4 text-ui-meta leading-relaxed text-(--color-ink-soft)">
-                                    {entryCopy.missing}
-                                </p>
-                            )}
-                            {courseHits.length > 0 && (
-                                <p className="mt-3 text-ui-meta text-(--color-ink-soft)">
-                                    {t($ => $.classification.courseHits, {
-                                        ns: 'rooms',
-                                        faces: courseHits
-                                            .map(courseFace =>
-                                                t($ => $.faces[courseFace.id].name, {
-                                                    ns: 'course',
-                                                })
-                                            )
-                                            .join(' · '),
-                                        substitute: example?.substitute
-                                            ? t($ => $.classification.substitute, { ns: 'rooms' })
-                                            : '',
-                                    })}
-                                </p>
-                            )}
-                        </div>
-                        <nav className="flex-1 overflow-y-auto py-2">
-                            {VOX_ENTRIES.map(e => {
-                                const on = e.id === klass;
-                                return (
-                                    <button
-                                        key={e.id}
-                                        type="button"
-                                        onClick={() => setKlass(e.id)}
-                                        className={`flex min-h-11 w-full items-baseline justify-between gap-3 px-8 py-1.5 text-left transition-colors ${
-                                            on
-                                                ? 'bg-(--color-ink) text-(--color-paper)'
-                                                : 'text-(--color-ink-soft) hover:text-(--color-ink)'
-                                        }`}
+                                {example ? (
+                                    <p
+                                        lang={isEn ? 'en' : 'fr'}
+                                        className="mt-6 text-[clamp(1.35rem,6.5cqi,2.1rem)] leading-snug break-words"
+                                        style={{ fontFamily: example.cssFamily }}
                                     >
-                                        <span className="text-ui-control">
-                                            {t($ => $.vox[VOX_I18N_KEY[e.id]], { ns: 'course' })}
-                                        </span>
-                                        <span
-                                            className={`text-ui-caption ${
-                                                on
-                                                    ? 'text-(--color-paper-soft)'
-                                                    : 'text-(--color-ink-muted)'
-                                            }`}
-                                        >
-                                            {e.exampleId
-                                                ? t($ => $.classification.exampleAbbr, {
+                                        {isEn
+                                            ? 'The quick brown fox jumps over the lazy dog.'
+                                            : 'Portez ce vieux whisky au juge blond qui fume.'}
+                                    </p>
+                                ) : (
+                                    <p className="mt-4 text-ui-meta leading-relaxed text-(--color-ink-soft)">
+                                        {entryCopy.missing}
+                                    </p>
+                                )}
+                                {courseHits.length > 0 && (
+                                    <p className="mt-3 text-ui-meta text-(--color-ink-soft)">
+                                        {t($ => $.classification.courseHits, {
+                                            ns: 'rooms',
+                                            faces: courseHits
+                                                .map(courseFace =>
+                                                    t($ => $.faces[courseFace.id].name, {
+                                                        ns: 'course',
+                                                    })
+                                                )
+                                                .join(' · '),
+                                            substitute: example?.substitute
+                                                ? t($ => $.classification.substitute, {
                                                       ns: 'rooms',
                                                   })
-                                                : '—'}
-                                        </span>
-                                    </button>
-                                );
-                            })}
-                        </nav>
-                        <div className="border-t border-(--color-rule) px-8 py-4">
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    resetDrill();
-                                    setDrillOn(true);
-                                }}
-                                className="min-h-11 text-ui-control underline decoration-(--color-rule) underline-offset-4 hover:decoration-(--color-ink)"
-                            >
-                                {t($ => $.classification.exercise, { ns: 'rooms' })}
-                            </button>
-                        </div>
-                    </aside>
-                </div>
+                                                : '',
+                                        })}
+                                    </p>
+                                )}
+                            </div>
+                            <nav className="flex-1 overflow-y-auto py-2">
+                                {VOX_ENTRIES.map(e => {
+                                    const on = e.id === klass;
+                                    return (
+                                        <button
+                                            key={e.id}
+                                            type="button"
+                                            onClick={() => setKlass(e.id)}
+                                            className={`flex min-h-11 w-full items-baseline justify-between gap-3 px-8 py-1.5 text-left transition-colors ${
+                                                on
+                                                    ? 'bg-(--color-ink) text-(--color-paper)'
+                                                    : 'text-(--color-ink-soft) hover:text-(--color-ink)'
+                                            }`}
+                                        >
+                                            <span className="text-ui-control">
+                                                {t($ => $.vox[VOX_I18N_KEY[e.id]], {
+                                                    ns: 'course',
+                                                })}
+                                            </span>
+                                            <span
+                                                className={`text-ui-caption ${
+                                                    on
+                                                        ? 'text-(--color-paper-soft)'
+                                                        : 'text-(--color-ink-muted)'
+                                                }`}
+                                            >
+                                                {e.exampleId
+                                                    ? t($ => $.classification.exampleAbbr, {
+                                                          ns: 'rooms',
+                                                      })
+                                                    : '—'}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </nav>
+                            <div className="border-t border-(--color-rule) px-8 py-4">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        resetDrill();
+                                        setDrillOn(true);
+                                    }}
+                                    className="min-h-11 text-ui-control underline decoration-(--color-rule) underline-offset-4 hover:decoration-(--color-ink)"
+                                >
+                                    {t($ => $.classification.exercise, { ns: 'rooms' })}
+                                </button>
+                            </div>
+                        </aside>
+                    </div>
+                </>
             )}
         </div>
     );

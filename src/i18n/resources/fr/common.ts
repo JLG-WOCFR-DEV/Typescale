@@ -44,6 +44,7 @@ export const commonFr = {
         mobile: 'Atelier typographie',
     },
     navigation: {
+        continueCourse: 'Continuer le cours',
         search: 'Rechercher',
         resources: 'Ressources',
         settings: 'Réglages',
@@ -63,11 +64,12 @@ export const commonFr = {
         helpTitle: 'Raccourcis clavier',
         helpIntro:
             'Les raccourcis de navigation et de projet ne s’appliquent pas lorsqu’un contrôle interactif utilise déjà le clavier.',
-        searchLabel: 'Rechercher une salle ou une commande',
-        searchPlaceholder: 'Ex. anatomie, salle suivante…',
+        searchLabel: 'Rechercher une notion, une salle ou une commande',
+        searchPlaceholder: 'Ex. ligature, hauteur d’x, espace insécable…',
         actions: 'Commandes',
         rooms: 'Salles',
-        noResults: 'Aucune salle ne correspond à cette recherche.',
+        resultCount: 'Salles trouvées : {{count}}',
+        noResults: 'Aucune salle trouvée. Essayez une autre notion ou un numéro de salle.',
         openHelp: 'Afficher les raccourcis clavier',
         items: {
             previousRoom: 'Salle précédente',

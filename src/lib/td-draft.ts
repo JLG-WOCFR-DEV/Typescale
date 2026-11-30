@@ -43,6 +43,9 @@ export type TdDraft = {
     bold: TdGlyph[];
 };
 
+/** Consecutive writes sharing a merge key collapse into one undo step. */
+export type DraftHistoryOptions = { mergeKey?: string };
+
 export type ProjectSummary = Pick<AtelierProject, 'id' | 'familyName' | 'createdAt' | 'updatedAt'>;
 
 export function effectiveFamilyName(value: string): string {
@@ -126,9 +129,14 @@ export function useTdDraft(faceId: string): {
     restoreRevision: (revisionId: string, safetyLabel?: string) => boolean;
     importProject: (project: PortableAtelierProject) => string | null;
     canCreateProject: boolean;
-    upsert: (glyph: TdGlyph) => boolean;
+    upsert: (glyph: TdGlyph, history?: DraftHistoryOptions) => boolean;
     upsertMany: (list: TdGlyph[]) => boolean;
-    setMasters: (regular: TdGlyph[], bold: TdGlyph[], familyName?: string) => boolean;
+    setMasters: (
+        regular: TdGlyph[],
+        bold: TdGlyph[],
+        familyName?: string,
+        history?: DraftHistoryOptions
+    ) => boolean;
     remove: (char: string) => boolean;
     clear: () => boolean;
     canUndo: boolean;
@@ -184,19 +192,30 @@ export function useTdDraft(faceId: string): {
         [faceId]
     );
     const persist = useCallback(
-        (glyphs: TdGlyph[], bold: TdGlyph[], familyName?: string) =>
-            patchActiveProject(faceId, {
-                glyphs,
-                bold,
-                ...(familyName === undefined ? {} : { familyName }),
-            }),
+        (
+            glyphs: TdGlyph[],
+            bold: TdGlyph[],
+            familyName?: string,
+            history: DraftHistoryOptions = {}
+        ) =>
+            patchActiveProject(
+                faceId,
+                {
+                    glyphs,
+                    bold,
+                    ...(familyName === undefined ? {} : { familyName }),
+                },
+                history
+            ),
         [faceId]
     );
     const upsert = useCallback(
-        (glyph: TdGlyph) => {
+        (glyph: TdGlyph, history?: DraftHistoryOptions) => {
             return persist(
                 [...project.glyphs.filter(item => item.char !== glyph.char), glyph],
-                project.bold
+                project.bold,
+                undefined,
+                history
             );
         },
         [persist, project.bold, project.glyphs]
@@ -210,8 +229,8 @@ export function useTdDraft(faceId: string): {
         [persist, project.bold, project.glyphs]
     );
     const setMasters = useCallback(
-        (regular: TdGlyph[], bold: TdGlyph[], familyName?: string) =>
-            persist(regular, bold, familyName),
+        (regular: TdGlyph[], bold: TdGlyph[], familyName?: string, history?: DraftHistoryOptions) =>
+            persist(regular, bold, familyName, history),
         [persist]
     );
     const remove = useCallback(

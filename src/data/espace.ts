@@ -10,6 +10,6 @@ export const ESPACE_LAYERS: {
     { id: 'interligne', title: 'Interlignage', termEn: 'Leading' },
 ];
 
-export const ESPACE_WORDS = ['Hamburgevons', 'nnnn', 'AV', 'To'] as const;
+export const ESPACE_WORDS = ['Renard vif', 'Quick fox', 'nnnn', 'AV', 'To'] as const;
 
 export const ESPACE_PAIRS = ['AV', 'To', 'We', 'VA', 'AT'] as const;

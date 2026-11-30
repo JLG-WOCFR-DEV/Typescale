@@ -3,6 +3,7 @@ import { evidenceFr } from './evidence';
 export const learningFr = {
     evidence: evidenceFr,
     panel: {
+        entryObjective: 'Dans cette salle :',
         title: 'Contrat d’apprentissage',
         summary: '{{group}} · {{level}} · {{minutes}} min · {{completed}}/{{total}}',
         summaryWithoutLevel: '{{group}} · {{minutes}} min · {{completed}}/{{total}}',

@@ -1,5 +1,10 @@
 import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+    BezierGlyphEditor,
+    type GlyphEdit,
+    type GlyphEditMeta,
+} from '../components/BezierGlyphEditor';
 import { FaceLoadError } from '../components/FaceLoadError';
 import { GlyphStage, MetricLines } from '../components/GlyphStage';
 import { ScrollableCode } from '../components/ScrollableCode';
@@ -7,15 +12,33 @@ import { VARIABLE_LAYERS, type VariableLayerId } from '../data/variable-font';
 import { parseAtelierBundle } from '../lib/atelier-bundle';
 import type { GlyphOutline, OutlineMetrics } from '../lib/font-outline';
 import { svgFromClipboard } from '../lib/svg-path';
+import type { TdGlyph } from '../lib/td-outline';
+import type { VariableFace } from '../lib/use-variable-face';
 import { mastersPairLayout } from '../lib/variable-masters';
-import { liveFontFaceCss } from '../lib/webfont-face';
+import {
+    VARIABLE_INSTANCES,
+    VARIABLE_WEIGHT_MAX,
+    VARIABLE_WEIGHT_MIN,
+    type VariableFont,
+} from '../lib/variable-ttf';
 import { designspaceXml } from '../lib/ufo';
 
 export function VariableStage({
     layer,
+    slot,
+    editableChars,
+    editChar,
+    onEditChar,
+    activeGlyph,
+    companionGlyph,
+    onEditMasterGlyph,
+    onPreview,
+    history,
+    wght,
+    onWght,
+    variable,
     projectFamily,
     projectStem,
-    fontUrl,
     proof,
     liveN,
     liveO,
@@ -27,9 +50,20 @@ export function VariableStage({
     onIngest,
 }: {
     layer: VariableLayerId;
+    slot: 'regular' | 'bold';
+    editableChars: string[];
+    editChar: string | null;
+    onEditChar: (char: string) => void;
+    activeGlyph: TdGlyph | null;
+    companionGlyph: TdGlyph | null;
+    onEditMasterGlyph: (edit: GlyphEdit, meta?: GlyphEditMeta) => void;
+    onPreview: (shape: { commands: TdGlyph['commands']; advance: number } | null) => void;
+    history: { canUndo: boolean; canRedo: boolean; undo: () => void; redo: () => void };
+    wght: number;
+    onWght: (weight: number) => void;
+    variable: VariableFace | null;
     projectFamily: string;
     projectStem: string;
-    fontUrl: string | null;
     proof: string;
     liveN: GlyphOutline | null;
     liveO: GlyphOutline | null;
@@ -69,15 +103,37 @@ export function VariableStage({
                 <ScrollableCode className="overflow-auto px-2 font-[ui-monospace,monospace] text-ui-meta leading-relaxed text-(--color-ink-soft)">
                     {designspaceXml(projectFamily, projectStem)}
                 </ScrollableCode>
-            ) : layer === 'axe' && fontUrl ? (
-                <div>
-                    <style>{liveFontFaceCss('Atelier TD VF Live', fontUrl)}</style>
-                    <p
+            ) : layer === 'axe' && variable ? (
+                <div className="space-y-6">
+                    <VariableProof
+                        variable={variable}
+                        wght={wght}
+                        text={proof}
                         className="px-2 text-[clamp(4rem,12vw,7rem)] leading-none"
-                        style={{ fontFamily: "'Atelier TD VF Live', IBM Plex Sans, sans-serif" }}
-                    >
-                        {proof}
-                    </p>
+                    />
+                    <section aria-label={t($ => $.variableFile.instances)} className="px-2">
+                        <h2 className="text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase">
+                            {t($ => $.variableFile.instances)}
+                        </h2>
+                        <ul className="m-0 mt-2 list-none divide-y divide-(--color-rule) p-0">
+                            {VARIABLE_INSTANCES.map(instance => (
+                                <li
+                                    key={instance.weight}
+                                    className="flex items-baseline gap-4 py-1.5"
+                                >
+                                    <span className="tabular w-28 shrink-0 font-mono text-ui-meta text-(--color-ink-soft)">
+                                        {instance.name} {instance.weight}
+                                    </span>
+                                    <VariableProof
+                                        variable={variable}
+                                        wght={instance.weight}
+                                        text={proof}
+                                        className="min-w-0 text-[2.25rem] leading-tight wrap-anywhere"
+                                    />
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
                     {liveN && metrics && (
                         <MastersStage
                             n={liveN}
@@ -87,15 +143,107 @@ export function VariableStage({
                             ghostO={null}
                         />
                     )}
+                    <VariableFileAnatomy font={variable.font} />
                 </div>
-            ) : liveN && metrics ? (
-                <MastersStage
-                    n={liveN}
-                    o={liveO}
-                    metrics={metrics}
-                    ghostN={ghostN}
-                    ghostO={ghostO}
-                />
+            ) : layer === 'masters' && metrics && (activeGlyph || liveN) ? (
+                <div className="space-y-4">
+                    {editableChars.length > 0 && (
+                        <div
+                            role="group"
+                            aria-label={t($ => $.variableRoom.controls.glyph)}
+                            className="flex flex-wrap items-center gap-1.5"
+                        >
+                            <span className="mr-1 text-[0.78rem] font-semibold tracking-[0.12em] text-(--color-ink-muted) uppercase">
+                                {t($ => $.variableRoom.controls.glyph)}
+                            </span>
+                            {editableChars.map(glyphChar => (
+                                <button
+                                    key={glyphChar}
+                                    type="button"
+                                    aria-pressed={editChar === glyphChar}
+                                    onClick={() => onEditChar(glyphChar)}
+                                    className={`studio-pill min-h-9 min-w-10 border px-3 text-ui-meta font-semibold ${
+                                        editChar === glyphChar
+                                            ? 'border-(--color-ink) bg-(--color-ink) text-(--color-paper)'
+                                            : 'border-(--color-rule) bg-(--color-surface) text-(--color-ink-soft)'
+                                    }`}
+                                >
+                                    {glyphChar}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                    {activeGlyph && editChar ? (
+                        <BezierGlyphEditor
+                            key={`${slot}:${editChar}`}
+                            char={editChar}
+                            commands={activeGlyph.commands}
+                            advance={activeGlyph.advance}
+                            metrics={metrics}
+                            companion={
+                                companionGlyph
+                                    ? {
+                                          commands: companionGlyph.commands,
+                                          label:
+                                              slot === 'regular'
+                                                  ? t($ => $.glyphEditor.labels.boldMaster)
+                                                  : t($ => $.glyphEditor.labels.regularMaster),
+                                      }
+                                    : null
+                            }
+                            history={history}
+                            onChange={onEditMasterGlyph}
+                            onPreview={onPreview}
+                        />
+                    ) : (
+                        liveN && (
+                            <MastersStage
+                                n={liveN}
+                                o={liveO}
+                                metrics={metrics}
+                                ghostN={ghostN}
+                                ghostO={ghostO}
+                            />
+                        )
+                    )}
+                    {variable && (
+                        <div className="studio-card p-4">
+                            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                                <span className="studio-badge text-(--color-gloss)">
+                                    {t($ => $.variableFile.live)}
+                                </span>
+                                <label className="flex items-center gap-2.5 text-[0.8rem] text-(--color-ink-soft)">
+                                    <span className="tabular font-semibold tracking-[0.1em] uppercase">
+                                        wght {wght}
+                                    </span>
+                                    <input
+                                        type="range"
+                                        aria-label={t($ => $.variableRoom.controls.quickWeight, {
+                                            value: wght,
+                                        })}
+                                        min={VARIABLE_WEIGHT_MIN}
+                                        max={VARIABLE_WEIGHT_MAX}
+                                        step={1}
+                                        value={wght}
+                                        onChange={event => onWght(Number(event.target.value))}
+                                        className="h-9 w-40 accent-(--color-ink)"
+                                    />
+                                </label>
+                            </div>
+                            <VariableProof
+                                variable={variable}
+                                wght={wght}
+                                text={proof}
+                                className="mt-3 text-[clamp(2.5rem,7vw,4.5rem)] leading-tight wrap-anywhere"
+                            />
+                            <p className="m-0 mt-2 text-ui-meta text-(--color-ink-soft)">
+                                {variable.family
+                                    ? t($ => $.variableFile.liveNote)
+                                    : t($ => $.variableFile.unavailable)}
+                            </p>
+                        </div>
+                    )}
+                </div>
             ) : (
                 <p className="px-2 text-ui-control text-(--color-ink-soft)">
                     {outlineStatus === 'loading'
@@ -104,6 +252,95 @@ export function VariableStage({
                 </p>
             )}
         </div>
+    );
+}
+
+/** Text set in the compiled variable font at one position of its weight axis. */
+function VariableProof({
+    variable,
+    wght,
+    text,
+    className,
+}: {
+    variable: VariableFace;
+    wght: number;
+    text: string;
+    className: string;
+}) {
+    return (
+        <p
+            className={`m-0 ${className}`}
+            style={{
+                fontFamily: variable.family
+                    ? `'${variable.family}', 'IBM Plex Sans', sans-serif`
+                    : "'IBM Plex Sans', sans-serif",
+                fontWeight: wght,
+                fontVariationSettings: `'wght' ${wght}`,
+            }}
+        >
+            {text}
+        </p>
+    );
+}
+
+const EXPLAINED_TABLES = ['glyf', 'gvar', 'fvar', 'HVAR', 'STAT'] as const;
+
+/** What the compiled file actually stores: one outline, plus deltas. */
+function VariableFileAnatomy({ font }: { font: VariableFont }) {
+    const { t, i18n } = useTranslation('rooms');
+    const number = new Intl.NumberFormat(i18n.resolvedLanguage);
+    const frozen = font.glyphs.filter(glyph => glyph.issue);
+    return (
+        <section aria-label={t($ => $.variableFile.inside)} className="studio-card mx-2 p-4">
+            <h2 className="text-ui-caption tracking-[0.14em] text-(--color-ink-soft) uppercase">
+                {t($ => $.variableFile.inside)}
+            </h2>
+            <p className="m-0 mt-2 max-w-[60ch] text-ui-control leading-relaxed">
+                {t($ => $.variableFile.insideIntro)}
+            </p>
+            <dl className="m-0 mt-3 grid grid-cols-[auto_auto_1fr] items-baseline gap-x-4 gap-y-1.5 text-ui-meta">
+                {EXPLAINED_TABLES.map(tag => {
+                    const table = font.tables.find(item => item.tag === tag);
+                    if (!table) return null;
+                    return (
+                        <div key={tag} className="contents">
+                            <dt className="font-mono font-semibold">{tag}</dt>
+                            <dd className="tabular m-0 text-right font-mono text-(--color-ink-soft)">
+                                {t($ => $.variableFile.tableBytes, {
+                                    value: number.format(table.length),
+                                })}
+                            </dd>
+                            <dd className="m-0 leading-relaxed text-(--color-ink-soft)">
+                                {t($ => $.variableFile.tables[tag])}
+                            </dd>
+                        </div>
+                    );
+                })}
+            </dl>
+            <p className="tabular m-0 mt-3 font-mono text-ui-meta text-(--color-ink-soft)">
+                {t($ => $.variableFile.size, {
+                    bytes: number.format(font.buffer.byteLength),
+                    glyphs: number.format(font.glyphs.length),
+                    points: number.format(
+                        font.glyphs.reduce((sum, glyph) => sum + glyph.points, 0)
+                    ),
+                })}
+            </p>
+            {frozen.length > 0 && (
+                <div className="mt-3 text-ui-meta leading-relaxed text-(--color-proof-text)">
+                    <p className="m-0 font-semibold">{t($ => $.variableFile.frozenTitle)}</p>
+                    <ul className="m-0 mt-1 list-none p-0">
+                        {frozen.map(glyph => (
+                            <li key={glyph.char}>
+                                {t($ => $.variableFile.frozen[glyph.issue!], {
+                                    char: glyph.char,
+                                })}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+        </section>
     );
 }
 
@@ -171,6 +408,8 @@ export function VariableControls({
     hasMasters,
     onDownloadInstance,
     instanceCount,
+    onDownloadVariable,
+    hasVariable,
     fileRef,
     onImport,
     showReset,
@@ -187,6 +426,8 @@ export function VariableControls({
     hasMasters: boolean;
     onDownloadInstance: () => void;
     instanceCount: number;
+    onDownloadVariable: () => void;
+    hasVariable: boolean;
     fileRef: RefObject<HTMLInputElement | null>;
     onImport: (file: File) => Promise<void>;
     showReset: boolean;
@@ -231,23 +472,37 @@ export function VariableControls({
                             </span>
                             <input
                                 type="range"
-                                min={400}
-                                max={700}
+                                min={VARIABLE_WEIGHT_MIN}
+                                max={VARIABLE_WEIGHT_MAX}
                                 step={1}
                                 value={wght}
                                 onChange={event => onWght(Number(event.target.value))}
                                 className="h-11 w-full"
                             />
                         </label>
-                        <button
-                            type="button"
-                            onClick={onDownloadInstance}
-                            disabled={!instanceCount}
-                            className="min-h-11 px-4 text-ui-control"
-                            style={{ background: 'var(--color-ink)', color: 'var(--color-paper)' }}
-                        >
-                            {t($ => $.variableRoom.controls.instance)}
-                        </button>
+                        <div className="flex gap-1">
+                            <button
+                                type="button"
+                                onClick={onDownloadInstance}
+                                disabled={!instanceCount}
+                                className="min-h-11 px-4 text-ui-control"
+                                style={{ boxShadow: 'inset 0 0 0 1px var(--color-rule)' }}
+                            >
+                                {t($ => $.variableRoom.controls.instance)}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={onDownloadVariable}
+                                disabled={!hasVariable}
+                                className="min-h-11 px-4 text-ui-control disabled:opacity-50"
+                                style={{
+                                    background: 'var(--color-ink)',
+                                    color: 'var(--color-paper)',
+                                }}
+                            >
+                                {t($ => $.variableRoom.controls.variableFont)}
+                            </button>
+                        </div>
                     </>
                 )}
                 {layer === 'fontmake' && (
@@ -261,6 +516,15 @@ export function VariableControls({
                             {copied
                                 ? t($ => $.variableRoom.controls.copied)
                                 : t($ => $.variableRoom.controls.copyFontmake)}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={onDownloadVariable}
+                            disabled={!hasVariable}
+                            className="min-h-11 px-4 text-ui-control disabled:opacity-50"
+                            style={{ boxShadow: 'inset 0 0 0 1px var(--color-rule)' }}
+                        >
+                            {t($ => $.variableRoom.controls.variableFont)}
                         </button>
                         <button
                             type="button"

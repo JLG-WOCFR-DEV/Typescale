@@ -64,7 +64,7 @@ beforeEach(async () => {
     await i18n.changeLanguage('fr');
 });
 
-afterEach(() => {
+afterEach(async () => {
     cleanup();
     sessionStorageMock.clear();
     localStorageMock.clear();
@@ -72,4 +72,7 @@ afterEach(() => {
     resetLearningProgressForTests();
     resetProjectAssetsForTests();
     resetReadingPreferenceForTests();
+    // Load after each test's storage mocks, rather than preloading the adapter here.
+    const { resetSpecimenComparisonForTests } = await import('../lib/specimen-comparison');
+    resetSpecimenComparisonForTests();
 });

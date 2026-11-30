@@ -1,3 +1,4 @@
+import { RoomReferences } from '../components/RoomLink';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
 import { FRAUNCES_VAR, OPTIQUE_LAYERS, type OptiqueLayerId } from '../data/optique';
@@ -94,7 +95,7 @@ export function OptiqueRoom({ face }: { face: Face }) {
                         </p>
                     </div>
                     <p className="px-8 py-8 text-ui-meta leading-relaxed text-(--color-ink-soft)">
-                        {t($ => $.optical.next)}
+                        <RoomReferences faceId={face.id}>{t($ => $.optical.next)}</RoomReferences>
                     </p>
                 </aside>
             </div>

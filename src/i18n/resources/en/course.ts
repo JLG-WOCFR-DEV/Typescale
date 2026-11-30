@@ -3,32 +3,152 @@ import { courseFr } from '../fr/course';
 
 export const courseEn = {
     rooms: {
-        impression: { title: 'Printing', blurb: 'Inks, passes and prepress.' },
-        maquette: { title: 'Layout', blurb: 'Build a facing spread.' },
-        livre: { title: 'Book', blurb: 'Guide a long reading.' },
-        edition: { title: 'Editing', blurb: 'Paragraphs and voices of text.' },
-        specimen: { title: 'Specimen', blurb: 'Assess a typeface.' },
-        ductus: { title: 'Ductus', blurb: 'The hand before metal type.' },
-        histoire: { title: 'Writing', blurb: 'From stone to roman type.' },
-        anatomie: { title: 'Anatomy', blurb: 'Name the parts.' },
-        classification: { title: 'Classification', blurb: 'Vox, critically.' },
-        machine: { title: 'Machine', blurb: 'Fixed pitch and Selectric.' },
-        fichier: { title: 'Font file', blurb: 'Béziers, tables and variables.' },
-        raster: { title: 'Raster', blurb: 'Aliasing, hinting and opsz.' },
-        espace: { title: 'Spacing', blurb: 'Sidebearings, kerning and leading.' },
-        echelle: { title: 'Scale', blurb: 'Hierarchy and rhythm.' },
-        appariement: { title: 'Type pairing', blurb: 'Make typefaces coexist.' },
-        figma: { title: 'Into Figma', blurb: 'Build a glyph.' },
-        fonte: { title: 'Font', blurb: 'From SVG to font.' },
-        variable: { title: 'Variable', blurb: 'Two masters, one axis.' },
-        italique: { title: 'Italic', blurb: 'A different hand.' },
-        epreuve: { title: 'Proof', blurb: 'Compose a page.' },
-        composition: { title: 'Composition', blurb: 'Spaces and languages.' },
-        approche: { title: 'Sidebearings', blurb: 'nnnn, nonon.' },
-        optique: { title: 'Optical size', blurb: 'Text type is not display type.' },
-        neural: { title: 'Neural', blurb: 'Image, deltas and script.' },
-        shaping: { title: 'Shaping', blurb: 'From text to glyphs.' },
-        interface: { title: 'Interface', blurb: 'Test type in a product.' },
+        impression: {
+            title: 'Printing',
+            blurb: 'Inks, passes and prepress.',
+            concepts:
+                'Inks · Overprint · Knockout · Registration · Halftone · Prepress · Pantone · CMYK',
+        },
+        maquette: {
+            title: 'Layout',
+            blurb: 'Build a facing spread.',
+            concepts:
+                'Typographic colour · Margins · Whitespace · Grid · Facing spread · Hierarchy',
+        },
+        livre: {
+            title: 'Book',
+            blurb: 'Guide a long reading.',
+            concepts:
+                'Binding · Paperback · Signatures · Spine · Cover · Edges · Speckling · Pagination',
+        },
+        edition: {
+            title: 'Editing',
+            blurb: 'Paragraphs and voices of text.',
+            concepts:
+                'Paragraph · First-line indent · Indentation · Drop cap · Opening · Captions · Tables',
+        },
+        specimen: {
+            title: 'Specimen',
+            blurb: 'Assess a typeface.',
+            concepts: 'Pangram · Accents · Diacritics · Type waterfall · Substitute',
+        },
+        ductus: {
+            title: 'Ductus',
+            blurb: 'The hand before metal type.',
+            concepts: 'Calligraphy · Broad nib · Pen · Stroke · Translation · Expansion · Counter',
+        },
+        histoire: {
+            title: 'Writing',
+            blurb: 'From stone to roman type.',
+            concepts:
+                'Writing history · Roman capitals · Carolingian · Blackletter · Humanist script · Printing',
+        },
+        anatomie: {
+            title: 'Anatomy',
+            blurb: 'Name the parts.',
+            concepts: 'X-height · Serif · Counter · Ascender · Descender · Axis · Stroke contrast',
+        },
+        classification: {
+            title: 'Classification',
+            blurb: 'Vox, critically.',
+            concepts:
+                'Vox · Humanist · Garalde · Transitional · Didone · Slab serif · Sans serif · Families',
+        },
+        machine: {
+            title: 'Machine',
+            blurb: 'Fixed pitch and Selectric.',
+            concepts: 'Fixed pitch · Monospace · Selectric · Character width · Typewriter',
+        },
+        fichier: {
+            title: 'Font file',
+            blurb: 'Béziers, tables and variables.',
+            concepts:
+                'Bézier · Outlines · OpenType · Tables · TTF · OTF · WOFF2 · Encoding · Unicode · UTF-8',
+        },
+        raster: {
+            title: 'Raster',
+            blurb: 'Aliasing, hinting and opsz.',
+            concepts: 'Aliasing · Antialiasing · Hinting · Pixels · Bitmap · Rasterization',
+        },
+        espace: {
+            title: 'Spacing',
+            blurb: 'Sidebearings, kerning and leading.',
+            concepts:
+                'Kerning · Sidebearings · Tracking · Letter spacing · Leading · Line height · Advance width',
+        },
+        echelle: {
+            title: 'Scale',
+            blurb: 'Hierarchy and rhythm.',
+            concepts:
+                'Hierarchy · Ratio · Font size · Leading · Vertical rhythm · Measure · Line length',
+        },
+        appariement: {
+            title: 'Type pairing',
+            blurb: 'Make typefaces coexist.',
+            concepts: 'Font pairing · Contrast · Harmony · Heading and body · Families',
+        },
+        figma: {
+            title: 'Into Figma',
+            blurb: 'Build a glyph.',
+            concepts:
+                'Glyph drawing · Figma plugin · SVG · Reference letters · Guides · Workshop kit',
+        },
+        fonte: {
+            title: 'Font',
+            blurb: 'From SVG to font.',
+            concepts:
+                'SVG import · TTF export · UFO · Fontra · Compilation · Glyphs · Project · Masters',
+        },
+        variable: {
+            title: 'Variable',
+            blurb: 'Two masters, one axis.',
+            concepts:
+                'Variable font · Weight axis · wght · Interpolation · Masters · Regular · Bold',
+        },
+        italique: {
+            title: 'Italic',
+            blurb: 'A different hand.',
+            concepts: 'Roman · Italic · Oblique · Slant · Cursive forms',
+        },
+        epreuve: {
+            title: 'Proof',
+            blurb: 'Compose a page.',
+            concepts: 'Type proof · Imported font · Glyph coverage · Text · Printing',
+        },
+        composition: {
+            title: 'Composition',
+            blurb: 'Spaces and languages.',
+            concepts:
+                'Non-breaking space · Narrow no-break space · Thin space · Punctuation · Quotation marks · Unicode · Languages · HTML entities',
+        },
+        approche: {
+            title: 'Sidebearings',
+            blurb: 'nnnn, nonon.',
+            concepts: 'Sidebearing design · Control letters · Spacing rhythm · n · o · H · O',
+        },
+        optique: {
+            title: 'Optical size',
+            blurb: 'Text type is not display type.',
+            concepts: 'Optical size · opsz axis · Text and display · Zoom · Font optical sizing',
+        },
+        neural: {
+            title: 'Neural',
+            blurb: 'Image, deltas and script.',
+            concepts:
+                'Artificial intelligence · AI · Neural networks · Generation · Provenance · Script',
+        },
+        shaping: {
+            title: 'Shaping',
+            blurb: 'From text to glyphs.',
+            concepts:
+                'Ligatures · Substitution · GSUB · GPOS · HarfBuzz · Graphemes · NFC · NFD · Bidi · Arabic · Emoji',
+        },
+        interface: {
+            title: 'Interface',
+            blurb: 'Test type in a product.',
+            concepts:
+                'Legibility · Accessibility · Reflow · Responsive · RTL · Webfont · Loading · Density',
+        },
     },
     vox: {
         humane: 'Humanist',

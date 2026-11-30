@@ -6,7 +6,7 @@ import { ordreFor, proofWord } from '../data/td-ordre';
 import { RoomFrame, RoomHeader, RoomStage } from '../components/RoomFrame';
 import { VariableAside } from './VariableAside';
 import { VariableControls, VariableLayerNav, VariableStage } from './VariableStages';
-import { useCompiledFace } from '../lib/compile-font';
+import type { GlyphEdit, GlyphEditMeta } from '../components/BezierGlyphEditor';
 import { useFaceOutline } from '../lib/font-outline';
 import { splitFonteImportWarning } from '../lib/fonte-ingest';
 import { MAX_TEXT_IMPORT_BYTES, mebibytes } from '../lib/import-limits';
@@ -14,9 +14,11 @@ import { compatibility, interpolatePair, outlineFromCommands } from '../lib/td-o
 import {
     effectiveFamilyName,
     projectFileStem,
+    useProjectHistory,
     useProjectSetting,
     useTdDraft,
 } from '../lib/td-draft';
+import { useVariableFace } from '../lib/use-variable-face';
 import {
     downloadVariableInstance,
     downloadVariablePackage,
@@ -24,6 +26,8 @@ import {
 } from '../lib/variable-exports';
 import { ingestVariableText } from '../lib/variable-ingest';
 import { axisMix, demoVariableMasters, type MasterSet } from '../lib/variable-masters';
+import { ttfBlob } from '../lib/variable-ttf';
+import { downloadBlob } from '../lib/zip-store';
 
 export function VariableFontRoom({ face }: { face: Face }) {
     const { t, i18n } = useTranslation(['course', 'rooms']);
@@ -41,6 +45,13 @@ export function VariableFontRoom({ face }: { face: Face }) {
         'variable.slot',
         'regular'
     );
+    const [editChar, setEditChar] = useState('n');
+    const [preview, setPreview] = useState<{
+        slot: 'regular' | 'bold';
+        char: string;
+        commands: GlyphEdit['commands'];
+        advance: number;
+    } | null>(null);
     const [custom, setCustom] = useState<MasterSet | null>(null);
     const [forceDemo, setForceDemo] = useProjectSetting(face.id, 'variable.forceDemo', false);
     const fileRef = useRef<HTMLInputElement>(null);
@@ -51,6 +62,7 @@ export function VariableFontRoom({ face }: { face: Face }) {
     const courseN = useMemo(() => (ready ? ready.glyph('n') : null), [ready]);
     const ordre = ordreFor(face);
     const { familyName, glyphs: draftReg, bold: draftBold, setMasters } = useTdDraft(face.id);
+    const projectHistory = useProjectHistory(face.id);
     const projectFamily = effectiveFamilyName(familyName);
     const projectStem = projectFileStem(familyName);
 
@@ -82,11 +94,34 @@ export function VariableFontRoom({ face }: { face: Face }) {
         [masters, mix]
     );
 
-    const fontUrl = useCompiledFace(
-        metrics,
-        { familyName: projectFamily, styleName: `wght${wght}`, weightClass: wght },
-        instance
+    // While a point is being dragged the font follows the pointer, but nothing is
+    // saved until the gesture ends.
+    const liveMasters = useMemo(() => {
+        if (!masters || !preview) return masters;
+        const patch = (list: MasterSet['regular']) =>
+            list.map(glyph =>
+                glyph.char === preview.char
+                    ? { ...glyph, commands: preview.commands, advance: preview.advance }
+                    : glyph
+            );
+        return preview.slot === 'regular'
+            ? { regular: patch(masters.regular), bold: masters.bold }
+            : { regular: masters.regular, bold: patch(masters.bold) };
+    }, [masters, preview]);
+    const variable = useVariableFace(metrics, projectFamily, liveMasters);
+
+    const editableChars = useMemo(
+        () =>
+            (masters?.regular ?? [])
+                .map(glyph => glyph.char)
+                .filter(glyphChar => glyphChar !== ' ' && glyphChar !== '.notdef'),
+        [masters]
     );
+    const activeChar = editableChars.includes(editChar) ? editChar : (editableChars[0] ?? null);
+    const activeList = slot === 'bold' ? masters?.bold : masters?.regular;
+    const companionList = slot === 'bold' ? masters?.regular : masters?.bold;
+    const activeGlyph = activeList?.find(glyph => glyph.char === activeChar) ?? null;
+    const companionGlyph = companionList?.find(glyph => glyph.char === activeChar) ?? null;
 
     const nSrc =
         layer === 'masters' ? (slot === 'bold' ? nBold : nReg) : instance.find(g => g.char === 'n');
@@ -193,6 +228,36 @@ export function VariableFontRoom({ face }: { face: Face }) {
         setWarn([]);
     }
 
+    function updateMasterGlyph(edit: GlyphEdit, meta?: GlyphEditMeta) {
+        if (!masters || !activeChar) return;
+        const active = slot === 'bold' ? masters.bold : masters.regular;
+        const other = slot === 'bold' ? masters.regular : masters.bold;
+        const companion = edit.companion;
+        const nextActive = active.map(glyph =>
+            glyph.char === activeChar
+                ? { ...glyph, commands: edit.commands, advance: edit.advance }
+                : glyph
+        );
+        const nextOther = companion
+            ? other.map(glyph =>
+                  glyph.char === activeChar ? { ...glyph, commands: companion } : glyph
+              )
+            : other;
+        const next: MasterSet =
+            slot === 'bold'
+                ? { regular: nextOther, bold: nextActive }
+                : { regular: nextActive, bold: nextOther };
+        setForceDemo(false);
+        // The project store is the source of truth (and of undo); the local copy
+        // only takes over when the store refuses the write.
+        setCustom(setMasters(next.regular, next.bold, undefined, meta) ? null : next);
+    }
+
+    function downloadVariableFont() {
+        if (!variable) return;
+        downloadBlob(ttfBlob(variable.font.buffer), `${projectStem}-VF.ttf`);
+    }
+
     return (
         <RoomFrame face={face}>
             <RoomStage>
@@ -213,6 +278,8 @@ export function VariableFontRoom({ face }: { face: Face }) {
                     hasMasters={!!masters}
                     onDownloadInstance={downloadInstance}
                     instanceCount={instance.length}
+                    onDownloadVariable={downloadVariableFont}
+                    hasVariable={!!variable}
                     fileRef={fileRef}
                     onImport={importFile}
                     showReset={!!(custom || fromFigma)}
@@ -221,9 +288,35 @@ export function VariableFontRoom({ face }: { face: Face }) {
 
                 <VariableStage
                     layer={layer}
+                    slot={slot}
+                    editableChars={editableChars}
+                    editChar={activeChar}
+                    onEditChar={setEditChar}
+                    activeGlyph={activeGlyph}
+                    companionGlyph={companionGlyph}
+                    onEditMasterGlyph={updateMasterGlyph}
+                    onPreview={shape =>
+                        setPreview(
+                            shape && activeChar ? { slot, char: activeChar, ...shape } : null
+                        )
+                    }
+                    history={{
+                        canUndo: projectHistory.canUndo,
+                        canRedo: projectHistory.canRedo,
+                        undo: () => {
+                            setCustom(null);
+                            projectHistory.undo();
+                        },
+                        redo: () => {
+                            setCustom(null);
+                            projectHistory.redo();
+                        },
+                    }}
+                    wght={wght}
+                    onWght={setWght}
+                    variable={variable}
                     projectFamily={projectFamily}
                     projectStem={projectStem}
-                    fontUrl={fontUrl}
                     proof={proofWord(
                         ordre,
                         instance.map(glyph => glyph.char)

@@ -21,6 +21,7 @@ import { downloadBlob } from '../lib/zip-store';
 import { referenceFace, useReferenceFonts } from '../lib/reference-fonts';
 import { useFaceOutline } from '../lib/font-outline';
 import { FaceLoadError } from '../components/FaceLoadError';
+import { PairingApplications } from '../components/PairingApplications';
 
 const asLayer = (value: string): PairLayerId =>
     PAIR_LAYERS.some(layer => layer.id === value) ? (value as PairLayerId) : 'recettes';
@@ -274,28 +275,63 @@ export function PairingWorkshop({ face }: { face: Face }) {
                                 </button>
                             ))}
                         </div>
-                        <ul className="grid gap-px bg-(--color-rule) md:grid-cols-2">
+                        <ul className="grid gap-3 md:grid-cols-2">
                             {filtered.map(item => {
                                 const itemCopy = recipesCopy[item.id as keyof typeof recipesCopy];
+                                const cardTitleFace = faceRecord(item.title.faceId);
+                                const cardBodyFace = faceRecord(item.body.faceId);
+                                const selected = item.id === recipe.id;
                                 return (
-                                    <li key={item.id} className="bg-(--color-paper)">
+                                    <li key={item.id}>
                                         <button
                                             type="button"
                                             onClick={() => chooseRecipe(item.id)}
-                                            aria-pressed={item.id === recipe.id}
-                                            className={`min-h-11 w-full border p-5 text-left ${item.id === recipe.id ? 'border-(--color-proof-text)' : 'border-(--color-rule)'}`}
+                                            aria-pressed={selected}
+                                            className={`studio-card min-h-11 w-full p-5 text-left transition-all ${
+                                                selected
+                                                    ? 'border-(--color-proof) ring-1 ring-(--color-proof)'
+                                                    : 'hover:border-(--color-ink)'
+                                            }`}
                                         >
-                                            <span className="text-ui-caption tracking-[0.12em] text-(--color-ink-soft) uppercase">
-                                                {item.kind === 'candidate'
-                                                    ? workshop.kinds.candidate
-                                                    : item.kind === 'single-family'
-                                                      ? workshop.kinds.singleFamily
-                                                      : workshop.kinds.twoSerif}
+                                            <span className="flex items-center justify-between gap-2">
+                                                <span className="studio-badge text-(--color-ink-soft)">
+                                                    {item.kind === 'candidate'
+                                                        ? workshop.kinds.candidate
+                                                        : item.kind === 'single-family'
+                                                          ? workshop.kinds.singleFamily
+                                                          : workshop.kinds.twoSerif}
+                                                </span>
+                                                <span className="text-[0.75rem] font-medium text-(--color-ink-muted)">
+                                                    {selected ? '●' : ''}
+                                                </span>
                                             </span>
-                                            <strong className="mt-2 block text-ui-title font-medium">
+                                            <strong className="mt-3 block text-ui-title font-semibold text-(--color-ink)">
                                                 {itemCopy.name}
                                             </strong>
-                                            <span className="mt-2 block text-ui-body leading-relaxed text-(--color-ink-soft)">
+                                            <span
+                                                aria-hidden="true"
+                                                className="mt-3 block rounded-[var(--radius-sm)] border border-(--color-rule) bg-(--color-paper) p-3"
+                                            >
+                                                <span
+                                                    className="block text-[1.45rem] leading-tight tracking-[-0.02em] text-(--color-ink)"
+                                                    style={{
+                                                        fontFamily: cardTitleFace.cssFamily,
+                                                        fontWeight: item.title.weight,
+                                                    }}
+                                                >
+                                                    Aa · Contraste & rythme
+                                                </span>
+                                                <span
+                                                    className="mt-1 block text-[0.86rem] leading-snug text-(--color-ink-soft)"
+                                                    style={{
+                                                        fontFamily: cardBodyFace.cssFamily,
+                                                        fontWeight: item.body.weight,
+                                                    }}
+                                                >
+                                                    Portez ce vieux whisky au juge blond qui fume.
+                                                </span>
+                                            </span>
+                                            <span className="mt-3 block text-ui-meta leading-relaxed text-(--color-ink-soft)">
                                                 {itemCopy.usage}
                                             </span>
                                         </button>
@@ -323,6 +359,16 @@ export function PairingWorkshop({ face }: { face: Face }) {
                         bodyItalic={bodyEntry.cuts.some(cut => cut.slot === 'italic')}
                     />
                 )}
+                <PairingApplications
+                    titleFace={titleFace}
+                    bodyFace={bodyFace}
+                    titleSize={safeTitleSize}
+                    titleLeading={recipe.title.lineHeight}
+                    bodySize={safeBodySize}
+                    bodyLeading={safeBodyLeading}
+                    titleWeight={titleWeight}
+                    bodyWeight={bodyWeight}
+                />
             </div>
             <aside className="border-t border-(--color-rule) lg:border-t-0 lg:border-l">
                 <div className="border-b border-(--color-rule) px-5 py-6 md:px-8">

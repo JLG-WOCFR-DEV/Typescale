@@ -59,7 +59,7 @@ export const fileCapabilitiesFr = {
     coverageScope:
         'Le cmap nominal décrit des points de code, pas la prise en charge complète d’une langue ni le résultat du shaping.',
     queryEmpty: 'Saisissez du texte pour interroger le mapping nominal.',
-    querySample: 'Hamburgefontsiv 0123',
+    querySample: 'Portez ce vieux whisky 0123',
     codePointsNone: 'aucun',
     styleScope:
         'La sous-famille et l’angle sont des métadonnées du fichier. Ils ne prouvent pas la construction dessinée d’une italique.',
