@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { OutlineMetrics } from './font-outline';
-import { outlineFromCommands } from './td-outline';
+import { compatibility, outlineFromCommands } from './td-outline';
 import { stemFromCourse } from './fonte-construction';
 import {
     axisMix,
     boldStemFromRegular,
     compatibilityHint,
+    constructionMasterSet,
     demoVariableMasters,
     mastersPairLayout,
     replaceSlotGlyph,
@@ -151,5 +152,21 @@ describe('compatibilityHint', () => {
             bold: 14,
         });
         expect(compatibilityHint('cubic vs quadratic')).toEqual({ kind: 'types' });
+    });
+});
+
+describe('constructionMasterSet', () => {
+    it('construit n et o dans les deux masters, compatibles et plus gras en Bold', () => {
+        const set = constructionMasterSet(courseN, null, metrics);
+        expect(set.regular.map(glyph => glyph.char)).toEqual(['n', 'o']);
+        expect(set.bold.map(glyph => glyph.char)).toEqual(['n', 'o']);
+        set.regular.forEach((glyph, index) => {
+            const bold = set.bold[index];
+            expect(bold.advance).toBe(glyph.advance);
+            expect(compatibility(glyph.commands, bold.commands).ok).toBe(true);
+            expect(bold.commands).not.toEqual(glyph.commands);
+        });
+        // The inner edge of the left stem of the n moves right as the stem thickens.
+        expect(set.bold[0].commands[7].args[0]).toBeGreaterThan(set.regular[0].commands[7].args[0]);
     });
 });

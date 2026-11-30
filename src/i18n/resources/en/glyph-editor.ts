@@ -27,6 +27,14 @@ export const glyphEditorEn = {
         toCurve: 'Curve',
         toLine: 'Straighten',
     },
+    contour: {
+        label: 'Contour',
+        addStem: '+ Stem',
+        addRound: '+ Round',
+        moveWhole: 'Move as a whole',
+        reverse: 'Reverse direction',
+        remove: 'Delete contour',
+    },
     view: {
         label: 'View',
         zoomIn: 'Zoom in',
@@ -56,9 +64,13 @@ export const glyphEditorEn = {
         handle: 'Handle',
         position: 'x {{x}} · y {{y}}',
         ghost: 'Dashed: {{label}}',
+        contour: 'contour {{index}}/{{count}}',
+        counter: 'contour {{index}}/{{count}} · counter',
     },
     hints: {
         select: 'Drag a point or a handle; the background pans the view. Arrows: 1 u, with Shift: 10 u. Alt while dragging a handle breaks the tangent of a smooth point.',
+        contour:
+            'Drag a point: its whole contour follows. Arrows: 1 u, with Shift: 10 u. Two contours running the same way add up; a contour running the other way cuts a counter.',
         pen: 'Click the outline to place a point on it. With the Select tool, a double-click does the same.',
     },
     sync: {
@@ -74,5 +86,10 @@ export const glyphEditorEn = {
         refusedMinimum: 'Deletion refused: a contour keeps at least two points.',
         refusedCompanion: 'Edit refused: the other master cannot follow it.',
         refused: 'This edit is not possible here.',
+        contourAdded: 'Contour added on the baseline.',
+        contourRemoved: 'Contour deleted.',
+        contourFilled: 'Direction reversed: this contour is filled again.',
+        contourHollowed: 'Direction reversed: this contour now cuts into those it covers.',
+        refusedLastContour: 'Deletion refused: a glyph keeps at least one contour.',
     },
 } as const;

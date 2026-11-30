@@ -15,9 +15,12 @@ const LIMITS = {
     // The in-browser variable font compiler (glyf/gvar/fvar/HVAR/STAT writer), the pen-tool
     // geometry and the rebuilt glyph editor (insert/delete/convert, master mirroring,
     // zoom, bilingual copy) add a measured 35,890 bytes (now 3,768,121).
+    // Glyph creation (starting points, derivation, structure-preserving automatic Bold,
+    // whole-contour tools in the editor, master repair, bilingual copy) adds a measured
+    // 24,217 bytes (now 3,792,338).
     // No additional font files are shipped.
     // Preserve the existing 2,916-byte margin and the separate font limits.
-    totalBytes: 3_771_037,
+    totalBytes: 3_795_254,
     fontBytes: 2_000_000,
     fontFiles: 90,
 };

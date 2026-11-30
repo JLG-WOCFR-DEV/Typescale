@@ -1,5 +1,5 @@
 import type { GlyphOutline, OutlineMetrics } from './font-outline';
-import { stemFromCourse } from './fonte-construction';
+import { constructionMasters, stemFromCourse } from './fonte-construction';
 import { constructionN, constructionO, type TdGlyph } from './td-outline';
 
 export type MasterSet = {
@@ -38,6 +38,31 @@ export function demoVariableMasters(
     return {
         regular: [glyph('n', stem0, advance), glyph('o', stem0, advanceO)],
         bold: [glyph('n', stem1, advance), glyph('o', stem1, advanceO)],
+    };
+}
+
+/**
+ * The constructed n and o in both masters. The Bold only changes the stem, so
+ * each letter keeps its points and the pair interpolates as soon as it exists.
+ */
+export function constructionMasterSet(
+    nOutline: GlyphOutline | null,
+    oOutline: GlyphOutline | null,
+    metrics: OutlineMetrics
+): MasterSet {
+    const regular = constructionMasters(nOutline, oOutline, metrics);
+    const nAdvance = regular[0].advance;
+    const stem = boldStemFromRegular(stemFromCourse(nOutline, metrics, nAdvance), nAdvance);
+    const xHeight = metrics.xHeight;
+    return {
+        regular,
+        bold: regular.map(glyph => ({
+            ...glyph,
+            commands:
+                glyph.char === 'n'
+                    ? constructionN({ stem, advance: glyph.advance, xHeight })
+                    : constructionO({ stem, advance: glyph.advance, xHeight }),
+        })),
     };
 }
 

@@ -1,17 +1,21 @@
 import type { PathCommand } from 'fontkit';
 import { describe, expect, it } from 'vitest';
 import {
+    alignedContour,
     applyStructuralEdit,
     applyStructuralEditToMasters,
     computeCurvatureCombs,
+    contourInfo,
     extractEditableHandles,
     isSmoothHandle,
     isSmoothNode,
     moveEditableHandle,
     nearestOnOutline,
     pointOnSegment,
+    sameStructure,
+    translateContour,
 } from './bezier-studio';
-import { sampleCommands } from './path-geom';
+import { sampleCommands, shoelace, splitContours } from './path-geom';
 import { compatibility, constructionN, constructionO, lerpCommands } from './td-outline';
 
 const n = () => constructionN({ stem: 85, advance: 560, xHeight: 480 });
@@ -275,6 +279,99 @@ describe('structural edits across two masters', () => {
         expect(
             applyStructuralEditToMasters(open, seamed, { kind: 'delete', cmdIndex: 4 })
         ).toBeNull();
+    });
+});
+
+describe('whole contours', () => {
+    const square = (x: number): PathCommand[] => [
+        { command: 'moveTo', args: [x, 0] },
+        { command: 'lineTo', args: [x + 100, 0] },
+        { command: 'lineTo', args: [x + 100, 100] },
+        { command: 'lineTo', args: [x, 100] },
+        { command: 'closePath', args: [] },
+    ];
+    const area = (commands: PathCommand[]) => shoelace(sampleCommands(commands, 24));
+
+    it('appends a contour and selects its first point', () => {
+        const result = applyStructuralEdit(n(), { kind: 'add-contour', contour: square(600) })!;
+        expect(result.commands).toHaveLength(n().length + 5);
+        expect(result.select).toBe(n().length);
+        expect(splitContours(result.commands)).toHaveLength(2);
+        expect(applyStructuralEdit(n(), { kind: 'add-contour', contour: [] })).toBeNull();
+    });
+
+    it('removes a contour but never the last one', () => {
+        const round = o();
+        const result = applyStructuralEdit(round, { kind: 'remove-contour', cmdIndex: 8 })!;
+        expect(result.commands).toEqual(round.slice(0, 6));
+        expect(applyStructuralEdit(n(), { kind: 'remove-contour', cmdIndex: 3 })).toBeNull();
+    });
+
+    it('reverses a contour drawn with lines, keeping its points and its start', () => {
+        const result = applyStructuralEdit(square(0), { kind: 'reverse-contour', cmdIndex: 2 })!;
+        expect(result.commands.map(cmd => cmd.args)).toEqual([
+            [0, 0],
+            [0, 100],
+            [100, 100],
+            [100, 0],
+            [],
+        ]);
+        expect(area(result.commands)).toBeCloseTo(-area(square(0)), 5);
+        expect(sameStructure(result.commands, square(0))).toBe(true);
+    });
+
+    it('reverses curves with their handles, and twice gives the outline back', () => {
+        const round = o();
+        const once = applyStructuralEdit(round, { kind: 'reverse-contour', cmdIndex: 2 })!;
+        const outer = splitContours(once.commands)[0];
+        expect(area(outer)).toBeCloseTo(-area(splitContours(round)[0]), 0);
+        expect(drift(outer, splitContours(round)[0])).toBeLessThan(0.01);
+        // The counter was left alone.
+        expect(once.commands.slice(6)).toEqual(round.slice(6));
+        const twice = applyStructuralEdit(once.commands, { kind: 'reverse-contour', cmdIndex: 0 })!;
+        expect(twice.commands).toEqual(round);
+    });
+
+    it('reverses the shoulder of an n, whose closing line is implicit', () => {
+        const once = applyStructuralEdit(n(), { kind: 'reverse-contour', cmdIndex: 0 })!;
+        expect(area(once.commands)).toBeCloseTo(-area(n()), 0);
+        expect(drift(once.commands, n())).toBeLessThan(0.01);
+        expect(once.commands[0]).toEqual(n()[0]);
+    });
+
+    it('mirrors contour edits on the companion master', () => {
+        const bold = constructionO({ stem: 140, advance: 600, xHeight: 480 });
+        for (const edit of [
+            { kind: 'add-contour', contour: square(700) },
+            { kind: 'reverse-contour', cmdIndex: 7 },
+            { kind: 'remove-contour', cmdIndex: 7 },
+        ] as const) {
+            const result = applyStructuralEditToMasters(o(), bold, edit)!;
+            expect(compatibility(result.commands, result.companion!).ok).toBe(true);
+        }
+    });
+
+    it('slides one contour and leaves the others where they were', () => {
+        const moved = translateContour(o(), 8, 25, -10);
+        expect(moved.slice(0, 6)).toEqual(o().slice(0, 6));
+        expect(moved[6].args).toEqual([o()[6].args[0] + 25, o()[6].args[1] - 10]);
+        expect(moved[7].args[4]).toBe(o()[7].args[4] + 25);
+        expect(moved[7].args[5]).toBe(o()[7].args[5] - 10);
+    });
+
+    it('tells a counter from a filled contour', () => {
+        expect(contourInfo(o(), 2)).toEqual({ index: 0, count: 2, counter: false });
+        expect(contourInfo(o(), 9)).toEqual({ index: 1, count: 2, counter: true });
+        expect(contourInfo(n(), 4)).toEqual({ index: 0, count: 1, counter: false });
+    });
+
+    it('turns a new contour the way the outline already runs', () => {
+        // The construction n runs clockwise, the square counter-clockwise.
+        expect(area(n()) * area(square(0))).toBeLessThan(0);
+        const aligned = alignedContour(n(), square(0));
+        expect(area(aligned) * area(n())).toBeGreaterThan(0);
+        expect(alignedContour(o(), square(0))).toEqual(square(0));
+        expect(alignedContour([], square(0))).toEqual(square(0));
     });
 });
 

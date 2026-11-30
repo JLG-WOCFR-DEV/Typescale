@@ -212,12 +212,20 @@ export function startChars(face: Face): string[] {
     return ordreFor(face).start.map(s => s.char);
 }
 
-/** Mot de preuve si les lettres y sont ; sinon les références déjà dessinées. */
+/** A longer fallback would not fit on one line of the proof. */
+const PROOF_FALLBACK_LENGTH = 14;
+
+/** Mot de preuve si les lettres y sont ; sinon les lettres déjà dessinées, références d’abord. */
 export function proofWord(ordre: TdOrdre, available: Iterable<string>): string {
     const have = new Set(available);
     const ok =
         have.size > 0 && [...ordre.word].every(c => /[\s\-\u2013\u2014’'·]/.test(c) || have.has(c));
     if (ok) return ordre.word;
     const hit = ordre.start.flatMap(s => (have.has(s.char) ? [s.char] : []));
-    return hit.join('') || ordre.start.map(s => s.char).join('');
+    // Letters drawn outside the reference set still deserve to be seen in the proof.
+    const others = [...have].filter(c => c.trim() && c !== '.notdef' && !hit.includes(c));
+    return (
+        [...hit, ...others].slice(0, PROOF_FALLBACK_LENGTH).join('') ||
+        ordre.start.map(s => s.char).join('')
+    );
 }

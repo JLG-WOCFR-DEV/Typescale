@@ -3,9 +3,11 @@ import { useTranslation } from 'react-i18next';
 import type { PathCommand } from 'fontkit';
 import type { OutlineMetrics } from '../lib/font-outline';
 import {
+    alignedContour,
     applyStructuralEdit,
     applyStructuralEditToMasters,
     computeCurvatureCombs,
+    contourInfo,
     extractEditableHandles,
     isSmoothHandle,
     moveEditableHandle,
@@ -13,10 +15,13 @@ import {
     sameStructure,
     segmentBefore,
     snapValue,
+    translateContour,
     type OutlineHit,
     type StructuralEdit,
 } from '../lib/bezier-studio';
+import { rectangleContour } from '../lib/glyph-factory';
 import { bboxOf, contourToSvg, sampleCommands } from '../lib/path-geom';
+import { ellipseContour } from '../lib/td-outline';
 
 export type GlyphEdit = {
     commands: PathCommand[];
@@ -36,7 +41,15 @@ type Tool = 'select' | 'pen';
 type View = { x: number; y: number; w: number; h: number };
 
 type Gesture =
-    | { kind: 'handle'; pointerId: number; cmdIndex: number; argIndex: number; keepSmooth: boolean }
+    | {
+          kind: 'handle';
+          pointerId: number;
+          cmdIndex: number;
+          argIndex: number;
+          keepSmooth: boolean;
+          /** The whole contour follows the point. */
+          contour: boolean;
+      }
     | { kind: 'advance'; pointerId: number }
     | {
           kind: 'pan';
@@ -71,6 +84,7 @@ export function BezierGlyphEditor({
     commands,
     advance,
     metrics,
+    stem,
     companion,
     ghost,
     history,
@@ -83,6 +97,8 @@ export function BezierGlyphEditor({
     commands: PathCommand[];
     advance: number;
     metrics: OutlineMetrics;
+    /** Width of the stems added from the toolbar; a tenth of the em by default. */
+    stem?: number;
     /** The same glyph in the other master, kept structurally in sync with this one. */
     companion?: { commands: PathCommand[]; label: string } | null;
     /** Reference outline drawn dashed; defaults to the companion master. */
@@ -107,6 +123,7 @@ export function BezierGlyphEditor({
     const [showCombs, setShowCombs] = useState(false);
     const [showFill, setShowFill] = useState(true);
     const [snapGrid, setSnapGrid] = useState<1 | 10>(10);
+    const [wholeContour, setWholeContour] = useState(false);
     const [size, setSize] = useState(FALLBACK_SIZE);
     const [view, setView] = useState<View>(() => fitView({ commands, advance }, metrics));
 
@@ -146,6 +163,7 @@ export function BezierGlyphEditor({
         : null;
     const incomingKind =
         incomingSegment != null ? live.commands[incomingSegment]?.command : undefined;
+    const selectedContour = selected ? contourInfo(live.commands, selected.cmdIndex) : null;
 
     useEffect(() => {
         const svg = svgRef.current;
@@ -205,7 +223,17 @@ export function BezierGlyphEditor({
 
     function idOf(next: PathCommand[], cmdIndex: number | null): string | null {
         const cmd = cmdIndex == null ? undefined : next[cmdIndex];
-        return cmd && cmd.args.length >= 2 ? `${cmdIndex}:${cmd.args.length - 2}` : null;
+        if (cmdIndex == null || !cmd || cmd.args.length < 2) return null;
+        const id = `${cmdIndex}:${cmd.args.length - 2}`;
+        const nodes = extractEditableHandles(next).filter(handle => handle.kind === 'anchor');
+        if (nodes.some(handle => handle.id === id)) return id;
+        // A start point repeated before closing is listed once, under its last anchor.
+        const [x, y] = cmd.args.slice(-2);
+        return (
+            nodes.find(
+                handle => handle.cmdIndex > cmdIndex && Math.hypot(handle.x - x, handle.y - y) < 0.5
+            )?.id ?? null
+        );
     }
 
     function structural(edit: StructuralEdit, done: string) {
@@ -222,7 +250,9 @@ export function BezierGlyphEditor({
                     ? t($ => $.glyphEditor.announce.refusedCompanion)
                     : edit.kind === 'delete'
                       ? t($ => $.glyphEditor.announce.refusedMinimum)
-                      : t($ => $.glyphEditor.announce.refused)
+                      : edit.kind === 'remove-contour'
+                        ? t($ => $.glyphEditor.announce.refusedLastContour)
+                        : t($ => $.glyphEditor.announce.refused)
             );
             return;
         }
@@ -245,9 +275,35 @@ export function BezierGlyphEditor({
         );
     }
 
+    /** Drops a base shape in the middle of the view, standing on the baseline. */
+    function addShape(shape: 'stem' | 'round') {
+        const current = viewRef.current;
+        const centre = snapValue(current.x + current.w / 2, 10);
+        const height = Math.round(metrics.xHeight);
+        const half = shape === 'stem' ? Math.round((stem ?? upm * 0.1) / 2) : height / 2;
+        const contour =
+            shape === 'stem'
+                ? rectangleContour(centre - half, 0, centre + half, height)
+                : ellipseContour(centre, height / 2, half, height / 2, false);
+        structural(
+            { kind: 'add-contour', contour: alignedContour(liveRef.current.commands, contour) },
+            t($ => $.glyphEditor.announce.contourAdded)
+        );
+    }
+
     function nudge(dx: number, dy: number) {
         if (!selected) return;
         const base = liveRef.current;
+        if (wholeContour) {
+            onChange(
+                {
+                    commands: translateContour(base.commands, selected.cmdIndex, dx, dy),
+                    advance: base.advance,
+                },
+                { mergeKey: `glyph-nudge:${char}:contour:${selectedContour?.index ?? 0}` }
+            );
+            return;
+        }
         onChange(
             {
                 commands: moveEditableHandle(
@@ -318,18 +374,30 @@ export function BezierGlyphEditor({
                       commands: base.commands,
                       advance: Math.max(0, Math.min(upm * 3, snapValue(point.x, snapGrid))),
                   }
-                : {
-                      commands: moveEditableHandle(
-                          base.commands,
-                          gesture.cmdIndex,
-                          gesture.argIndex,
-                          point.x,
-                          point.y,
-                          snapGrid,
-                          { keepSmooth: gesture.keepSmooth && !event.altKey }
-                      ),
-                      advance: base.advance,
-                  };
+                : gesture.contour
+                  ? {
+                        commands: translateContour(
+                            base.commands,
+                            gesture.cmdIndex,
+                            snapValue(point.x, snapGrid) -
+                                base.commands[gesture.cmdIndex].args[gesture.argIndex],
+                            snapValue(point.y, snapGrid) -
+                                base.commands[gesture.cmdIndex].args[gesture.argIndex + 1]
+                        ),
+                        advance: base.advance,
+                    }
+                  : {
+                        commands: moveEditableHandle(
+                            base.commands,
+                            gesture.cmdIndex,
+                            gesture.argIndex,
+                            point.x,
+                            point.y,
+                            snapGrid,
+                            { keepSmooth: gesture.keepSmooth && !event.altKey }
+                        ),
+                        advance: base.advance,
+                    };
         draftRef.current = next;
         setDraft(next);
         onPreview?.(next);
@@ -501,6 +569,46 @@ export function BezierGlyphEditor({
                         {incomingKind === 'bezierCurveTo' || incomingKind === 'quadraticCurveTo'
                             ? t($ => $.glyphEditor.point.toLine)
                             : t($ => $.glyphEditor.point.toCurve)}
+                    </Pill>
+                </ToolGroup>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-(--color-rule) bg-(--color-paper) px-4 py-2">
+                <ToolGroup label={t($ => $.glyphEditor.contour.label)}>
+                    <Pill onClick={() => addShape('stem')}>
+                        {t($ => $.glyphEditor.contour.addStem)}
+                    </Pill>
+                    <Pill onClick={() => addShape('round')}>
+                        {t($ => $.glyphEditor.contour.addRound)}
+                    </Pill>
+                    <Pill pressed={wholeContour} onClick={() => setWholeContour(value => !value)}>
+                        {t($ => $.glyphEditor.contour.moveWhole)}
+                    </Pill>
+                    <Pill
+                        disabled={!selected}
+                        onClick={() =>
+                            selected &&
+                            structural(
+                                { kind: 'reverse-contour', cmdIndex: selected.cmdIndex },
+                                selectedContour?.counter
+                                    ? t($ => $.glyphEditor.announce.contourFilled)
+                                    : t($ => $.glyphEditor.announce.contourHollowed)
+                            )
+                        }
+                    >
+                        {t($ => $.glyphEditor.contour.reverse)}
+                    </Pill>
+                    <Pill
+                        disabled={!selected || (selectedContour?.count ?? 0) < 2}
+                        onClick={() =>
+                            selected &&
+                            structural(
+                                { kind: 'remove-contour', cmdIndex: selected.cmdIndex },
+                                t($ => $.glyphEditor.announce.contourRemoved)
+                            )
+                        }
+                    >
+                        {t($ => $.glyphEditor.contour.remove)}
                     </Pill>
                 </ToolGroup>
             </div>
@@ -726,6 +834,7 @@ export function BezierGlyphEditor({
                                                         handle.cmdIndex,
                                                         handle.argIndex
                                                     ),
+                                                    contour: wholeContour,
                                                 });
                                             }}
                                         >
@@ -844,7 +953,9 @@ export function BezierGlyphEditor({
                     <p className="m-0 max-w-[62ch]">
                         {tool === 'pen'
                             ? t($ => $.glyphEditor.hints.pen)
-                            : t($ => $.glyphEditor.hints.select)}
+                            : wholeContour
+                              ? t($ => $.glyphEditor.hints.contour)
+                              : t($ => $.glyphEditor.hints.select)}
                     </p>
                     <p className="tabular m-0 flex flex-wrap gap-x-3 font-mono text-[0.78rem]">
                         <span>
@@ -853,6 +964,19 @@ export function BezierGlyphEditor({
                         <span>
                             {t($ => $.glyphEditor.advance, { value: Math.round(live.advance) })}
                         </span>
+                        {selectedContour && selectedContour.count > 1 && (
+                            <span>
+                                {selectedContour.counter
+                                    ? t($ => $.glyphEditor.status.counter, {
+                                          index: selectedContour.index + 1,
+                                          count: selectedContour.count,
+                                      })
+                                    : t($ => $.glyphEditor.status.contour, {
+                                          index: selectedContour.index + 1,
+                                          count: selectedContour.count,
+                                      })}
+                            </span>
+                        )}
                         {selected && (
                             <span className="font-semibold text-(--color-proof-text)">
                                 {selected.kind === 'control'

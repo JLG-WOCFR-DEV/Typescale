@@ -27,6 +27,14 @@ export const glyphEditorFr = {
         toCurve: 'Courber',
         toLine: 'Redresser',
     },
+    contour: {
+        label: 'Contour',
+        addStem: '+ Fût',
+        addRound: '+ Ronde',
+        moveWhole: 'Déplacer en bloc',
+        reverse: 'Inverser le sens',
+        remove: 'Supprimer le contour',
+    },
     view: {
         label: 'Vue',
         zoomIn: 'Zoom avant',
@@ -56,9 +64,13 @@ export const glyphEditorFr = {
         handle: 'Poignée',
         position: 'x {{x}} · y {{y}}',
         ghost: 'Pointillé : {{label}}',
+        contour: 'contour {{index}}/{{count}}',
+        counter: 'contour {{index}}/{{count}} · contre-forme',
     },
     hints: {
         select: 'Glissez un point ou une poignée ; le fond déplace la vue. Flèches : 1 u, avec Maj : 10 u. Alt en glissant une poignée casse la tangente d’un point lisse.',
+        contour:
+            'Glissez un point : tout son contour le suit. Flèches : 1 u, avec Maj : 10 u. Deux contours de même sens s’additionnent ; un contour de sens inverse creuse une contre-forme.',
         pen: 'Cliquez sur le contour pour y poser un point. Avec l’outil Sélection, un double-clic fait de même.',
     },
     sync: {
@@ -74,5 +86,10 @@ export const glyphEditorFr = {
         refusedMinimum: 'Suppression refusée : un contour garde au moins deux points.',
         refusedCompanion: 'Modification refusée : l’autre master ne peut pas la suivre.',
         refused: 'Modification impossible à cet endroit.',
+        contourAdded: 'Contour ajouté sur la ligne de base.',
+        contourRemoved: 'Contour supprimé.',
+        contourFilled: 'Sens inversé : ce contour redevient un plein.',
+        contourHollowed: 'Sens inversé : ce contour creuse maintenant ceux qu’il recouvre.',
+        refusedLastContour: 'Suppression refusée : un glyphe garde au moins un contour.',
     },
 } as const;

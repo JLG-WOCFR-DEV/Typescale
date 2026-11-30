@@ -11,6 +11,7 @@ import { encodingJourneyFr } from './encoding-journey';
 import { compositionExercisesFr } from './composition-exercises';
 import { pairingWorkshopFr } from './pairing-workshop';
 import { anatomyComparisonsFr } from './anatomy-comparisons';
+import { glyphCreatorFr } from './glyph-creator';
 import { glyphEditorFr } from './glyph-editor';
 export const roomsFr = {
     bookCourse: bookCourseFr,
@@ -27,6 +28,7 @@ export const roomsFr = {
     pairingWorkshop: pairingWorkshopFr,
     anatomyComparisons: anatomyComparisonsFr,
     glyphEditor: glyphEditorFr,
+    glyphCreator: glyphCreatorFr,
     ductus: {
         roomLabel: '01 · Ductus',
         title: 'Le tracé des lettres',
@@ -1083,7 +1085,7 @@ export const roomsFr = {
             masters: {
                 title: 'Masters',
                 gloss: 'Masters',
-                copy: 'On interpolera d’abord les lettres de référence de la famille. Le Bold est un second master compatible, pas un dessin indépendant : mêmes contours, ordre, types de points et composants correspondants.',
+                copy: 'On interpolera d’abord les lettres de référence de la famille. Le Bold est un second master compatible, pas un dessin indépendant : mêmes contours, ordre, types de points et composants correspondants. « + Nouveau glyphe » ajoute une lettre aux deux masters à la fois.',
             },
             axe: {
                 title: 'Axe',
@@ -1102,6 +1104,8 @@ export const roomsFr = {
             instance: 'Instance OTF',
             variableFont: 'Fonte variable .ttf',
             glyph: 'Glyphe du master',
+            newGlyph: '+ Nouveau glyphe',
+            removeGlyph: 'Supprimer « {{char}} »',
             quickWeight: 'Aperçu de l’axe : graisse {{value}}',
             copied: 'Copié',
             copyFontmake: 'Copier fontmake',
@@ -1691,7 +1695,7 @@ export const roomsFr = {
             importer: {
                 title: 'Importer',
                 gloss: 'Import',
-                copy: 'On importe d’abord les lettres de référence de la famille (onglet Référence). atelier.json ou un SVG. Les calques _guides et le fantôme sont ignorés. Regular ici ; Bold en salle 13.',
+                copy: 'On importe d’abord les lettres de référence de la famille (onglet Référence). atelier.json ou un SVG. Les calques _guides et le fantôme sont ignorés. Sans fichier, créez le glyphe sur place : il naît en Regular et en Bold, avec les mêmes points. La salle 13 relie les deux masters par un axe.',
             },
             ufo: {
                 title: 'UFO',
@@ -1723,7 +1727,7 @@ export const roomsFr = {
             imported: 'Glyphe « {{char}} » importé, {{count}} commandes.',
             constructed: 'Glyphe « {{char}} » : construction du TD, pas un dessin Figma.',
             dropHint:
-                'Déposez atelier.json, ou un SVG. Le cadratin du cours reste en fantôme tant que rien n’est importé.',
+                'Déposez atelier.json ou un SVG, ou créez le glyphe ci-contre à partir du tracé du cours, d’un glyphe déjà dessiné ou d’une forme de base.',
             saved: 'Sauvegardé localement',
             memory: 'Mémoire seulement — exportez le projet avant de quitter.',
             recovered:
@@ -1780,6 +1784,8 @@ export const roomsFr = {
         },
         proof: {
             missing: 'Lettres absentes → .notdef. Cet OTF n’est qu’un aperçu.',
+            live: 'Aperçu OTF compilé en direct · {{master}}',
+            liveSample: 'Texte d’aperçu en direct',
         },
         ufo: {
             commandCount: 'glyph name="n" · {{count}} cmd · chasse {{advance}}',

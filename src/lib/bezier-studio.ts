@@ -1,4 +1,5 @@
 import type { PathCommand } from 'fontkit';
+import { sampleCommands, shoelace, splitContours } from './path-geom';
 
 /**
  * Geometry behind the glyph editor: reading a path as anchors and handles,
@@ -31,7 +32,13 @@ export type CurvatureCombSegment = {
 export type StructuralEdit =
     | { kind: 'insert'; cmdIndex: number; t: number }
     | { kind: 'delete'; cmdIndex: number }
-    | { kind: 'convert'; cmdIndex: number };
+    | { kind: 'convert'; cmdIndex: number }
+    /** Appends a whole closed contour: a stem, a bowl, a counter. */
+    | { kind: 'add-contour'; contour: PathCommand[] }
+    /** Removes the contour this command belongs to. */
+    | { kind: 'remove-contour'; cmdIndex: number }
+    /** Reverses the direction of a contour: a shape becomes a counter, and back. */
+    | { kind: 'reverse-contour'; cmdIndex: number };
 
 export type StructuralResult = {
     commands: PathCommand[];
@@ -580,12 +587,140 @@ function convertSegment(
     return { commands: next, select: cmdIndex };
 }
 
+/** Commands of the contour holding `cmdIndex`, as [start, end). */
+function contourRange(commands: readonly PathCommand[], cmdIndex: number): [number, number] {
+    const { start } = contourAt(commands, cmdIndex);
+    let end = start + 1;
+    while (end < commands.length && commands[end].command !== 'moveTo') end++;
+    return [start, end];
+}
+
+function addContour(
+    commands: readonly PathCommand[],
+    contour: readonly PathCommand[]
+): StructuralResult | null {
+    if (contour[0]?.command !== 'moveTo') return null;
+    return {
+        commands: [...cloneCommands(commands), ...cloneCommands(contour)],
+        select: commands.length,
+    };
+}
+
+function removeContour(
+    commands: readonly PathCommand[],
+    cmdIndex: number
+): StructuralResult | null {
+    if (!commands[cmdIndex]) return null;
+    const [start, end] = contourRange(commands, cmdIndex);
+    // A glyph keeps at least one contour: there would be nothing left to edit.
+    if (start === 0 && end >= commands.length) return null;
+    const next = cloneCommands(commands);
+    next.splice(start, end - start);
+    return { commands: next, select: null };
+}
+
+function reverseContour(
+    commands: readonly PathCommand[],
+    cmdIndex: number
+): StructuralResult | null {
+    if (!commands[cmdIndex]) return null;
+    const contour = contourAt(commands, cmdIndex);
+    if (contour.close == null || contour.lastDraw <= contour.start) return null;
+    const origin = anchorOf(commands[contour.start]);
+    const reversed: PathCommand[] = [{ command: 'moveTo', args: [origin.x, origin.y] }];
+    // The implicit closing line is travelled first once the direction is turned.
+    if (!contour.seam) {
+        const last = anchorOf(commands[contour.lastDraw]);
+        reversed.push({ command: 'lineTo', args: [last.x, last.y] });
+    }
+    for (let index = contour.lastDraw; index > contour.start; index--) {
+        const cmd = commands[index];
+        const to = anchorOf(commands[index - 1]);
+        // A straight return to the start goes back to being the implicit closing line.
+        if (!contour.seam && index === contour.start + 1 && cmd.command === 'lineTo') break;
+        const controls: number[] = [];
+        for (let arg = cmd.args.length - 4; arg >= 0; arg -= 2) {
+            controls.push(cmd.args[arg], cmd.args[arg + 1]);
+        }
+        reversed.push({ command: cmd.command, args: [...controls, to.x, to.y] });
+    }
+    reversed.push({ command: 'closePath', args: [] });
+    const [start, end] = contourRange(commands, cmdIndex);
+    const next = cloneCommands(commands);
+    next.splice(start, end - start, ...reversed);
+    return { commands: next, select: start };
+}
+
+/** Slides a whole contour without changing its shape. */
+export function translateContour(
+    commands: readonly PathCommand[],
+    cmdIndex: number,
+    dx: number,
+    dy: number
+): PathCommand[] {
+    const next = cloneCommands(commands);
+    if (!commands[cmdIndex]) return next;
+    const [start, end] = contourRange(commands, cmdIndex);
+    for (let index = start; index < end; index++) {
+        next[index].args = next[index].args.map((value, arg) => value + (arg % 2 ? dy : dx));
+    }
+    return next;
+}
+
+function contourAreas(commands: readonly PathCommand[]): number[] {
+    return splitContours(commands as PathCommand[]).map(contour =>
+        shoelace(sampleCommands(contour, 8))
+    );
+}
+
+function outerArea(areas: number[]): number {
+    return areas.reduce((best, area) => (Math.abs(area) > Math.abs(best) ? area : best), 0);
+}
+
+/**
+ * Which contour a command belongs to, how many the outline has, and whether that
+ * contour runs against the largest one — which makes it a counter.
+ */
+export function contourInfo(
+    commands: readonly PathCommand[],
+    cmdIndex: number
+): { index: number; count: number; counter: boolean } {
+    let index = -1;
+    commands.forEach((cmd, position) => {
+        if (cmd.command === 'moveTo' && position <= cmdIndex) index++;
+    });
+    index = Math.max(0, index);
+    const areas = contourAreas(commands);
+    return {
+        index,
+        count: areas.length,
+        counter: (areas[index] ?? 0) * outerArea(areas) < 0,
+    };
+}
+
+/**
+ * A new contour turned the way the outline already runs. Two overlapping shapes
+ * only add up when they share a direction; opposed, their overlap is cut out.
+ */
+export function alignedContour(
+    commands: readonly PathCommand[],
+    contour: readonly PathCommand[]
+): PathCommand[] {
+    const outer = outerArea(contourAreas(commands));
+    const own = outerArea(contourAreas(contour));
+    if (outer * own >= 0) return cloneCommands(contour);
+    return reverseContour(contour, 0)?.commands ?? cloneCommands(contour);
+}
+
 export function applyStructuralEdit(
     commands: readonly PathCommand[],
     edit: StructuralEdit
 ): StructuralResult | null {
     if (edit.kind === 'insert') return insertAnchor(commands, edit.cmdIndex, edit.t);
     if (edit.kind === 'delete') return deleteAnchor(commands, edit.cmdIndex);
+    if (edit.kind === 'add-contour') return addContour(commands, edit.contour);
+    if (edit.kind === 'remove-contour') return removeContour(commands, edit.cmdIndex);
+    if (edit.kind === 'reverse-contour') return reverseContour(commands, edit.cmdIndex);
     return convertSegment(commands, edit.cmdIndex);
 }
 

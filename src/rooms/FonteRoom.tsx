@@ -11,16 +11,23 @@ import { FaceLoadError } from '../components/FaceLoadError';
 import { CharsetPicker } from '../components/CharsetPicker';
 import { RoomAside, RoomFrame, RoomStage } from '../components/RoomFrame';
 import { TdOrdreBlock, TdWord, type TdOrdreCopy } from '../components/TdOrdreBlock';
-import { GlyphStage, MetricLines } from '../components/GlyphStage';
 import {
     BezierGlyphEditor,
     type GlyphEdit,
     type GlyphEditMeta,
 } from '../components/BezierGlyphEditor';
-import { cloneCommands } from '../lib/bezier-studio';
+import { GlyphCreator, MasterRepair, MasterSwitch } from '../components/GlyphCreator';
+import { cloneCommands, sameStructure } from '../lib/bezier-studio';
 import { ProductionDossier } from './ProductionDossier';
 import { FonteProjectManager } from './FonteProjectManager';
 import { useFaceOutline, type GlyphOutline, type OutlineMetrics } from '../lib/font-outline';
+import {
+    masterFromOther,
+    withGlyphPair,
+    withMasterGlyph,
+    type GlyphPair,
+} from '../lib/glyph-factory';
+import { constructionMasterSet, type MasterSet, type MasterSlot } from '../lib/variable-masters';
 import { useCompiledFace } from '../lib/compile-font';
 import {
     DEFAULT_FAMILY_NAME,
@@ -32,12 +39,12 @@ import {
     type DraftStorageStatus,
 } from '../lib/td-draft';
 import { parseAtelierBundle } from '../lib/atelier-bundle';
-import { constructionMasters } from '../lib/fonte-construction';
+import { stemFromCourse } from '../lib/fonte-construction';
 import { createProjectDownloads } from '../lib/fonte-exports';
 import { ingestFonteText, splitFonteImportWarning } from '../lib/fonte-ingest';
 import { MAX_TEXT_IMPORT_BYTES, mebibytes } from '../lib/import-limits';
 import { MAX_PROJECTS, parsePortableProject } from '../lib/project-workspace';
-import { outlineFromCommands, type TdGlyph } from '../lib/td-outline';
+import type { TdGlyph } from '../lib/td-outline';
 import { withCoreGlyphs } from '../lib/ufo';
 import { svgFromClipboard } from '../lib/svg-path';
 import { liveFontFaceCss } from '../lib/webfont-face';
@@ -61,6 +68,7 @@ export function FonteRoom({ face }: { face: Face }) {
     const [layer, setLayer] = useProjectSetting<FonteLayerId>(face.id, 'font.layer', 'importer');
     const [char, setChar] = useProjectSetting(face.id, 'font.char', startChars(face)[0] ?? 'n');
     const [group, setGroup] = useProjectSetting<CharsetGroupId>(face.id, 'font.group', 'noyau');
+    const [slot, setSlot] = useProjectSetting<MasterSlot>(face.id, 'font.slot', 'regular');
     const ordre = ordreFor(face);
     const orderCopy = t($ => $.fonte.orders[face.id], {
         ns: 'rooms',
@@ -84,7 +92,6 @@ export function FonteRoom({ face }: { face: Face }) {
         storageStatus,
         setFamilyName,
         upsert,
-        upsertMany,
         setMasters,
         importProject,
         remove,
@@ -96,15 +103,24 @@ export function FonteRoom({ face }: { face: Face }) {
     const projectStem = projectFileStem(familyName);
     const [copied, copyCmd] = useCopyCommand(projectStem);
     const current = glyphs.find(g => g.char === char) ?? null;
-    const stageGlyph = useMemo(() => {
-        if (current) return outlineFromCommands(char, current.commands, current.advance);
-        return course;
-    }, [current, char, course]);
+    const boldCurrent = bold.find(g => g.char === char) ?? null;
+    const masters = useMemo<MasterSet>(() => ({ regular: glyphs, bold }), [glyphs, bold]);
+    // Width of a Regular stem: it sizes base shapes and the automatic Bold.
+    const stem = useMemo(() => {
+        if (!metrics) return 80;
+        const courseN = ready?.glyph('n') ?? null;
+        return stemFromCourse(courseN, metrics, courseN?.advanceWidth ?? metrics.unitsPerEm * 0.5);
+    }, [metrics, ready]);
 
+    // The inline preview follows the master being drawn; the Compile layer and
+    // the downloads stay on the Regular.
+    const previewBold = layer === 'importer' && slot === 'bold' && bold.length > 0;
     const fontUrl = useCompiledFace(
         metrics,
-        { familyName: projectFamily, styleName: 'Regular', weightClass: 400 },
-        glyphs
+        previewBold
+            ? { familyName: projectFamily, styleName: 'Bold', weightClass: 700 }
+            : { familyName: projectFamily, styleName: 'Regular', weightClass: 400 },
+        previewBold ? bold : glyphs
     );
     const downloads = createProjectDownloads({
         metrics,
@@ -202,9 +218,33 @@ export function FonteRoom({ face }: { face: Face }) {
 
     function insertConstruction() {
         if (!metrics || !ready) return;
-        upsertMany(constructionMasters(ready.glyph('n'), ready.glyph('o'), metrics));
+        // Both masters at once: the pair is ready for the weight axis of room 13.
+        const built = constructionMasterSet(ready.glyph('n'), ready.glyph('o'), metrics);
+        const next = built.regular.reduce(
+            (set, regular, index) => withGlyphPair(set, { regular, bold: built.bold[index] }),
+            masters
+        );
+        setMasters(next.regular, next.bold);
         setChar('n');
         setWarn([]);
+    }
+
+    function createGlyph(pair: GlyphPair) {
+        const next = withGlyphPair(masters, pair);
+        setMasters(next.regular, next.bold);
+        setWarn([]);
+    }
+
+    /** Rebuilds one master of the current glyph from the other. */
+    function rebuildMaster(target: MasterSlot, recipe: 'auto' | 'copy') {
+        const source = target === 'bold' ? current : boldCurrent;
+        if (!source) return;
+        const next = withMasterGlyph(
+            masters,
+            target,
+            masterFromOther(source, target, recipe, stem)
+        );
+        setMasters(next.regular, next.bold);
     }
 
     function traceCurrentCourseGlyph() {
@@ -219,24 +259,22 @@ export function FonteRoom({ face }: { face: Face }) {
     }
 
     function updateCurrentBezier(edit: GlyphEdit, meta?: GlyphEditMeta) {
-        const next: TdGlyph = {
+        const edited = slot === 'bold' ? boldCurrent : current;
+        const other = slot === 'bold' ? current : boldCurrent;
+        // Replaced in place: the glyph keeps its rank in the font while it is edited.
+        let next = withMasterGlyph(masters, slot, {
             char,
             advance: edit.advance,
             commands: edit.commands,
-            source: current?.source ?? 'construction',
-        };
-        // Replace in place: the glyph keeps its rank in the font while it is edited.
-        const companion = edit.companion;
-        setMasters(
-            current ? glyphs.map(glyph => (glyph.char === char ? next : glyph)) : [...glyphs, next],
-            companion
-                ? bold.map(glyph =>
-                      glyph.char === char ? { ...glyph, commands: companion } : glyph
-                  )
-                : bold,
-            undefined,
-            meta
-        );
+            source: edited?.source ?? 'construction',
+        });
+        if (edit.companion && other) {
+            next = withMasterGlyph(next, slot === 'bold' ? 'regular' : 'bold', {
+                ...other,
+                commands: edit.companion,
+            });
+        }
+        setMasters(next.regular, next.bold, undefined, meta);
     }
 
     async function importFile(file: File) {
@@ -304,16 +342,21 @@ export function FonteRoom({ face }: { face: Face }) {
                         orderWord={ordre.word}
                         orderNote={orderCopy.wordNote}
                         metrics={metrics}
-                        stageGlyph={stageGlyph}
                         courseGlyph={course}
+                        hasCourseGlyph={!!ready?.hasGlyph(char)}
                         char={char}
+                        slot={slot}
+                        onSlot={setSlot}
+                        stem={stem}
                         current={current}
-                        boldCurrent={bold.find(glyph => glyph.char === char) ?? null}
+                        boldCurrent={boldCurrent}
                         history={projectHistory}
                         glyphs={glyphs}
                         bold={bold}
                         drag={drag}
                         onEditBezier={updateCurrentBezier}
+                        onCreate={createGlyph}
+                        onRebuild={rebuildMaster}
                         onTraceReference={course ? traceCurrentCourseGlyph : undefined}
                         onPaste={onPaste}
                         onDragOver={event => {
@@ -390,9 +433,12 @@ function FonteStage({
     orderWord,
     orderNote,
     metrics,
-    stageGlyph,
     courseGlyph,
+    hasCourseGlyph,
     char,
+    slot,
+    onSlot,
+    stem,
     current,
     boldCurrent,
     history,
@@ -400,6 +446,8 @@ function FonteStage({
     bold,
     drag,
     onEditBezier,
+    onCreate,
+    onRebuild,
     onTraceReference,
     onPaste,
     onDragOver,
@@ -417,9 +465,13 @@ function FonteStage({
     orderWord: string;
     orderNote: string;
     metrics: OutlineMetrics | null;
-    stageGlyph: GlyphOutline | null;
     courseGlyph: GlyphOutline | null;
+    /** False when the course typeface only has a .notdef for this character. */
+    hasCourseGlyph: boolean;
     char: string;
+    slot: MasterSlot;
+    onSlot: (slot: MasterSlot) => void;
+    stem: number;
     current: TdGlyph | null;
     boldCurrent: TdGlyph | null;
     history: { canUndo: boolean; canRedo: boolean; undo: () => void; redo: () => void };
@@ -427,15 +479,20 @@ function FonteStage({
     bold: TdGlyph[];
     drag: boolean;
     onEditBezier: (edit: GlyphEdit, meta?: GlyphEditMeta) => void;
+    onCreate: (pair: GlyphPair) => void;
+    onRebuild: (target: MasterSlot, recipe: 'auto' | 'copy') => void;
     onTraceReference?: () => void;
     onPaste: React.ClipboardEventHandler<HTMLDivElement>;
     onDragOver: React.DragEventHandler<HTMLDivElement>;
     onDragLeave: React.DragEventHandler<HTMLDivElement>;
     onDrop: React.DragEventHandler<HTMLDivElement>;
 }) {
-    const { t, i18n } = useTranslation('rooms');
-    const isEn = i18n.resolvedLanguage?.startsWith('en');
+    const { t } = useTranslation('rooms');
     const [liveSample, setLiveSample] = useState('');
+    const active = slot === 'bold' ? boldCurrent : current;
+    const other = slot === 'bold' ? current : boldCurrent;
+    const otherSlot: MasterSlot = slot === 'bold' ? 'regular' : 'bold';
+    const masters = useMemo<MasterSet>(() => ({ regular: glyphs, bold }), [glyphs, bold]);
 
     return (
         <div
@@ -465,7 +522,7 @@ function FonteStage({
                     bold={bold}
                     projectStem={projectStem}
                 />
-            ) : stageGlyph && metrics ? (
+            ) : metrics ? (
                 <div
                     className="relative space-y-4"
                     style={{
@@ -473,76 +530,85 @@ function FonteStage({
                         outlineOffset: 8,
                     }}
                 >
-                    {current ? (
-                        <BezierGlyphEditor
-                            key={char}
+                    {current && <MasterSwitch slot={slot} onSlot={onSlot} />}
+                    {active ? (
+                        <>
+                            <BezierGlyphEditor
+                                key={`${slot}:${char}`}
+                                char={char}
+                                commands={active.commands}
+                                advance={active.advance}
+                                metrics={metrics}
+                                stem={stem}
+                                companion={
+                                    other
+                                        ? {
+                                              commands: other.commands,
+                                              label:
+                                                  slot === 'bold'
+                                                      ? t($ => $.glyphEditor.labels.regularMaster)
+                                                      : t($ => $.glyphEditor.labels.boldMaster),
+                                          }
+                                        : null
+                                }
+                                ghost={
+                                    courseGlyph
+                                        ? {
+                                              d: courseGlyph.d,
+                                              label: t($ => $.glyphEditor.labels.reference, {
+                                                  face: faceName,
+                                              }),
+                                          }
+                                        : null
+                                }
+                                history={history}
+                                onChange={onEditBezier}
+                                onLoadReference={slot === 'regular' ? onTraceReference : undefined}
+                                referenceLabel={t($ => $.glyphEditor.labels.resetFrom, {
+                                    char,
+                                    face: faceName,
+                                })}
+                            />
+                            {(!other || !sameStructure(active.commands, other.commands)) && (
+                                <MasterRepair
+                                    char={char}
+                                    state={other ? 'incompatible' : 'missing'}
+                                    target={otherSlot}
+                                    onRebuild={recipe => onRebuild(otherSlot, recipe)}
+                                />
+                            )}
+                        </>
+                    ) : current ? (
+                        <MasterRepair
                             char={char}
-                            commands={current.commands}
-                            advance={current.advance}
-                            metrics={metrics}
-                            companion={
-                                boldCurrent
-                                    ? {
-                                          commands: boldCurrent.commands,
-                                          label: t($ => $.glyphEditor.labels.boldMaster),
-                                      }
-                                    : null
-                            }
-                            ghost={
-                                courseGlyph
-                                    ? {
-                                          d: courseGlyph.d,
-                                          label: t($ => $.glyphEditor.labels.reference, {
-                                              face: faceName,
-                                          }),
-                                      }
-                                    : null
-                            }
-                            history={history}
-                            onChange={onEditBezier}
-                            onLoadReference={onTraceReference}
-                            referenceLabel={t($ => $.glyphEditor.labels.resetFrom, {
-                                char,
-                                face: faceName,
-                            })}
+                            state="missing"
+                            target="bold"
+                            onRebuild={recipe => onRebuild('bold', recipe)}
                         />
                     ) : (
-                        <div>
-                            <Cadran glyph={stageGlyph} metrics={metrics} drawn={false} />
-                            {onTraceReference && (
-                                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-(--color-rule) bg-(--color-surface) px-4 py-3">
-                                    <p className="m-0 text-ui-meta text-(--color-ink-soft)">
-                                        {isEn
-                                            ? `Want to sculpt “${char}” directly in the browser like Katagami / Runebender?`
-                                            : `Envie de sculpter « ${char} » directement en Bézier (façon Katagami / Runebender) ?`}
-                                    </p>
-                                    <button
-                                        type="button"
-                                        onClick={onTraceReference}
-                                        className="studio-pill min-h-10 bg-(--color-ink) px-4 text-ui-caption font-semibold text-(--color-paper)"
-                                    >
-                                        {isEn
-                                            ? `Edit “${char}” in Bézier Studio →`
-                                            : `Sculpter « ${char} » en Bézier →`}
-                                    </button>
-                                </div>
-                            )}
-                        </div>
+                        <GlyphCreator
+                            key={char}
+                            char={char}
+                            metrics={metrics}
+                            stem={stem}
+                            reference={hasCourseGlyph ? courseGlyph : null}
+                            faceName={faceName}
+                            sources={masters}
+                            onCreate={onCreate}
+                        />
                     )}
                     {fontUrl && (
                         <div className="studio-card p-4">
                             <style>{liveFontFaceCss('Atelier TD Inline Live', fontUrl)}</style>
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <span className="studio-badge text-(--color-gloss)">
-                                    {isEn
-                                        ? 'Live compiled OTF preview'
-                                        : 'Aperçu OTF compilé en direct'}
+                                    {t($ => $.fonte.proof.live, {
+                                        master: t($ => $.glyphCreator.masters[slot]),
+                                    })}
                                 </span>
                                 <input
                                     type="text"
-                                    aria-label={
-                                        isEn ? 'Live font preview text' : 'Texte d’aperçu en direct'
-                                    }
+                                    aria-label={t($ => $.fonte.proof.liveSample)}
                                     value={liveSample}
                                     onChange={e => setLiveSample(e.target.value)}
                                     placeholder={proof}
@@ -900,29 +966,6 @@ function FonteAside({
                 <RoomReferences faceId={faceId}>{t($ => $.fonte.aside.next)}</RoomReferences>
             </p>
         </RoomAside>
-    );
-}
-
-function Cadran({
-    glyph,
-    metrics,
-    drawn,
-}: {
-    glyph: GlyphOutline;
-    metrics: OutlineMetrics;
-    drawn: boolean;
-}) {
-    return (
-        <GlyphStage
-            glyph={glyph}
-            metrics={metrics}
-            className="mx-auto h-[min(58vh,28rem)] w-full max-w-[40rem]"
-        >
-            <MetricLines glyph={glyph} metrics={metrics} />
-            <g transform="scale(1,-1)">
-                <path d={glyph.d} fill="currentColor" fillOpacity={drawn ? 0.88 : 0.1} />
-            </g>
-        </GlyphStage>
     );
 }
 

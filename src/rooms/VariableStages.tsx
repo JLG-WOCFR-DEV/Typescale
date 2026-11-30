@@ -6,15 +6,18 @@ import {
     type GlyphEditMeta,
 } from '../components/BezierGlyphEditor';
 import { FaceLoadError } from '../components/FaceLoadError';
+import { GlyphCreator, MasterRepair } from '../components/GlyphCreator';
 import { GlyphStage, MetricLines } from '../components/GlyphStage';
 import { ScrollableCode } from '../components/ScrollableCode';
 import { VARIABLE_LAYERS, type VariableLayerId } from '../data/variable-font';
 import { parseAtelierBundle } from '../lib/atelier-bundle';
+import { sameStructure } from '../lib/bezier-studio';
 import type { GlyphOutline, OutlineMetrics } from '../lib/font-outline';
+import type { GlyphPair } from '../lib/glyph-factory';
 import { svgFromClipboard } from '../lib/svg-path';
 import type { TdGlyph } from '../lib/td-outline';
 import type { VariableFace } from '../lib/use-variable-face';
-import { mastersPairLayout } from '../lib/variable-masters';
+import { mastersPairLayout, type MasterSet, type MasterSlot } from '../lib/variable-masters';
 import {
     VARIABLE_INSTANCES,
     VARIABLE_WEIGHT_MAX,
@@ -32,6 +35,9 @@ export function VariableStage({
     activeGlyph,
     companionGlyph,
     onEditMasterGlyph,
+    creator,
+    onRemoveGlyph,
+    onRebuildMaster,
     onPreview,
     history,
     wght,
@@ -57,6 +63,21 @@ export function VariableStage({
     activeGlyph: TdGlyph | null;
     companionGlyph: TdGlyph | null;
     onEditMasterGlyph: (edit: GlyphEdit, meta?: GlyphEditMeta) => void;
+    /** Everything the « new glyph » panel needs; the room owns its state. */
+    creator: {
+        open: boolean;
+        onOpen: (open: boolean) => void;
+        char: string;
+        onChar: (char: string) => void;
+        reference: GlyphOutline | null;
+        stem: number;
+        sources: MasterSet;
+        faceName: string;
+        onCreate: (pair: GlyphPair) => void;
+    };
+    /** Absent when the last glyph is selected: a master keeps at least one. */
+    onRemoveGlyph?: () => void;
+    onRebuildMaster: (target: MasterSlot, recipe: 'auto' | 'copy') => void;
     onPreview: (shape: { commands: TdGlyph['commands']; advance: number } | null) => void;
     history: { canUndo: boolean; canRedo: boolean; undo: () => void; redo: () => void };
     wght: number;
@@ -75,6 +96,7 @@ export function VariableStage({
     onIngest: (text: string) => void;
 }) {
     const { t } = useTranslation('rooms');
+    const otherSlot: MasterSlot = slot === 'bold' ? 'regular' : 'bold';
 
     return (
         <div
@@ -160,10 +182,13 @@ export function VariableStage({
                                 <button
                                     key={glyphChar}
                                     type="button"
-                                    aria-pressed={editChar === glyphChar}
-                                    onClick={() => onEditChar(glyphChar)}
+                                    aria-pressed={!creator.open && editChar === glyphChar}
+                                    onClick={() => {
+                                        creator.onOpen(false);
+                                        onEditChar(glyphChar);
+                                    }}
                                     className={`studio-pill min-h-9 min-w-10 border px-3 text-ui-meta font-semibold ${
-                                        editChar === glyphChar
+                                        !creator.open && editChar === glyphChar
                                             ? 'border-(--color-ink) bg-(--color-ink) text-(--color-paper)'
                                             : 'border-(--color-rule) bg-(--color-surface) text-(--color-ink-soft)'
                                     }`}
@@ -171,15 +196,52 @@ export function VariableStage({
                                     {glyphChar}
                                 </button>
                             ))}
+                            <button
+                                type="button"
+                                aria-pressed={creator.open}
+                                onClick={() => creator.onOpen(!creator.open)}
+                                className={`studio-pill min-h-9 border px-3 text-ui-meta font-semibold ${
+                                    creator.open
+                                        ? 'border-(--color-ink) bg-(--color-ink) text-(--color-paper)'
+                                        : 'border-(--color-rule) bg-(--color-surface) text-(--color-ink)'
+                                }`}
+                            >
+                                {t($ => $.variableRoom.controls.newGlyph)}
+                            </button>
+                            {!creator.open && editChar && onRemoveGlyph && (
+                                <button
+                                    type="button"
+                                    onClick={onRemoveGlyph}
+                                    className="studio-pill min-h-9 px-3 text-ui-meta text-(--color-proof-text)"
+                                >
+                                    {t($ => $.variableRoom.controls.removeGlyph, {
+                                        char: editChar,
+                                    })}
+                                </button>
+                            )}
                         </div>
                     )}
-                    {activeGlyph && editChar ? (
+                    {creator.open ? (
+                        <GlyphCreator
+                            char={creator.char}
+                            onChar={creator.onChar}
+                            taken={editableChars}
+                            metrics={metrics}
+                            stem={creator.stem}
+                            reference={creator.reference}
+                            faceName={creator.faceName}
+                            sources={creator.sources}
+                            onCreate={creator.onCreate}
+                            onCancel={() => creator.onOpen(false)}
+                        />
+                    ) : activeGlyph && editChar ? (
                         <BezierGlyphEditor
                             key={`${slot}:${editChar}`}
                             char={editChar}
                             commands={activeGlyph.commands}
                             advance={activeGlyph.advance}
                             metrics={metrics}
+                            stem={creator.stem}
                             companion={
                                 companionGlyph
                                     ? {
@@ -195,6 +257,13 @@ export function VariableStage({
                             onChange={onEditMasterGlyph}
                             onPreview={onPreview}
                         />
+                    ) : editChar ? (
+                        <MasterRepair
+                            char={editChar}
+                            state="missing"
+                            target={slot}
+                            onRebuild={recipe => onRebuildMaster(slot, recipe)}
+                        />
                     ) : (
                         liveN && (
                             <MastersStage
@@ -206,6 +275,18 @@ export function VariableStage({
                             />
                         )
                     )}
+                    {!creator.open &&
+                        activeGlyph &&
+                        editChar &&
+                        (!companionGlyph ||
+                            !sameStructure(activeGlyph.commands, companionGlyph.commands)) && (
+                            <MasterRepair
+                                char={editChar}
+                                state={companionGlyph ? 'incompatible' : 'missing'}
+                                target={otherSlot}
+                                onRebuild={recipe => onRebuildMaster(otherSlot, recipe)}
+                            />
+                        )}
                     {variable && (
                         <div className="studio-card p-4">
                             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

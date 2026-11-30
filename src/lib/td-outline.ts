@@ -97,10 +97,16 @@ export function constructionO(opts: ConstructionOpts): PathCommand[] {
     const ry = r(h / 2);
     const rxi = r(Math.max(rx - stem, rx * 0.2));
     const ryi = r(Math.max(ry - stem, ry * 0.2));
-    return [...ellipse(cx, cy, rx, ry, false), ...ellipse(cx, cy, rxi, ryi, true)];
+    return [...ellipseContour(cx, cy, rx, ry, false), ...ellipseContour(cx, cy, rxi, ryi, true)];
 }
 
-function ellipse(cx: number, cy: number, rx: number, ry: number, hole: boolean): PathCommand[] {
+export function ellipseContour(
+    cx: number,
+    cy: number,
+    rx: number,
+    ry: number,
+    hole: boolean
+): PathCommand[] {
     const kx = r(rx * KAPPA);
     const ky = r(ry * KAPPA);
     if (!hole) {

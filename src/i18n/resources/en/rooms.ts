@@ -11,6 +11,7 @@ import { encodingJourneyEn } from './encoding-journey';
 import { compositionExercisesEn } from './composition-exercises';
 import { pairingWorkshopEn } from './pairing-workshop';
 import { anatomyComparisonsEn } from './anatomy-comparisons';
+import { glyphCreatorEn } from './glyph-creator';
 import { glyphEditorEn } from './glyph-editor';
 import type { LocaleShape } from '../../catalog-shape';
 import { roomsFr } from '../fr/rooms';
@@ -30,6 +31,7 @@ export const roomsEn = {
     pairingWorkshop: pairingWorkshopEn,
     anatomyComparisons: anatomyComparisonsEn,
     glyphEditor: glyphEditorEn,
+    glyphCreator: glyphCreatorEn,
     ductus: {
         roomLabel: '01 · Ductus',
         title: 'The hand before metal type',
@@ -1068,7 +1070,7 @@ export const roomsEn = {
             masters: {
                 title: 'Masters',
                 gloss: 'Masters',
-                copy: 'Interpolate the family’s reference letters first. Bold is a second compatible master, not an independent drawing: contours, order, point types and corresponding components must match.',
+                copy: 'Interpolate the family’s reference letters first. Bold is a second compatible master, not an independent drawing: contours, order, point types and corresponding components must match. “+ New glyph” adds a letter to both masters at once.',
             },
             axe: {
                 title: 'Axis',
@@ -1087,6 +1089,8 @@ export const roomsEn = {
             instance: 'OTF instance',
             variableFont: 'Variable font .ttf',
             glyph: 'Master glyph',
+            newGlyph: '+ New glyph',
+            removeGlyph: 'Delete “{{char}}”',
             quickWeight: 'Axis preview: weight {{value}}',
             copied: 'Copied',
             copyFontmake: 'Copy fontmake',
@@ -1666,7 +1670,7 @@ export const roomsEn = {
             importer: {
                 title: 'Import',
                 gloss: 'Importer',
-                copy: 'Begin by importing the family’s reference letters from the Reference tab, either as atelier.json or SVG. The _guides layers and ghost outline are ignored. Regular is handled here; Bold is in room 13.',
+                copy: 'Begin by importing the family’s reference letters from the Reference tab, either as atelier.json or SVG. The _guides layers and ghost outline are ignored. Without a file, create the glyph in place: it is born in Regular and in Bold, with the same points. Room 13 links the two masters with an axis.',
             },
             ufo: {
                 title: 'UFO',
@@ -1698,7 +1702,7 @@ export const roomsEn = {
             imported: 'Glyph ‘{{char}}’ imported with {{count}} commands.',
             constructed: 'Glyph ‘{{char}}’ uses the workshop construction, not a Figma drawing.',
             dropHint:
-                'Drop atelier.json or an SVG. The course outline remains as a ghost until something is imported.',
+                'Drop atelier.json or an SVG, or create the glyph alongside from the course outline, a glyph already drawn or a base shape.',
             saved: 'Saved locally',
             memory: 'Memory only — export the project before leaving.',
             recovered:
@@ -1755,6 +1759,8 @@ export const roomsEn = {
         },
         proof: {
             missing: 'Missing letters → .notdef. This OTF is only a preview.',
+            live: 'Live compiled OTF preview · {{master}}',
+            liveSample: 'Live font preview text',
         },
         ufo: {
             commandCount: 'glyph name="n" · {{count}} cmd · advance {{advance}}',

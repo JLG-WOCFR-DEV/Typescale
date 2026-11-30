@@ -8,7 +8,15 @@ import { VariableAside } from './VariableAside';
 import { VariableControls, VariableLayerNav, VariableStage } from './VariableStages';
 import type { GlyphEdit, GlyphEditMeta } from '../components/BezierGlyphEditor';
 import { useFaceOutline } from '../lib/font-outline';
+import { stemFromCourse } from '../lib/fonte-construction';
 import { splitFonteImportWarning } from '../lib/fonte-ingest';
+import {
+    masterFromOther,
+    withGlyphPair,
+    withMasterGlyph,
+    withoutGlyph,
+    type GlyphPair,
+} from '../lib/glyph-factory';
 import { MAX_TEXT_IMPORT_BYTES, mebibytes } from '../lib/import-limits';
 import { compatibility, interpolatePair, outlineFromCommands } from '../lib/td-outline';
 import {
@@ -25,7 +33,12 @@ import {
     fontmakeClipboardCommand,
 } from '../lib/variable-exports';
 import { ingestVariableText } from '../lib/variable-ingest';
-import { axisMix, demoVariableMasters, type MasterSet } from '../lib/variable-masters';
+import {
+    axisMix,
+    demoVariableMasters,
+    type MasterSet,
+    type MasterSlot,
+} from '../lib/variable-masters';
 import { ttfBlob } from '../lib/variable-ttf';
 import { downloadBlob } from '../lib/zip-store';
 
@@ -46,6 +59,8 @@ export function VariableFontRoom({ face }: { face: Face }) {
         'regular'
     );
     const [editChar, setEditChar] = useState('n');
+    const [creating, setCreating] = useState(false);
+    const [newChar, setNewChar] = useState('');
     const [preview, setPreview] = useState<{
         slot: 'regular' | 'bold';
         char: string;
@@ -60,6 +75,22 @@ export function VariableFontRoom({ face }: { face: Face }) {
     const ready = outline.status === 'ready' ? outline.face : null;
     const metrics = ready?.metrics ?? null;
     const courseN = useMemo(() => (ready ? ready.glyph('n') : null), [ready]);
+    // Width of a Regular stem: it sizes base shapes and the automatic Bold.
+    const stem = useMemo(
+        () =>
+            metrics
+                ? stemFromCourse(
+                      courseN,
+                      metrics,
+                      courseN?.advanceWidth ?? metrics.unitsPerEm * 0.52
+                  )
+                : 80,
+        [metrics, courseN]
+    );
+    const newReference = useMemo(
+        () => (ready && newChar && ready.hasGlyph(newChar) ? ready.glyph(newChar) : null),
+        [ready, newChar]
+    );
     const ordre = ordreFor(face);
     const { familyName, glyphs: draftReg, bold: draftBold, setMasters } = useTdDraft(face.id);
     const projectHistory = useProjectHistory(face.id);
@@ -228,6 +259,13 @@ export function VariableFontRoom({ face }: { face: Face }) {
         setWarn([]);
     }
 
+    function writeMasters(next: MasterSet, meta?: GlyphEditMeta) {
+        setForceDemo(false);
+        // The project store is the source of truth (and of undo); the local copy
+        // only takes over when the store refuses the write.
+        setCustom(setMasters(next.regular, next.bold, undefined, meta) ? null : next);
+    }
+
     function updateMasterGlyph(edit: GlyphEdit, meta?: GlyphEditMeta) {
         if (!masters || !activeChar) return;
         const active = slot === 'bold' ? masters.bold : masters.regular;
@@ -243,14 +281,36 @@ export function VariableFontRoom({ face }: { face: Face }) {
                   glyph.char === activeChar ? { ...glyph, commands: companion } : glyph
               )
             : other;
-        const next: MasterSet =
+        writeMasters(
             slot === 'bold'
                 ? { regular: nextOther, bold: nextActive }
-                : { regular: nextActive, bold: nextOther };
-        setForceDemo(false);
-        // The project store is the source of truth (and of undo); the local copy
-        // only takes over when the store refuses the write.
-        setCustom(setMasters(next.regular, next.bold, undefined, meta) ? null : next);
+                : { regular: nextActive, bold: nextOther },
+            meta
+        );
+    }
+
+    function createGlyph(pair: GlyphPair) {
+        if (!masters) return;
+        writeMasters(withGlyphPair(masters, pair));
+        setEditChar(pair.regular.char);
+        setCreating(false);
+        setNewChar('');
+    }
+
+    function removeActiveGlyph() {
+        if (!masters || !activeChar || editableChars.length < 2) return;
+        writeMasters(withoutGlyph(masters, activeChar));
+    }
+
+    /** Rebuilds one master of the active glyph from the other. */
+    function rebuildMaster(target: MasterSlot, recipe: 'auto' | 'copy') {
+        if (!masters || !activeChar) return;
+        const from = target === 'bold' ? masters.regular : masters.bold;
+        const source = from.find(glyph => glyph.char === activeChar);
+        if (!source) return;
+        writeMasters(
+            withMasterGlyph(masters, target, masterFromOther(source, target, recipe, stem))
+        );
     }
 
     function downloadVariableFont() {
@@ -295,6 +355,19 @@ export function VariableFontRoom({ face }: { face: Face }) {
                     activeGlyph={activeGlyph}
                     companionGlyph={companionGlyph}
                     onEditMasterGlyph={updateMasterGlyph}
+                    creator={{
+                        open: creating,
+                        onOpen: setCreating,
+                        char: newChar,
+                        onChar: setNewChar,
+                        reference: newReference,
+                        stem,
+                        sources: masters ?? { regular: [], bold: [] },
+                        faceName: t($ => $.faces[face.id].name, { ns: 'course' }),
+                        onCreate: createGlyph,
+                    }}
+                    onRemoveGlyph={editableChars.length > 1 ? removeActiveGlyph : undefined}
+                    onRebuildMaster={rebuildMaster}
                     onPreview={shape =>
                         setPreview(
                             shape && activeChar ? { slot, char: activeChar, ...shape } : null

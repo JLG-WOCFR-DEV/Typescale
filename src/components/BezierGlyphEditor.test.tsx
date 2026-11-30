@@ -3,6 +3,7 @@ import type { PathCommand } from 'fontkit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OutlineMetrics } from '../lib/font-outline';
 import { sameStructure } from '../lib/bezier-studio';
+import { bboxOf, sampleCommands, shoelace, splitContours } from '../lib/path-geom';
 import { constructionN } from '../lib/td-outline';
 import { BezierGlyphEditor } from './BezierGlyphEditor';
 
@@ -193,5 +194,111 @@ describe('BezierGlyphEditor', () => {
         expect(edit.commands).toHaveLength(regular().length + 1);
         expect(edit.commands[1].command).toBe('lineTo');
         expect(Math.abs(edit.commands[1].args[1] - 250)).toBeLessThan(3);
+    });
+    it('adds a stem on the baseline, turned like the outline, in both masters', () => {
+        const { onChange, editor } = setup({
+            stem: 80,
+            companion: { commands: bold(), label: 'le master Bold (700)' },
+        });
+        fireEvent.click(within(editor).getByRole('button', { name: '+ Fût' }));
+        const edit = onChange.mock.calls[0][0] as {
+            commands: PathCommand[];
+            companion: PathCommand[];
+        };
+        const [outline, stem] = splitContours(edit.commands);
+        expect(outline).toEqual(regular());
+        const box = bboxOf(sampleCommands(stem));
+        expect([box.minY, box.maxY, box.maxX - box.minX]).toEqual([0, 500, 80]);
+        // Same direction as the n, so that overlapping it adds ink instead of cutting it.
+        const area = (commands: PathCommand[]) => shoelace(sampleCommands(commands));
+        expect(area(stem) * area(outline)).toBeGreaterThan(0);
+        expect(sameStructure(edit.commands, edit.companion)).toBe(true);
+        expect(within(editor).getByRole('status')).toHaveTextContent('Contour ajouté');
+    });
+
+    it('reverses and deletes the contour of the selected point', () => {
+        const withRound = [
+            ...regular(),
+            { command: 'moveTo', args: [700, 0] },
+            { command: 'lineTo', args: [700, 100] },
+            { command: 'lineTo', args: [800, 100] },
+            { command: 'lineTo', args: [800, 0] },
+            { command: 'closePath', args: [] },
+        ] satisfies PathCommand[];
+        const { onChange, editor, canvas } = setup({ commands: withRound });
+        const remove = within(editor).getByRole('button', { name: 'Supprimer le contour' });
+        expect(remove).toBeDisabled();
+
+        fireEvent.pointerDown(handle(canvas, '10:0'), { button: 0, pointerId: 1 });
+        fireEvent.pointerUp(canvas, { pointerId: 1 });
+        expect(within(editor).getByText('contour 2/2')).toBeVisible();
+
+        fireEvent.click(within(editor).getByRole('button', { name: 'Inverser le sens' }));
+        const reversed = onChange.mock.calls[0][0] as { commands: PathCommand[] };
+        expect(reversed.commands.slice(9).map(cmd => cmd.args)).toEqual([
+            [700, 0],
+            [800, 0],
+            [800, 100],
+            [700, 100],
+            [],
+        ]);
+        expect(within(editor).getByRole('status')).toHaveTextContent(/creuse/);
+
+        fireEvent.click(remove);
+        const removed = onChange.mock.calls[1][0] as { commands: PathCommand[] };
+        expect(removed.commands).toEqual(regular());
+    });
+
+    it('selects a round it has just added, so that it can be turned into a counter', () => {
+        const view = setup();
+        fireEvent.click(within(view.editor).getByRole('button', { name: '+ Ronde' }));
+        const added = view.onChange.mock.calls[0][0] as { commands: PathCommand[] };
+        expect(splitContours(added.commands)).toHaveLength(2);
+        view.rerender(
+            <BezierGlyphEditor
+                char="n"
+                commands={added.commands}
+                advance={560}
+                metrics={metrics}
+                onChange={view.onChange}
+            />
+        );
+        expect(within(view.editor).getByText('contour 2/2')).toBeVisible();
+        const reverse = within(view.editor).getByRole('button', { name: 'Inverser le sens' });
+        expect(reverse).toBeEnabled();
+        fireEvent.click(reverse);
+        const reversed = view.onChange.mock.calls[1][0] as { commands: PathCommand[] };
+        const area = (commands: PathCommand[]) => shoelace(sampleCommands(commands));
+        const [outline, round] = splitContours(reversed.commands);
+        expect(area(round) * area(outline)).toBeLessThan(0);
+        expect(within(view.editor).getByRole('status')).toHaveTextContent(/creuse/);
+    });
+
+    it('keeps the last contour of a glyph', () => {
+        const { editor } = setup();
+        fireEvent.click(within(editor).getByRole('button', { name: 'Point suivant' }));
+        expect(within(editor).getByRole('button', { name: 'Supprimer le contour' })).toBeDisabled();
+    });
+
+    it('moves a whole contour when asked to, by drag and by arrow keys', () => {
+        const { onChange, editor, canvas } = setup();
+        fireEvent.click(within(editor).getByRole('button', { name: 'Déplacer en bloc' }));
+        fireEvent.pointerDown(handle(canvas, '1:0'), { button: 0, pointerId: 1 });
+        fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 300, clientY: 200 });
+        fireEvent.pointerUp(canvas, { pointerId: 1 });
+        const dragged = onChange.mock.calls[0][0] as { commands: PathCommand[] };
+        const dx = dragged.commands[1].args[0] - regular()[1].args[0];
+        const dy = dragged.commands[1].args[1] - regular()[1].args[1];
+        expect(Math.abs(dx) + Math.abs(dy)).toBeGreaterThan(0);
+        dragged.commands.forEach((cmd, index) => {
+            cmd.args.forEach((value, arg) => {
+                expect(value).toBeCloseTo(regular()[index].args[arg] + (arg % 2 ? dy : dx), 6);
+            });
+        });
+
+        fireEvent.keyDown(canvas, { key: 'ArrowLeft', shiftKey: true });
+        const [nudged, meta] = onChange.mock.calls[1] as [{ commands: PathCommand[] }, object];
+        expect(nudged.commands[3].args[0]).toBeCloseTo(regular()[3].args[0] - 10, 6);
+        expect(meta).toEqual({ mergeKey: 'glyph-nudge:n:contour:0' });
     });
 });

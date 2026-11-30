@@ -32,7 +32,7 @@ const fixture = vi.hoisted(() => {
         leftBearing: 80,
         rightBearing: 60,
     };
-    return { face: { metrics, glyph: () => ({ ...glyph }) } };
+    return { face: { metrics, glyph: () => ({ ...glyph }), hasGlyph: () => true } };
 });
 
 vi.mock('../lib/font-outline', async importOriginal => {
@@ -69,5 +69,47 @@ describe('VariableFontRoom editing', () => {
         expect(within(inside).getByText(/4 glyphes/)).toBeVisible();
         expect(within(inside).queryByText('Glyphes figés sur l’axe')).toBeNull();
         expect(screen.getByRole('button', { name: 'Fonte variable .ttf' })).toBeEnabled();
+    });
+
+    it('creates a glyph in both masters, compiles it on the axis, then deletes it', async () => {
+        render(<VariableFontRoom face={FACES[0]} />);
+        await screen.findByRole('region', { name: 'Éditeur de glyphe pour « n »' });
+        const glyphs = screen.getByRole('group', { name: 'Glyphe du master' });
+        // The demonstration masters hold two glyphs: none can be deleted down to zero.
+        expect(
+            within(glyphs)
+                .getAllByRole('button')
+                .map(button => button.textContent)
+        ).toEqual(['n', 'o', '+ Nouveau glyphe', 'Supprimer « n »']);
+
+        fireEvent.click(within(glyphs).getByRole('button', { name: '+ Nouveau glyphe' }));
+        const creator = await screen.findByRole('region', { name: 'Nouveau glyphe' });
+        expect(screen.queryByRole('region', { name: /Éditeur de glyphe/ })).toBeNull();
+        fireEvent.change(within(creator).getByLabelText('Caractère'), { target: { value: 'u' } });
+        fireEvent.click(within(creator).getByRole('button', { name: 'Dériver d’un glyphe' }));
+        fireEvent.click(within(creator).getByRole('button', { name: 'Demi-tour' }));
+        fireEvent.click(within(creator).getByRole('button', { name: /Créer « u »/ }));
+
+        const editor = await screen.findByRole('region', {
+            name: 'Éditeur de glyphe pour « u »',
+        });
+        expect(within(editor).getByText(/répliqués sur le master Bold/)).toBeVisible();
+        expect(screen.queryByText(/n’existe pas en/)).toBeNull();
+        expect(within(glyphs).getByRole('button', { name: 'u' })).toHaveAttribute(
+            'aria-pressed',
+            'true'
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: /Axe/ }));
+        const inside = await screen.findByRole('region', { name: 'Dans le fichier' });
+        expect(within(inside).getByText(/5 glyphes/)).toBeVisible();
+        expect(within(inside).queryByText('Glyphes figés sur l’axe')).toBeNull();
+
+        fireEvent.click(screen.getByRole('button', { name: /Masters/ }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Supprimer « u »' }));
+        expect(
+            await screen.findByRole('region', { name: /Éditeur de glyphe pour « n »/ })
+        ).toBeVisible();
+        expect(screen.queryByRole('button', { name: 'u' })).toBeNull();
     });
 });
