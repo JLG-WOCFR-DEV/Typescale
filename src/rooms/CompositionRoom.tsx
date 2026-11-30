@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { PunctuationMarks, PunctuationPractice } from './PunctuationPractice';
 import { RoomReferences } from '../components/RoomLink';
 import { useTranslation } from 'react-i18next';
@@ -61,7 +62,7 @@ export function CompositionRoom({ face }: { face: Face }) {
             <SubstituteBanner face={face} />
             <div className="grid min-h-[calc(100vh-2.5rem)] grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]">
                 <section className="relative flex min-h-[70vh] flex-col">
-                    <div className="flex items-baseline justify-between gap-4 px-8 pt-8">
+                    <div className="flex flex-wrap items-baseline justify-between gap-4 px-8 pt-8">
                         <h1 className="max-w-[18ch] text-[clamp(1.75rem,3vw,2.35rem)] leading-[1.15] tracking-[-0.03em]">
                             {t($ => $.composition.title)}
                         </h1>
@@ -409,7 +410,7 @@ function SpaceCoverage({ ready }: { ready: LoadedFace }) {
                 space.id === 'fine-secable'
                     ? []
                     : [
-                          <span key={space.id} className="contents">
+                          <Fragment key={space.id}>
                               <dt className="text-(--color-ink-soft)">
                                   {t($ => $.composition.spaces[spaceI18nKey(space.id)].title)}
                               </dt>
@@ -418,7 +419,7 @@ function SpaceCoverage({ ready }: { ready: LoadedFace }) {
                                       ? `${Math.round(ready.advance(space.char))} u`
                                       : t($ => $.composition.status.absent)}
                               </dd>
-                          </span>,
+                          </Fragment>,
                       ]
             )}
         </dl>

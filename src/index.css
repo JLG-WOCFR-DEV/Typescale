@@ -340,13 +340,14 @@ svg [role='button']:focus-visible {
     --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.2);
 }
 
-.studio-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-card);
+@layer components {
+    .studio-card {
+        background: var(--color-surface);
+        border: 1px solid var(--color-rule);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-card);
+    }
 }
-
 .studio-pill {
     border-radius: var(--radius-sm);
     transition:
@@ -370,26 +371,7 @@ svg [role='button']:focus-visible {
 }
 
 @media (forced-colors: active) {
-    :root {
-        --color-paper: Canvas;
-        --color-paper-2: Canvas;
-        --color-surface: Canvas;
-        --color-ink: CanvasText;
-        --color-ink-soft: CanvasText;
-        --color-ink-muted: GrayText;
-        --color-paper-soft: GrayText;
-        --color-rule: GrayText;
-        --color-proof: Mark;
-        --color-proof-dim: Mark;
-        --color-proof-text: Mark;
-        --color-gloss-on-light: CanvasText;
-        --color-gloss-on-dark: CanvasText;
-        --color-gloss: CanvasText;
-        --color-gloss-inverted: Canvas;
-        --color-machine: Canvas;
-        --color-machine-ink: CanvasText;
-    }
-
+    /* Let the browser map foregrounds and backgrounds to the user's palette by role. */
     .mobile-room-dialog::backdrop {
         background: Canvas;
     }
@@ -405,8 +387,9 @@ svg [role='button']:focus-visible {
         inset 0 0 0 1px currentColor;
 }
 .selection-group > [role='radio']:focus-visible {
-    outline: 3px solid currentColor;
+    outline: 2px solid var(--color-paper);
     outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--color-ink);
 }
 .anatomy-workbench {
     display: grid;
@@ -465,4 +448,19 @@ svg [role='button']:focus-visible {
 .book-diagram > svg,
 .anatomy-reference {
     max-height: var(--first-screen-height, none);
+}
+
+@media (forced-colors: active) {
+    .selection-group > [role='radio'] {
+        border: 1px solid ButtonText;
+    }
+    :is([aria-checked='true'], [aria-pressed='true'], [aria-selected='true']) {
+        text-decoration: underline;
+        outline: 2px solid Highlight;
+        outline-offset: -3px;
+    }
+    :is(button, a[href], input, select, textarea, summary, [tabindex]):focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 2px;
+    }
 }

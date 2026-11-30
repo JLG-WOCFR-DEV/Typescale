@@ -116,7 +116,7 @@ export function PunctuationPractice({ en, family }: { en: boolean; family: strin
                 min="8"
                 max="22"
                 step=".25"
-                className="block w-full max-w-sm"
+                className="block min-h-8 w-full max-w-sm"
                 value={width}
                 onChange={e => setWidth(Number(e.target.value))}
             />

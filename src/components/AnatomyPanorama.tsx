@@ -436,7 +436,7 @@ export function AnatomyPanorama({
                             <svg
                                 viewBox={`0 0 ${viewW} ${viewH}`}
                                 className="mx-auto block h-auto max-h-[340px] min-w-[640px] w-full"
-                                role="img"
+                                role="group"
                                 aria-label={
                                     isEn
                                         ? 'Annotated anatomy diagram of the word Typographie'
@@ -758,9 +758,7 @@ export function AnatomyPanorama({
                                                     : 'border-(--color-rule) bg-(--color-paper) text-(--color-ink-soft) hover:border-(--color-ink) hover:text-(--color-ink)'
                                             }`}
                                         >
-                                            <span className="mr-1 tabular opacity-80">
-                                                {item.num}.
-                                            </span>
+                                            <span className="mr-1 tabular">{item.num}.</span>
                                             {isEn ? item.titleEn : item.titleFr}
                                         </button>
                                     );

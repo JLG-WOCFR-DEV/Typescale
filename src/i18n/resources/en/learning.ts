@@ -15,7 +15,7 @@ export const learningEn = {
         exercise: 'Exercise',
         deliverable: 'Evidence to keep',
         successCriteria: 'Success criteria',
-        sources: 'Contract sources',
+        sources: 'Course sources',
         progress: 'Course progress: {{completed}} of {{total}} room(s)',
         markComplete: 'Mark this room as completed',
         markIncomplete: 'Remove this room from completed work',

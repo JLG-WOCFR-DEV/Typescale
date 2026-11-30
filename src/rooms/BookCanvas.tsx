@@ -158,11 +158,11 @@ export default function BookCanvas({
                         className="book-marker"
                         hidden={!marker.visible}
                         style={{ left: marker.x, top: marker.y }}
-                        aria-label={copy.partsCopy[marker.id][0]}
+                        aria-label={`${i + 1} · ${copy.partsCopy[marker.id][0]}`}
                         aria-pressed={state.part === marker.id}
                         onClick={() => onPart(marker.id)}
                     >
-                        {i + 1}
+                        <span>{i + 1}</span>
                     </button>
                 ))}
             </div>

@@ -277,11 +277,11 @@ function ByteLine({ label, value }: { label: string; value: string }) {
         <div className="mt-4 first:mt-0">
             <p className="text-ui-control font-medium">{label}</p>
             <div
-                className="mt-2 max-w-full overflow-x-auto border border-(--color-rule) p-3"
+                className="mt-2 max-w-full border border-(--color-rule) p-3"
                 role="region"
                 aria-label={label}
             >
-                <code className="whitespace-nowrap text-ui-body">{value}</code>
+                <code className="whitespace-pre-wrap break-words text-ui-body">{value}</code>
             </div>
         </div>
     );

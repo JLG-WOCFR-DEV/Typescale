@@ -59,7 +59,7 @@ export function RasterRoom({ face }: { face: Face }) {
                 <RoomHeader
                     title={t($ => $.raster.title)}
                     label={t($ => $.raster.roomLabel)}
-                    labelClassName={dark ? 'text-(--color-paper-soft)' : undefined}
+                    labelClassName={dark ? 'text-[#b9b5ac]' : undefined}
                 />
 
                 {layer !== 'opsz' && (

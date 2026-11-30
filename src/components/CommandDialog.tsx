@@ -181,34 +181,34 @@ export function CommandDialog({
                                 className={`mt-2 grid gap-1 ${normalizedQuery ? '' : 'sm:grid-cols-2'}`}
                             >
                                 {rooms.map(item => (
-                                    <button
+                                    <div
                                         key={item.id}
-                                        type="button"
-                                        aria-current={item.id === room ? 'page' : undefined}
-                                        aria-labelledby={`search-room-${item.id}`}
-                                        aria-describedby={`search-room-${item.id}-description`}
-                                        onClick={() => {
-                                            onRoom(item.id);
-                                            requestClose();
-                                        }}
-                                        className="min-h-11 border border-(--color-rule) px-3 py-3 text-left text-ui-control hover:border-(--color-ink) aria-[current=page]:border-(--color-ink)"
+                                        className={`relative border px-3 py-3 hover:border-(--color-ink) focus-within:outline-2 focus-within:outline-(--color-ink) ${item.id === room ? 'border-(--color-ink)' : 'border-(--color-rule)'}`}
                                     >
-                                        <span
-                                            id={`search-room-${item.id}`}
-                                            className="block font-medium"
+                                        <button
+                                            type="button"
+                                            aria-current={item.id === room ? 'page' : undefined}
+                                            aria-describedby={`search-room-${item.id}-description`}
+                                            onClick={() => {
+                                                onRoom(item.id);
+                                                requestClose();
+                                            }}
+                                            className="block text-left text-ui-control after:absolute after:inset-0"
                                         >
-                                            <span className="mr-3 tabular text-ui-caption text-(--color-ink-soft)">
-                                                {item.number}
-                                            </span>{' '}
-                                            {item.title}
-                                        </span>
+                                            <span className="block font-medium">
+                                                <span className="mr-3 tabular text-ui-caption text-(--color-ink-soft)">
+                                                    {item.number}
+                                                </span>{' '}
+                                                {item.title}
+                                            </span>
+                                        </button>
                                         <span
                                             id={`search-room-${item.id}-description`}
                                             className="mt-1 block text-ui-caption leading-relaxed text-(--color-ink-soft)"
                                         >
                                             {normalizedQuery ? item.concepts : item.blurb}
                                         </span>
-                                    </button>
+                                    </div>
                                 ))}
                             </div>
                         ) : (

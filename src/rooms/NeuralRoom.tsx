@@ -46,7 +46,7 @@ export function NeuralRoom({ face }: { face: Face }) {
                             {stage.note}
                         </p>
                         <pre
-                            className="mt-10 w-full max-w-[40rem] overflow-x-auto text-ui-meta leading-relaxed text-(--color-ink-soft)"
+                            className="mt-10 w-full max-w-[40rem] whitespace-pre-wrap [overflow-wrap:anywhere] text-ui-meta leading-relaxed text-(--color-ink-soft)"
                             style={{
                                 fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
                             }}

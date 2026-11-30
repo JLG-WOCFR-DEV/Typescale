@@ -71,11 +71,12 @@
     font: 600 0.8125rem/1 var(--font-ui);
     cursor: pointer;
 }
-.book-marker::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 9px;
+.book-marker > span {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin: auto;
     background: #922b32;
     border: 1px solid #fff6e0;
     border-radius: 50%;
@@ -112,6 +113,7 @@
     margin-block: 0.75rem 1.5rem;
 }
 .book-loading {
+    color: #271b18;
     position: absolute;
     inset: 0;
     display: grid;

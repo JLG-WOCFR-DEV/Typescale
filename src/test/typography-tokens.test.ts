@@ -100,11 +100,10 @@ describe('échelle typographique de l’interface', () => {
         expect(faded).toEqual([]);
     });
 
-    it('maps chrome colours to system colours under forced-colors', () => {
-        expect(CSS).toMatch(/@media \(forced-colors: active\)/);
-        expect(CSS).toMatch(/--color-paper:\s*Canvas;/);
-        expect(CSS).toMatch(/--color-ink:\s*CanvasText;/);
-        expect(CSS).toMatch(/--color-proof:\s*Mark;/);
-        expect(CSS).toMatch(/--color-proof-text:\s*Mark;/);
+    it('keeps focus and selection visible in the system palette', () => {
+        const forced = CSS.slice(CSS.lastIndexOf('@media (forced-colors: active)'));
+        expect(forced).toMatch(/border: 1px solid ButtonText/);
+        expect(forced).toMatch(/aria-checked='true'[\s\S]+text-decoration: underline/);
+        expect(forced).toMatch(/:focus-visible[\s\S]+outline: 3px solid Highlight/);
     });
 });

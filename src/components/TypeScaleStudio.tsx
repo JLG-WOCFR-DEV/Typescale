@@ -1,5 +1,6 @@
+import { moveSelection } from './move-selection';
 /* oxlint-disable jsx-a11y/no-noninteractive-tabindex */
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
 import { downloadBlob } from '../lib/zip-store';
@@ -241,6 +242,7 @@ const SCALE_STEPS: readonly ScaleStepSpec[] = [
 type StudioTab = 'scale' | 'table' | 'preview';
 
 export function TypeScaleStudio({ face }: { face: Face }) {
+    const panelId = useId();
     const { i18n } = useTranslation('rooms');
     const isEn = i18n.resolvedLanguage?.startsWith('en');
     const [basePx, setBasePx] = useState(16);
@@ -575,6 +577,8 @@ export function TypeScaleStudio({ face }: { face: Face }) {
                 {/* View switcher */}
                 <div
                     role="tablist"
+                    tabIndex={-1}
+                    onKeyDown={moveSelection}
                     aria-label={isEn ? 'Type scale views' : 'Vues de l’échelle'}
                     className="mt-6 flex flex-wrap gap-1.5"
                 >
@@ -597,6 +601,9 @@ export function TypeScaleStudio({ face }: { face: Face }) {
                             key={item.id}
                             type="button"
                             role="tab"
+                            id={panelId + '-' + item.id}
+                            aria-controls={panelId}
+                            tabIndex={tab === item.id ? 0 : -1}
                             aria-selected={tab === item.id}
                             onClick={() => setTab(item.id)}
                             className={`studio-pill min-h-11 border px-4 text-ui-meta font-medium ${
@@ -610,216 +617,228 @@ export function TypeScaleStudio({ face }: { face: Face }) {
                     ))}
                 </div>
 
-                {/* Visual Scale tab */}
-                {tab === 'scale' && (
-                    <div className="studio-card mt-4 divide-y divide-(--color-rule) overflow-hidden">
-                        {computedSteps.map(step => (
-                            <div
-                                key={step.id}
-                                className="grid grid-cols-1 gap-3 px-5 py-4 md:grid-cols-[15rem_minmax(0,1fr)] md:items-baseline"
-                            >
-                                <div className="min-w-0">
-                                    <div className="flex items-center gap-2">
-                                        <span className="font-mono text-[0.78rem] font-semibold text-(--color-gloss)">
-                                            {step.id.toUpperCase()}
-                                        </span>
-                                        <span className="text-ui-caption font-medium text-(--color-ink)">
-                                            {isEn ? step.roleEn : step.roleFr}
-                                        </span>
-                                    </div>
-                                    <p className="mt-1 tabular text-[0.8rem] text-(--color-ink-muted)">
-                                        {fmtSize(step.px, step.rem)} · lh {step.lineHeight} · ls{' '}
-                                        {step.trackingEm > 0 ? '+' : ''}
-                                        {step.trackingEm}em
-                                    </p>
-                                </div>
-                                <div className="min-w-0 overflow-x-auto">
-                                    <p
-                                        className="m-0 whitespace-nowrap"
-                                        style={{
-                                            fontFamily: face.cssFamily,
-                                            fontSize: `${step.px}px`,
-                                            lineHeight: step.lineHeight,
-                                            letterSpacing: `${step.trackingEm}em`,
-                                            fontWeight: step.weight,
-                                            textTransform:
-                                                step.weightMode === 'caps'
-                                                    ? 'uppercase'
-                                                    : undefined,
-                                        }}
-                                    >
-                                        {previewText}
-                                    </p>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                )}
-
-                {/* Material-style Specification Table tab */}
-                {tab === 'table' && (
-                    <div
-                        className="studio-card mt-4 overflow-x-auto"
-                        role="region"
-                        aria-label={
-                            isEn ? 'Type scale specification table' : 'Table de spécification'
-                        }
-                        tabIndex={0}
-                    >
-                        <table className="w-full min-w-[700px] border-collapse text-left text-ui-meta">
-                            <thead>
-                                <tr className="border-b border-(--color-rule) bg-(--color-paper) text-[0.75rem] tracking-[0.1em] text-(--color-ink-muted) uppercase">
-                                    <th className="px-4 py-3">{isEn ? 'Role' : 'Rôle'}</th>
-                                    <th className="px-4 py-3">CSS Token</th>
-                                    <th className="px-4 py-3">{isEn ? 'Size' : 'Taille'}</th>
-                                    <th className="px-4 py-3">Line-height</th>
-                                    <th className="px-4 py-3">Tracking</th>
-                                    <th className="px-4 py-3">{isEn ? 'Weight' : 'Graisse'}</th>
-                                    <th className="px-4 py-3">
-                                        {isEn ? 'Usage' : 'Usage typique'}
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-(--color-rule)">
-                                {computedSteps.map(step => (
-                                    <tr key={step.id} className="hover:bg-(--color-paper)">
-                                        <td className="px-4 py-3 font-medium text-(--color-ink)">
-                                            {isEn ? step.roleEn : step.roleFr}
-                                        </td>
-                                        <td className="px-4 py-3 font-mono text-[0.82rem] text-(--color-gloss)">
-                                            {step.token}
-                                        </td>
-                                        <td className="px-4 py-3 tabular">
-                                            {step.px}px / {step.rem}rem
-                                        </td>
-                                        <td className="px-4 py-3 tabular">{step.lineHeight}</td>
-                                        <td className="px-4 py-3 tabular">
+                <div
+                    role="tabpanel"
+                    id={panelId}
+                    aria-labelledby={panelId + '-' + tab}
+                    tabIndex={0}
+                >
+                    {/* Visual Scale tab */}
+                    {tab === 'scale' && (
+                        <div className="studio-card mt-4 divide-y divide-(--color-rule) overflow-hidden">
+                            {computedSteps.map(step => (
+                                <div
+                                    key={step.id}
+                                    className="grid grid-cols-1 gap-3 px-5 py-4 md:grid-cols-[15rem_minmax(0,1fr)] md:items-baseline"
+                                >
+                                    <div className="min-w-0">
+                                        <div className="flex items-center gap-2">
+                                            <span className="font-mono text-[0.78rem] font-semibold text-(--color-gloss)">
+                                                {step.id.toUpperCase()}
+                                            </span>
+                                            <span className="text-ui-caption font-medium text-(--color-ink)">
+                                                {isEn ? step.roleEn : step.roleFr}
+                                            </span>
+                                        </div>
+                                        <p className="mt-1 tabular text-[0.8rem] text-(--color-ink-muted)">
+                                            {fmtSize(step.px, step.rem)} · lh {step.lineHeight} · ls{' '}
                                             {step.trackingEm > 0 ? '+' : ''}
                                             {step.trackingEm}em
-                                        </td>
-                                        <td className="px-4 py-3 tabular">{step.weight}</td>
-                                        <td className="px-4 py-3 text-(--color-ink-soft)">
-                                            {isEn ? step.usageEn : step.usageFr}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
+                                        </p>
+                                    </div>
+                                    <div
+                                        className="min-w-0 overflow-x-auto"
+                                        role="region"
+                                        aria-label={isEn ? step.roleEn : step.roleFr}
+                                        tabIndex={0}
+                                    >
+                                        <p
+                                            className="m-0 whitespace-nowrap"
+                                            style={{
+                                                fontFamily: face.cssFamily,
+                                                fontSize: `${step.px}px`,
+                                                lineHeight: step.lineHeight,
+                                                letterSpacing: `${step.trackingEm}em`,
+                                                fontWeight: step.weight,
+                                                textTransform:
+                                                    step.weightMode === 'caps'
+                                                        ? 'uppercase'
+                                                        : undefined,
+                                            }}
+                                        >
+                                            {previewText}
+                                        </p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
 
-                {/* Live realistic application preview tab */}
-                {tab === 'preview' && (
-                    <div className="studio-card mt-4 grid grid-cols-1 gap-8 p-6 md:p-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)]">
-                        <article style={{ fontFamily: face.cssFamily }}>
-                            <p
-                                className="m-0 text-(--color-proof-text)"
-                                style={{
-                                    fontSize: `${stepMap.overline.px}px`,
-                                    lineHeight: stepMap.overline.lineHeight,
-                                    letterSpacing: `${stepMap.overline.trackingEm}em`,
-                                    fontWeight: stepMap.overline.weight,
-                                    textTransform: 'uppercase',
-                                }}
-                            >
-                                {isEn
-                                    ? 'Editorial Specimen · Ratio ×'
-                                    : 'Spécimen éditorial · Ratio ×'}
-                                {ratioValue}
-                            </p>
-                            <h3
-                                className="m-0 mt-3 max-w-[18ch]"
-                                style={{
-                                    fontSize: `${Math.min(stepMap.h1.px, 76)}px`,
-                                    lineHeight: stepMap.h1.lineHeight,
-                                    letterSpacing: `${stepMap.h1.trackingEm}em`,
-                                    fontWeight: stepMap.h1.weight,
-                                }}
-                            >
-                                {isEn
-                                    ? 'Hierarchy turns text into architecture'
-                                    : 'La hiérarchie transforme un texte en architecture'}
-                            </h3>
-                            <p
-                                className="m-0 mt-4 max-w-[46ch] text-(--color-ink-soft)"
-                                style={{
-                                    fontSize: `${stepMap.h4.px}px`,
-                                    lineHeight: stepMap.h4.lineHeight,
-                                    letterSpacing: `${stepMap.h4.trackingEm}em`,
-                                    fontWeight: stepMap.h4.weight,
-                                }}
-                            >
-                                {previewText}
-                            </p>
-                            <p
-                                className="m-0 mt-5 max-w-[60ch]"
-                                style={{
-                                    fontSize: `${stepMap.body.px}px`,
-                                    lineHeight: stepMap.body.lineHeight,
-                                    letterSpacing: `${stepMap.body.trackingEm}em`,
-                                    fontWeight: stepMap.body.weight,
-                                }}
-                            >
-                                {isEn
-                                    ? 'When every heading size derives from one consistent ratio, readers immediately recognize what introduces a page, what starts a section, and where continuous reading begins—without fighting competing sizes.'
-                                    : 'Lorsque chaque niveau de titre découle d’un même rapport modulaire, le lecteur identifie instantanément ce qui ouvre la page, ce qui découpe une section et où commence la lecture courante, sans jamais hésiter.'}
-                            </p>
-                        </article>
-
-                        <aside
-                            className="flex flex-col justify-between gap-4 rounded-[var(--radius-sm)] border border-(--color-rule) bg-(--color-paper) p-5"
-                            style={{ fontFamily: face.cssFamily }}
+                    {/* Material-style Specification Table tab */}
+                    {tab === 'table' && (
+                        <div
+                            className="studio-card mt-4 overflow-x-auto"
+                            role="region"
+                            aria-label={
+                                isEn ? 'Type scale specification table' : 'Table de spécification'
+                            }
+                            tabIndex={0}
                         >
-                            <div>
+                            <table className="w-full min-w-[700px] border-collapse text-left text-ui-meta">
+                                <thead>
+                                    <tr className="border-b border-(--color-rule) bg-(--color-paper) text-[0.75rem] tracking-[0.1em] text-(--color-ink-muted) uppercase">
+                                        <th className="px-4 py-3">{isEn ? 'Role' : 'Rôle'}</th>
+                                        <th className="px-4 py-3">CSS Token</th>
+                                        <th className="px-4 py-3">{isEn ? 'Size' : 'Taille'}</th>
+                                        <th className="px-4 py-3">Line-height</th>
+                                        <th className="px-4 py-3">Tracking</th>
+                                        <th className="px-4 py-3">{isEn ? 'Weight' : 'Graisse'}</th>
+                                        <th className="px-4 py-3">
+                                            {isEn ? 'Usage' : 'Usage typique'}
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-(--color-rule)">
+                                    {computedSteps.map(step => (
+                                        <tr key={step.id} className="hover:bg-(--color-paper)">
+                                            <td className="px-4 py-3 font-medium text-(--color-ink)">
+                                                {isEn ? step.roleEn : step.roleFr}
+                                            </td>
+                                            <td className="px-4 py-3 font-mono text-[0.82rem] text-(--color-gloss)">
+                                                {step.token}
+                                            </td>
+                                            <td className="px-4 py-3 tabular">
+                                                {step.px}px / {step.rem}rem
+                                            </td>
+                                            <td className="px-4 py-3 tabular">{step.lineHeight}</td>
+                                            <td className="px-4 py-3 tabular">
+                                                {step.trackingEm > 0 ? '+' : ''}
+                                                {step.trackingEm}em
+                                            </td>
+                                            <td className="px-4 py-3 tabular">{step.weight}</td>
+                                            <td className="px-4 py-3 text-(--color-ink-soft)">
+                                                {isEn ? step.usageEn : step.usageFr}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+
+                    {/* Live realistic application preview tab */}
+                    {tab === 'preview' && (
+                        <div className="studio-card mt-4 grid grid-cols-1 gap-8 p-6 md:p-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)]">
+                            <article style={{ fontFamily: face.cssFamily }}>
                                 <p
-                                    className="m-0 text-(--color-gloss)"
+                                    className="m-0 text-(--color-proof-text)"
                                     style={{
                                         fontSize: `${stepMap.overline.px}px`,
+                                        lineHeight: stepMap.overline.lineHeight,
                                         letterSpacing: `${stepMap.overline.trackingEm}em`,
                                         fontWeight: stepMap.overline.weight,
                                         textTransform: 'uppercase',
                                     }}
                                 >
-                                    {isEn ? 'Scale card' : 'Carte d’interface'}
+                                    {isEn
+                                        ? 'Editorial Specimen · Ratio ×'
+                                        : 'Spécimen éditorial · Ratio ×'}
+                                    {ratioValue}
                                 </p>
-                                <h4
-                                    className="m-0 mt-2"
+                                <h3
+                                    className="m-0 mt-3 max-w-[18ch]"
                                     style={{
-                                        fontSize: `${stepMap.h3.px}px`,
-                                        lineHeight: stepMap.h3.lineHeight,
-                                        letterSpacing: `${stepMap.h3.trackingEm}em`,
-                                        fontWeight: stepMap.h3.weight,
-                                    }}
-                                >
-                                    {isEn ? 'Modular rhythm' : 'Rythme modulaire'}
-                                </h4>
-                                <p
-                                    className="m-0 mt-2 text-(--color-ink-soft)"
-                                    style={{
-                                        fontSize: `${stepMap.body.px}px`,
-                                        lineHeight: stepMap.body.lineHeight,
+                                        fontSize: `${Math.min(stepMap.h1.px, 76)}px`,
+                                        lineHeight: stepMap.h1.lineHeight,
+                                        letterSpacing: `${stepMap.h1.trackingEm}em`,
+                                        fontWeight: stepMap.h1.weight,
                                     }}
                                 >
                                     {isEn
-                                        ? 'Adjust the base size and ratio above to test how this card breathes alongside the main article.'
-                                        : 'Faites varier le corps de base et le ratio ci-dessus pour observer comment cette carte respire face à l’article.'}
+                                        ? 'Hierarchy turns text into architecture'
+                                        : 'La hiérarchie transforme un texte en architecture'}
+                                </h3>
+                                <p
+                                    className="m-0 mt-4 max-w-[46ch] text-(--color-ink-soft)"
+                                    style={{
+                                        fontSize: `${stepMap.h4.px}px`,
+                                        lineHeight: stepMap.h4.lineHeight,
+                                        letterSpacing: `${stepMap.h4.trackingEm}em`,
+                                        fontWeight: stepMap.h4.weight,
+                                    }}
+                                >
+                                    {previewText}
                                 </p>
-                            </div>
-                            <p
-                                className="m-0 border-t border-(--color-rule) pt-3 text-(--color-ink-muted)"
-                                style={{
-                                    fontSize: `${stepMap.small.px}px`,
-                                    lineHeight: stepMap.small.lineHeight,
-                                    letterSpacing: `${stepMap.small.trackingEm}em`,
-                                }}
+                                <p
+                                    className="m-0 mt-5 max-w-[60ch]"
+                                    style={{
+                                        fontSize: `${stepMap.body.px}px`,
+                                        lineHeight: stepMap.body.lineHeight,
+                                        letterSpacing: `${stepMap.body.trackingEm}em`,
+                                        fontWeight: stepMap.body.weight,
+                                    }}
+                                >
+                                    {isEn
+                                        ? 'When every heading size derives from one consistent ratio, readers immediately recognize what introduces a page, what starts a section, and where continuous reading begins—without fighting competing sizes.'
+                                        : 'Lorsque chaque niveau de titre découle d’un même rapport modulaire, le lecteur identifie instantanément ce qui ouvre la page, ce qui découpe une section et où commence la lecture courante, sans jamais hésiter.'}
+                                </p>
+                            </article>
+
+                            <aside
+                                className="flex flex-col justify-between gap-4 rounded-[var(--radius-sm)] border border-(--color-rule) bg-(--color-paper) p-5"
+                                style={{ fontFamily: face.cssFamily }}
                             >
-                                {isEn
-                                    ? `Base ${basePx}px · H1 ${stepMap.h1.px}px · Body ${stepMap.body.px}px · Caption ${stepMap.small.px}px`
-                                    : `Base ${basePx}px · H1 ${stepMap.h1.px}px · Corps ${stepMap.body.px}px · Légende ${stepMap.small.px}px`}
-                            </p>
-                        </aside>
-                    </div>
-                )}
+                                <div>
+                                    <p
+                                        className="m-0 text-(--color-gloss)"
+                                        style={{
+                                            fontSize: `${stepMap.overline.px}px`,
+                                            letterSpacing: `${stepMap.overline.trackingEm}em`,
+                                            fontWeight: stepMap.overline.weight,
+                                            textTransform: 'uppercase',
+                                        }}
+                                    >
+                                        {isEn ? 'Scale card' : 'Carte d’interface'}
+                                    </p>
+                                    <h4
+                                        className="m-0 mt-2"
+                                        style={{
+                                            fontSize: `${stepMap.h3.px}px`,
+                                            lineHeight: stepMap.h3.lineHeight,
+                                            letterSpacing: `${stepMap.h3.trackingEm}em`,
+                                            fontWeight: stepMap.h3.weight,
+                                        }}
+                                    >
+                                        {isEn ? 'Modular rhythm' : 'Rythme modulaire'}
+                                    </h4>
+                                    <p
+                                        className="m-0 mt-2 text-(--color-ink-soft)"
+                                        style={{
+                                            fontSize: `${stepMap.body.px}px`,
+                                            lineHeight: stepMap.body.lineHeight,
+                                        }}
+                                    >
+                                        {isEn
+                                            ? 'Adjust the base size and ratio above to test how this card breathes alongside the main article.'
+                                            : 'Faites varier le corps de base et le ratio ci-dessus pour observer comment cette carte respire face à l’article.'}
+                                    </p>
+                                </div>
+                                <p
+                                    className="m-0 border-t border-(--color-rule) pt-3 text-(--color-ink-muted)"
+                                    style={{
+                                        fontSize: `${stepMap.small.px}px`,
+                                        lineHeight: stepMap.small.lineHeight,
+                                        letterSpacing: `${stepMap.small.trackingEm}em`,
+                                    }}
+                                >
+                                    {isEn
+                                        ? `Base ${basePx}px · H1 ${stepMap.h1.px}px · Body ${stepMap.body.px}px · Caption ${stepMap.small.px}px`
+                                        : `Base ${basePx}px · H1 ${stepMap.h1.px}px · Corps ${stepMap.body.px}px · Légende ${stepMap.small.px}px`}
+                                </p>
+                            </aside>
+                        </div>
+                    )}
+                </div>
             </div>
         </section>
     );

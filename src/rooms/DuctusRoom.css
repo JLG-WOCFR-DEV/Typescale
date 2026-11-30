@@ -39,7 +39,7 @@
     padding: 0.375rem 0.75rem;
     font-size: 0.875rem;
 }
-.ductus-action:enabled:hover {
+.ductus-action:enabled:hover:not([aria-checked='true']):not([aria-pressed='true']) {
     background: color-mix(in srgb, currentColor 12%, transparent);
 }
 .ductus-action[aria-checked='true'],

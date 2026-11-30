@@ -270,7 +270,7 @@ function AdvanceLine({
 }) {
     const { t } = useTranslation('rooms');
     return (
-        <div className="min-w-0">
+        <div className="min-w-0" role="group" aria-label={label}>
             <p className="machine-muted mb-3 text-ui-caption tracking-[0.16em] uppercase">
                 {label}
             </p>

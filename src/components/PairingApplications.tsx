@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { moveSelection } from './move-selection';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Face, VoxClass } from '../data/library';
 
@@ -103,6 +104,7 @@ export function PairingApplications({
     titleWeight: number;
     bodyWeight: number;
 }) {
+    const panelId = useId();
     const { i18n } = useTranslation('rooms');
     const isEn = i18n.resolvedLanguage?.startsWith('en');
     const [app, setApp] = useState<ApplicationId>('editorial');
@@ -161,12 +163,21 @@ export function PairingApplications({
                         {titleFamilyName} + {bodyFamilyName}
                     </h2>
                 </div>
-                <div className="flex flex-wrap gap-1.5" role="tablist">
+                <div
+                    className="flex flex-wrap gap-1.5"
+                    role="tablist"
+                    tabIndex={-1}
+                    onKeyDown={moveSelection}
+                    aria-label={isEn ? 'Pairing applications' : 'Applications de la paire'}
+                >
                     {tabs.map(item => (
                         <button
                             key={item.id}
                             type="button"
                             role="tab"
+                            id={panelId + '-' + item.id}
+                            aria-controls={panelId}
+                            tabIndex={app === item.id ? 0 : -1}
                             aria-selected={app === item.id}
                             onClick={() => setApp(item.id)}
                             className={`studio-pill min-h-10 border px-3.5 text-ui-caption font-medium ${
@@ -209,7 +220,13 @@ export function PairingApplications({
             </div>
 
             {/* Concrete application mockup */}
-            <div className="studio-card mt-5 overflow-hidden">
+            <div
+                role="tabpanel"
+                id={panelId}
+                aria-labelledby={panelId + '-' + app}
+                tabIndex={0}
+                className="studio-card mt-5 overflow-hidden"
+            >
                 {app === 'editorial' && (
                     <article className="bg-(--color-surface) p-6 sm:p-10">
                         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-(--color-rule) pb-3 text-[0.78rem] tracking-[0.14em] text-(--color-ink-muted) uppercase">

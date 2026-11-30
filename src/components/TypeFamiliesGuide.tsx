@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { moveSelection } from './move-selection';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FaceId } from '../data/library';
 
@@ -319,6 +320,7 @@ const FAMILIES: readonly FamilyDefinition[] = [
 ];
 
 export function TypeFamiliesGuide({ onFace }: { onFace?: (id: FaceId) => void }) {
+    const panelId = useId();
     const { i18n } = useTranslation('rooms');
     const isEn = i18n.resolvedLanguage?.startsWith('en');
     const [activeId, setActiveId] = useState<FamilyId>('serif');
@@ -359,6 +361,8 @@ export function TypeFamiliesGuide({ onFace }: { onFace?: (id: FaceId) => void })
 
                 <div
                     role="tablist"
+                    tabIndex={-1}
+                    onKeyDown={moveSelection}
                     aria-label={isEn ? 'Typeface families' : 'Grandes familles de polices'}
                     className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6"
                 >
@@ -369,6 +373,9 @@ export function TypeFamiliesGuide({ onFace }: { onFace?: (id: FaceId) => void })
                                 key={fam.id}
                                 type="button"
                                 role="tab"
+                                id={panelId + '-' + fam.id}
+                                aria-controls={panelId}
+                                tabIndex={active.id === fam.id ? 0 : -1}
                                 aria-selected={selected}
                                 onClick={() => setActiveId(fam.id)}
                                 className={`studio-card flex min-h-24 flex-col justify-between p-3.5 text-left transition-all ${
@@ -409,6 +416,9 @@ export function TypeFamiliesGuide({ onFace }: { onFace?: (id: FaceId) => void })
 
                 <div
                     role="tabpanel"
+                    id={panelId}
+                    aria-labelledby={panelId + '-' + active.id}
+                    tabIndex={0}
                     className="studio-card mt-5 grid grid-cols-1 gap-6 p-5 md:p-7 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]"
                 >
                     <div className="min-w-0">

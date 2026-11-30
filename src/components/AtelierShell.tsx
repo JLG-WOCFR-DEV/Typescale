@@ -702,13 +702,6 @@ function RoomNavigation({
                                         key={item.id}
                                         type="button"
                                         data-room={item.id}
-                                        aria-label={`${item.num} ${title}${
-                                            done
-                                                ? ` · ${t($ => $.panel.completedStatus, {
-                                                      ns: 'learning',
-                                                  })}`
-                                                : ''
-                                        }`}
                                         aria-current={active ? 'page' : undefined}
                                         onClick={() => {
                                             onNavigate?.();
@@ -729,8 +722,17 @@ function RoomNavigation({
                                             }`}
                                         >
                                             {item.num}
-                                        </span>
+                                        </span>{' '}
                                         <span className="truncate text-ui-control">{title}</span>
+                                        {done && (
+                                            <span className="sr-only">
+                                                {' '}
+                                                ·{' '}
+                                                {t($ => $.panel.completedStatus, {
+                                                    ns: 'learning',
+                                                })}
+                                            </span>
+                                        )}
                                         {done && (
                                             <span
                                                 aria-hidden="true"
