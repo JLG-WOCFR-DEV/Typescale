@@ -102,7 +102,7 @@ describe('VariableFontRoom editing', () => {
 
         fireEvent.click(screen.getByRole('button', { name: /Axe/ }));
         const inside = await screen.findByRole('region', { name: 'Dans le fichier' });
-        expect(within(inside).getByText(/5 glyphes/)).toBeVisible();
+        expect(await within(inside).findByText(/5 glyphes/)).toBeVisible();
         expect(within(inside).queryByText('Glyphes figés sur l’axe')).toBeNull();
 
         fireEvent.click(screen.getByRole('button', { name: /Masters/ }));
