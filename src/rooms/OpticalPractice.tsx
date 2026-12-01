@@ -45,7 +45,8 @@ export function OpticalPractice({ en }: { en: boolean }) {
                         {
                             (en
                                 ? ['Compare at 40 px', 'Caption · 12 px', 'Headline · 56 px']
-                                : ['Comparer à 40 px', 'Légende · 12 px', 'Titre · 56 px'])[i]
+                                : ['Comparer à 40 px', 'Légende · 12 px', 'Titre · 56 px']
+                            )[i]
                         }
                     </button>
                 ))}

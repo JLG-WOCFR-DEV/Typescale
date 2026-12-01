@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PathCommand } from 'fontkit';
 import type { OutlineMetrics } from '../lib/font-outline';
@@ -129,9 +129,12 @@ export function BezierGlyphEditor({
 
     const live: Shape = draft ?? { commands, advance };
     const liveRef = useRef(live);
-    liveRef.current = live;
     const viewRef = useRef(view);
-    viewRef.current = view;
+    // Handlers read the latest shape and view; sync them after each commit, not during render.
+    useLayoutEffect(() => {
+        liveRef.current = live;
+        viewRef.current = view;
+    });
 
     const upm = metrics.unitsPerEm || 1000;
     // Font units per CSS pixel: marks keep their size on screen at any zoom.
@@ -190,7 +193,7 @@ export function BezierGlyphEditor({
         svg.addEventListener('wheel', onWheel, { passive: false });
         return () => svg.removeEventListener('wheel', onWheel);
         // The handler only reads refs, so it never needs to be re-bound.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // oxlint-disable-next-line react/exhaustive-deps
     }, []);
 
     function clientToFont(clientX: number, clientY: number): { x: number; y: number } | null {

@@ -98,24 +98,24 @@ beforeEach(() => {
     }));
     vi.spyOn(performance, 'now').mockReturnValue(1000);
     const contexts = new WeakMap<HTMLCanvasElement, CanvasRenderingContext2D>();
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
-        function (this: HTMLCanvasElement) {
-            let context = contexts.get(this);
-            if (context) return context;
-            context = {
-                fillRect: vi.fn(),
-                fillText: vi.fn(),
-                measureText: () => ({ width: 100 }),
-                strokeRect: vi.fn(),
-                beginPath: vi.fn(),
-                moveTo: vi.fn(),
-                lineTo: vi.fn(),
-                stroke: vi.fn(),
-            } as unknown as CanvasRenderingContext2D;
-            contexts.set(this, context);
-            return context;
-        }
-    );
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+        this: HTMLCanvasElement
+    ) {
+        let context = contexts.get(this);
+        if (context) return context;
+        context = {
+            fillRect: vi.fn(),
+            fillText: vi.fn(),
+            measureText: () => ({ width: 100 }),
+            strokeRect: vi.fn(),
+            beginPath: vi.fn(),
+            moveTo: vi.fn(),
+            lineTo: vi.fn(),
+            stroke: vi.fn(),
+        } as unknown as CanvasRenderingContext2D;
+        contexts.set(this, context);
+        return context;
+    });
 });
 afterEach(() => {
     vi.restoreAllMocks();

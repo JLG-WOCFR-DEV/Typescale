@@ -12,14 +12,14 @@ it('keeps the attached download URL alive while the browser starts reading it, t
     const create = vi.fn(() => 'blob:comparison');
     const revoke = vi.fn();
     vi.stubGlobal('URL', { createObjectURL: create, revokeObjectURL: revoke });
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
-        function (this: HTMLAnchorElement) {
-            expect(document.body.contains(this)).toBe(true);
-            expect(this.href).toBe('blob:comparison');
-            expect(this.download).toBe('comparaison.pdf');
-            expect(revoke).not.toHaveBeenCalled();
-        }
-    );
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+        this: HTMLAnchorElement
+    ) {
+        expect(document.body.contains(this)).toBe(true);
+        expect(this.href).toBe('blob:comparison');
+        expect(this.download).toBe('comparaison.pdf');
+        expect(revoke).not.toHaveBeenCalled();
+    });
     const blob = new Blob(['pdf'], { type: 'application/pdf' });
     downloadBlob(blob, 'comparaison.pdf');
     expect(create).toHaveBeenCalledWith(blob);

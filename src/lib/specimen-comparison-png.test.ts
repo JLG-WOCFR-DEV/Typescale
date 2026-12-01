@@ -71,12 +71,14 @@ beforeEach(() => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
         ctx as unknown as CanvasRenderingContext2D
     );
-    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(
-        function (this: HTMLCanvasElement, callback, type) {
-            encoded.push({ width: this.width, height: this.height });
-            callback(new Blob(['png'], { type }));
-        }
-    );
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (
+        this: HTMLCanvasElement,
+        callback,
+        type
+    ) {
+        encoded.push({ width: this.width, height: this.height });
+        callback(new Blob(['png'], { type }));
+    });
 });
 afterEach(() => {
     vi.restoreAllMocks();
