@@ -67,7 +67,7 @@ export const paragraphCourseEn = {
         openings: {
             title: 'Opening a chapter',
             definition:
-                'The heading, the space after it and the first paragraph form a threshold. In many Latin book traditions, that first paragraph starts without an indent: the heading already signals its beginning. Subsequent paragraphs resume the chosen indent.',
+                'Here the heading marks the start of the section. The first line sits flush left and the indent returns in the next paragraph. The journal Langages also follows this convention after a heading or subheading.',
             example: 'Opening and resuming the rhythm',
             chapter: 'The chapter threshold',
             subheading: 'A change of section',
@@ -85,6 +85,6 @@ export const paragraphCourseEn = {
     sources: 'Sources and further reading',
     sourceIndent: 'Matthew Butterick — First-line indents',
     sourceGap: 'Matthew Butterick — Space between paragraphs',
-    sourceOpening: 'Chicago — First paragraph after a heading',
+    sourceOpening: 'Langages — Editorial guidelines (French)',
     sourceInitial: 'W3C — Initial letters, draft specification',
 } satisfies LocaleShape<typeof paragraphCourseFr>;

@@ -39,6 +39,11 @@ export const ATLAS_SOURCES = {
         url: 'https://design.google/library/a-new-take-on-old-style-typeface',
         lang: 'en',
     },
+    cicero1530: {
+        title: 'BnF · Oratoriae partitiones, Paris, 1530',
+        url: 'https://bp16.bnf.fr/ark:/12148/cb41879241r/',
+        lang: 'fr',
+    },
     origins: {
         title: 'Ministère de la Culture · Qui est l’inventeur du Garamond ?',
         url: 'https://garamond.culture.gouv.fr/fr/qui-est-linventeur-du-garamond',
@@ -197,7 +202,7 @@ export const ATLAS_DOSSIERS: readonly AtlasDossier[] = [
             { id: 'context', sources: ['origins'] },
             { id: 'people', sources: ['sabon', 'warde'] },
             { id: 'production', sources: ['sabon'] },
-            { id: 'uses', sources: ['origins'] },
+            { id: 'uses', sources: ['origins', 'cicero1530'] },
             { id: 'versions', sources: ['eb'] },
             { id: 'myth', sources: ['warde'] },
         ],

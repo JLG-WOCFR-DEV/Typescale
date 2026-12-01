@@ -9,7 +9,7 @@ export const historyAtlasFr = {
     pilot: 'Dossier sourcé · validation pédagogique à compléter',
     timeline: 'Repères dans le temps',
     sources: 'Bibliographie du dossier',
-    consulted: 'Consulté le {{date}}',
+    consulted: 'Bibliographie initiale du {{date}}',
     kinds: {
         context: 'Contexte',
         creation: 'Création et publication',
@@ -58,7 +58,7 @@ export const historyAtlasFr = {
                     'Quatre axes structurent le projet : graisse, taille optique, douceur et WONK. Leur effet dépasse un simple changement de graisse.',
                 uses: 'Le spécimen interactif présente titres et paragraphes, avec et sans adaptation optique. C’est une démonstration des auteurs, pas une étude indépendante de lecture.',
                 versions:
-                    'Le fichier Fraunces fourni par défaut dans cet aperçu est statique. Les capacités du projet variable ne doivent pas lui être attribuées automatiquement ; un import local peut changer ce fichier.',
+                    'Cet aperçu utilise par défaut Fraunces Regular statique. En salle Fichier, un autre fichier Fraunces permet de manipuler les quatre axes.',
                 myth: 'Une fonte variable peut avoir une voix expressive. Interpolation et géométrie régulière ne sont pas synonymes.',
             },
             observation:
@@ -78,7 +78,7 @@ export const historyAtlasFr = {
                 people: 'Garamont grave des romains ; Granjon fournit des italiques présentes dans le spécimen Berner. Warde intervient plus tard comme historienne, sous le pseudonyme Paul Beaujon.',
                 production:
                     'Des poinçons et des fontes circulent entre ateliers. Le spécimen de 1592 associe des romains nommés Garamond et des italiques attribuées à Granjon.',
-                uses: 'L’édition de 1530 des Orationes partitiones de Cicéron par Robert Estienne est un témoin cité par le ministère de la Culture pour étudier l’émergence de ce style.',
+                uses: 'En 1530, Robert Estienne imprime à Paris les Oratoriae partitiones de Cicéron. Cette édition témoigne du romain parisien de la Renaissance.',
                 versions:
                     'Le projet EB Garamond de Georg Duffner prend le spécimen Berner de 1592 comme modèle. Un projet numérique implique des choix de dessin, de caractères et de fonctions ; son nom n’identifie pas à lui seul chaque version de fichier.',
                 myth: 'Tous les Garamond ne descendent pas du même modèle. L’étude de Warde distingue des reprises issues de Garamont et d’autres liées à Jean Jannon : comparer les noms ne suffit pas.',
@@ -141,7 +141,7 @@ export const historyAtlasFr = {
             sections: {
                 context:
                     'À Parme, Bodoni grave, fond et imprime. Le musée relie les formes aux manuels, au papier et à la page, pas à un dessin isolé.',
-                people: 'Giambattista dirige ; Giuseppe, son frère, est nommé à la fonderie. En 1791 il épouse Margherita Dall’Aglio, qui continue l’atelier après 1813.',
+                people: 'Giuseppe supervise la fonderie de son frère Giambattista Bodoni. En 1791, Giambattista épouse Margherita Dall’Aglio. Margherita reprend l’imprimerie à la mort de Giambattista en 1813.',
                 production:
                     'Stamperia royale, environ vingt ouvriers ; atelier privé de 1791, au plus douze. Poinçon, fonte et presse restent des métiers distincts.',
                 uses: 'Le Manuale de 1788 montre des alphabets ; celui de 1818 rassemble, selon le musée, romains, capitales, grecs, orientaux et fleurons. Spécimens d’atelier, pas règle de titrage.',
@@ -158,17 +158,17 @@ export const historyAtlasFr = {
             timeline: {
                 first: '1954 : Deberny & Peignot veut une linéale pour la Lumitype. Frutiger propose un alphabet nouveau plutôt que d’adapter Futura.',
                 second: '1957 date la publication par Deberny & Peignot, selon Linotype et Ulrich.',
-                third: '1997 : Frutiger et Linotype achèvent Univers Next, 59 graisses plus 4 machine à écrire — projet distinct de 1957.',
+                third: '1997 : Frutiger et Linotype achèvent Univers Next, 59 styles auxquels s’ajoutent 4 versions à chasse fixe — projet distinct de 1957.',
             },
             sections: {
                 context:
                     'La commande vise un sans-serif de texte pour la photocomposition. Ulrich note le refus d’une géométrie de type Futura.',
                 people: 'Adrian Frutiger dessine ; Charles Peignot dirige. Ulrich attribue le diagramme à Rémy Peignot, une version simplifiée à Bruno Pfäffli.',
                 production:
-                    '21 graisses prévues dès le départ, numéro à deux chiffres : épaisseur, puis largeur et pente (impair = romain, pair = oblique). 55 = romain régulier. Convention de production, pas slogan.',
-                uses: 'Ulrich date un diagramme de 1957 dans Typographische Monatsblätter no 5. Le spécimen de 1964 s’en sert pour situer les graisses.',
+                    'Les 21 styles combinent graisse, largeur et inclinaison. Le premier chiffre indique la graisse, le second la largeur et la pente. Comparez le 55 romain et le 56 oblique, de même graisse.',
+                uses: 'Ulrich date un diagramme de 1957 dans Typographische Monatsblätter no 5. Le spécimen de 1964 s’en sert pour situer les styles.',
                 versions:
-                    'Haas acquiert Deberny & Peignot en 1972, puis Stempel/Linotype en 1985/1989. Le paquet actuel de 27 styles n’est pas le compte de 1957. Aucun fichier Univers n’est embarqué.',
+                    'En 1972, Haas acquiert le catalogue de Deberny & Peignot. Celui de Haas rejoint ensuite la collection Stempel/Linotype dans les années 1980.',
                 myth: 'Univers n’est ni Frutiger de Roissy ni Source Sans 3. Un contour Gill/Frutiger ne le devient pas ; « presque tout usage » reste un catalogue.',
             },
             observation:
@@ -180,7 +180,7 @@ export const historyAtlasFr = {
             timeline: {
                 first: '1983 : Kare chez Apple.',
                 second: '1984 : Chicago, d’abord Elefont, capitales de neuf pixels.',
-                third: 'Croquis 1982–1983 au MoMA (n° 113.2015.5) : grille, pas fichier.',
+                third: 'Croquis 1982–1983 au MoMA (nº 113.2015.5) : grille, pas fichier.',
             },
             sections: {
                 context: 'Écran monochrome. Dessin sur papier quadrillé.',

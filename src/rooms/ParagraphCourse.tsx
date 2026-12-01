@@ -196,7 +196,7 @@ export function ParagraphCourse({
                                 </a>
                             </li>
                             <li>
-                                <a href="https://www.chicagomanualofstyle.org/qanda/data/faq/topics/ManuscriptPreparation/faq0223.html">
+                                <a href="https://www.revues.armand-colin.com/sites/default/files/lg_consignes-editoriales_2015.pdf">
                                     {copy.sourceOpening}
                                 </a>
                             </li>

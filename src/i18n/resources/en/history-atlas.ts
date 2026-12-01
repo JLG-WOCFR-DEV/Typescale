@@ -11,7 +11,7 @@ export const historyAtlasEn = {
     pilot: 'Sources checked · learning validation pending',
     timeline: 'Historical milestones',
     sources: 'Dossier bibliography',
-    consulted: 'Accessed {{date}}',
+    consulted: 'Original bibliography dated {{date}}',
     kinds: {
         context: 'Context',
         creation: 'Design and release',
@@ -59,7 +59,7 @@ export const historyAtlasEn = {
                     'Four axes shape the project: weight, optical size, softness and WONK. Their effects go beyond changing weight.',
                 uses: 'The interactive specimen presents headings and paragraphs, with and without optical sizing. It is the authors’ demonstration, not independent reading research.',
                 versions:
-                    'The default Fraunces file in this preview is static. Do not automatically attribute the variable project’s capabilities to it; a local import may replace this file.',
+                    'This preview defaults to the static Fraunces Regular. The Font File room uses a separate Fraunces file to explore all four axes.',
                 myth: 'A variable font can have an expressive voice. Interpolation does not imply regular geometry.',
             },
             observation:
@@ -79,7 +79,7 @@ export const historyAtlasEn = {
                 people: 'Garamont cuts romans; Granjon supplies italics included in the Berner specimen. Warde later contributes historical research under the name Paul Beaujon.',
                 production:
                     'Punches and fonts move between workshops. The 1592 specimen brings together romans named Garamond and italics attributed to Granjon.',
-                uses: 'Robert Estienne’s 1530 edition of Cicero’s Orationes partitiones is an example cited by the French Ministry of Culture when discussing the emergence of this style.',
+                uses: 'In 1530 Robert Estienne printed Cicero’s Oratoriae partitiones in Paris. This edition illustrates the roman type of Renaissance Paris.',
                 versions:
                     'Georg Duffner’s EB Garamond project uses the 1592 Berner specimen as its model. A digital project entails decisions about drawing, character sets and features; its name alone does not identify each file version.',
                 myth: 'Garamond designs do not all descend from one model. Warde distinguishes reinterpretations derived from Garamont from others related to Jean Jannon: names alone cannot settle an attribution.',
@@ -142,7 +142,7 @@ export const historyAtlasEn = {
             sections: {
                 context:
                     'In Parma Bodoni cuts, casts and prints. The museum ties letterforms to manuals, paper and the page, not to an isolated drawing.',
-                people: 'Giambattista directs; his brother Giuseppe is named at the foundry. In 1791 he marries Margherita Dall’Aglio, who continues the shop after 1813.',
+                people: 'Giuseppe oversaw the foundry for his brother Giambattista Bodoni. In 1791 Giambattista married Margherita Dall’Aglio. After his death in 1813, she continued running the printing office.',
                 production:
                     'Royal office, about twenty workers; private shop of 1791, no more than twelve. Punch, casting and press remain separate trades.',
                 uses: 'The 1788 Manuale shows alphabets; 1818 gathers, according to the museum, romans, capitals, Greek, oriental types and flourishes. Workshop specimens, not a display rule.',
@@ -159,17 +159,17 @@ export const historyAtlasEn = {
             timeline: {
                 first: '1954: Deberny & Peignot wants a linear sans for Lumitype. Frutiger proposes a new alphabet rather than adapting Futura.',
                 second: '1957 dates the release by Deberny & Peignot, according to Linotype and Ulrich.',
-                third: '1997: Frutiger and Linotype complete Univers Next, 59 weights plus 4 typewriter versions — a project distinct from 1957.',
+                third: '1997: Frutiger and Linotype complete Univers Next, 59 styles plus 4 fixed-pitch versions — a project distinct from 1957.',
             },
             sections: {
                 context:
                     'The commission seeks a text sans for phototypesetting. Ulrich notes the refusal of Futura-like geometry.',
                 people: 'Adrian Frutiger draws; Charles Peignot directs. Ulrich attributes the diagram to Rémy Peignot, a simplified version to Bruno Pfäffli.',
                 production:
-                    '21 styles planned from the start, two-digit numbers: thickness, then width and slope (odd = roman, even = oblique). 55 = regular roman. A production convention, not a slogan.',
-                uses: 'Ulrich dates a 1957 diagram in Typographische Monatsblätter no. 5. The 1964 specimen uses it to locate weights.',
+                    'The 21 styles combine weight, width and slope. The first digit gives the weight, the second the width and slope. Compare the 55 Roman and 56 Oblique at the same weight.',
+                uses: 'Ulrich dates a 1957 diagram in Typographische Monatsblätter no. 5. The 1964 specimen uses it to locate styles.',
                 versions:
-                    'Haas acquires Deberny & Peignot in 1972, then Stempel/Linotype in 1985/1989. The current 27-style package is not the 1957 count. No Univers file is bundled.',
+                    'Haas acquired the Deberny & Peignot type library in 1972. The Haas library later joined the Stempel/Linotype collection in the 1980s.',
                 myth: 'Univers is neither Roissy Frutiger nor Source Sans 3. A Gill/Frutiger outline does not become it; “almost any use” remains catalogue copy.',
             },
             observation:

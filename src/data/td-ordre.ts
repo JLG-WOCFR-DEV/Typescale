@@ -170,12 +170,12 @@ export const TD_ORDRE: Record<string, TdOrdre> = {
     },
     fraunces: {
         start: [
-            { char: 'a', why: 'Wonky oldstyle : le a mène l’axe optique.' },
+            { char: 'a', why: 'Repérez la panse et la terminaison du a.' },
             { char: 'g', why: 'g à deux étages, aux formes accentuées pour le titrage.' },
             { char: 'n', why: 'Aste encore réelle, pour caler les approches.' },
             { char: 'Q', why: 'Queue. Fraunces se juge au titrage.' },
         ],
-        derive: 'o pour l’overshoot. Puis opsz : le même n, plus gras en petit.',
+        derive: 'Dessinez le dépassement du o. En salle Optique, comparez le n à deux valeurs de opsz.',
         word: 'FLOUNCE',
         wordNote: 'F, L, O, U, C, E : volant, pas Hamburgevons.',
     },

@@ -88,7 +88,7 @@ describe('rooms 01–05 in English', () => {
             screen.getByRole('heading', { name: 'The carriage advances one unit' })
         ).toBeVisible();
         expect(screen.getByLabelText('Type')).toBeVisible();
-        expect(screen.getByText(/Every character pays the same rent/)).toBeVisible();
+        expect(screen.getByText(/one step per keystroke/)).toBeVisible();
         expect(screen.getByText('Fixed pitch')).toBeVisible();
     });
 });

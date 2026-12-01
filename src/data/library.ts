@@ -241,6 +241,7 @@ export const FACES: Face[] = [
         cssFamily: '"Courier Prime", ui-monospace, monospace',
         vox: 'mecane',
         fixedPitch: true,
+        substitute: { of: 'Courier (IBM)', note: 'Le cours montre Courier Prime à chasse fixe.' },
         model: 'Howard Kettler, IBM 1955',
         anecdote:
             'Police à chasse fixe : chaque caractère occupe la même largeur, comme sur une machine à écrire à espacement constant.',
@@ -253,7 +254,7 @@ export const FACES: Face[] = [
         vox: 'reale',
         model: 'Undercase Type, 2020 — axe optique',
         anecdote:
-            'Police contemporaine à empattements. Son axe de corps optique (opsz) adapte les détails du dessin à la taille prévue du texte.',
+            'Ce spécimen utilise par défaut des coupes statiques. En salle Optique, faites varier opsz pour observer comment les détails changent avec le corps.',
         mood: 'imperial',
     },
     DEFAULT_FACE,

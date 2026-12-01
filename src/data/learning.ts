@@ -237,7 +237,10 @@ export const LEARNING_CONTRACTS = {
         level: 'foundation',
         prerequisites: ['classification'],
         estimatedMinutes: 20,
-        sources: [SOURCES.lupton],
+        sources: [
+            SOURCES.lupton,
+            { label: 'IBM · Selectric', url: 'https://www.ibm.com/history/selectric', lang: 'en' },
+        ],
     },
     fichier: {
         group: 'understand',
@@ -300,7 +303,19 @@ export const LEARNING_CONTRACTS = {
         level: 'production',
         prerequisites: ['ductus', 'fonte'],
         estimatedMinutes: 35,
-        sources: [SOURCES.lupton],
+        sources: [
+            SOURCES.lupton,
+            {
+                label: 'Quote-Unquote Apps · Courier Prime',
+                url: 'https://quoteunquoteapps.com/courierprime/',
+                lang: 'en',
+            },
+            {
+                label: 'Linotype · Helvetica',
+                url: 'https://www.myfonts.com/collections/helvetica-font-linotype',
+                lang: 'en',
+            },
+        ],
     },
     epreuve: {
         group: 'produce',
@@ -314,7 +329,20 @@ export const LEARNING_CONTRACTS = {
         level: 'production',
         prerequisites: ['espace', 'epreuve'],
         estimatedMinutes: 40,
-        sources: [SOURCES.unicode, SOURCES.harfBuzz],
+        sources: [
+            SOURCES.unicode,
+            SOURCES.harfBuzz,
+            {
+                label: 'OQLF · Abréviation de numéro',
+                url: 'https://vitrinelinguistique.oqlf.gouv.qc.ca/25450/les-abreviations-et-les-symboles/les-abreviations/cas-particuliers-dabreviations/abreviation-de-numero',
+                lang: 'fr',
+            },
+            {
+                label: 'OQLF · Citation double',
+                url: 'https://vitrinelinguistique.oqlf.gouv.qc.ca/23247/la-redaction-et-la-communication/bibliographie-et-citations/citations/citation-double',
+                lang: 'fr',
+            },
+        ],
     },
     approche: {
         group: 'produce',

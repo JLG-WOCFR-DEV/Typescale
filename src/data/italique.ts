@@ -123,16 +123,17 @@ export const ITALIQUE: Record<string, ItaliqueEntry> = {
         honesty: 'Jost italic ≠ Futura italic (Neufville).',
     },
     helvetica: {
-        kind: 'oblique',
+        kind: 'italic',
         start: [
-            { char: 'a', why: 'Inter a une italique ; Helvetica a longtemps eu un oblique.' },
+            { char: 'a', why: 'Comparez le a droit et le a italique d’Inter.' },
             { char: 'n', why: 'Terminaisons encore horizontales, juste inclinées.' },
             { char: 'R', why: 'La jambe courbe, penchée — toujours une néo-grotesque.' },
             { char: 'o', why: 'Tube incliné.' },
         ],
         word: 'GROTESK',
-        wordNote: 'Haas a d’abord livré un oblique. Une italique vraie vient plus tard.',
-        honesty: 'Inter italic n’est pas Helvetica italic.',
+        wordNote:
+            'Linotype nomme sa coupe Helvetica Pro Oblique. La comparaison utilise par défaut Inter Italic.',
+        honesty: 'Comparez le dessin des terminaisons avec celui du romain incliné.',
     },
     gill: {
         kind: 'chancery',
@@ -160,16 +161,16 @@ export const ITALIQUE: Record<string, ItaliqueEntry> = {
         honesty: 'Source Sans italic n’est pas Frutiger italic.',
     },
     courier: {
-        kind: 'oblique',
+        kind: 'italic',
         start: [
-            { char: 'i', why: 'Même chasse, juste inclinée.' },
-            { char: 'n', why: 'Serifs de machine, cisaillés.' },
-            { char: 'm', why: 'Toujours un cran.' },
-            { char: 'f', why: 'Pas une descendante de chancellerie.' },
+            { char: 'i', why: 'Comparez le pied du i dans les deux dessins.' },
+            { char: 'n', why: 'Suivez la sortie du n italique.' },
+            { char: 'm', why: 'Le m conserve la chasse du i.' },
+            { char: 'f', why: 'Le f italique descend sous la ligne de base.' },
         ],
-        word: 'TELETYPE',
-        wordNote: 'Observez la pente et le dessin des lettres de Courier Prime Italic.',
-        honesty: 'Courier Prime italic est un oblique à chasse fixe.',
+        word: 'film',
+        wordNote: 'Sélectionnez le f et comparez son pied en romain et en italique.',
+        honesty: 'Courier Prime possède une italique dessinée à chasse fixe.',
     },
     inter: {
         kind: 'italic',
@@ -193,7 +194,7 @@ export const ITALIQUE: Record<string, ItaliqueEntry> = {
         ],
         word: 'FLOUNCE',
         wordNote: 'Volant italique. Pas un romain cisaillé.',
-        honesty: 'Fraunces italic est dans le fichier. opsz change aussi l’italique.',
+        honesty: 'La coupe Fraunces Italic affichée ici est statique.',
     },
 };
 

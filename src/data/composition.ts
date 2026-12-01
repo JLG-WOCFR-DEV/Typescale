@@ -34,10 +34,10 @@ export const LANGUES: LangLine[] = [
         title: 'Français',
         termEn: 'French',
         line: `«${FINE}C’est ça${FINE}»${INSEC}: 1${FINE}234${FINE}?`,
-        quotes: '« »  ‹ ›',
+        quotes: '« »  “ ”',
         punct: 'Insécable avant : · fine avant ; ! ? et dans les chevrons',
         uniques: 'œ Œ É À ‹ ›',
-        body: 'Chevrons pointant vers l’extérieur, fines à l’intérieur. Le deux-points tient (IN). Le ‹ › sert à la citation dans la citation. Œ n’est pas o+e.',
+        body: 'La convention retenue ici emploie « » pour la citation principale et “ ” au second rang.',
     },
     {
         id: 'en',
@@ -101,7 +101,7 @@ export const QUOTES: {
         id: 'fr',
         title: 'Chevrons',
         termEn: 'Guillemets',
-        sample: `«${FINE}L’édition${FINE}»`,
+        sample: `«${FINE}Elle dit “oui”${FINE}»`,
         body: 'Guillemets français. Fine insécable après « et avant ». Ce n’est pas un chevron mathématique.',
     },
     {
@@ -109,7 +109,7 @@ export const QUOTES: {
         title: 'Anglais',
         termEn: 'English',
         sample: '“editing”',
-        body: 'Doubles courbes. Usage anglais, ou citation dans une citation française (parfois). Pas la voix première d’un livre français.',
+        body: 'Guillemets doubles anglais. Notre exemple français les emploie au second rang.',
     },
     {
         id: 'machine',
@@ -208,10 +208,10 @@ export const RULES: CompoRule[] = [
         id: 'numero',
         title: 'Numéro',
         termEn: 'No.',
-        mark: 'n°',
+        mark: 'nº',
         in: 'fine',
         numerique: 'fine',
-        note: 'n° 12 : fine dans n° si on décompose, insécable avant le chiffre.',
+        note: 'Le o supérieur (º) suit le n sans espace. Une espace insécable relie nº au nombre.',
     },
 ];
 
@@ -253,7 +253,7 @@ export function applyRule(rule: CompoRule, maison: MaisonId): string {
     if (rule.id === 'guillemets') return `«${sp}texte${sp}»`;
     if (rule.id === 'mille') return `1${sp}234`;
     if (rule.id === 'percent') return `50${sp}%`;
-    if (rule.id === 'numero') return `n°${sp}12`;
+    if (rule.id === 'numero') return `${rule.mark}${sp}12`;
     return `Note${sp}${rule.mark}`;
 }
 

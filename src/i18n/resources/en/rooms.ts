@@ -652,12 +652,12 @@ export const roomsEn = {
         },
         samples: { mm: 'millimetre', im: 'i / m', av: 'AV', ham: 'Quick fox' },
         copy: {
-            body: 'IBM, Howard Kettler, 1955. Every character pays the same rent: narrow i and wide m, period and W. The carriage cannot move back half an em. There is no kerning because the metal typebars would collide.',
+            body: 'Howard Kettler designed Courier for IBM in 1955. On a fixed-pitch typewriter the carriage advances one step per keystroke. The i and the W take up the same width, whatever letter comes next.',
             selectric:
-                'The Selectric (1961) replaces typebars with a ball. The gesture changes, the pitch does not. Its exception — the Composer, 1966 — is already a different machine because it becomes proportional again.',
+                'The Selectric (1961) moves a typeball across the paper at a fixed pitch. The Selectric Composer (1966) uses proportional spacing.',
             honesty:
                 'Courier Prime, OFL. It is neither IBM Courier nor a Selectric ball. It is accurate enough to teach fixed pitch.',
-            next: 'Kerning corrects roman type, not the typewriter. Room 08.',
+            next: 'Compare sidebearings and kerning in room 08.',
         },
         status: { loading: 'Reading font file…', advance: '{{character}}, advance {{advance}}' },
         metrics: {
@@ -1331,14 +1331,12 @@ export const roomsEn = {
             chancerySlant: 'Red: roman skewed 12°. Black: the file’s italic.',
             localStyle: 'Local file assigned to italic · inspect its construction',
             localReference:
-                'Local reference: the course’s historical observations concern the bundled fonts. Inspect the uploaded file’s construction; assigning it to the italic slot does not establish that it is a true italic.',
-            obliqueSlant:
-                'Here the ‘italic’ file is already an oblique. The skew and file resemble each other, which is honest for this family.',
+                'Local file. Compare your outlines with the roman to identify an oblique or a separately drawn italic.',
+            obliqueSlant: 'Compare the terminals of the oblique with those of the slanted roman.',
             noItalic: 'There is no italic WOFF2. Do not invent a false slant.',
             roman: 'roman',
             italic: 'italic',
-            honesty:
-                'The italic file is a substitute when one exists. A poster slab serif may have no italic at all; we do not invent one.',
+            honesty: 'The comparison uses the cuts available for the displayed family.',
             next: 'Set a French page with the exported font in room 15.',
         },
         entries: {
@@ -1426,13 +1424,14 @@ export const roomsEn = {
             },
             helvetica: {
                 why: [
-                    'Inter has an italic; Helvetica long used an oblique.',
+                    'Compare the upright and italic a in Inter.',
                     'Still-horizontal terminals, merely inclined.',
                     'The curved leg tilted, still neo-grotesque.',
                     'An inclined tube.',
                 ],
-                wordNote: 'Haas first supplied an oblique; a true italic came later.',
-                honesty: 'Inter Italic is not Helvetica Italic.',
+                wordNote:
+                    'Linotype calls its cut Helvetica Pro Oblique. The comparison defaults to Inter Italic.',
+                honesty: 'Compare the terminals with those of the mechanically slanted roman.',
             },
             gill: {
                 why: [
@@ -1457,13 +1456,13 @@ export const roomsEn = {
             },
             courier: {
                 why: [
-                    'The same advance, merely inclined.',
-                    'Skewed typewriter serifs.',
-                    'Still one carriage unit.',
-                    'Not a chancery descender.',
+                    'Compare the foot of the i in both designs.',
+                    'Follow the exit stroke of the italic n.',
+                    'The m retains the same advance as i.',
+                    'The italic f descends below the baseline.',
                 ],
-                wordNote: 'The carriage does not write chancery; this is a slanted roman.',
-                honesty: 'Courier Prime Italic is a fixed-pitch oblique.',
+                wordNote: 'Select f and compare its foot in roman and italic.',
+                honesty: 'Courier Prime has a separately drawn, fixed-pitch italic.',
             },
             inter: {
                 why: [
@@ -1483,7 +1482,7 @@ export const roomsEn = {
                     'Useful for setting the sidebearings.',
                 ],
                 wordNote: 'An italic flounce, not a skewed roman.',
-                honesty: 'Fraunces Italic is in the file; opsz changes the italic too.',
+                honesty: 'The Fraunces Italic cut shown here is static.',
             },
         },
     },
@@ -1896,12 +1895,12 @@ export const roomsEn = {
             },
             fraunces: {
                 why: [
-                    'In this wonky oldstyle, a leads the optical axis.',
+                    'Locate the bowl and terminal of a.',
                     'An exuberant double-storey g: display, not text.',
                     'A real stem remains to establish sidebearings.',
                     'The tail matters. Judge Fraunces at display size.',
                 ],
-                derive: 'Use o for the overshoot, then explore opsz: the same n becomes heavier at small sizes.',
+                derive: 'Draw the overshoot of o. In the Optical Size room, compare n at two opsz settings.',
                 wordNote: 'F, L, O, U, C, E: a flounce, not Hamburgevons.',
             },
         },
@@ -1926,7 +1925,7 @@ export const roomsEn = {
             guillemets: {
                 title: 'Quotation marks',
                 gloss: 'Guillemets',
-                copy: '« L’édition » is neither “editing” nor "editing". French guillemets take a narrow space inside. An English quotation inside French text may use curly quotes, but they are not the book’s main voice.',
+                copy: 'Notice the narrow no-break spaces inside « ». The inner quotation uses “ ” with no spaces inside.',
             },
             regles: {
                 title: 'Rules',
@@ -1974,7 +1973,7 @@ export const roomsEn = {
             en: {
                 title: 'English',
                 gloss: 'Anglais',
-                body: 'Curly double quotation marks. Used in English, or sometimes for a quotation inside a French quotation. They are not the primary voice of a French book.',
+                body: 'Double curly quotes. Our French example uses them for the inner quotation.',
             },
             machine: {
                 title: 'Typewriter',
@@ -2025,7 +2024,7 @@ export const roomsEn = {
             numero: {
                 title: 'Number',
                 gloss: 'Numéro',
-                note: 'In n° 12, the degree sign may take a narrow space when decomposed, followed by a no-break space before the number.',
+                note: 'In French, a raised o (º) follows n directly. A no-break space keeps nº with the number.',
             },
         },
         languages: {
@@ -2033,7 +2032,7 @@ export const roomsEn = {
                 title: 'French',
                 gloss: 'Français',
                 punct: 'No-break before : · narrow before ; ! ? and inside guillemets',
-                body: 'Outward-pointing guillemets with narrow spaces inside. The colon is held in the IN convention. ‹ › marks a quotation inside a quotation. Œ is not o+e.',
+                body: 'This French house style uses « » for the outer quotation and “ ” for the quotation inside it.',
             },
             en: {
                 title: 'English',

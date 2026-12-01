@@ -241,7 +241,7 @@ export const courseFr = {
             name: 'Courier',
             anecdote:
                 'Police à chasse fixe : chaque caractère occupe la même largeur, comme sur une machine à écrire à espacement constant.',
-            substituteNote: 'Aucun substitut distinct n’est utilisé pour cette face.',
+            substituteNote: 'Le cours montre Courier Prime à chasse fixe.',
         },
         inter: {
             name: 'Inter',
@@ -252,8 +252,9 @@ export const courseFr = {
         fraunces: {
             name: 'Fraunces',
             anecdote:
-                'Police contemporaine à empattements. Son axe de corps optique (opsz) adapte les détails du dessin à la taille prévue du texte.',
-            substituteNote: 'La fonte variable originale est chargée directement.',
+                'Ce spécimen utilise par défaut des coupes statiques. En salle Optique, faites varier opsz pour observer comment les détails changent avec le corps.',
+            substituteNote:
+                'Spécimen statique par défaut. La salle Fichier charge Fraunces variable pour explorer ses axes.',
         },
     },
 } as const;

@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { create, type Font } from 'fontkit';
 import { describe, expect, it } from 'vitest';
-import { LANGUES, RULES } from './composition';
+import { applyRule, LANGUES, QUOTES, RULES, toHtmlSource } from './composition';
 import { ITALIQUE } from './italique';
 import { FACES } from './library';
 import { NEURAL_COPY, NEURAL_STAGE } from './neural';
@@ -46,6 +49,41 @@ describe('contenus pédagogiques vérifiés', () => {
         expect(espagnol?.line).not.toContain('1.234');
         expect(allemand?.body).toContain('En Suisse, «Text»');
         expect(milliers?.note).not.toContain('c’est l’anglais');
+    });
+
+    it('conserve le o supérieur, le blanc insécable et les deux niveaux de citation dans le HTML à copier', () => {
+        const rule = RULES.find(item => item.id === 'numero')!;
+        for (const style of ['in', 'numerique'] as const) {
+            const sample = applyRule(rule, style);
+            expect(sample).toMatch(/^nº[\u00a0\u202f]12$/u);
+            expect(toHtmlSource(sample)).toMatch(/^<p>nº(?:&nbsp;|&#8239;)12<\/p>$/);
+        }
+        const french = QUOTES.find(item => item.id === 'fr')!;
+        expect(toHtmlSource(french.sample)).toContain(
+            '&laquo;&#8239;Elle dit &ldquo;oui&rdquo;&#8239;&raquo;'
+        );
+    });
+
+    it('montre le f redessiné de Courier Prime à chasse constante', () => {
+        const require = createRequire(import.meta.url);
+        const loadCut = (style: 'normal' | 'italic') =>
+            create(
+                readFileSync(
+                    require.resolve(
+                        `@fontsource/courier-prime/files/courier-prime-latin-400-${style}.woff2`
+                    )
+                )
+            ) as Font;
+        const roman = loadCut('normal');
+        const italic = loadCut('italic');
+        const f = 'f'.codePointAt(0)!;
+        expect(ITALIQUE.courier.kind).toBe('italic');
+        expect(roman.glyphForCodePoint(f).bbox.minY).toBe(0);
+        expect(italic.glyphForCodePoint(f).bbox.minY).toBeLessThan(0);
+        const advance = roman.glyphForCodePoint(f).advanceWidth;
+        for (const char of ITALIQUE.courier.word) {
+            expect(italic.glyphForCodePoint(char.codePointAt(0)!).advanceWidth).toBe(advance);
+        }
     });
 
     it('évite les conclusions juridiques non démontrées sur l’IA', () => {

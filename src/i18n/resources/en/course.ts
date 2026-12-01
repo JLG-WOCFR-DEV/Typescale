@@ -240,8 +240,8 @@ export const courseEn = {
         courier: {
             name: 'Courier',
             anecdote:
-                'Fixed pitch lets the carriage move by one unit each time. There is no kerning because metal sorts would collide.',
-            substituteNote: 'No separate substitute is used for this typeface.',
+                'At fixed pitch, i and W occupy the same width. Each keystroke advances the carriage by one step.',
+            substituteNote: 'The course uses fixed-pitch Courier Prime.',
         },
         inter: {
             name: 'Inter',
@@ -252,8 +252,9 @@ export const courseEn = {
         fraunces: {
             name: 'Fraunces',
             anecdote:
-                'A contemporary wonky oldstyle. Its opsz axis shows why display type is not simply enlarged text type.',
-            substituteNote: 'The original variable font is loaded directly.',
+                'This specimen defaults to static cuts. In the Optical Size room, vary opsz to see how details change with the intended size.',
+            substituteNote:
+                'The specimen defaults to a static font. The Font File room loads variable Fraunces to explore its axes.',
         },
     },
 } as const satisfies LocaleShape<typeof courseFr>;

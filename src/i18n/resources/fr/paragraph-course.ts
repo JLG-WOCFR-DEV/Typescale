@@ -64,7 +64,7 @@ export const paragraphCourseFr = {
         openings: {
             title: 'Ouvrir un chapitre',
             definition:
-                'Le titre, le blanc qui suit et le premier paragraphe composent un seuil. Dans de nombreuses traditions du livre latin, ce premier paragraphe commence sans alinéa : le titre annonce déjà son début. Les paragraphes suivants reprennent l’alinéa choisi.',
+                'Dans cet exemple, le titre marque le début de la section. La première ligne part au bord et le retrait revient au paragraphe suivant. La revue Langages emploie aussi cette convention après un titre ou un sous-titre.',
             example: 'Ouverture et reprise du rythme',
             chapter: 'Le seuil du chapitre',
             subheading: 'Un changement de section',
@@ -82,6 +82,6 @@ export const paragraphCourseFr = {
     sources: 'Sources et prolongements',
     sourceIndent: 'Matthew Butterick — First-line indents (EN)',
     sourceGap: 'Matthew Butterick — Space between paragraphs (EN)',
-    sourceOpening: 'Chicago — Premier paragraphe après un titre (EN)',
+    sourceOpening: 'Langages — Consignes éditoriales',
     sourceInitial: 'W3C — Initial letters, projet de spécification (EN)',
 };

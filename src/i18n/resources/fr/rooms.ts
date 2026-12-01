@@ -660,7 +660,7 @@ export const roomsFr = {
         },
         samples: { mm: 'millimètre', im: 'i / m', av: 'AV', ham: 'Renard vif' },
         copy: {
-            body: 'Courier, dessiné par Howard Kettler pour IBM en 1955, est à chasse fixe : i, m, point et W occupent la même largeur. Sur une machine mécanique à espacement constant, le chariot qui porte le papier se déplace d’un pas à chaque frappe.',
+            body: 'Howard Kettler dessine Courier pour IBM en 1955. Sur une machine à chasse fixe, le chariot avance d’un pas à chaque frappe. Le i et le W occupent la même largeur, quelle que soit la lettre suivante.',
             selectric:
                 'Sur la Selectric (1961), une boule de caractères se déplace devant le papier, qui reste fixe latéralement. L’espacement reste constant. La Selectric Composer (1966) permet, elle, un espacement proportionnel.',
             honesty:
@@ -1351,14 +1351,12 @@ export const roomsFr = {
             chancerySlant: 'Rouge : romain cisaillé à 12°. Noir : italique du fichier.',
             localStyle: 'Style italique attribué au fichier local · construction à examiner',
             localReference:
-                'Référence locale : les observations historiques du cours concernent les fontes livrées. Vérifiez la construction dans le fichier déposé ; son attribution au style italique ne prouve pas qu’il s’agit d’une vraie italique.',
-            obliqueSlant:
-                'Ici, le fichier « italic » est déjà un oblique. Le cisaillement et le fichier se ressemblent — c’est honnête pour cette famille.',
+                'Fichier local. Comparez vos contours aux formes du romain pour identifier une oblique ou une italique dessinée.',
+            obliqueSlant: 'Comparez les terminaisons de l’oblique à celles du romain incliné.',
             noItalic: 'Pas de woff2 italique. On ne dessine pas un faux penché.',
             roman: 'romain',
             italic: 'italique',
-            honesty:
-                'Le fichier italique est le substitut, quand il existe. Une égyptienne d’affiche peut n’avoir aucune italique : on ne l’invente pas.',
+            honesty: 'La comparaison utilise les coupes disponibles pour la famille affichée.',
             next: 'Composer une page française avec la fonte exportée, salle 15.',
         },
         entries: {
@@ -1449,13 +1447,14 @@ export const roomsFr = {
             },
             helvetica: {
                 why: [
-                    'Inter a une italique ; Helvetica a longtemps eu un oblique.',
+                    'Comparez le a droit et le a italique d’Inter.',
                     'Terminaisons encore horizontales, juste inclinées.',
                     'La jambe courbe, penchée — toujours une néo-grotesque.',
                     'Tube incliné.',
                 ],
-                wordNote: 'Haas a d’abord livré un oblique. Une italique vraie vient plus tard.',
-                honesty: 'Inter italic n’est pas Helvetica italic.',
+                wordNote:
+                    'Linotype nomme sa coupe Helvetica Pro Oblique. La comparaison utilise par défaut Inter Italic.',
+                honesty: 'Comparez le dessin des terminaisons avec celui du romain incliné.',
             },
             gill: {
                 why: [
@@ -1481,13 +1480,13 @@ export const roomsFr = {
             },
             courier: {
                 why: [
-                    'Même chasse, juste inclinée.',
-                    'Serifs de machine, cisaillés.',
-                    'Toujours un cran.',
-                    'Pas une descendante de chancellerie.',
+                    'Comparez le pied du i dans les deux dessins.',
+                    'Suivez la sortie du n italique.',
+                    'Le m conserve la chasse du i.',
+                    'Le f italique descend sous la ligne de base.',
                 ],
-                wordNote: 'Observez la pente et le dessin des lettres de Courier Prime Italic.',
-                honesty: 'Courier Prime italic est un oblique à chasse fixe.',
+                wordNote: 'Sélectionnez le f et comparez son pied en romain et en italique.',
+                honesty: 'Courier Prime possède une italique dessinée à chasse fixe.',
             },
             inter: {
                 why: [
@@ -1507,7 +1506,7 @@ export const roomsFr = {
                     'Pour caler les approches.',
                 ],
                 wordNote: 'Volant italique. Pas un romain cisaillé.',
-                honesty: 'Fraunces italic est dans le fichier. opsz change aussi l’italique.',
+                honesty: 'La coupe Fraunces Italic affichée ici est statique.',
             },
         },
     },
@@ -1922,12 +1921,12 @@ export const roomsFr = {
             },
             fraunces: {
                 why: [
-                    'Wonky oldstyle : le a mène l’axe optique.',
+                    'Repérez la panse et la terminaison du a.',
                     'g à deux étages, aux formes accentuées pour le titrage.',
                     'Aste encore réelle, pour caler les approches.',
                     'Queue. Fraunces se juge au titrage.',
                 ],
-                derive: 'o pour l’overshoot. Puis opsz : le même n, plus gras en petit.',
+                derive: 'Dessinez le dépassement du o. En salle Optique, comparez le n à deux valeurs de opsz.',
                 wordNote: 'F, L, O, U, C, E : volant, pas Hamburgevons.',
             },
         },
@@ -1952,7 +1951,7 @@ export const roomsFr = {
             guillemets: {
                 title: 'Guillemets',
                 gloss: 'Quotes',
-                copy: 'Les guillemets français « » encadrent la citation, avec une espace insécable à l’intérieur. Une citation de second rang peut utiliser les guillemets anglais “ ”, selon la convention éditoriale.',
+                copy: 'Observez les fines insécables à l’intérieur de « ». La citation au second rang emploie ici “ ” sans blanc intérieur.',
             },
             regles: {
                 title: 'Règles',
@@ -2000,7 +1999,7 @@ export const roomsFr = {
             en: {
                 title: 'Anglais',
                 gloss: 'English',
-                body: 'Doubles courbes. Usage anglais, ou citation dans une citation française (parfois). Pas la voix première d’un livre français.',
+                body: 'Guillemets doubles anglais. Notre exemple français les emploie au second rang.',
             },
             machine: {
                 title: 'Machine',
@@ -2051,7 +2050,7 @@ export const roomsFr = {
             numero: {
                 title: 'Numéro',
                 gloss: 'No.',
-                note: 'n° 12 : fine dans n° si on décompose, insécable avant le chiffre.',
+                note: 'Le o supérieur (º) suit le n sans espace. Une espace insécable relie nº au nombre.',
             },
         },
         languages: {
@@ -2059,7 +2058,7 @@ export const roomsFr = {
                 title: 'Français',
                 gloss: 'French',
                 punct: 'Insécable avant : · fine avant ; ! ? et dans les chevrons',
-                body: 'Chevrons pointant vers l’extérieur, fines à l’intérieur. Le deux-points tient (IN). Le ‹ › sert à la citation dans la citation. Œ n’est pas o+e.',
+                body: 'La convention retenue ici emploie « » pour la citation principale et “ ” au second rang.',
             },
             en: {
                 title: 'Anglais',

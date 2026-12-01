@@ -227,7 +227,7 @@ export function PairingApplications({
                             <span>
                                 {isEn
                                     ? 'ISSUE 04 · TYPOGRAPHY REVIEW'
-                                    : 'CAHIER N° 04 · REVUE TYPOGRAPHIQUE'}
+                                    : 'CAHIER Nº 04 · REVUE TYPOGRAPHIQUE'}
                             </span>
                             <span>
                                 {titleFamilyName} / {bodyFamilyName}
