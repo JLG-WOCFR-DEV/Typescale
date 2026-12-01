@@ -289,7 +289,25 @@ export const LEARNING_CONTRACTS = {
         level: 'production',
         prerequisites: ['anatomie', 'fichier'],
         estimatedMinutes: 50,
-        sources: [SOURCES.fontTools, SOURCES.openType],
+        sources: [
+            SOURCES.fontTools,
+            SOURCES.openType,
+            {
+                label: 'Glyphs · Diacritics',
+                url: 'https://glyphsapp.com/learn/diacritics',
+                lang: 'en',
+            },
+            {
+                label: 'Glyphs · Drawing good paths',
+                url: 'https://glyphsapp.com/learn/drawing-good-paths',
+                lang: 'en',
+            },
+            {
+                label: 'Microsoft · OpenType recommendations',
+                url: 'https://learn.microsoft.com/en-us/typography/opentype/spec/recom',
+                lang: 'en',
+            },
+        ],
     },
     variable: {
         group: 'produce',

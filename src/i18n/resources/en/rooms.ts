@@ -1,3 +1,4 @@
+import { drawingPracticeEn } from './drawing-practice';
 import { bookCourseEn } from './book-course';
 import { pageCourseEn } from './page-course';
 import { productionEn } from './production';
@@ -17,6 +18,7 @@ import type { LocaleShape } from '../../catalog-shape';
 import { roomsFr } from '../fr/rooms';
 
 export const roomsEn = {
+    drawingPractice: drawingPracticeEn,
     bookCourse: bookCourseEn,
     pageCourse: pageCourseEn,
     paragraphCourse: paragraphCourseEn,

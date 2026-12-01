@@ -10,6 +10,9 @@ export const glyphCreatorFr = {
         taken: '« {{char}} » est déjà dessiné : choisissez-le dans la liste pour le modifier.',
     },
     start: {
+        accent: 'Composer avec {{char}}',
+        accentNote:
+            'Un contour d’accent indépendant s’ajoute à chaque master. Ajustez sa forme et sa position dans l’éditeur.',
         label: 'Point de départ',
         reference: 'Tracé de {{face}}',
         referenceNote:

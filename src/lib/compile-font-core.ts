@@ -1,4 +1,4 @@
-import { Font, Glyph, Path } from 'opentype.js';
+import { Font, Glyph, Path, type FontConstructorOptions } from 'opentype.js';
 import type { PathCommand } from 'fontkit';
 import type { OutlineMetrics } from './font-outline';
 import { withCoreGlyphs, type UfoStyle } from './ufo';
@@ -59,9 +59,10 @@ export function compileOpenType(
         });
     });
 
-    const font = new Font({
+    const options: FontConstructorOptions & { italicAngle?: number } = {
         familyName: style.familyName,
         styleName: style.styleName,
+        italicAngle: style.italicAngle,
         unitsPerEm: metrics.unitsPerEm,
         ascender: Math.round(metrics.ascent),
         descender: Math.round(descender),
@@ -71,6 +72,6 @@ export function compileOpenType(
         description: 'Quelques glyphes, pas de GPOS. Compile de démonstration (opentype.js).',
         version: '0.1',
         postScriptName: psName(style.familyName, style.styleName),
-    });
-    return font.toArrayBuffer();
+    };
+    return new Font(options).toArrayBuffer();
 }

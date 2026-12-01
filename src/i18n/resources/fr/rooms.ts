@@ -1,3 +1,4 @@
+import { drawingPracticeFr } from './drawing-practice';
 import { bookCourseFr } from './book-course';
 import { pageCourseFr } from './page-course';
 import { productionFr } from './production';
@@ -14,6 +15,7 @@ import { anatomyComparisonsFr } from './anatomy-comparisons';
 import { glyphCreatorFr } from './glyph-creator';
 import { glyphEditorFr } from './glyph-editor';
 export const roomsFr = {
+    drawingPractice: drawingPracticeFr,
     bookCourse: bookCourseFr,
     pageCourse: pageCourseFr,
     paragraphCourse: paragraphCourseFr,

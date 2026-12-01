@@ -22,6 +22,19 @@ export function createProjectDownloads({
     artifactLocale: 'fr' | 'en';
     projectBackup: PortableAtelierProject;
 }) {
+    async function downloadOtf(styleName: 'Regular' | 'Italic', italicAngle?: number) {
+        if (!metrics || !glyphs.length) {
+            if (styleName === 'Italic') throw new Error('Missing metrics or glyphs');
+            return;
+        }
+        const buffer = await compileOpenTypeAsync(
+            metrics,
+            { familyName: projectFamily, styleName, weightClass: 400, italicAngle },
+            glyphs
+        );
+        downloadBlob(otfBlob(buffer), `${projectStem}-${styleName}.otf`);
+    }
+
     return {
         ufo() {
             if (!metrics) return;
@@ -59,15 +72,8 @@ export function createProjectDownloads({
                 bold.length ? `${projectStem}-fontra.zip` : `${projectStem}-ufo.zip`
             );
         },
-        async ttf() {
-            if (!metrics || !glyphs.length) return;
-            const buffer = await compileOpenTypeAsync(
-                metrics,
-                { familyName: projectFamily, styleName: 'Regular', weightClass: 400 },
-                glyphs
-            );
-            downloadBlob(otfBlob(buffer), `${projectStem}-Regular.otf`);
-        },
+        ttf: () => downloadOtf('Regular'),
+        italic: (angle: number) => downloadOtf('Italic', -angle),
         project() {
             downloadBlob(
                 new Blob([`${JSON.stringify(projectBackup, null, 2)}\n`], {

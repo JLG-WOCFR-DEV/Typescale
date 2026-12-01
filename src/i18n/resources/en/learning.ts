@@ -196,7 +196,7 @@ export const learningEn = {
             objective1: 'Turn outlines into structured, inspectable font sources.',
             objective2: 'Separate editable source, compiled binary and demonstration substitute.',
             exercise:
-                'Draw or import two glyphs, export their UFO sources and compile the Regular as an OTF.',
+                'Draw e and E, compose é and É, refine their accents and export both their sources and the Regular OTF.',
             deliverable:
                 'The project, the UFO package and the static OTF tested in the Proof room.',
             success1: 'Names, metrics and outlines survive the round trip.',
@@ -216,8 +216,8 @@ export const learningEn = {
             objective1: 'Treat italic as its own drawing and rhythm rather than a slanted roman.',
             objective2: 'Identify letters whose structure needs to change.',
             exercise:
-                'Draw an oblique and a true italic for three glyphs, then compare them in a word.',
-            deliverable: 'Both glyph sets and an annotated comparison.',
+                'Compare three letters with slanted roman, then draw and export a separate Italic cut from Font.',
+            deliverable: 'An Italic OTF and an annotated comparison at reading size.',
             success1: 'The italic version shows identifiable structural decisions.',
             success2:
                 'Spacing is reconsidered after drawing rather than carried over automatically.',
@@ -244,8 +244,9 @@ export const learningEn = {
         approche: {
             objective1: 'Establish coherent sidebearings from control letters.',
             objective2: 'Separate systematic spacing from kerning exceptions.',
-            exercise: 'Set n, o, H and O, extend to four glyphs, then check control strings.',
-            deliverable: 'A value sheet and before/after control strings.',
+            exercise: 'Set n, o, H and O before compiling. Try AV or To in the kerning exercise.',
+            deliverable:
+                'A value sheet, a justified pair adjustment and before/after control strings.',
             success1: 'Derived values maintain a coherent rhythm across several combinations.',
             success2: 'No kerning pair hides a general spacing flaw.',
         },

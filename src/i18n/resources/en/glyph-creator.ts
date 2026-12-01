@@ -10,6 +10,9 @@ export const glyphCreatorEn = {
         taken: '“{{char}}” is already drawn: pick it in the list to edit it.',
     },
     start: {
+        accent: 'Compose with {{char}}',
+        accentNote:
+            'Each master gets a separate accent outline. Adjust its shape and placement in the editor.',
         label: 'Starting point',
         reference: '{{face}} outline',
         referenceNote:

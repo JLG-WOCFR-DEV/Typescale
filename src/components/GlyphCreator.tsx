@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { accentRecipe } from '../lib/glyph-accents';
 import type { GlyphOutline, OutlineMetrics } from '../lib/font-outline';
 import {
     boldOffset,
@@ -14,7 +15,7 @@ import { bboxOf, contourToSvg, sampleCommands } from '../lib/path-geom';
 import type { TdGlyph } from '../lib/td-outline';
 import type { MasterSet } from '../lib/variable-masters';
 
-type StartKind = 'reference' | 'derive' | 'stem' | 'round';
+type StartKind = 'accent' | 'reference' | 'derive' | 'stem' | 'round';
 
 const TRANSFORMS: DeriveTransform[] = ['none', 'mirror', 'flip', 'rotate'];
 
@@ -63,15 +64,21 @@ export function GlyphCreator({
     const derivable = sources.regular.filter(
         glyph => glyph.char !== ' ' && glyph.char !== char && glyph.commands.length > 0
     );
+    const accent = accentRecipe(char);
+    const base = derivable.find(
+        glyph =>
+            glyph.char === accent?.base && glyph.commands.some(point => point.command === 'moveTo')
+    );
     const traceable = !!reference && reference.commands.length > 0;
     const available: StartKind[] = [
+        ...(base ? (['accent'] as const) : []),
         ...(traceable ? (['reference'] as const) : []),
         ...(derivable.length ? (['derive'] as const) : []),
         'stem',
         'round',
     ];
-    const [wanted, setWanted] = useState<StartKind>('reference');
-    const kind = available.includes(wanted) ? wanted : available[0];
+    const [wanted, setWanted] = useState<StartKind>();
+    const kind = wanted && available.includes(wanted) ? wanted : available[0];
     const [fromChar, setFromChar] = useState<string | null>(null);
     const from = derivable.find(glyph => glyph.char === fromChar) ?? derivable[0] ?? null;
     const [transform, setTransform] = useState<DeriveTransform>('none');
@@ -79,6 +86,14 @@ export function GlyphCreator({
 
     const start = ((): GlyphStart | null => {
         if (char === ' ' && reference) return { kind: 'reference', outline: reference };
+        if (kind === 'accent' && accent && base) {
+            return {
+                kind,
+                mark: accent.mark,
+                regular: base,
+                bold: sources.bold.find(glyph => glyph.char === base.char) ?? null,
+            };
+        }
         if (kind === 'reference') return reference ? { kind, outline: reference } : null;
         if (kind === 'derive') {
             if (!from) return null;
@@ -89,7 +104,7 @@ export function GlyphCreator({
                 transform,
             };
         }
-        return { kind: 'shape', shape: kind };
+        return kind === 'accent' ? null : { kind: 'shape', shape: kind };
     })();
 
     const recipes = start ? boldRecipesFor(start) : (['auto', 'copy'] satisfies BoldRecipe[]);
@@ -101,24 +116,30 @@ export function GlyphCreator({
     const frame = pair ? thumbFrame(pair, metrics) : null;
 
     const startLabels: Record<StartKind, string> = {
+        accent: t($ => $.glyphCreator.start.accent, { char: base?.char ?? '' }),
         reference: t($ => $.glyphCreator.start.reference, { face: faceName }),
         derive: t($ => $.glyphCreator.start.derive),
         stem: t($ => $.glyphCreator.start.stem),
         round: t($ => $.glyphCreator.start.round),
     };
     const startNotes: Record<StartKind, string> = {
+        accent: t($ => $.glyphCreator.start.accentNote),
         reference: t($ => $.glyphCreator.start.referenceNote),
         derive: t($ => $.glyphCreator.start.deriveNote),
         stem: t($ => $.glyphCreator.start.stemNote),
         round: t($ => $.glyphCreator.start.roundNote),
     };
     const recipeLabels: Record<BoldRecipe, string> = {
-        inherit: t($ => $.glyphCreator.bold.inherit, { char: from?.char ?? '' }),
+        inherit: t($ => $.glyphCreator.bold.inherit, {
+            char: (kind === 'accent' ? base : from)?.char ?? '',
+        }),
         auto: t($ => $.glyphCreator.bold.auto),
         copy: t($ => $.glyphCreator.bold.copy),
     };
     const recipeNotes: Record<BoldRecipe, string> = {
-        inherit: t($ => $.glyphCreator.bold.inheritNote, { char: from?.char ?? '' }),
+        inherit: t($ => $.glyphCreator.bold.inheritNote, {
+            char: (kind === 'accent' ? base : from)?.char ?? '',
+        }),
         auto: t($ => $.glyphCreator.bold.autoNote, { units: boldOffset(stem) }),
         copy: t($ => $.glyphCreator.bold.copyNote),
     };
