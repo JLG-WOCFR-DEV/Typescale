@@ -1,5 +1,7 @@
 export const glyphCreatorEn = {
     title: 'New glyph “{{char}}”',
+    space: 'space',
+    spaceNote: 'The space separates words by its advance. Adjust its width in each master.',
     titleEmpty: 'New glyph',
     intro: 'The glyph is born in both masters at once, with the same points in the same order: it interpolates from the start.',
     char: {

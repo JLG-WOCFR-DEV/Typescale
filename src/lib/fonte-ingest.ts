@@ -5,6 +5,7 @@ import { importSvgGlyph } from './svg-path';
 import type { TdGlyph } from './td-outline';
 
 const IMPORT_WARNING_IDS = {
+    'L’espace se règle par sa chasse dans l’éditeur.': 'spaceWidthOnly',
     'SVG illisible.': 'svgUnreadable',
     'Un trait sans aplat a été ignoré. Le glyphe se dessine en aplats.': 'strokeIgnored',
     'SVG trop volumineux.': 'svgTooLarge',
@@ -88,6 +89,13 @@ export function ingestFonteText({
         };
     }
 
+    if (char === ' ') {
+        return {
+            type: 'svg',
+            glyph: null,
+            warnings: ['L’espace se règle par sa chasse dans l’éditeur.'],
+        };
+    }
     const advance = courseAdvance ?? metrics.unitsPerEm * 0.5;
     const got = importSvgGlyph(text, metrics, advance);
     if (!got.commands.length) return { type: 'svg', glyph: null, warnings: got.warnings };

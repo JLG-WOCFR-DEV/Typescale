@@ -1,5 +1,7 @@
 export const glyphCreatorFr = {
     title: 'Nouveau glyphe « {{char}} »',
+    space: 'espace',
+    spaceNote: 'L’espace sépare les mots par sa chasse. Réglez sa largeur dans chaque master.',
     titleEmpty: 'Nouveau glyphe',
     intro: 'Le glyphe naît dans les deux masters à la fois, avec les mêmes points dans le même ordre : il interpole dès sa création.',
     char: {

@@ -20,7 +20,7 @@ const TRANSFORMS: DeriveTransform[] = ['none', 'mirror', 'flip', 'rotate'];
 
 /** The last character typed: the field holds one glyph at a time. */
 function lastCharacter(value: string): string {
-    return Array.from(value.replace(/\s/g, '')).pop() ?? '';
+    return Array.from(value.replace(/[^\S ]/g, '')).pop() ?? '';
 }
 
 /**
@@ -61,7 +61,7 @@ export function GlyphCreator({
     const charId = useId();
     const charNoteId = useId();
     const derivable = sources.regular.filter(
-        glyph => glyph.char !== char && glyph.commands.length > 0
+        glyph => glyph.char !== ' ' && glyph.char !== char && glyph.commands.length > 0
     );
     const traceable = !!reference && reference.commands.length > 0;
     const available: StartKind[] = [
@@ -78,6 +78,7 @@ export function GlyphCreator({
     const [wantedRecipe, setWantedRecipe] = useState<BoldRecipe | null>(null);
 
     const start = ((): GlyphStart | null => {
+        if (char === ' ' && reference) return { kind: 'reference', outline: reference };
         if (kind === 'reference') return reference ? { kind, outline: reference } : null;
         if (kind === 'derive') {
             if (!from) return null;
@@ -93,6 +94,8 @@ export function GlyphCreator({
 
     const recipes = start ? boldRecipesFor(start) : (['auto', 'copy'] satisfies BoldRecipe[]);
     const recipe = wantedRecipe && recipes.includes(wantedRecipe) ? wantedRecipe : recipes[0];
+    const isSpace = char === ' ';
+    const displayChar = isSpace ? t($ => $.glyphCreator.space) : char;
     const isTaken = !!char && taken.includes(char);
     const pair = start && char ? buildGlyphPair({ char, start, recipe, metrics, stem }) : null;
     const frame = pair ? thumbFrame(pair, metrics) : null;
@@ -125,11 +128,11 @@ export function GlyphCreator({
             <div>
                 <h2 id={titleId} className="m-0 text-ui-section leading-tight tracking-[-0.02em]">
                     {char
-                        ? t($ => $.glyphCreator.title, { char })
+                        ? t($ => $.glyphCreator.title, { char: displayChar })
                         : t($ => $.glyphCreator.titleEmpty)}
                 </h2>
                 <p className="m-0 mt-1.5 max-w-[62ch] text-ui-meta leading-relaxed text-(--color-ink-soft)">
-                    {t($ => $.glyphCreator.intro)}
+                    {isSpace ? t($ => $.glyphCreator.spaceNote) : t($ => $.glyphCreator.intro)}
                 </p>
             </div>
 
@@ -161,7 +164,7 @@ export function GlyphCreator({
                             }`}
                         >
                             {isTaken
-                                ? t($ => $.glyphCreator.char.taken, { char })
+                                ? t($ => $.glyphCreator.char.taken, { char: displayChar })
                                 : char
                                   ? ''
                                   : t($ => $.glyphCreator.char.empty)}
@@ -170,19 +173,21 @@ export function GlyphCreator({
                 </div>
             )}
 
-            <Choice label={t($ => $.glyphCreator.start.label)} note={startNotes[kind]}>
-                {available.map(option => (
-                    <Option
-                        key={option}
-                        pressed={kind === option}
-                        onClick={() => setWanted(option)}
-                    >
-                        {startLabels[option]}
-                    </Option>
-                ))}
-            </Choice>
+            {!isSpace && (
+                <Choice label={t($ => $.glyphCreator.start.label)} note={startNotes[kind]}>
+                    {available.map(option => (
+                        <Option
+                            key={option}
+                            pressed={kind === option}
+                            onClick={() => setWanted(option)}
+                        >
+                            {startLabels[option]}
+                        </Option>
+                    ))}
+                </Choice>
+            )}
 
-            {kind === 'derive' && from && (
+            {!isSpace && kind === 'derive' && from && (
                 <div className="grid gap-4 sm:grid-cols-2">
                     <Choice label={t($ => $.glyphCreator.derive.from)}>
                         {derivable.map(glyph => (
@@ -209,17 +214,19 @@ export function GlyphCreator({
                 </div>
             )}
 
-            <Choice label={t($ => $.glyphCreator.bold.label)} note={recipeNotes[recipe]}>
-                {recipes.map(option => (
-                    <Option
-                        key={option}
-                        pressed={recipe === option}
-                        onClick={() => setWantedRecipe(option)}
-                    >
-                        {recipeLabels[option]}
-                    </Option>
-                ))}
-            </Choice>
+            {!isSpace && (
+                <Choice label={t($ => $.glyphCreator.bold.label)} note={recipeNotes[recipe]}>
+                    {recipes.map(option => (
+                        <Option
+                            key={option}
+                            pressed={recipe === option}
+                            onClick={() => setWantedRecipe(option)}
+                        >
+                            {recipeLabels[option]}
+                        </Option>
+                    ))}
+                </Choice>
+            )}
 
             {pair && frame && (
                 <div
@@ -250,7 +257,7 @@ export function GlyphCreator({
                     className="studio-pill min-h-11 bg-(--color-ink) px-4 text-ui-control font-semibold text-(--color-paper) disabled:cursor-not-allowed disabled:opacity-40"
                 >
                     {char
-                        ? t($ => $.glyphCreator.create, { char })
+                        ? t($ => $.glyphCreator.create, { char: displayChar })
                         : t($ => $.glyphCreator.titleEmpty)}
                 </button>
                 {onCancel && (

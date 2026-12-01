@@ -9,6 +9,7 @@ const MAX_GLYPHS_PER_BUNDLE = 4_096;
 
 export type AtelierGlyphSvg = {
     advance?: number;
+    boldAdvance?: number;
     regular?: string;
     bold?: string;
 };
@@ -48,6 +49,11 @@ function isGlyphSlot(value: unknown): value is AtelierGlyphSvg {
     if (slot.advance !== undefined && (!isFiniteNumber(slot.advance) || slot.advance <= 0)) {
         return false;
     }
+    if (
+        slot.boldAdvance !== undefined &&
+        (!isFiniteNumber(slot.boldAdvance) || slot.boldAdvance <= 0)
+    )
+        return false;
     if (slot.regular !== undefined && !isSvg(slot.regular)) return false;
     if (slot.bold !== undefined && !isSvg(slot.bold)) return false;
     return slot.regular !== undefined || slot.bold !== undefined;
@@ -90,7 +96,7 @@ export function parseAtelierBundle(text: string): AtelierBundle | null {
 function svgFromGlyph(glyph: TdGlyph, metrics: OutlineMetrics): string {
     const body = metrics.ascent - metrics.descent;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${glyph.advance} ${body}">
-  <path d="${cubicPath(glyph.commands)}" transform="translate(0 ${metrics.ascent}) scale(1 -1)"/>
+  <path d="${cubicPath(glyph.char === ' ' ? [] : glyph.commands)}" transform="translate(0 ${metrics.ascent}) scale(1 -1)"/>
 </svg>`;
 }
 
@@ -109,6 +115,7 @@ export function bundleFromGlyphs(
     }
     for (const glyph of bold) {
         const slot = glyphs[glyph.char] ?? { advance: glyph.advance };
+        if (glyph.advance !== slot.advance) slot.boldAdvance = glyph.advance;
         slot.bold = svgFromGlyph(glyph, metrics);
         glyphs[glyph.char] = slot;
     }
@@ -132,7 +139,17 @@ export function glyphsFromBundle(
     for (const [char, slot] of Object.entries(bundle.glyphs)) {
         const svg = slot[weight];
         if (!svg) continue;
-        const advance = slot.advance ?? metrics.unitsPerEm * 0.5;
+        const storedAdvance = weight === 'bold' ? (slot.boldAdvance ?? slot.advance) : slot.advance;
+        if (char === ' ') {
+            glyphs.push({
+                char,
+                advance: storedAdvance ?? Math.round(metrics.unitsPerEm / 4),
+                commands: [],
+                source: 'figma',
+            });
+            continue;
+        }
+        const advance = storedAdvance ?? metrics.unitsPerEm * 0.5;
         const got = importSvgGlyph(svg, metrics, advance);
         warnings.push(...got.warnings.map(w => `${char} ${weight} : ${w}`));
         if (!got.commands.length) continue;

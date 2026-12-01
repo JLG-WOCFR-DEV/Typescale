@@ -1,6 +1,6 @@
 import type { PathCommand } from 'fontkit';
 import type { OutlineMetrics } from './font-outline';
-import { notdefCommands, type TdGlyph } from './td-outline';
+import { notdefCommands, spaceGlyph, type TdGlyph } from './td-outline';
 import type { ZipFile } from './zip-store';
 import { getArtifactT } from '../i18n/artifact-translation';
 
@@ -213,14 +213,13 @@ export function withCoreGlyphs(metrics: OutlineMetrics, glyphs: TdGlyph[]): TdGl
         });
     }
     if (!have.has(' ')) {
-        extra.push({
-            char: ' ',
-            advance: Math.round(metrics.unitsPerEm * 0.25),
-            commands: [],
-            source: 'construction',
-        });
+        extra.push(spaceGlyph(Math.round(metrics.unitsPerEm / 4)));
     }
-    return [...extra, ...glyphs];
+    // Older projects could store a drawn outline for U+0020. Keep each master's width.
+    return [
+        ...extra,
+        ...glyphs.map(g => (g.char === ' ' && g.commands.length ? spaceGlyph(g.advance) : g)),
+    ];
 }
 
 export function fontmakeReadme(locale: 'fr' | 'en' = 'fr', stem = 'Atelier'): string {

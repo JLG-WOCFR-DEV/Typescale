@@ -539,7 +539,7 @@ export const roomsFr = {
         courseHits: 'Dans le cours : {{faces}}{{substitute}}.',
         substitute: ' (substitut)',
         exampleAbbr: 'ex.',
-        exercise: 'Exercice : classer cinq lettres',
+        exercise: 'Exercice : classer {{count}} lettres',
         entries: {
             humane: {
                 period: 'Venise, 1470',
@@ -577,8 +577,9 @@ export const roomsFr = {
             },
             linealeGrotesque: {
                 period: 'XIXe',
-                cue: 'Sans empattement, g maladroit, irrégulière.',
-                definition: 'Akzidenz, Franklin. Les premières linéales, encore artisanales.',
+                cue: 'Sans empattements, courbes et largeurs moins régulières que dans une géométrique.',
+                definition:
+                    'Vers 1816, Caslon IV montre des capitales sans empattements. En 1832, Thorowgood présente sa Grotesque. Akzidenz-Grotesk et Franklin Gothic prolongent cette histoire.',
                 missing: 'Aucun exemple n’est disponible.',
             },
             linealeNeo: {
@@ -619,20 +620,13 @@ export const roomsFr = {
                 definition: 'Manuaires : la main, mais lettre à lettre, comme une capitale ornée.',
                 missing: 'Pas de manuaire dans la bibliothèque du cours.',
             },
-            mono: {
-                period: '1855 / 1955',
-                cue: 'Chasse unique, pas de crénage.',
-                definition:
-                    'La machine impose la grille. Courier n’est pas une mécane à empattements libres.',
-                missing: 'Aucun exemple n’est disponible.',
-            },
         },
         drill: {
             completion:
                 'La grille aide à voir. Elle ment dès qu’une face est hybride, ou dès que le substitut n’est pas l’originale. C’est le point.',
             restart: 'Recommencer',
             back: 'Retour à la grille',
-            substitute: 'Substitut : {{cssFamily}}, pas {{faceName}}. {{trap}}',
+            substitute: 'Substitut : {{cssFamily}}, pas {{faceName}}.',
             question: 'Quelle classe Vox vise-t-on ?',
             correct: 'Oui.',
             incorrect: 'Non — {{className}}.',
@@ -643,9 +637,9 @@ export const roomsFr = {
                 garaldeA: 'Observez l’axe et la construction du a.',
                 didoneO: 'Observez l’axe vertical et le contraste.',
                 geoO: 'On vise la classe, pas le nom commercial.',
-                grotG: 'Le g encore maladroit : l’esprit du XIXe, pas Haas 1957.',
+                grotG: 'Observez les deux boucles du g et leur liaison dans ce dessin de tradition grotesque.',
                 neoR: 'La jambe du R, déjà, trahit.',
-                monoM: 'Même le m doit tenir dans la chasse unique.',
+                monoM: 'Les empattements en tablette placent Courier parmi les mécanes. Sa chasse fixe indique que m et i occupent la même largeur.',
             },
         },
     },
@@ -860,13 +854,13 @@ export const roomsFr = {
             pair: 'Paire {{pair}} : {{delta}}. Blanc entre encres {{raw}} sans kern{{kerned}}',
             pairKerned: ', {{gap}} avec.',
             pairNoKern:
-                'Pas de table kern dans ce fichier. La paire {{pair}} reste à la chasse hmtx, comme en salle 05.',
+                'Le moteur ne signale pas de fonctionnalité kern pour ce fichier. Observez les chasses de {{pair}} sans ajustement.',
             leading:
                 'Métrique {{metric}} em · ascent {{ascent}}, descent {{descent}}, lineGap {{lineGap}} / {{units}}. {{collision}}',
             collision:
                 'Les jambages descendants croisent les jambages ascendants : augmentez l’interlignage du texte courant.',
             honesty:
-                'Ligatures coupées pour isoler le crénage. La chasse sans kern, c’était la salle 05. La table kern listée, c’était la salle 06. Ici on l’applique.',
+                'Comparez la même paire avec et sans crénage. La fonctionnalité OpenType kern utilise généralement GPOS. Certaines fontes contiennent une ancienne table nommée kern.',
             next: 'La hiérarchie et le rythme, salle 09. Ici, on n’a pas encore l’échelle : on a l’espace entre les lettres et entre les lignes.',
         },
         stages: {
@@ -1045,7 +1039,7 @@ export const roomsFr = {
             exporter: {
                 title: 'Kit TD',
                 gloss: 'Workshop pack',
-                copy: 'Kit TD : SEANCE.txt (3 h, ordre de cette famille), checklist, atelier-figma.json. Plugin → Importer le jeu FR. On dessine les lettres de référence d’abord. Puis Exporter atelier.json → salle 12.',
+                copy: 'Le kit contient la séance et sa checklist. Dessinez les lettres de référence en salle 12. Pour travailler dans Figma, importez le jeu FR avec le plugin puis ouvrez son export atelier.json en salle 12.',
             },
         },
         controls: {
@@ -1073,7 +1067,7 @@ export const roomsFr = {
                 'Même topologie Regular / Bold, d’abord sur ces lettres-là. Le Bold épaissit les astes, on n’ajoute pas de point.',
             outsideCharset: 'Hors jeu FR.',
             honesty:
-                'Le fantôme est le substitut du cours. Figma dessine. Fontra valide et exporte le TTF.',
+                'Le fantôme montre la fonte de référence. Dessinez dans l’éditeur de la salle 12 ou importez vos contours Figma.',
             next: 'Dessiner les lettres de référence, puis dériver. Italique, salle 14 — après le romain.',
         },
     },
@@ -1095,7 +1089,7 @@ export const roomsFr = {
             fontmake: {
                 title: 'fontmake',
                 gloss: 'Compile',
-                copy: 'Le .ttf variable compilé ici suffit pour essayer la fonte. Une famille livrable demande davantage (crénage, hinting, noms complets) : Zip → Fontra Pak → vérifier que les lettres de référence interpolent → Export TTF. Windows et macOS installent le même fichier.',
+                copy: 'Essayez plusieurs graisses ici, exportez le TTF variable, puis ouvrez-le en salle 15 pour éprouver une page. Pour poursuivre dans un éditeur externe, ouvrez le paquet UFO et son designspace dans Fontra.',
             },
         },
         controls: {
@@ -1128,10 +1122,10 @@ export const roomsFr = {
         details: {
             compatible: 'n : {{count}} commandes, compatibles. o : {{o}}{{source}}',
             yes: 'compatibles',
-            figmaSource: ' · masters Figma (salle 12).',
+            figmaSource: ' · masters du projet (salle 12).',
             frozen: 'Graisse {{weight}} : une position sur l’axe, lue dans le même fichier. « Instance OTF » la fige dans un fichier statique.',
             honesty:
-                'Si Figma a ajouté des points sur le Bold, Fontra refusera l’axe. On corrige les calques, on réexporte atelier.json.',
+                'Un point ajouté dans un seul master rompt la correspondance. Corrigez la paire dans l’éditeur, puis déplacez le curseur de graisse pour vérifier la transition.',
             next: 'L’italique n’est pas ce romain penché. Salle 14.',
         },
     },
@@ -1204,7 +1198,7 @@ export const roomsFr = {
         },
         stage: { aria: 'Rythme d’approche', selectGap: 'Sélectionner le blanc {{pair}}' },
         honesty:
-            'Ce n’est pas une formule. Contre = blanc est un départ, pas une loi. Les didones serrent ; les géométriques égalisent. Ici, pas de crénage : l’approche se juge avant la table kern. La salle 08 mesurait les approches ; ici on les dessine.',
+            'Ce n’est pas une formule. Contre = blanc est un départ, pas une loi. Les didones serrent ; les géométriques égalisent. Ici, pas de crénage : l’approche se juge avant de régler les paires. La salle 08 mesurait les approches ; ici on les dessine.',
         next: 'L’axe optique, salle 18. Ici, on a l’unité du n.',
     },
     optical: {
@@ -1607,7 +1601,7 @@ export const roomsFr = {
             missingCount: '{{count}} signes absents de cette coupe.',
             complete: 'La page est couverte. Encore faut-il qu’elle se tienne.',
             honesty:
-                'L’OTF compilé ici n’a pas de GPOS. L’export Fontra, si on le dépose, est la fonte à juger. Le chapeau en italique n’existe que sur le substitut du cours.',
+                'Le brouillon OTF ne contient pas de GPOS. Déposez votre OTF de la salle 12 ou votre TTF variable de la salle 13 pour éprouver le fichier exporté. Seul le substitut possède ici une italique dédiée.',
             next: 'Nommer les blancs : insécable, fine insécable, guillemets. Salle 16.',
         },
     },
@@ -1700,7 +1694,7 @@ export const roomsFr = {
             ufo: {
                 title: 'UFO',
                 gloss: 'Source',
-                copy: 'Le zip est un paquet Fontra : UFO + designspace. Glisser Atelier.designspace sur Fontra Pak (macOS / Windows). Fontra recharge si le dossier change.',
+                copy: 'Le ZIP conserve les sources UFO. Avec deux masters, il contient aussi le designspace de la famille, que vous pouvez ouvrir dans Fontra.',
             },
             compile: {
                 title: 'Compiler',
@@ -1735,6 +1729,7 @@ export const roomsFr = {
             projectFaceMismatch:
                 'Cette sauvegarde appartient à la face « {{face}} ». Ouvrez cette face avant de l’importer.',
             outlineError: 'Impossible de lire le fichier de fonte pour {{face}}.',
+            spaceWidthOnly: 'L’espace se règle par sa chasse dans l’éditeur.',
             svgUnreadable: 'SVG illisible.',
             svgTooLarge: 'Ce SVG dépasse la limite de 2 Mo.',
             svgTooComplex: 'Ce SVG contient trop de tracés ou de commandes.',
@@ -1774,12 +1769,12 @@ export const roomsFr = {
                 'Limite de {{max}} projets atteinte. Supprimez-en un avant d’en créer un autre.',
         },
         aside: {
-            pipeline: 'atelier.json → Fontra → TTF',
+            pipeline: 'Dessin → OTF statique',
             copyCommand: 'Copier fontmake -u',
             copied: 'Copié',
             clear: 'Vider',
             honesty:
-                'Figma dessine sur la grille. Fontra valide l’interpolation, puis exporte le TTF.',
+                'Exportez le Regular en OTF dans cette salle. Pour un axe de graisse, poursuivez avec les deux masters en salle 13.',
             next: 'Axe wght, salle 13. Italique, salle 14 — après le romain.',
         },
         proof: {

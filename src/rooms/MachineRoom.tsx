@@ -49,7 +49,7 @@ export function MachineRoom({ face }: { face: Face }) {
     const [text, setText] = useProjectSetting(face.id, 'machine.text', MACHINE_SAMPLES[0].text);
     const [picked, setPicked] = useState<{ row: 'machine' | 'roman'; i: number } | null>(null);
 
-    const proportional = face.vox === 'mono' ? referenceFace(GARAMOND) : face;
+    const proportional = face.fixedPitch ? referenceFace(GARAMOND) : face;
     const courier = referenceFace(COURIER);
     const machineOutline = useFaceOutline('courier');
     const romanOutline = useFaceOutline(proportional.id);
@@ -111,7 +111,7 @@ export function MachineRoom({ face }: { face: Face }) {
                         />
                         <AdvanceLine
                             label={
-                                face.vox === 'mono'
+                                face.fixedPitch
                                     ? t($ => $.machine.labels.romanGaramond, { ns: 'rooms' })
                                     : face.substitute
                                       ? `${proportionalName} · ${t(

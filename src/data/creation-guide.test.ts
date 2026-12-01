@@ -28,9 +28,16 @@ describe('creation guide data', () => {
             'proof',
             'exportInstall',
         ]);
-        expect(new Set(CREATION_GUIDE_STAGES.map(stage => stage.room))).toEqual(
-            new Set(['specimen', 'fonte', 'echelle', 'figma', 'espace', 'epreuve'])
-        );
+        expect(CREATION_GUIDE_STAGES.map(stage => stage.room)).toEqual([
+            'specimen',
+            'fonte',
+            'anatomie',
+            'fonte',
+            'approche',
+            'fonte',
+            'epreuve',
+            'fonte',
+        ]);
     });
 
     it('clamps malformed persisted values to safe defaults', () => {

@@ -145,7 +145,7 @@ export function VariableFontRoom({ face }: { face: Face }) {
         () =>
             (masters?.regular ?? [])
                 .map(glyph => glyph.char)
-                .filter(glyphChar => glyphChar !== ' ' && glyphChar !== '.notdef'),
+                .filter(glyphChar => glyphChar !== '.notdef'),
         [masters]
     );
     const activeChar = editableChars.includes(editChar) ? editChar : (editableChars[0] ?? null);

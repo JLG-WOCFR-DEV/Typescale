@@ -13,35 +13,19 @@ export const exportsFr = {
 Durée indicative : 3 h. Master édition contemporaine.
 
 {{substitute}}
-0. Installer (10 min)
-   Fontra Pak : https://fontra.xyz  (macOS et Windows)
-   Figma → Plugins → Development → Import
-     figma-plugin/manifest.json  (plugin Atelier TD)
-
-1. Lettres de référence (50 min) — Regular seulement
+1. Préparer (15 min). En salle 12, créez un projet et nommez la famille.
+2. Dessiner (50 min). Construisez ces lettres en Regular dans l’éditeur :
 {{references}}
-   Mot de preuve : {{word}}
-   {{wordNote}}
+   Composez {{word}}. {{wordNote}}
+3. Construire le Bold (40 min). Partez du Regular. Épaississez les fûts et ouvrez les contreformes.
+   Gardez les mêmes contours et les points correspondants dans le même ordre.
+4. Dériver (30 min). {{derive}}
+5. Éprouver (45 min). Exportez le Regular en OTF (salle 12). En salle 13, parcourez
+   les graisses 400, 550 et 700, vérifiez les jonctions, puis exportez le TTF variable.
+   Déposez le fichier à tester en salle 15. Notez le mot, la graisse et la correction à faire.
 
-2. Bold (40 min)
-   Dupliquer les points du Regular. Épaissir les astes.
-   On n’ajoute pas de point, pas d’anse.
-
-3. Dériver (30 min)
-   {{derive}}
-
-4. Export (30 min)
-   Plugin → Exporter atelier.json
-   Salle 12 → déposer le fichier → Paquet Fontra
-   Glisser Atelier.designspace sur Fontra Pak
-   Vérifier l’interpolation des lettres de référence
-   Export → TTF  (Windows et macOS, même fichier)
-
-Checklist Fontra
-   [ ] Regular et Bold : même nombre de points sur chaque glyphe
-   [ ] Les lettres de référence interpolent sans torsion
-   [ ] Le TTF s’installe sur les deux systèmes
-   [ ] On n’a pas passé par un plugin d’icônes
+Option : si vos contours viennent de Figma, importez atelier.json en salle 12.
+Pour continuer dans Fontra, exportez les sources UFO et le designspace des deux masters.
 
 Salles
    11 Figma  ·  12 Fonte  ·  13 Variable  ·  14 Italique  ·  15 Épreuve  ·  16 Composition  ·  17 Approche  ·  18 Optique  ·  19 Neural
@@ -51,9 +35,10 @@ Salles
         template: `Checklist TD
 {{regularRows}}
 {{boldRows}}
-[ ] atelier.json exporté
-[ ] Fontra : interpolation OK
-[ ] TTF installé
+[ ] Projet sauvegardé
+[ ] OTF statique exporté en salle 12
+[ ] Interpolation vérifiée à 400, 550 et 700 en salle 13
+[ ] TTF variable exporté et fichier éprouvé en salle 15
 `,
         bold: '[ ] {{index}}. {{char}} Bold (mêmes points)',
     },
@@ -65,7 +50,7 @@ Commencer par (dans l’ordre) : {{references}}
 `,
         template: `Atelier TD — jeu français
 {{references}}
-Figma
+Parcours facultatif dans Figma
   1. Plugins → Development → Import figma-plugin/manifest.json
   2. Atelier TD → Importer le jeu FR (ce dossier : atelier-figma.json)
   3. Grille du frame : Layout grid → Grid → {{gridUnit}} px
@@ -78,29 +63,19 @@ Figma
 Frame = chasse × corps (ascent − descent = {{emSize}}).
 UPM {{upm}}. Substitut : {{familyName}}.
 
-Fontra Pak : https://fontra.xyz → glisser Atelier.designspace → Export TTF.
+En salle 12, exportez l’OTF statique. En salle 13, exportez le TTF variable.
 `,
     },
     fontmake: {
         readme: `Atelier TD — sources UFO
 
-Chaîne (un export Figma → Fontra → TTF) :
+Ce paquet contient les sources UFO. Avec deux masters, ouvrez {{stem}}.designspace dans Fontra pour reprendre le dessin.
+Dans l’atelier, la salle 12 exporte directement le Regular en OTF et la salle 13 le TTF variable.
 
-  1. Dessin   Figma, lettres de référence de la famille d’abord
-              (onglet Référence), puis le jeu FR. Regular + Bold, mêmes points
-  2. Export   Plugin Atelier TD → atelier.json → salle 12
-  3. Source   ce dossier : UFO + {{stem}}.designspace
-  4. Valider  Fontra Pak : glisser {{stem}}.designspace
-              https://fontra.xyz  (macOS et Windows)
-  5. Fonte    Dans Fontra Pak : Export → TTF (ou OTF)
-              TTF s’installe sur Windows et macOS.
-
-Sans Fontra, en ligne de commande :
+Compilation externe facultative (la seconde commande demande les deux masters) :
+  pip install fontmake
   fontmake -u {{stem}}-Regular.ufo -o ttf --output-dir build
   fontmake -m {{stem}}.designspace -o variable --output-path {{stem}}-VF.ttf
-  pip install fontmake
-
-Le « shaper » de Fontra prévisualise le texte. Il ne dessine pas les lettres.
 `,
         pythonMissing: "fontmake n'est pas installé. pip install fontmake",
         pythonNoSource: 'Pas de {{stem}}.designspace ni de {{stem}}-Regular.ufo',

@@ -83,7 +83,7 @@ describe('VariableFontRoom', () => {
         await new Promise(resolve => window.setTimeout(resolve, 20));
     });
 
-    it('keeps master inputs stable when Figma masters are restored', async () => {
+    it('keeps master inputs stable when project masters are restored', async () => {
         localStorage.setItem(
             'atelier-td-font-v3:garamond',
             JSON.stringify({
@@ -95,7 +95,7 @@ describe('VariableFontRoom', () => {
         );
 
         render(<VariableFontRoom face={FACES[0]} />);
-        expect(screen.getByText(/masters Figma/)).toBeVisible();
+        expect(screen.getByText(/masters du projet/)).toBeVisible();
 
         await new Promise(resolve => window.setTimeout(resolve, 20));
     });

@@ -489,6 +489,30 @@ export function BezierGlyphEditor({
     const controlRadius = 3.5 * unit;
     const hitRadius = 12 * unit;
 
+    if (char === ' ') {
+        return (
+            <label className="studio-card block p-4 text-ui-control">
+                {t($ => $.glyphCreator.spaceNote)}
+                <span className="mt-2 block">
+                    {t($ => $.glyphEditor.advance, { value: advance })}
+                </span>
+                <input
+                    type="range"
+                    min={1}
+                    max={Math.max(advance, upm * 3)}
+                    step={1}
+                    value={advance}
+                    onChange={event =>
+                        onChange({
+                            advance: event.currentTarget.valueAsNumber,
+                            commands: [],
+                            companion: companion ? [] : undefined,
+                        })
+                    }
+                />
+            </label>
+        );
+    }
     return (
         <section
             aria-label={t($ => $.glyphEditor.regionLabel, { char })}

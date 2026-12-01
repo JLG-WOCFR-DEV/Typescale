@@ -85,6 +85,25 @@ describe('GlyphCreator', () => {
         expect(compatibility(pair.regular.commands, pair.bold.commands).ok).toBe(true);
     });
 
+    it('creates a space with advance only, even when drawn source letters are available', () => {
+        const { onCreate, panel } = setup({
+            char: ' ',
+            reference: outlineFromCommands(' ', [], 327),
+        });
+        expect(within(panel).queryByRole('group', { name: 'Point de départ' })).toBeNull();
+        fireEvent.click(within(panel).getByRole('button', { name: /Créer « espace »/ }));
+        expect(onCreate.mock.calls[0][0].regular).toMatchObject({
+            char: ' ',
+            advance: 327,
+            commands: [],
+        });
+        expect(onCreate.mock.calls[0][0].bold).toMatchObject({
+            char: ' ',
+            advance: 327,
+            commands: [],
+        });
+    });
+
     it('derives a u from the n, Bold included', () => {
         const { onCreate, panel } = setup({ char: 'u', reference: null });
         // Without a course outline, deriving from a drawn glyph comes first.

@@ -48,6 +48,22 @@ function handle(canvas: HTMLElement, id: string): Element {
 }
 
 describe('BezierGlyphEditor', () => {
+    it('edits the space width without adding ink to either master', () => {
+        const onChange = vi.fn();
+        render(
+            <BezierGlyphEditor
+                char=" "
+                commands={regular()}
+                advance={250}
+                metrics={metrics}
+                companion={{ commands: bold(), label: 'Bold' }}
+                onChange={onChange}
+            />
+        );
+        fireEvent.change(screen.getByRole('slider'), { target: { value: '320' } });
+        expect(onChange).toHaveBeenCalledWith({ advance: 320, commands: [], companion: [] });
+        expect(screen.queryByRole('button', { name: /fût/i })).toBeNull();
+    });
     beforeEach(() => {
         // jsdom has no layout: give the canvas the size the editor falls back to.
         vi.spyOn(SVGElement.prototype, 'getBoundingClientRect').mockReturnValue({

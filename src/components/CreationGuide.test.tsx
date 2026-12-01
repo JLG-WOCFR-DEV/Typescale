@@ -77,8 +77,8 @@ describe('CreationGuide', () => {
         render(<CreationGuide face={FACES[0]} onClose={onClose} />);
 
         fireEvent.click(screen.getByRole('button', { name: /Construire l’espacement/ }));
-        const link = screen.getByRole('link', { name: 'Ouvrir la salle Espacement' });
-        expect(link).toHaveAttribute('href', placeHash('espace', FACES[0].id));
+        const link = screen.getByRole('link', { name: 'Ouvrir la salle Approche' });
+        expect(link).toHaveAttribute('href', placeHash('approche', FACES[0].id));
         fireEvent.click(link);
         expect(onClose).toHaveBeenCalledOnce();
     });

@@ -223,7 +223,14 @@ export const LEARNING_CONTRACTS = {
         level: 'foundation',
         prerequisites: ['anatomie', 'histoire'],
         estimatedMinutes: 30,
-        sources: [SOURCES.monotypeStyles],
+        sources: [
+            SOURCES.monotypeStyles,
+            {
+                label: 'Commercial Type · Original Sans',
+                url: 'https://news.commercialtype.com/about/collections/original_sans',
+                lang: 'en',
+            },
+        ],
     },
     machine: {
         group: 'understand',
@@ -277,7 +284,7 @@ export const LEARNING_CONTRACTS = {
     fonte: {
         group: 'produce',
         level: 'production',
-        prerequisites: ['figma'],
+        prerequisites: ['anatomie', 'fichier'],
         estimatedMinutes: 50,
         sources: [SOURCES.fontTools, SOURCES.openType],
     },

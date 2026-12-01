@@ -2,7 +2,7 @@ import type { PathCommand } from 'fontkit';
 import { cloneCommands, sameStructure } from './bezier-studio';
 import type { GlyphOutline, OutlineMetrics } from './font-outline';
 import { bboxOf, sampleCommands, shoelace, splitContours } from './path-geom';
-import { constructionO, type TdGlyph } from './td-outline';
+import { constructionO, spaceGlyph, type TdGlyph } from './td-outline';
 import type { MasterSet } from './variable-masters';
 
 /**
@@ -259,6 +259,13 @@ export function buildGlyphPair({
     /** Regular stem width, in font units: it sizes base shapes and the automatic Bold. */
     stem: number;
 }): GlyphPair {
+    if (char === ' ') {
+        const advance =
+            start.kind === 'reference' && start.outline.advanceWidth > 0
+                ? start.outline.advanceWidth
+                : Math.round(metrics.unitsPerEm / 4);
+        return { regular: spaceGlyph(advance), bold: spaceGlyph(advance) };
+    }
     let regular: TdGlyph;
     let inherited: TdGlyph | null = null;
     if (start.kind === 'reference') {
@@ -336,6 +343,7 @@ export function masterFromOther(
     recipe: 'auto' | 'copy',
     stem: number
 ): TdGlyph {
+    if (source.char === ' ') return spaceGlyph(source.advance);
     if (recipe === 'copy') return { ...source, commands: cloneCommands(source.commands) };
     // Thinning a Bold travels the same distance back as thickening a Regular.
     return emboldenGlyph(source, target === 'bold' ? boldOffset(stem) : -boldOffset(stem));

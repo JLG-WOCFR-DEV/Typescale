@@ -68,6 +68,27 @@ describe('compileVariableFont', () => {
         timestamp,
     });
 
+    it('exports a legacy drawn space without ink and retains its two advance widths', () => {
+        const space = { ...regular[0], char: ' ', advance: 250 };
+        const file = compileVariableFont({
+            metrics,
+            familyName: 'Test',
+            regular: [...regular, space],
+            bold: [...bold, { ...space, advance: 350 }],
+            timestamp,
+        });
+        const font = open(file.buffer);
+        for (const [wght, width] of [
+            [400, 250],
+            [550, 300],
+            [700, 350],
+        ]) {
+            const glyph = font.getVariation({ wght }).glyphForCodePoint(32);
+            expect(glyph.path.commands).toHaveLength(0);
+            expect(glyph.advanceWidth).toBeCloseTo(width, 6);
+        }
+    });
+
     it('writes a TrueType file whose checksums a sanitizer accepts', () => {
         const bytes = new Uint8Array(compiled.buffer);
         const view = new DataView(compiled.buffer);

@@ -215,11 +215,11 @@ export const learningFr = {
             objective1: 'Transformer des contours en sources de fonte structurées et inspectables.',
             objective2: 'Séparer source éditable, binaire compilé et substitut de démonstration.',
             exercise:
-                'Importer les glyphes, produire le paquet UFO/Fontra puis compiler un TTF de contrôle.',
-            deliverable:
-                'Le projet source, le paquet exporté, le TTF et le journal de compilation.',
+                'Dessiner ou importer deux glyphes, exporter leurs sources UFO et compiler le Regular en OTF.',
+            deliverable: 'Le projet, le paquet UFO et l’OTF statique essayé en salle Épreuve.',
             success1: 'Les noms, métriques et contours survivent à l’aller-retour.',
-            success2: 'Toute limite du TTF de contrôle est annoncée avant l’épreuve.',
+            success2:
+                'L’OTF conserve les chasses prévues et les lettres absentes sont repérées sur l’épreuve.',
         },
         variable: {
             objective1: 'Préparer deux masters compatibles pour un axe de graisse.',

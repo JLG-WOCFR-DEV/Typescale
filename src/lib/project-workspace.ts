@@ -525,7 +525,10 @@ function cloneSettings(settings: ProjectSettings): ProjectSettings {
 function cloneGlyphs(glyphs: TdGlyph[]): TdGlyph[] {
     return glyphs.map(glyph => ({
         ...glyph,
-        commands: glyph.commands.map(command => ({ ...command, args: [...command.args] })),
+        commands:
+            glyph.char === ' '
+                ? []
+                : glyph.commands.map(command => ({ ...command, args: [...command.args] })),
     }));
 }
 

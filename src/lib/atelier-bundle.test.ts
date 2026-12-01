@@ -68,6 +68,24 @@ describe('parseAtelierBundle', () => {
         ).toBeNull();
     });
 
+    it('round-trips the space as two widths even when a legacy master has ink', () => {
+        const bundle = bundleFromGlyphs(
+            'Test',
+            metrics,
+            [{ ...regular, char: ' ', advance: 240 }],
+            [{ ...bold, char: ' ', advance: 310 }]
+        );
+        const parsed = parseAtelierBundle(JSON.stringify(bundle))!;
+        expect(glyphsFromBundle(parsed, metrics, 'regular')).toMatchObject({
+            glyphs: [{ char: ' ', advance: 240, commands: [] }],
+            warnings: [],
+        });
+        expect(glyphsFromBundle(parsed, metrics, 'bold')).toMatchObject({
+            glyphs: [{ char: ' ', advance: 310, commands: [] }],
+            warnings: [],
+        });
+    });
+
     it('round-trips a portable project with its family name and both masters', () => {
         const exported = bundleFromGlyphs('Caroline & Fils', metrics, [regular], [bold]);
         const parsed = parseAtelierBundle(JSON.stringify(exported));

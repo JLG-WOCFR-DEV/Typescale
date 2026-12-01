@@ -25,16 +25,17 @@ export function ClassificationRoom({
 }) {
     const { t, i18n } = useTranslation(['course', 'rooms']);
     const isEn = i18n.resolvedLanguage?.startsWith('en');
-    const [klass, setKlass] = useProjectSetting<VoxClass>(
+    const [savedClass, setKlass] = useProjectSetting<VoxClass | 'mono'>(
         face.id,
         'classification.class',
         face.vox
     );
+    const klass = savedClass === 'mono' ? 'mecane' : savedClass;
     const [drillOn, setDrillOn] = useProjectSetting(face.id, 'classification.drill', false);
-    const [q, setQ] = useProjectSetting(face.id, 'classification.question', 0);
-    const [pickedId, setPickedId] = useProjectSetting(face.id, 'classification.picked', '');
-    const [score, setScore] = useProjectSetting(face.id, 'classification.score', 0);
-    const [done, setDone] = useProjectSetting(face.id, 'classification.done', false);
+    const [q, setQ] = useProjectSetting(face.id, 'classification.quiz2.question', 0);
+    const [pickedId, setPickedId] = useProjectSetting(face.id, 'classification.quiz2.picked', '');
+    const [score, setScore] = useProjectSetting(face.id, 'classification.quiz2.score', 0);
+    const [done, setDone] = useProjectSetting(face.id, 'classification.quiz2.done', false);
     const picked = pickedId ? (pickedId as VoxClass) : null;
 
     function setPicked(value: VoxClass | null) {
@@ -235,7 +236,10 @@ export function ClassificationRoom({
                                     }}
                                     className="min-h-11 text-ui-control underline decoration-(--color-rule) underline-offset-4 hover:decoration-(--color-ink)"
                                 >
-                                    {t($ => $.classification.exercise, { ns: 'rooms' })}
+                                    {t($ => $.classification.exercise, {
+                                        ns: 'rooms',
+                                        count: DRILL.length,
+                                    })}
                                 </button>
                             </div>
                         </aside>
@@ -326,7 +330,6 @@ function DrillView({
                             ns: 'rooms',
                             cssFamily: f.cssFamily.split(',')[0].replace(/"/g, ''),
                             faceName,
-                            trap,
                         })}
                     </p>
                 )}

@@ -191,7 +191,6 @@ const VOX_FALLBACK: Partial<Record<VoxClass, TdOrdre>> = {
     'lineale-geometric': TD_ORDRE.futura,
     'lineale-neo': TD_ORDRE.helvetica,
     'lineale-humanist': TD_ORDRE.frutiger,
-    mono: TD_ORDRE.courier,
 };
 
 const DEFAULT: TdOrdre = ordre(

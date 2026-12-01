@@ -97,7 +97,7 @@ export const courseEn = {
             title: 'Font',
             blurb: 'From SVG to font.',
             concepts:
-                'SVG import · TTF export · UFO · Fontra · Compilation · Glyphs · Project · Masters',
+                'SVG import · OTF export · UFO · Fontra · Compilation · Glyphs · Project · Masters',
         },
         variable: {
             title: 'Variable',
@@ -163,7 +163,6 @@ export const courseEn = {
         incise: 'Glyphic',
         scripte: 'Script',
         manuaire: 'Handwriting',
-        mono: 'Slab / monospaced',
     },
     faces: {
         garamond: {

@@ -529,7 +529,7 @@ export const roomsEn = {
         courseHits: 'In the course: {{faces}}{{substitute}}.',
         substitute: ' (substitute)',
         exampleAbbr: 'ex.',
-        exercise: 'Exercise: classify five letters',
+        exercise: 'Exercise: classify {{count}} letters',
         entries: {
             humane: {
                 period: 'Venice, 1470',
@@ -567,8 +567,9 @@ export const roomsEn = {
             },
             linealeGrotesque: {
                 period: '19th c.',
-                cue: 'No serifs, an awkward g and irregular drawing.',
-                definition: 'Akzidenz and Franklin: the early sans serifs, still visibly handmade.',
+                cue: 'No serifs, with less uniform curves and widths than a geometric sans.',
+                definition:
+                    'Around 1816 Caslon IV showed sans serif capitals. Thorowgood introduced his Grotesque in 1832. Akzidenz-Grotesk and Franklin Gothic came later.',
                 missing: 'No example is available.',
             },
             linealeNeo: {
@@ -611,20 +612,13 @@ export const roomsEn = {
                     'Manual faces evoke the hand one letter at a time, like decorated capitals.',
                 missing: 'The course library contains no manual face.',
             },
-            mono: {
-                period: '1855 / 1955',
-                cue: 'One advance width and no kerning.',
-                definition:
-                    'The machine imposes the grid. Courier is not a free-spaced slab serif.',
-                missing: 'No example is available.',
-            },
         },
         drill: {
             completion:
                 'The system helps you see. It lies as soon as a face is hybrid, or when a substitute is not the original. That is the lesson.',
             restart: 'Try again',
             back: 'Back to the grid',
-            substitute: 'Substitute: {{cssFamily}}, not {{faceName}}. {{trap}}',
+            substitute: 'Substitute: {{cssFamily}}, not {{faceName}}.',
             question: 'Which Vox class is intended?',
             correct: 'Yes.',
             incorrect: 'No — {{className}}.',
@@ -635,9 +629,9 @@ export const roomsEn = {
                 garaldeA: 'Look at the stress and the construction of a.',
                 didoneO: 'Look at the vertical axis and contrast.',
                 geoO: 'Classify the form, not the commercial name.',
-                grotG: 'The still-awkward g points to the nineteenth century, not Haas in 1957.',
+                grotG: 'Look at the two bowls of the g and the link between them in this grotesque design.',
                 neoR: 'The leg of R already gives it away.',
-                monoM: 'Even m must fit the single advance width.',
+                monoM: 'Courier’s slab serifs identify its Vox class. Its fixed pitch means that m and i take up the same width.',
             },
         },
     },
@@ -822,7 +816,7 @@ export const roomsEn = {
             crenage: {
                 title: 'Kerning',
                 gloss: 'Crénage',
-                copy: 'Kerning is not tracking. It belongs to a pair — A followed by V — rather than every letter. Here we read the WOFF2’s GPOS kern data with fontkit, not HarfBuzz or the browser’s CSS font-kerning.',
+                copy: 'Kerning is not tracking. It belongs to a pair — A followed by V — rather than every letter. Here fontkit measures the pair using the font file’s kerning data.',
             },
             interligne: {
                 title: 'Leading',
@@ -849,12 +843,12 @@ export const roomsEn = {
             pair: 'Pair {{pair}}: {{delta}}. Ink gap {{raw}} without kerning{{kerned}}',
             pairKerned: ', {{gap}} with it.',
             pairNoKern:
-                'This file has no kern table. Pair {{pair}} keeps its hmtx advances, as in room 05.',
+                'The engine reports no kern feature for this file. Inspect the advances of {{pair}} without adjustment.',
             leading:
                 'Font metric {{metric}} em · ascent {{ascent}}, descent {{descent}}, lineGap {{lineGap}} / {{units}}. {{collision}}',
             collision: 'Descenders cross ascenders: too tight for text.',
             honesty:
-                'Ligatures are disabled to isolate kerning. Unkerned advance widths were room 05; the listed kern table was room 06. Here we apply it.',
+                'Compare the same pair with kerning on and off. The OpenType kern feature usually uses GPOS. Some fonts contain a legacy table named kern.',
             next: 'Hierarchy and rhythm are in room 09. We do not yet have scale here, only the space between letters and lines.',
         },
         stages: {
@@ -1033,7 +1027,7 @@ export const roomsEn = {
             exporter: {
                 title: 'Workshop kit',
                 gloss: 'Kit TD',
-                copy: 'The kit contains a three-hour SESSION.txt tailored to this family, a checklist and atelier-figma.json. In the plugin, import the character set and draw the reference letters first. Then export atelier.json to room 12.',
+                copy: 'The kit contains the session and its checklist. Draw the reference letters in room 12. To use Figma, import the character set with the plugin and open its atelier.json export in room 12.',
             },
         },
         controls: {
@@ -1058,7 +1052,7 @@ export const roomsEn = {
                 'Use matching Regular / Bold topology on these reference letters first. Bold thickens stems; do not add points.',
             outsideCharset: 'Outside the character set.',
             honesty:
-                'The ghost is the course substitute. Figma draws; Fontra validates and exports the TTF.',
+                'The ghost shows the reference face. Draw in the editor in room 12 or import your Figma outlines.',
             next: 'Draw the reference letters, then derive the rest. Italics are in room 14, after the roman.',
         },
     },
@@ -1080,7 +1074,7 @@ export const roomsEn = {
             fontmake: {
                 title: 'fontmake',
                 gloss: 'Compile',
-                copy: 'The variable .ttf compiled here is enough to try the font. A family you can ship needs more (kerning, hinting, complete names): open the zip in Fontra Pak, verify that the reference letters interpolate, then export TTF. Windows and macOS install the same file.',
+                copy: 'Try several weights here, export the variable TTF, then open it in room 15 to proof a page. To continue in an external editor, open the UFO package and designspace in Fontra.',
             },
         },
         controls: {
@@ -1112,10 +1106,10 @@ export const roomsEn = {
         details: {
             compatible: 'n: {{count}} compatible commands. o: {{o}}{{source}}',
             yes: 'compatible',
-            figmaSource: ' · Figma masters from room 12.',
+            figmaSource: ' · project masters from room 12.',
             frozen: 'Weight {{weight}}: one position on the axis, read from the same file. “OTF instance” freezes it into a static file.',
             honesty:
-                'If Figma added points to Bold, Fontra will reject the axis. Correct the layers and export atelier.json again.',
+                'Adding a point to only one master breaks the correspondence. Correct the pair in the editor, then move the weight slider to check the transition.',
             next: 'Italic is not a slanted roman. Room 14.',
         },
     },
@@ -1184,7 +1178,7 @@ export const roomsEn = {
         },
         stage: { aria: 'Sidebearing rhythm', selectGap: 'Select the {{pair}} gap' },
         honesty:
-            'This is not a formula. Counter = gap is a starting point, not a law. Didones tighten and geometric faces equalise. Kerning is disabled here: sidebearings come before the kern table. Room 08 measured them; here they are designed.',
+            'This is not a formula. Counter = gap is a starting point, not a law. Didones tighten and geometric faces equalise. Kerning is disabled here: set the sidebearings before adjusting pairs. Room 08 measured them; here they are designed.',
         next: 'The optical axis is in room 18. Here n supplied the unit.',
     },
     optical: {
@@ -1501,7 +1495,7 @@ export const roomsEn = {
             page: {
                 title: 'Page',
                 gloss: 'Épreuve',
-                copy: 'A proof is not a specimen. It is a French page with title, deck and body. If the font comes from Fontra or the draft, it is the student’s font; otherwise it is the disclosed substitute.',
+                copy: 'A proof sets a headline, deck and body together. Choose the course face, the project draft or an imported font to test it on the page.',
             },
             convention: {
                 title: 'Conventions',
@@ -1583,7 +1577,7 @@ export const roomsEn = {
             missingCount: '{{count}} characters are missing from this cut.',
             complete: 'The page is covered. It still has to hold together.',
             honesty:
-                'The OTF compiled here has no GPOS. A loaded Fontra export is the font to judge. The italic deck exists only in the course substitute.',
+                'The draft OTF contains no GPOS. Drop your OTF from room 12 or variable TTF from room 13 to proof the exported file. Only the substitute has a dedicated italic here.',
             next: 'Name the spaces: no-break, narrow no-break and guillemet spacing. Room 16.',
         },
     },
@@ -1675,7 +1669,7 @@ export const roomsEn = {
             ufo: {
                 title: 'UFO',
                 gloss: 'Source',
-                copy: 'The zip is a Fontra package containing UFOs and a designspace. Drop Atelier.designspace onto Fontra Pak on macOS or Windows. Fontra reloads when the folder changes.',
+                copy: 'The ZIP contains the UFO sources. With two masters it also includes the family designspace, which you can open in Fontra.',
             },
             compile: {
                 title: 'Compile',
@@ -1710,6 +1704,7 @@ export const roomsEn = {
             projectFaceMismatch:
                 'This backup belongs to the “{{face}}” face. Open that face before importing it.',
             outlineError: 'The font file for {{face}} could not be read.',
+            spaceWidthOnly: 'Set the space width in the editor.',
             svgUnreadable: 'Unreadable SVG.',
             svgTooLarge: 'This SVG exceeds the 2 MB limit.',
             svgTooComplex: 'This SVG contains too many paths or commands.',
@@ -1749,12 +1744,12 @@ export const roomsEn = {
                 'The {{max}}-project limit has been reached. Delete one before creating another.',
         },
         aside: {
-            pipeline: 'atelier.json → Fontra → TTF',
+            pipeline: 'Draw → Static OTF',
             copyCommand: 'Copy fontmake -u',
             copied: 'Copied',
             clear: 'Clear',
             honesty:
-                'Figma draws on the grid. Fontra validates interpolation, then exports the TTF.',
+                'Export the Regular as an OTF here. For a weight axis, take both masters to room 13.',
             next: 'The wght axis is in room 13. Italics are in room 14, after the roman.',
         },
         proof: {

@@ -193,7 +193,7 @@ export function VariableStage({
                                             : 'border-(--color-rule) bg-(--color-surface) text-(--color-ink-soft)'
                                     }`}
                                 >
-                                    {glyphChar}
+                                    {glyphChar === ' ' ? t($ => $.glyphCreator.space) : glyphChar}
                                 </button>
                             ))}
                             <button
@@ -215,7 +215,10 @@ export function VariableStage({
                                     className="studio-pill min-h-9 px-3 text-ui-meta text-(--color-proof-text)"
                                 >
                                     {t($ => $.variableRoom.controls.removeGlyph, {
-                                        char: editChar,
+                                        char:
+                                            editChar === ' '
+                                                ? t($ => $.glyphCreator.space)
+                                                : editChar,
                                     })}
                                 </button>
                             )}

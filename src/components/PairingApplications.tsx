@@ -1,24 +1,23 @@
 import { moveSelection } from './move-selection';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Face, VoxClass } from '../data/library';
+import type { Face } from '../data/library';
 
 type ApplicationId = 'editorial' | 'landing' | 'dashboard' | 'poster';
 
-function familyCategory(vox: VoxClass): 'serif' | 'sans' | 'slab' | 'mono' {
-    if (vox === 'mono') return 'mono';
+function familyCategory({ vox, fixedPitch }: Face): 'serif' | 'sans' | 'slab' | 'mono' {
+    if (fixedPitch) return 'mono';
     if (vox === 'mecane') return 'slab';
     if (vox.startsWith('lineale')) return 'sans';
     return 'serif';
 }
 
 function pairingPrinciple(
-    titleVox: VoxClass,
-    bodyVox: VoxClass,
-    sameFamily: boolean,
+    titleFace: Face,
+    bodyFace: Face,
     isEn: boolean
 ): { badge: string; explanation: string } {
-    if (sameFamily) {
+    if (titleFace.id === bodyFace.id) {
         return isEn
             ? {
                   badge: 'Single-family harmony',
@@ -31,8 +30,8 @@ function pairingPrinciple(
                       'Garder une seule famille pour les titres et le texte garantit une unité parfaite des proportions. La hiérarchie repose alors sur le corps, la graisse (400 vs 700) et le resserrement des titres.',
               };
     }
-    const tCat = familyCategory(titleVox);
-    const bCat = familyCategory(bodyVox);
+    const tCat = familyCategory(titleFace);
+    const bCat = familyCategory(bodyFace);
     if (tCat === 'serif' && bCat === 'sans') {
         return isEn
             ? {
@@ -112,12 +111,7 @@ export function PairingApplications({
 
     const titleFamilyName = titleFace.renderedFamily ?? titleFace.name;
     const bodyFamilyName = bodyFace.renderedFamily ?? bodyFace.name;
-    const principle = pairingPrinciple(
-        titleFace.vox,
-        bodyFace.vox,
-        titleFace.id === bodyFace.id,
-        Boolean(isEn)
-    );
+    const principle = pairingPrinciple(titleFace, bodyFace, Boolean(isEn));
 
     const headline =
         customHeadline.trim() ||

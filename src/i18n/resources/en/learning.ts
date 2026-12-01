@@ -196,10 +196,12 @@ export const learningEn = {
             objective1: 'Turn outlines into structured, inspectable font sources.',
             objective2: 'Separate editable source, compiled binary and demonstration substitute.',
             exercise:
-                'Import the glyphs, produce the UFO/Fontra package and compile a control TTF.',
-            deliverable: 'The source project, exported package, TTF and compilation log.',
+                'Draw or import two glyphs, export their UFO sources and compile the Regular as an OTF.',
+            deliverable:
+                'The project, the UFO package and the static OTF tested in the Proof room.',
             success1: 'Names, metrics and outlines survive the round trip.',
-            success2: 'Every limitation of the control TTF is stated before proofing.',
+            success2:
+                'The OTF retains the intended advance widths and missing letters are identified on the proof.',
         },
         variable: {
             objective1: 'Prepare two compatible masters for a weight axis.',

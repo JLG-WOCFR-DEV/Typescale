@@ -10,8 +10,7 @@ export type VoxClass =
     | 'lineale-humanist'
     | 'incise'
     | 'scripte'
-    | 'manuaire'
-    | 'mono';
+    | 'manuaire';
 
 export type SpecimenMood = 'ink' | 'blood' | 'bauhaus' | 'imperial' | 'machine';
 
@@ -47,6 +46,7 @@ export interface Face {
         contentHash?: string;
     }[];
     vox: VoxClass;
+    fixedPitch?: boolean;
     model: string;
     anecdote: string;
     mood: SpecimenMood;
@@ -57,22 +57,7 @@ export interface Face {
     };
 }
 
-export const VOX_I18N_KEY: Record<
-    VoxClass,
-    | 'humane'
-    | 'garalde'
-    | 'reale'
-    | 'didone'
-    | 'mecane'
-    | 'linealeGrotesque'
-    | 'linealeNeo'
-    | 'linealeGeometric'
-    | 'linealeHumanist'
-    | 'incise'
-    | 'scripte'
-    | 'manuaire'
-    | 'mono'
-> = {
+export const VOX_I18N_KEY = {
     humane: 'humane',
     garalde: 'garalde',
     reale: 'reale',
@@ -85,8 +70,7 @@ export const VOX_I18N_KEY: Record<
     incise: 'incise',
     scripte: 'scripte',
     manuaire: 'manuaire',
-    mono: 'mono',
-};
+} as const satisfies Record<VoxClass, string>;
 
 /** Available original family used for a fresh session and incomplete routes. */
 export const DEFAULT_FACE: Face = {
@@ -255,7 +239,8 @@ export const FACES: Face[] = [
         id: 'courier',
         name: 'Courier',
         cssFamily: '"Courier Prime", ui-monospace, monospace',
-        vox: 'mono',
+        vox: 'mecane',
+        fixedPitch: true,
         model: 'Howard Kettler, IBM 1955',
         anecdote:
             'Police à chasse fixe : chaque caractère occupe la même largeur, comme sur une machine à écrire à espacement constant.',

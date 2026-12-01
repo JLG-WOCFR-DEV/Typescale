@@ -46,8 +46,7 @@ export function WritingRoom({ face }: { face: Face }) {
         return () => window.removeEventListener('keydown', onKey);
     }, [i, setEraId]);
 
-    const sansBreak =
-        face.vox.startsWith('lineale') || face.vox === 'mono' || face.vox === 'mecane';
+    const sansBreak = face.vox.startsWith('lineale') || face.vox === 'mecane';
 
     return (
         <div>

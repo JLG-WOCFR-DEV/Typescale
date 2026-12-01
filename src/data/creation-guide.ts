@@ -44,9 +44,9 @@ export type CreationGuideSourceId = keyof typeof CREATION_GUIDE_SOURCES;
 export const CREATION_GUIDE_STAGES: readonly CreationGuideStage[] = [
     { id: 'brief', room: 'specimen', sourceIds: [] },
     { id: 'charset', room: 'fonte', sourceIds: ['ufo'] },
-    { id: 'proportions', room: 'echelle', sourceIds: [] },
-    { id: 'controlGlyphs', room: 'figma', sourceIds: ['fontra'] },
-    { id: 'spacing', room: 'espace', sourceIds: ['glyphsSpacing'] },
+    { id: 'proportions', room: 'anatomie', sourceIds: [] },
+    { id: 'controlGlyphs', room: 'fonte', sourceIds: ['fontra'] },
+    { id: 'spacing', room: 'approche', sourceIds: ['glyphsSpacing'] },
     { id: 'remainingGlyphs', room: 'fonte', sourceIds: ['fontra', 'ufo'] },
     { id: 'proof', room: 'epreuve', sourceIds: [] },
     { id: 'exportInstall', room: 'fonte', sourceIds: ['glyphsExport', 'ufo'] },

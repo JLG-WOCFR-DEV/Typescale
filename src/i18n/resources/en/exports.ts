@@ -16,35 +16,19 @@ export const exportsEn = {
 Suggested duration: 3 hours. Contemporary Publishing MA.
 
 {{substitute}}
-0. Install (10 min)
-   Fontra Pak: https://fontra.xyz  (macOS and Windows)
-   Figma → Plugins → Development → Import
-     figma-plugin/manifest.json  (Atelier TD plugin)
-
-1. Reference letters (50 min) — Regular only
+1. Prepare (15 min). Create a project in room 12 and name the family.
+2. Draw (50 min). Build these reference letters in Regular in the editor:
 {{references}}
-   Proof word: {{word}}
-   {{wordNote}}
+   Set {{word}}. {{wordNote}}
+3. Build the Bold (40 min). Start with the Regular. Thicken stems and open up counters.
+   Keep the same contours and corresponding points in the same order.
+4. Derive (30 min). {{derive}}
+5. Proof (45 min). Export the Regular OTF in room 12. In room 13, inspect weights
+   400, 550 and 700, check the joins, then export the variable TTF.
+   Drop the file into room 15. Record the word, weight and correction it needs.
 
-2. Bold (40 min)
-   Duplicate the Regular points, then thicken the stems.
-   Do not add points or handles.
-
-3. Derive (30 min)
-   {{derive}}
-
-4. Export (30 min)
-   Plugin → Export atelier.json
-   Room 12 → drop the file → Fontra package
-   Drop Atelier.designspace onto Fontra Pak
-   Verify interpolation on the reference letters
-   Export → TTF  (the same file for Windows and macOS)
-
-Fontra checklist
-   [ ] Regular and Bold have the same number of points on every glyph
-   [ ] Reference letters interpolate without twisting
-   [ ] The TTF installs on both systems
-   [ ] No icon-font plugin was used
+Optional: import atelier.json in room 12 if you drew in Figma.
+To continue in Fontra, export the UFO sources and the two-master designspace.
 
 Rooms
    11 Figma  ·  12 Font  ·  13 Variable  ·  14 Italic  ·  15 Proof  ·  16 Composition  ·  17 Sidebearings  ·  18 Optical size  ·  19 Neural
@@ -54,9 +38,10 @@ Rooms
         template: `Workshop checklist
 {{regularRows}}
 {{boldRows}}
-[ ] atelier.json exported
-[ ] Fontra interpolation checked
-[ ] TTF installed
+[ ] Project saved
+[ ] Static OTF exported in room 12
+[ ] Interpolation checked at 400, 550 and 700 in room 13
+[ ] Variable TTF exported and file proofed in room 15
 `,
         bold: '[ ] {{index}}. {{char}} Bold (matching points)',
     },
@@ -68,7 +53,7 @@ Begin in this order: {{references}}
 `,
         template: `Atelier TD — French character set
 {{references}}
-Figma
+Optional Figma workflow
   1. Plugins → Development → Import figma-plugin/manifest.json
   2. Atelier TD → Import character set (atelier-figma.json in this folder)
   3. Frame grid: Layout grid → Grid → {{gridUnit}} px
@@ -81,30 +66,19 @@ Figma
 Frame = advance × em size (ascent − descent = {{emSize}}).
 UPM {{upm}}. Substitute: {{familyName}}.
 
-Fontra Pak: https://fontra.xyz → drop Atelier.designspace → Export TTF.
+Export the static OTF in room 12 and the variable TTF in room 13.
 `,
     },
     fontmake: {
         readme: `Atelier TD — UFO sources
 
-Pipeline (one Figma → Fontra → TTF export):
+Pipeline for these UFO sources: with two masters, open {{stem}}.designspace in Fontra to continue editing.
+The workshop exports the Regular OTF in room 12 and the variable TTF in room 13.
 
-  1. Draw     Figma, beginning with the family’s reference letters
-              in the Reference tab, followed by the French character set.
-              Regular + Bold with matching points
-  2. Export   Atelier TD plugin → atelier.json → room 12
-  3. Source   this folder: UFO + {{stem}}.designspace
-  4. Validate Fontra Pak: drop {{stem}}.designspace
-              https://fontra.xyz  (macOS and Windows)
-  5. Font     In Fontra Pak: Export → TTF (or OTF)
-              The TTF installs on Windows and macOS.
-
-Without Fontra, from the command line:
+Optional external build (the second command requires both masters):
+  pip install fontmake
   fontmake -u {{stem}}-Regular.ufo -o ttf --output-dir build
   fontmake -m {{stem}}.designspace -o variable --output-path {{stem}}-VF.ttf
-  pip install fontmake
-
-Fontra’s shaper previews text. It does not draw the letters.
 `,
         pythonMissing: 'fontmake is not installed. pip install fontmake',
         pythonNoSource: 'Neither {{stem}}.designspace nor {{stem}}-Regular.ufo was found',

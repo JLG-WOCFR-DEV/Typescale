@@ -10,6 +10,10 @@ export type TdGlyph = {
     source: 'figma' | 'construction';
 };
 
+export function spaceGlyph(advance: number): TdGlyph {
+    return { char: ' ', advance, commands: [], source: 'construction' };
+}
+
 export function outlineFromCommands(
     char: string,
     commands: PathCommand[],

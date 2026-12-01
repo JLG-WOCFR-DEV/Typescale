@@ -51,8 +51,8 @@ export const VOX_ENTRIES: VoxEntry[] = [
     {
         id: 'lineale-grotesque',
         period: 'XIXe',
-        cue: 'Sans empattement, g maladroit, irrégulière.',
-        def: 'Akzidenz, Franklin. Les premières linéales, encore artisanales.',
+        cue: 'Sans empattements, courbes et largeurs moins régulières que dans une géométrique.',
+        def: 'Vers 1816, Caslon IV montre des capitales sans empattements. En 1832, Thorowgood présente sa Grotesque. Akzidenz-Grotesk et Franklin Gothic prolongent cette histoire.',
         exampleId: 'franklin',
     },
     {
@@ -101,13 +101,6 @@ export const VOX_ENTRIES: VoxEntry[] = [
         exampleId: null,
         missing: 'Pas de manuaire dans la bibliothèque du cours.',
     },
-    {
-        id: 'mono',
-        period: '1855 / 1955',
-        cue: 'Chasse unique, pas de crénage.',
-        def: 'La machine impose la grille. Courier n’est pas une mécane à empattements libres.',
-        exampleId: 'courier',
-    },
 ];
 
 export type DrillItem = {
@@ -148,7 +141,7 @@ export const DRILL: DrillItem[] = [
         char: 'g',
         answer: 'lineale-grotesque',
         choices: ['lineale-grotesque', 'lineale-neo', 'lineale-humanist', 'lineale-geometric'],
-        trap: 'Le g encore maladroit : l’esprit du XIXe, pas Haas 1957.',
+        trap: 'Observez les deux boucles du g et leur liaison dans ce dessin de tradition grotesque.',
     },
     {
         id: 'neo-r',
@@ -162,8 +155,8 @@ export const DRILL: DrillItem[] = [
         id: 'mono-m',
         faceId: 'courier',
         char: 'm',
-        answer: 'mono',
-        choices: ['mono', 'mecane', 'lineale-neo', 'garalde'],
+        answer: 'mecane',
+        choices: ['didone', 'mecane', 'lineale-neo', 'garalde'],
     },
 ];
 

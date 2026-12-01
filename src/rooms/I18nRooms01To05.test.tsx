@@ -60,9 +60,24 @@ describe('rooms 01–05 in English', () => {
         expect(screen.getByRole('heading', { name: 'Vox, without naivety' })).toBeVisible();
         expect(screen.getByText(/ATypI used the system and retired it in 2021/)).toBeVisible();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Exercise: classify five letters' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Exercise: classify 6 letters' }));
         expect(screen.getByText('Which Vox class is intended?')).toBeVisible();
         expect(screen.getByRole('button', { name: 'Humanist' })).toBeVisible();
+        for (const name of [
+            'Garalde',
+            'Didone',
+            'Geometric sans',
+            'Grotesque sans',
+            'Neo-grotesque sans',
+        ]) {
+            fireEvent.click(screen.getByRole('button', { name }));
+            fireEvent.click(screen.getByRole('button', { name: 'Next letter' }));
+        }
+        expect(screen.queryByText(/Courier’s slab serifs/)).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: 'Slab serif' }));
+        expect(screen.getByText(/Courier’s slab serifs/)).toBeVisible();
+        fireEvent.click(screen.getByRole('button', { name: 'Show score' }));
+        expect(screen.getByRole('heading', { name: '6 / 6' })).toBeVisible();
     });
 
     it('translates Machine controls and teaching copy', async () => {

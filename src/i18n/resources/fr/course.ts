@@ -95,7 +95,7 @@ export const courseFr = {
             title: 'Fonte',
             blurb: 'Du SVG à la fonte.',
             concepts:
-                'Import SVG · Export TTF · UFO · Fontra · Compilation · Glyphes · Projet · Masters',
+                'Import SVG · Export OTF · UFO · Fontra · Compilation · Glyphes · Projet · Masters',
         },
         variable: {
             title: 'Variable',
@@ -162,7 +162,6 @@ export const courseFr = {
         incise: 'Incise',
         scripte: 'Scripte',
         manuaire: 'Manuaire',
-        mono: 'Mécane / mono',
     },
     faces: {
         garamond: {
