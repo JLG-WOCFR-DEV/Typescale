@@ -1,5 +1,6 @@
 import type { PathCommand } from 'fontkit';
 import { cloneCommands, sameStructure } from './bezier-studio';
+import { addAccent, type accentRecipe } from './glyph-accents';
 import type { GlyphOutline, OutlineMetrics } from './font-outline';
 import { bboxOf, sampleCommands, shoelace, splitContours } from './path-geom';
 import { constructionO, spaceGlyph, type TdGlyph } from './td-outline';
@@ -23,6 +24,12 @@ export type DeriveTransform = 'none' | 'mirror' | 'flip' | 'rotate';
 
 export type GlyphStart =
     | { kind: 'reference'; outline: GlyphOutline }
+    | {
+          kind: 'accent';
+          mark: NonNullable<ReturnType<typeof accentRecipe>>['mark'];
+          regular: TdGlyph;
+          bold: TdGlyph | null;
+      }
     | { kind: 'derive'; regular: TdGlyph; bold: TdGlyph | null; transform: DeriveTransform }
     | { kind: 'shape'; shape: BaseShape };
 
@@ -239,7 +246,7 @@ function shapeGlyph(
 /** Bold recipes that make sense for a starting point, the preferred one first. */
 export function boldRecipesFor(start: GlyphStart): BoldRecipe[] {
     const inherit =
-        start.kind === 'derive' &&
+        (start.kind === 'derive' || start.kind === 'accent') &&
         !!start.bold &&
         sameStructure(start.regular.commands, start.bold.commands);
     return inherit ? ['inherit', 'auto', 'copy'] : ['auto', 'copy'];
@@ -278,16 +285,18 @@ export function buildGlyphPair({
     } else if (start.kind === 'shape') {
         regular = shapeGlyph(char, start.shape, metrics, stem);
     } else {
-        const height = bodyHeight(start.regular.char, metrics);
-        const derive = (source: TdGlyph): TdGlyph => ({
-            char,
-            advance: source.advance,
-            commands: transformCommands(source.commands, start.transform, {
-                advance: source.advance,
-                height,
-            }),
-            source: 'construction',
-        });
+        const derive = (source: TdGlyph): TdGlyph =>
+            start.kind === 'accent'
+                ? addAccent(char, source, start.mark, metrics)
+                : {
+                      char,
+                      advance: source.advance,
+                      commands: transformCommands(source.commands, start.transform, {
+                          advance: source.advance,
+                          height: bodyHeight(start.regular.char, metrics),
+                      }),
+                      source: 'construction',
+                  };
         regular = derive(start.regular);
         if (start.bold && sameStructure(start.regular.commands, start.bold.commands)) {
             inherited = derive(start.bold);

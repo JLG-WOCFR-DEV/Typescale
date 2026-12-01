@@ -106,7 +106,7 @@ export const CHARSET_GROUPS: CharsetGroup[] = [
     },
     { id: 'minuscules', title: 'Minuscules', termEn: 'Lowercase', glyphs: MINUSCULES },
     { id: 'capitales', title: 'Capitales', termEn: 'Uppercase', glyphs: CAPITALES },
-    { id: 'accents', title: 'Accents', termEn: 'French', glyphs: ACCENTS },
+    { id: 'accents', title: 'Accents', termEn: 'Accents', glyphs: ACCENTS },
     {
         id: 'ponctuation',
         title: 'Ponctuation',

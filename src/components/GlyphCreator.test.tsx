@@ -60,6 +60,44 @@ const pressed = (group: HTMLElement) =>
         .map(button => button.textContent);
 
 describe('GlyphCreator', () => {
+    it('composes an acute on each drawn base and retains the two advances', () => {
+        const regular = { ...sources.regular[0], char: 'e' };
+        const bold = { ...sources.bold[0], char: 'e' };
+        const { onCreate } = setup({
+            char: 'é',
+            reference: null,
+            sources: { regular: [regular], bold: [bold] },
+        });
+
+        expect(screen.getByRole('button', { name: 'Composer avec e' })).toHaveAttribute(
+            'aria-pressed',
+            'true'
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Créer « é » dans les deux masters' }));
+
+        const pair = onCreate.mock.calls[0][0];
+        for (const [result, base] of [
+            [pair.regular, regular],
+            [pair.bold, bold],
+        ]) {
+            expect(result.char).toBe('é');
+            expect(result.advance).toBe(base.advance);
+            expect(result.commands.slice(0, base.commands.length)).toEqual(base.commands);
+            const baseBox = outlineFromCommands(base.char, base.commands, base.advance).bbox;
+            const markBox = outlineFromCommands(
+                result.char,
+                result.commands.slice(base.commands.length),
+                result.advance
+            ).bbox;
+            expect(markBox.minY).toBe(Math.round(baseBox.maxY + 45));
+            expect((markBox.minX + markBox.maxX) / 2).toBeCloseTo(
+                (baseBox.minX + baseBox.maxX) / 2,
+                -1
+            );
+        }
+        expect(compatibility(pair.regular.commands, pair.bold.commands).ok).toBe(true);
+    });
+
     it('traces the course typeface by default and previews both masters', () => {
         const { onCreate, panel } = setup();
         expect(within(panel).getByRole('heading')).toHaveTextContent('Nouveau glyphe « a »');

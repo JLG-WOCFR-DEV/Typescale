@@ -89,7 +89,7 @@ export const creationGuideFr = {
                 'Hauteur d’x, capitales, ascendantes, descendantes et largeur donnent un système commun aux glyphes.',
             action: {
                 discovery:
-                    'Comparez deux rapports de hauteur et de largeur sur un petit groupe de lettres.',
+                    'Relevez les hauteurs dans Anatomie, puis essayez la grille métrique de l’exercice dans Fonte.',
                 editorial:
                     'Fixez des rapports provisoires, puis testez-les aux tailles et mesures du brief.',
             },
@@ -133,7 +133,7 @@ export const creationGuideFr = {
                 'Les approches latérales forment le rythme courant ; le crénage intervient ensuite sur des relations particulières.',
             action: {
                 discovery:
-                    'Réglez d’abord n et o dans des chaînes répétées, puis introduisez les nouvelles lettres.',
+                    'Réglez n et o avant de compiler. Dans Approche, comparez les blancs de nonon puis essayez le crénage de AV ou To.',
                 editorial:
                     'Éprouvez les approches dans mots, lignes et tailles cibles avant d’ouvrir une liste de paires.',
             },
@@ -155,7 +155,7 @@ export const creationGuideFr = {
                 'L’extension du jeu révèle si les règles initiales s’adaptent aux accents, chiffres, signes et exceptions.',
             action: {
                 discovery:
-                    'Ajoutez les glyphes par familles de construction et notez chaque exception.',
+                    'Dans Fonte, ouvrez « Dessiner un jeu de caractères ». Partez de e et E pour composer é et É, puis dessinez chiffres et signes.',
                 editorial:
                     'Produisez par groupes, contrôlez composants et unicodes, puis revenez régulièrement au corpus.',
             },

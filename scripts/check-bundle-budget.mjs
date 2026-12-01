@@ -27,7 +27,9 @@ const LIMITS = {
     // Measured at 4,151,621 bytes, still within the pilot envelope above.
     // 2026-12 dependency upgrade: React/React DOM 19.3.1 add about 29 KB, Vite 8.4's
     // chunking saves about 9 KB. Measured at 4,172,355 bytes; keep the 553-byte margin.
-    totalBytes: 4_172_908,
+    // Bilingual drawing exercises, accent construction, kerning practice and Italic export
+    // add about 16.4 KB of JS/text/CSS, without shipping another font.
+    totalBytes: 4_189_500,
     fontBytes: 2_000_000,
     fontFiles: 90,
 };

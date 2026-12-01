@@ -8,6 +8,7 @@ export type UfoStyle = {
     familyName: string;
     styleName: string;
     weightClass: number;
+    italicAngle?: number;
 };
 
 function esc(s: string): string {

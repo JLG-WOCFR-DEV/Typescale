@@ -1,3 +1,4 @@
+import { placeHash } from '../data/place';
 import { RoomReferences } from '../components/RoomLink';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
@@ -13,7 +14,7 @@ import { useFaceOutline, type GlyphOutline, type OutlineMetrics } from '../lib/f
 import { useProjectSetting } from '../lib/td-draft';
 
 export function ItaliqueRoom({ face }: { face: Face }) {
-    const { t, i18n } = useTranslation('rooms');
+    const { t, i18n } = useTranslation(['rooms', 'course']);
     const entry = italiqueFor(face);
     const entryCopy = t($ => $.italic.entries[face.id], { returnObjects: true });
     const [layer, setLayer] = useProjectSetting<ItaliqueLayerId>(face.id, 'italic.layer', 'paire');
@@ -213,6 +214,20 @@ export function ItaliqueRoom({ face }: { face: Face }) {
                             ? t($ => $.italic.details.localReference)
                             : entryCopy.honesty}
                     </p>
+                    <details className="mt-4 border-t border-(--color-rule)">
+                        <summary className="min-h-11 cursor-pointer py-3 text-ui-control font-medium">
+                            {t($ => $.drawingPractice.italic.title)}
+                        </summary>
+                        <p className="text-ui-control leading-relaxed">
+                            {t($ => $.drawingPractice.italic.copy)}
+                        </p>
+                        <a
+                            className="inline-flex min-h-11 items-center underline underline-offset-4"
+                            href={placeHash('fonte', face.id)}
+                        >
+                            {t($ => $.rooms.fonte.title, { ns: 'course' })}
+                        </a>
+                    </details>
                     <p className="mt-3 text-ui-meta leading-relaxed text-(--color-ink-soft)">
                         {t($ => $.italic.details.honesty)}
                     </p>

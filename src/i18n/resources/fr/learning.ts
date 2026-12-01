@@ -215,7 +215,7 @@ export const learningFr = {
             objective1: 'Transformer des contours en sources de fonte structurées et inspectables.',
             objective2: 'Séparer source éditable, binaire compilé et substitut de démonstration.',
             exercise:
-                'Dessiner ou importer deux glyphes, exporter leurs sources UFO et compiler le Regular en OTF.',
+                'Dessiner e et E, composer é et É, régler les accents, puis exporter leurs sources et le Regular en OTF.',
             deliverable: 'Le projet, le paquet UFO et l’OTF statique essayé en salle Épreuve.',
             success1: 'Les noms, métriques et contours survivent à l’aller-retour.',
             success2:
@@ -236,8 +236,8 @@ export const learningFr = {
                 'Traiter l’italique comme un dessin et un rythme propres plutôt qu’un romain incliné.',
             objective2: 'Identifier les lettres dont la structure doit changer.',
             exercise:
-                'Dessiner une version oblique puis une véritable italique de trois glyphes et les comparer en mot.',
-            deliverable: 'Deux séries de glyphes et une comparaison annotée.',
+                'Comparer trois lettres au romain incliné, puis dessiner et exporter une coupe Italic distincte depuis Fonte.',
+            deliverable: 'Un OTF Italic et une comparaison annotée à la taille de lecture.',
             success1: 'La version italique montre des décisions structurelles identifiables.',
             success2: 'L’espacement est réévalué après le dessin et non conservé automatiquement.',
         },
@@ -268,8 +268,8 @@ export const learningFr = {
             objective1: 'Établir des sidebearings cohérents à partir de lettres de contrôle.',
             objective2: 'Séparer espacement systématique et exceptions de crénage.',
             exercise:
-                'Régler n, o, H et O, étendre à quatre glyphes puis vérifier dans des chaînes de contrôle.',
-            deliverable: 'Une feuille de valeurs et des chaînes avant/après.',
+                'Régler n, o, H et O avant de compiler. Tester AV ou To dans l’exercice de crénage.',
+            deliverable: 'Une feuille de valeurs, une paire motivée et des chaînes avant/après.',
             success1:
                 'Les valeurs dérivées gardent un rythme cohérent dans plusieurs combinaisons.',
             success2: 'Aucune paire de crénage ne masque un défaut d’approche générale.',

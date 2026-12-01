@@ -89,6 +89,14 @@ export function VariableAside({
                         {warning}
                     </p>
                 ))}
+                <details className="mt-4 border-t border-(--color-rule)">
+                    <summary className="min-h-11 cursor-pointer py-3 text-ui-control font-medium">
+                        {t($ => $.drawingPractice.bold.title)}
+                    </summary>
+                    <p className="text-ui-control leading-relaxed">
+                        {t($ => $.drawingPractice.bold.copy)}
+                    </p>
+                </details>
                 <p className="mt-4 text-ui-meta leading-relaxed text-(--color-ink-soft)">
                     {t($ => $.variableRoom.details.honesty)}
                 </p>

@@ -90,7 +90,8 @@ export const creationGuideEn = {
             explanation:
                 'X-height, capitals, ascenders, descenders and width give glyphs a shared system.',
             action: {
-                discovery: 'Compare two height and width relationships on a small letter group.',
+                discovery:
+                    'Measure the heights in Anatomy, then try the metric grid in the Font exercise.',
                 editorial:
                     'Set provisional relationships, then test them at the sizes and measures in the brief.',
             },
@@ -132,7 +133,8 @@ export const creationGuideEn = {
             explanation:
                 'Sidebearings form the running rhythm; kerning then addresses particular relationships.',
             action: {
-                discovery: 'Set n and o first in repeated strings, then introduce new letters.',
+                discovery:
+                    'Set n and o before compiling. In Sidebearings, compare nonon and try kerning AV or To.',
                 editorial:
                     'Proof sidebearings in words, lines and target sizes before opening a pair list.',
             },
@@ -152,7 +154,8 @@ export const creationGuideEn = {
             explanation:
                 'Extending the set reveals whether the initial rules adapt to accents, figures, signs and exceptions.',
             action: {
-                discovery: 'Add glyphs by construction family and record each exception.',
+                discovery:
+                    'In Font, open “Draw a character set”. Build é and É from e and E, then draw numerals and signs.',
                 editorial:
                     'Produce in groups, check components and Unicodes, and return regularly to the corpus.',
             },

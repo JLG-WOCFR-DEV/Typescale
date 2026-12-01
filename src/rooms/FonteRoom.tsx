@@ -19,6 +19,8 @@ import {
 import { GlyphCreator, MasterRepair, MasterSwitch } from '../components/GlyphCreator';
 import { cloneCommands, sameStructure } from '../lib/bezier-studio';
 import { ProductionDossier } from './ProductionDossier';
+import { ItalicExport } from './ItalicExport';
+import { DrawingPractice } from './DrawingPractice';
 import { FonteProjectManager } from './FonteProjectManager';
 import { useFaceOutline, type GlyphOutline, type OutlineMetrics } from '../lib/font-outline';
 import {
@@ -325,6 +327,7 @@ export function FonteRoom({ face }: { face: Face }) {
                         onRemove={remove}
                         onDownloadUfo={downloads.ufo}
                         onDownloadTtf={downloads.ttf}
+                        onDownloadItalic={downloads.italic}
                     />
 
                     <FonteStage
@@ -397,6 +400,7 @@ export function FonteRoom({ face }: { face: Face }) {
                     }}
                 />
             </RoomFrame>
+            <DrawingPractice faceId={face.id} />
             <ProductionDossier face={face} />
             {dialog}
         </>
@@ -697,6 +701,7 @@ function FonteControls({
     onRemove,
     onDownloadUfo,
     onDownloadTtf,
+    onDownloadItalic,
 }: {
     face: Face;
     group: CharsetGroupId;
@@ -715,6 +720,7 @@ function FonteControls({
     onRemove: (char: string) => void;
     onDownloadUfo: () => void;
     onDownloadTtf: () => void;
+    onDownloadItalic: (angle: number) => Promise<void>;
 }) {
     const { t } = useTranslation('rooms');
     return (
@@ -796,6 +802,9 @@ function FonteControls({
                     </>
                 )}
             </div>
+            {layer === 'compile' && glyphs.length > 0 && (
+                <ItalicExport onDownload={onDownloadItalic} />
+            )}
             <input
                 ref={fileRef}
                 type="file"

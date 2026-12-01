@@ -40,6 +40,20 @@ describe('compiled font names', () => {
         expect(space.path.commands).toHaveLength(0);
     });
 
+    it('keeps the family and records the Italic style and its slant in the OTF', () => {
+        const buffer = compileOpenType(
+            metrics,
+            { familyName: 'Test', styleName: 'Italic', weightClass: 400, italicAngle: -12 },
+            []
+        );
+        const font = create(new Uint8Array(buffer) as never);
+        if ('fonts' in font) throw new Error('Expected a single font');
+        expect(font.familyName).toBe('Test');
+        expect(font.postscriptName).toBe('Test-Italic');
+        expect(font.italicAngle).toBe(-12);
+        expect(font['OS/2'].fsSelection).toMatchObject({ italic: true, regular: false });
+    });
+
     it.each(['Épreuve & école', 'Projet [test] / 100%', '漢字', 'A'.repeat(200)])(
         'preserves the family name but emits a portable PostScript name: %s',
         familyName => {

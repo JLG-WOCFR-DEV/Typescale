@@ -1,3 +1,4 @@
+import { KerningPractice } from './KerningPractice';
 import { RoomReferences } from '../components/RoomLink';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -292,6 +293,7 @@ export function ApprocheRoom({ face }: { face: Face }) {
                     </p>
                 </aside>
             </div>
+            {!face.fixedPitch && <KerningPractice face={face} />}
         </div>
     );
 }
