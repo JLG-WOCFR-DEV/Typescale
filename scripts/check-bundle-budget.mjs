@@ -25,7 +25,9 @@ const LIMITS = {
     // This is 355,233 bytes over the previous build, inside the 500 KiB pilot envelope.
     // Accessible tabs, navigation, source links and system colors add 1,591 bytes.
     // Measured at 4,151,621 bytes, still within the pilot envelope above.
-    totalBytes: 4_152_174,
+    // 2026-12 dependency upgrade: React/React DOM 19.3.1 add about 29 KB, Vite 8.4's
+    // chunking saves about 9 KB. Measured at 4,172,355 bytes; keep the 553-byte margin.
+    totalBytes: 4_172_908,
     fontBytes: 2_000_000,
     fontFiles: 90,
 };
