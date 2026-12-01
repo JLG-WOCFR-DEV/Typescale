@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { FACES } from '../data/library';
 import { i18n } from '../i18n/config';
@@ -9,6 +9,23 @@ import {
     setProjectSetting,
 } from '../lib/project-workspace';
 import { EditorialWorkshop } from './EditorialWorkshop';
+
+/**
+ * Print preparation waits for fonts, then for one animation frame per step (measure, then
+ * print). Faking only the frames lets each test drive every step under `act` until none is
+ * pending, instead of racing a wall-clock `waitFor` timeout on a loaded machine.
+ */
+function fakeAnimationFrames() {
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
+}
+
+async function runPendingAnimationFrames() {
+    do {
+        await act(async () => {
+            await vi.runAllTimersAsync();
+        });
+    } while (vi.getTimerCount() > 0);
+}
 
 it('starts collapsed, retains declared progress across rooms and uses the current family in links', () => {
     const { unmount } = render(<EditorialWorkshop face={FACES[0]} room="maquette" />);
@@ -66,9 +83,11 @@ it('prints every measured spread with all observations, settings and complete ed
         for (const room of ['maquette', 'livre', 'edition'])
             setProjectSetting('garamond', `editorial.${room}.observation`, `Observation ${room}`);
         setProjectSetting('garamond', 'editorial.guide.maquette.completed', true);
+        fakeAnimationFrames();
         render(<EditorialWorkshop face={FACES[0]} room="edition" />);
         fireEvent.click(screen.getByRole('button', { name: 'Imprimer l’épreuve commune' }));
-        await waitFor(() => expect(print).toHaveBeenCalledTimes(1));
+        await runPendingAnimationFrames();
+        expect(print).toHaveBeenCalledTimes(1);
         expect(folios).toEqual(['1', '2', '3']);
         expect(sheets).toBe(2);
         expect(printed).toContain('Dernier passage complet.');
@@ -79,6 +98,7 @@ it('prints every measured spread with all observations, settings and complete ed
         expect(printed).toContain('Substitution de référence');
         expect(printed).toContain('EB Garamond');
     } finally {
+        vi.useRealTimers();
         scrollWidth.mockRestore();
         print.mockRestore();
     }
@@ -140,12 +160,15 @@ it('announces print failure while leaving the project usable', async () => {
         throw new Error('Printing unavailable');
     });
     try {
+        fakeAnimationFrames();
         render(<EditorialWorkshop face={FACES[0]} room="edition" />);
         fireEvent.click(screen.getByRole('button', { name: 'Imprimer l’épreuve commune' }));
-        await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Réessayez'));
+        await runPendingAnimationFrames();
+        expect(screen.getByRole('alert')).toHaveTextContent('Réessayez');
         expect(screen.getByRole('button', { name: 'Imprimer l’épreuve commune' })).toBeEnabled();
         expect(document.querySelector('.editorial-print-document')).toBeNull();
     } finally {
+        vi.useRealTimers();
         print.mockRestore();
     }
 });
