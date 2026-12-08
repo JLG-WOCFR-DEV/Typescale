@@ -4,15 +4,15 @@
 
 Étudier les caractères, le rythme et la composition dans des salles pédagogiques, avec des outils pour comparer et préparer des spécimens.
 
-*Version documentée sur la branche `main`, révision `838b38d3`.*
+_Version documentée sur la branche `main`, révision `838b38d3`._
 
 ![Spécimen de l’atelier typographique](docs/readme/01-apercu.webp)
 
-*Spécimen de l’atelier typographique* [Source](https://github.com/JLG-WOCFR-DEV/Typescale/blob/838b38d341b3c95c3c6526c356230e0a7b3ce0c6/docs/roadmap-2026-09-19/01-specimen.png)
+_Spécimen de l’atelier typographique_ [Source](https://github.com/JLG-WOCFR-DEV/Typescale/blob/838b38d341b3c95c3c6526c356230e0a7b3ce0c6/docs/roadmap-2026-09-19/01-specimen.png)
 
 ![Écran de comparaison de paires typographiques](docs/readme/02-apercu.webp)
 
-*Écran de comparaison de paires typographiques* [Source](https://github.com/JLG-WOCFR-DEV/Typescale/blob/838b38d341b3c95c3c6526c356230e0a7b3ce0c6/docs/roadmap-2026-09-19/03-pairing.png)
+_Écran de comparaison de paires typographiques_ [Source](https://github.com/JLG-WOCFR-DEV/Typescale/blob/838b38d341b3c95c3c6526c356230e0a7b3ce0c6/docs/roadmap-2026-09-19/03-pairing.png)
 
 ## L’idée centrale
 
