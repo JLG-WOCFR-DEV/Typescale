@@ -25,6 +25,12 @@ const copy = {
         hide: 'Masquer le modèle',
         pose: 'Plume posée',
         raised: 'Plume levée',
+        speed: 'Vitesse',
+        slow: 'Lent',
+        normal: 'Normal',
+        fast: 'Rapide',
+        loop: 'En boucle',
+        scrub: 'Position dans le geste',
     },
     en: {
         lesson: 'Study the stroke',
@@ -46,10 +52,43 @@ const copy = {
         hide: 'Hide model',
         pose: 'Pen down',
         raised: 'Pen lifted',
+        speed: 'Speed',
+        slow: 'Slow',
+        normal: 'Normal',
+        fast: 'Fast',
+        loop: 'Loop',
+        scrub: 'Position in the gesture',
     },
 };
 
 type Mode = 'lesson' | 'trace' | 'free';
+type Speed = 'slow' | 'normal' | 'fast';
+
+const SPEED: Record<Speed, number> = { slow: 0.5, normal: 1, fast: 2 };
+/** Time the pen spends in the air between two strokes, at normal speed. */
+const LIFT_MS = 420;
+/** Hold on the finished stroke before the next one starts. */
+const HOLD_MS = 260;
+
+function motionAllowed() {
+    const query = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    return query ? !query.matches : false;
+}
+
+/** Stroke number, set back from the start against the direction of travel. */
+function numberAnchor(points: Pt[]): Pt {
+    const start = points[0];
+    const ahead = points[Math.min(points.length - 1, 6)];
+    const length = Math.hypot(ahead.x - start.x, ahead.y - start.y) || 1;
+    return {
+        x: start.x - ((ahead.x - start.x) / length) * 7,
+        y: start.y - ((ahead.y - start.y) / length) * 7,
+    };
+}
+
+function lerp(a: Pt, b: Pt, t: number): Pt {
+    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+}
 
 export function DuctusPractice({
     character,
@@ -71,8 +110,13 @@ export function DuctusPractice({
     );
     const [mode, setMode] = useState<Mode>('lesson');
     const [step, setStep] = useState(0);
-    const [progress, setProgress] = useState(1);
-    const [playing, setPlaying] = useState(false);
+    const [progress, setProgress] = useState(() => (motionAllowed() ? 0 : 1));
+    // Plays on arrival when motion is allowed: the gesture is the lesson.
+    const [playing, setPlaying] = useState(motionAllowed);
+    const [cycle, setCycle] = useState(0);
+    const [speed, setSpeed] = useState<Speed>('normal');
+    const [loop, setLoop] = useState(false);
+    const [lift, setLift] = useState<number | null>(null);
     const traceSheet = useState<Pt[][]>([]);
     const freeSheet = useState<Pt[][]>([]);
     const [drawing, setDrawing] = mode === 'free' ? freeSheet : traceSheet;
@@ -87,40 +131,69 @@ export function DuctusPractice({
     );
     const stroke = model[step];
     const initial = stroke[0];
-    const arrowEnd = stroke[Math.min(stroke.length - 1, 9)];
+    const arrowEnd =
+        stroke[Math.min(stroke.length - 1, Math.max(12, Math.round(stroke.length * 0.22)))];
     const arrowAngle = (Math.atan2(arrowEnd.y - initial.y, arrowEnd.x - initial.x) * 180) / Math.PI;
     const partial = stroke.slice(0, Math.max(1, Math.ceil(stroke.length * progress)));
     const tip = partial[partial.length - 1];
-    const demonstrating = mode === 'lesson' && playing;
+    const demonstrating = mode === 'lesson' && (playing || progress < 1);
+    const liftFrom = step > 0 ? model[step - 1][model[step - 1].length - 1] : null;
+    const liftTip = lift !== null && liftFrom ? lerp(liftFrom, initial, lift) : null;
+    const nibRadians = (-angle * Math.PI) / 180;
+    const nibDx = 4.2 * Math.cos(nibRadians);
+    const nibDy = 4.2 * Math.sin(nibRadians);
 
     function selectStep(index: number) {
         setPlaying(false);
+        setLift(null);
         setStep(index);
         setProgress(1);
     }
 
+    function scrubTo(value: number) {
+        setPlaying(false);
+        setLift(null);
+        const position = value / 100;
+        const index = Math.min(model.length - 1, Math.floor(position));
+        setStep(index);
+        setProgress(Math.min(1, position - index));
+    }
+
     useEffect(() => {
         if (!playing) return;
-        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        const duration = Math.max(450, stroke.length * 8);
+        const reduced = !motionAllowed();
+        const rate = SPEED[speed];
+        const liftDuration = step > 0 && !reduced ? LIFT_MS / rate : 0;
+        const drawDuration = Math.max(450, stroke.length * 8) / rate;
+        const total = liftDuration + drawDuration + HOLD_MS / rate;
         let frame = 0;
         const begin = performance.now();
         function animate(now: number) {
             const elapsed = now - begin;
-            const fraction = Math.min(1, elapsed / duration);
-            setProgress(reduced ? 1 : fraction);
-            if (elapsed < duration + 300) {
+            if (elapsed < liftDuration) {
+                setLift(elapsed / liftDuration);
+                setProgress(0);
+            } else {
+                setLift(null);
+                const fraction = Math.min(1, (elapsed - liftDuration) / drawDuration);
+                setProgress(reduced ? 1 : fraction);
+            }
+            if (elapsed < total) {
                 frame = requestAnimationFrame(animate);
             } else if (step + 1 < model.length) {
                 setStep(step + 1);
                 setProgress(0);
+            } else if (loop) {
+                setStep(0);
+                setProgress(0);
+                setCycle(c => c + 1);
             } else {
                 setPlaying(false);
             }
         }
         frame = requestAnimationFrame(animate);
         return () => cancelAnimationFrame(frame);
-    }, [playing, step, model.length, stroke.length]);
+    }, [playing, step, cycle, speed, loop, model.length, stroke.length]);
 
     function sheetPoint(event: PointerEvent<SVGSVGElement>): Pt | null {
         const svg = event.currentTarget;
@@ -155,6 +228,7 @@ export function DuctusPractice({
         release();
         setMode(id as Mode);
         setPlaying(false);
+        setLift(null);
         setReveal(false);
         setProgress(1);
     }
@@ -272,6 +346,41 @@ export function DuctusPractice({
                             }
                             fill="currentColor"
                         />
+                        {model.map((points, index) => {
+                            const label = numberAnchor(points);
+                            return (
+                                <text
+                                    key={index}
+                                    x={label.x}
+                                    y={label.y}
+                                    className={
+                                        index === step
+                                            ? 'ductus-number is-current'
+                                            : 'ductus-number'
+                                    }
+                                    aria-hidden="true"
+                                >
+                                    {index + 1}
+                                </text>
+                            );
+                        })}
+                        {liftFrom && liftTip && (
+                            <>
+                                <line
+                                    x1={liftFrom.x}
+                                    y1={liftFrom.y}
+                                    x2={liftTip.x}
+                                    y2={liftTip.y}
+                                    className="ductus-lift"
+                                />
+                                <circle
+                                    cx={liftTip.x}
+                                    cy={liftTip.y}
+                                    r="2.3"
+                                    className="ductus-cursor"
+                                />
+                            </>
+                        )}
                         <circle cx={initial.x} cy={initial.y} r="2.2" className="ductus-accent" />
                         {!demonstrating && (
                             <path
@@ -289,9 +398,19 @@ export function DuctusPractice({
                                 className="ductus-arrow"
                             />
                         )}
-                        {demonstrating && (
-                            <circle cx={tip.x} cy={tip.y} r="2.3" className="ductus-accent" />
-                        )}
+                        {demonstrating &&
+                            !liftTip &&
+                            (tool === 'nib' ? (
+                                <line
+                                    x1={tip.x - nibDx}
+                                    y1={tip.y - nibDy}
+                                    x2={tip.x + nibDx}
+                                    y2={tip.y + nibDy}
+                                    className="ductus-nib"
+                                />
+                            ) : (
+                                <circle cx={tip.x} cy={tip.y} r="2.3" className="ductus-accent" />
+                            ))}
                     </>
                 )}
                 {mode !== 'lesson' &&
@@ -332,10 +451,20 @@ export function DuctusPractice({
                                 }
                                 setStep(0);
                                 setProgress(0);
+                                setLift(null);
+                                setCycle(c => c + 1);
                                 setPlaying(true);
                             }}
                         >
                             {playing ? words.stop : words.play}
+                        </button>
+                        <button
+                            type="button"
+                            className={action}
+                            aria-pressed={loop}
+                            onClick={() => setLoop(!loop)}
+                        >
+                            {words.loop}
                         </button>
                         <button
                             type="button"
@@ -353,6 +482,32 @@ export function DuctusPractice({
                         >
                             {words.next}
                         </button>
+                    </div>
+                    <div className="ductus-playback">
+                        <div className="ductus-field">
+                            <span aria-hidden="true">{words.speed}</span>
+                            <SelectionGroup
+                                label={words.speed}
+                                selectedId={speed}
+                                onSelect={id => setSpeed(id as Speed)}
+                                className="ductus-tabs"
+                                options={(['slow', 'normal', 'fast'] as const).map(id => ({
+                                    id,
+                                    label: words[id],
+                                }))}
+                                buttonClassName={action}
+                            />
+                        </div>
+                        <label className="ductus-field ductus-scrub">
+                            <span>{words.scrub}</span>
+                            <input
+                                type="range"
+                                min={0}
+                                max={model.length * 100}
+                                value={Math.round((step + progress) * 100)}
+                                onChange={event => scrubTo(Number(event.target.value))}
+                            />
+                        </label>
                     </div>
                 </div>
             ) : (

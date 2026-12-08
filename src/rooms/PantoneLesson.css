@@ -57,6 +57,10 @@
     font-size: var(--text-ui-control);
     line-height: 1.35;
 }
+/* The name sits inside the card's frame, not against its edge. */
+.pantone-swatch > span:last-child {
+    padding-inline: 0.625rem;
+}
 .pantone-swatch-ink {
     display: block;
     width: 100%;

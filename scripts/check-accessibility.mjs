@@ -133,11 +133,21 @@ async function verifyAdvanceControls(page, findings) {
     } of equivalent) {
         const group = page.getByRole('group', { name, exact: true });
         const select = group.getByRole('combobox');
-        await select.scrollIntoViewIfNeeded();
-        const size = await select.evaluate(el => {
-            const { width, height } = el.getBoundingClientRect();
-            return [width, height];
-        });
+        // The Machine room re-renders this group while its fonts settle; measure the settled one.
+        let size = [0, 0];
+        for (let attempt = 0; attempt < 5; attempt++) {
+            try {
+                await select.scrollIntoViewIfNeeded({ timeout: 2000 });
+                size = await select.evaluate(el => {
+                    const { width, height } = el.getBoundingClientRect();
+                    return [width, height];
+                });
+                if (size.every(px => px >= 24)) break;
+            } catch (error) {
+                if (attempt === 4) throw error;
+            }
+            await page.waitForTimeout(250);
+        }
         assert(
             size.every(px => px >= 24),
             name + ' character selector: ' + size.join(' × ')

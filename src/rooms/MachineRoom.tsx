@@ -171,7 +171,7 @@ export function MachineRoom({ face }: { face: Face }) {
                                     setText(next);
                                     setPicked(null);
                                 }}
-                                className="border-0 border-b border-current bg-transparent py-1 text-ui-input tracking-normal outline-none md:text-ui-body"
+                                className="min-h-11 border-0 border-b border-current bg-transparent py-1 text-ui-input tracking-normal outline-none md:text-ui-body"
                                 style={{ fontFamily: courier.cssFamily }}
                             />
                         </label>

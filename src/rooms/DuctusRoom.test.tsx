@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 import { FACES } from '../data/library';
@@ -73,4 +73,22 @@ it('teaches each pen lift and lets a student trace and retry from memory', async
     await user.click(screen.getByRole('radio', { name: 'Décalquer' }));
     await user.click(screen.getByRole('button', { name: 'Effacer' }));
     expect(screen.getByRole('button', { name: 'Annuler le trait' })).toBeDisabled();
+});
+
+it('scrubs through the gesture and sets the playback speed and loop', async () => {
+    await i18n.changeLanguage('fr');
+    const user = userEvent.setup();
+    render(<DuctusRoom face={FACES[0]} />);
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Caractère' }), 'É');
+    await user.click(screen.getByRole('radio', { name: 'Plume pointue' }));
+    const scrub = screen.getByRole('slider', { name: 'Position dans le geste' });
+    expect(scrub).toHaveAttribute('max', '300');
+    fireEvent.change(scrub, { target: { value: '150' } });
+    expect(screen.getByText('Trait 2/3')).toBeVisible();
+    expect(scrub).toHaveValue('150');
+    await user.click(screen.getByRole('radio', { name: 'Lent' }));
+    expect(screen.getByRole('radio', { name: 'Lent' })).toHaveAttribute('aria-checked', 'true');
+    const loop = screen.getByRole('button', { name: 'En boucle' });
+    await user.click(loop);
+    expect(loop).toHaveAttribute('aria-pressed', 'true');
 });

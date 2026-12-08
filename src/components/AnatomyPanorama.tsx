@@ -752,7 +752,7 @@ export function AnatomyPanorama({
                                             type="button"
                                             aria-pressed={on}
                                             onClick={() => setSelectedId(item.id)}
-                                            className={`studio-pill min-h-9 border px-2.5 py-1 text-[0.8rem] font-medium ${
+                                            className={`studio-pill min-h-9 border px-2.5 py-1 text-left text-[0.8rem] font-medium ${
                                                 on
                                                     ? 'border-(--color-proof) bg-(--color-proof) text-(--color-paper)'
                                                     : 'border-(--color-rule) bg-(--color-paper) text-(--color-ink-soft) hover:border-(--color-ink) hover:text-(--color-ink)'

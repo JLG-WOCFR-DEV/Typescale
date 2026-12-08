@@ -37,9 +37,6 @@ export function PrintmakingControls({ workshop }: { workshop: Workshop }) {
                     }))}
                     className="printmaking-choices"
                     buttonClassName="printmaking-choice"
-                    buttonStyle={(_, selected) => ({
-                        boxShadow: selected ? 'inset 0 -2px 0 var(--color-ink)' : undefined,
-                    })}
                 />
                 <label className="printmaking-check">
                     <input
@@ -130,9 +127,6 @@ export function PrintmakingLessons({ workshop }: { workshop: Workshop }) {
                         }))}
                         className="printmaking-choices"
                         buttonClassName="printmaking-choice"
-                        buttonStyle={(_, selected) => ({
-                            boxShadow: selected ? 'inset 0 -2px 0 var(--color-ink)' : undefined,
-                        })}
                     />
                 </fieldset>
                 {!options.reprintText.trim() && <p role="status">{copy.reprintEmpty}</p>}

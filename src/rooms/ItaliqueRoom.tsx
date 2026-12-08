@@ -78,7 +78,6 @@ export function ItaliqueRoom({ face }: { face: Face }) {
                             fontFamily: face.cssFamily,
                             fontStyle: italicId ? 'italic' : 'normal',
                             color: selected ? 'var(--color-ink)' : 'var(--color-ink-soft)',
-                            boxShadow: selected ? 'inset 0 -2px 0 var(--color-ink)' : undefined,
                         })}
                     />
                     <p className="text-ui-control text-(--color-ink-soft)">

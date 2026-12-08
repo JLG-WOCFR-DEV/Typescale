@@ -65,7 +65,7 @@ export function DuctusRoom({ face }: { face: Face }) {
                     </div>
 
                     <div className="ductus-toolbar">
-                        <label>
+                        <label className="ductus-field">
                             {english ? 'Character' : 'Caractère'}
                             <select
                                 value={letter}
@@ -281,23 +281,24 @@ function NibControl({
     }
 
     return (
-        <div className="flex min-w-0 flex-wrap items-center gap-3 sm:gap-6">
-            <SelectionGroup
-                label={t($ => $.ductus.controls.strokeType)}
-                selectedId={tool}
-                onSelect={id => onTool(id as DuctusTool)}
-                options={[
-                    { id: 'pointed', label: english ? 'Pointed nib' : 'Plume pointue' },
-                    { id: 'nib', label: t($ => $.ductus.controls.nib) },
-                    { id: 'even', label: t($ => $.ductus.controls.evenStroke) },
-                ]}
-                className="flex gap-1 text-ui-caption tracking-[0.12em] uppercase"
-                buttonClassName={(_, selected) =>
-                    `min-h-11 px-3 py-1 ${selected ? 'bg-(--color-paper) text-(--color-ink)' : 'text-(--color-paper-soft)'}`
-                }
-            />
+        <div className="ductus-nib-row">
+            <div className="ductus-field">
+                <span aria-hidden="true">{t($ => $.ductus.controls.strokeType)}</span>
+                <SelectionGroup
+                    label={t($ => $.ductus.controls.strokeType)}
+                    selectedId={tool}
+                    onSelect={id => onTool(id as DuctusTool)}
+                    options={[
+                        { id: 'pointed', label: english ? 'Pointed nib' : 'Plume pointue' },
+                        { id: 'nib', label: t($ => $.ductus.controls.nib) },
+                        { id: 'even', label: t($ => $.ductus.controls.evenStroke) },
+                    ]}
+                    className="ductus-tabs"
+                    buttonClassName="ductus-action"
+                />
+            </div>
             {tool === 'pointed' && (
-                <label className="flex flex-col gap-1 text-ui-caption">
+                <label className="ductus-field">
                     {english ? 'Downstroke pressure' : 'Pression à la descente'} · {pressure} %
                     <input
                         type="range"
@@ -312,7 +313,7 @@ function NibControl({
                 <>
                     <div
                         ref={ref}
-                        className="relative h-16 w-16 cursor-ew-resize touch-none"
+                        className="relative h-11 w-11 shrink-0 cursor-ew-resize touch-none"
                         onPointerDown={e => {
                             e.currentTarget.setPointerCapture(e.pointerId);
                             fromPointer(e);
@@ -339,15 +340,15 @@ function NibControl({
                             }
                         }}
                     >
-                        <span className="absolute inset-2 rounded-full border border-white/20" />
+                        <span className="absolute inset-0.5 rounded-full border border-white/20" />
                         <span
-                            className="absolute left-1/2 top-1/2 h-[5px] w-12 -translate-x-1/2 -translate-y-1/2 bg-(--color-paper)"
+                            className="absolute left-1/2 top-1/2 h-1 w-9 -translate-x-1/2 -translate-y-1/2 bg-(--color-paper)"
                             style={{
                                 transform: `translate(-50%, -50%) rotate(${-angle}deg)`,
                             }}
                         />
                     </div>
-                    <label className="flex flex-col gap-1 text-ui-caption tracking-[0.12em] text-(--color-paper-soft) uppercase">
+                    <label className="ductus-field">
                         {t($ => $.ductus.controls.angle)}
                         <input
                             type="range"
@@ -358,7 +359,7 @@ function NibControl({
                                 onTool('nib');
                                 onAngle(Number(e.target.value));
                             }}
-                            className="w-24 accent-(--color-paper) sm:w-28"
+                            className="w-28 accent-(--color-paper)"
                         />
                     </label>
                 </>

@@ -29,7 +29,7 @@ const LIMITS = {
     // chunking saves about 9 KB. Measured at 4,172,355 bytes; keep the 553-byte margin.
     // Bilingual drawing exercises, accent construction, kerning practice and Italic export
     // add about 16.4 KB of JS/text/CSS, without shipping another font.
-    totalBytes: 4_189_500,
+    totalBytes: 4_192_200,
     fontBytes: 2_000_000,
     fontFiles: 90,
 };

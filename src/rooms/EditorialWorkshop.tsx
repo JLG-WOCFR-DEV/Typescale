@@ -89,9 +89,6 @@ export function EditorialWorkshop({
                         ]}
                         className="mt-4 flex flex-wrap gap-1"
                         buttonClassName="min-h-11 px-3 text-ui-control"
-                        buttonStyle={(_, selected) => ({
-                            boxShadow: selected ? 'inset 0 -2px 0 var(--color-ink)' : undefined,
-                        })}
                     />
                 </div>
                 {room === 'edition' ? (

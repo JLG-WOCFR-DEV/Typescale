@@ -370,7 +370,7 @@ export function TypeScaleStudio({ face }: { face: Face }) {
                     <div>
                         <label
                             htmlFor="ts-base-size"
-                            className="flex items-center justify-between text-[0.78rem] font-semibold tracking-[0.1em] text-(--color-ink-soft) uppercase"
+                            className="flex min-h-5 items-center justify-between text-[0.78rem] font-semibold tracking-[0.1em] text-(--color-ink-soft) uppercase"
                         >
                             <span>{isEn ? 'Base size' : 'Corps de base'}</span>
                             <output className="tabular text-(--color-ink)">{basePx} px</output>
@@ -383,7 +383,7 @@ export function TypeScaleStudio({ face }: { face: Face }) {
                             step={1}
                             value={basePx}
                             onChange={e => setBasePx(Number(e.target.value))}
-                            className="mt-2 w-full accent-(--color-ink)"
+                            className="mt-2 block h-11 w-full accent-(--color-ink)"
                         />
                         <div className="mt-2 flex gap-1">
                             {[14, 16, 18, 20].map(size => (
@@ -391,7 +391,7 @@ export function TypeScaleStudio({ face }: { face: Face }) {
                                     key={size}
                                     type="button"
                                     onClick={() => setBasePx(size)}
-                                    className={`studio-pill flex-1 py-1 text-[0.78rem] font-medium tabular ${
+                                    className={`studio-pill h-8 flex-1 text-[0.78rem] font-medium tabular ${
                                         basePx === size
                                             ? 'bg-(--color-ink) text-(--color-paper)'
                                             : 'border border-(--color-rule) bg-(--color-paper) text-(--color-ink-soft)'
@@ -406,7 +406,7 @@ export function TypeScaleStudio({ face }: { face: Face }) {
                     <div>
                         <label
                             htmlFor="ts-ratio-select"
-                            className="flex items-center justify-between text-[0.78rem] font-semibold tracking-[0.1em] text-(--color-ink-soft) uppercase"
+                            className="flex min-h-5 items-center justify-between text-[0.78rem] font-semibold tracking-[0.1em] text-(--color-ink-soft) uppercase"
                         >
                             <span>{isEn ? 'Modular ratio' : 'Rapport d’échelle'}</span>
                             <span className="tabular text-(--color-gloss)">×{ratioValue}</span>
@@ -418,7 +418,7 @@ export function TypeScaleStudio({ face }: { face: Face }) {
                                 const val = Number(e.target.value);
                                 if (Number.isFinite(val)) setRatioValue(val);
                             }}
-                            className="mt-2 min-h-11 w-full rounded-[var(--radius-sm)] border border-(--color-rule) bg-(--color-paper) px-3 text-ui-meta"
+                            className="mt-2 h-11 w-full rounded-[var(--radius-sm)] border border-(--color-rule) bg-(--color-paper) px-3 text-ui-meta"
                         >
                             {RATIO_PRESETS.map(preset => (
                                 <option key={preset.id} value={preset.value}>
@@ -439,12 +439,12 @@ export function TypeScaleStudio({ face }: { face: Face }) {
                             step={0.005}
                             value={ratioValue}
                             onChange={e => setRatioValue(Number(e.target.value))}
-                            className="mt-2 w-full accent-(--color-ink)"
+                            className="mt-2 block h-8 w-full accent-(--color-ink)"
                         />
                     </div>
 
                     <div>
-                        <p className="text-[0.78rem] font-semibold tracking-[0.1em] text-(--color-ink-soft) uppercase">
+                        <p className="flex min-h-5 items-center text-[0.78rem] font-semibold tracking-[0.1em] text-(--color-ink-soft) uppercase">
                             {isEn ? 'Heading weight & units' : 'Graisse titres & unités'}
                         </p>
                         <div className="mt-2 flex gap-1">
@@ -453,7 +453,7 @@ export function TypeScaleStudio({ face }: { face: Face }) {
                                     key={w}
                                     type="button"
                                     onClick={() => setHeadingWeight(w)}
-                                    className={`studio-pill min-h-10 flex-1 text-[0.82rem] font-medium tabular ${
+                                    className={`studio-pill h-11 flex-1 text-[0.82rem] font-medium tabular ${
                                         headingWeight === w
                                             ? 'bg-(--color-ink) text-(--color-paper)'
                                             : 'border border-(--color-rule) bg-(--color-paper) text-(--color-ink-soft)'
@@ -469,7 +469,7 @@ export function TypeScaleStudio({ face }: { face: Face }) {
                                     key={u}
                                     type="button"
                                     onClick={() => setUnit(u)}
-                                    className={`studio-pill flex-1 py-1 text-[0.78rem] font-medium ${
+                                    className={`studio-pill h-8 flex-1 text-[0.78rem] font-medium ${
                                         unit === u
                                             ? 'bg-(--color-gloss) text-(--color-paper)'
                                             : 'border border-(--color-rule) bg-(--color-paper) text-(--color-ink-soft)'
@@ -484,7 +484,7 @@ export function TypeScaleStudio({ face }: { face: Face }) {
                     <div>
                         <label
                             htmlFor="ts-preview-text"
-                            className="block text-[0.78rem] font-semibold tracking-[0.1em] text-(--color-ink-soft) uppercase"
+                            className="flex min-h-5 items-center text-[0.78rem] font-semibold tracking-[0.1em] text-(--color-ink-soft) uppercase"
                         >
                             {isEn ? 'Preview sentence' : 'Phrase d’aperçu'}
                         </label>
@@ -499,9 +499,9 @@ export function TypeScaleStudio({ face }: { face: Face }) {
                                     ? 'The quick brown fox jumps over the lazy dog.'
                                     : 'Portez ce vieux whisky au juge blond qui fume.'
                             }
-                            className="mt-2 min-h-11 w-full rounded-[var(--radius-sm)] border border-(--color-rule) bg-(--color-paper) px-3 text-ui-meta"
+                            className="mt-2 h-11 w-full rounded-[var(--radius-sm)] border border-(--color-rule) bg-(--color-paper) px-3 text-ui-meta"
                         />
-                        <p className="mt-1.5 text-[0.78rem] text-(--color-ink-muted)">
+                        <p className="mt-2 flex min-h-8 items-center text-[0.78rem] text-(--color-ink-muted)">
                             {isEn
                                 ? `Active face: ${face.renderedFamily ?? face.name}`
                                 : `Police active : ${face.renderedFamily ?? face.name}`}

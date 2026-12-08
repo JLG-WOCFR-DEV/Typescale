@@ -53,7 +53,6 @@ export function CharsetPicker({
                 buttonClassName="min-h-11 px-3 text-ui-control"
                 buttonStyle={(_, selected) => ({
                     color: selected ? 'var(--color-ink)' : 'var(--color-ink-soft)',
-                    boxShadow: selected ? 'inset 0 -2px 0 var(--color-ink)' : undefined,
                 })}
             />
             <SelectionGroup
@@ -96,7 +95,6 @@ export function CharsetPicker({
                 buttonStyle={(_, selected) => ({
                     fontFamily: cssFamily,
                     color: selected ? 'var(--color-ink)' : 'var(--color-ink-soft)',
-                    boxShadow: selected ? 'inset 0 -2px 0 var(--color-ink)' : undefined,
                 })}
             />
         </div>
