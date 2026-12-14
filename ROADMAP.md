@@ -1,10 +1,14 @@
 # Roadmap produit et technique
 
+## Plan de réalisation Neon / Opus — 14 décembre 2026
+
+La [roadmap du premier geste au livre](./ROADMAP-NEON-OPUS.md) détaille les six prochains lots. Pour démarrer ou changer de modèle, consulter les [prompts de pilotage](./docs/atelier-neon-opus/PILOTAGE.md), le [suivi des 48 tickets](./docs/atelier-neon-opus/SUIVI.md) et la [recette locale](./docs/atelier-neon-opus/RECETTE.md). Les plans antérieurs ci-dessous restent consultables comme historique.
+
 ## Consolidation technique — 13 octobre 2026
 
 La [roadmap technique H0–H14](./docs/roadmap-2026-10-13/ROADMAP-TECHNIQUE.md) découle du bilan du 13 octobre : sauvegarde du travail non commité, CI verte, licences au build, découpage du chunk d’entrée, stockage IndexedDB, tests, PWA. Elle répartit les lots entre Codex et Grok et complète la roadmap produit Astra / Sol / Grok sans la remplacer. Les polices commerciales de `local-fonts/` sont conservées par décision de l’utilisateur.
 
-## Plan de reprise actuel — 19 septembre 2026
+## Plan de reprise — 19 septembre 2026
 
 La [roadmap Astra / Sol / Grok](./ROADMAP-ASTRA-SOL.md) répond à la demande d’approfondissement : lisibilité, pairing, anatomie comparée, histoire des familles, encodage, hinting et création de fontes. Elle fournit les lots T00–T12, leurs dépendances, critères de sortie et prompts de reprise, avec [sources](./docs/roadmap-2026-09-19/SOURCES.md) et [observations actuelles](./docs/roadmap-2026-09-19/AUDIT.md).
 

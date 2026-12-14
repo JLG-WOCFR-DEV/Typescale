@@ -1,0 +1,78 @@
+# Atelier typographie · Du premier geste au livre
+
+**Plan de réalisation du 14 décembre 2026 · référence `main` à `7ad4c38` · 6 lots, 48 tickets.**
+
+**Commencer par [le mode d’emploi et les prompts](docs/atelier-neon-opus/PILOTAGE.md)** · [Suivre les tickets](docs/atelier-neon-opus/SUIVI.md) · [Vérifier une livraison](docs/atelier-neon-opus/RECETTE.md)
+
+Ce plan guide Neon, Opus ou une alternance des deux. Choisir le modèle au début de chaque session. Un seul peut tout réaliser. Les identifiants, preuves et conditions de reprise restent les mêmes. Les propositions ci-dessous sont à réaliser ou à vérifier. Les anciennes roadmaps servent d’historique.
+
+> **Premier message à coller dans le modèle choisi**
+>
+> Lis AGENTS.md, ROADMAP-NEON-OPUS.md et les fiches PILOTAGE, SUIVI et RECETTE liées en tête. Réalise uniquement 1.1. Vérifie le dépôt courant et les changements locaux, établis les mesures de référence, ajoute le contrôle reproductible et inscris les résultats dans SUIVI. Préserve l’application et les travaux en cours. Termine par les écarts mesurés, les vérifications manquantes et la prochaine action. Aucun commit, push, déploiement ou changement de modèle.
+
+## Ce que l’élève doit pouvoir faire
+
+Camille veut dessiner les lettres du titre **« non »** pour une couverture. Elle regarde le geste du _n_, essaie, repère où l’épaule tourne trop tôt, recommence et transforme le dessin en contour. Elle construit le _o_, compare deux espacements du mot, vérifie le gris en petit et en grand, puis essaie plusieurs graisses. Elle place son titre sur une couverture et présente son premier essai à côté du dernier.
+
+Ce scénario teste toute la chaîne avec deux glyphes. Pour la lecture intérieure, Camille choisit une famille disponible et identifiée. Quand son alphabet s’étend, elle peut remplacer cette famille après contrôle des caractères. Le second scénario, plus exigeant, consiste à composer **« Une année à l’atelier »** avec capitales, accents, espace et apostrophe typographique. Une couverture incomplète doit rester explicite partout.
+
+## Parcours de construction
+
+| Ordre conseillé | Ouvrir la fiche                                                 | Première démonstration utile                              | Condition de sortie                                                                        |
+| --------------- | --------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| 1 · P0          | [Poste de travail](docs/atelier-neon-opus/01-interface.md)      | Dessiner sans perdre les réglages ni le bas de la planche | Agencement, projection, comparaison, historique et accessibilité contrôlés                 |
+| 2 · P1          | [Du geste au dessin](docs/atelier-neon-opus/02-dessin.md)       | Rejouer son geste, corriger une épaule, éditer le contour | Deux glyphes personnels utilisables dans « non », apprentissage étendu au répertoire       |
+| 3 · P1          | [Éducation du regard](docs/atelier-neon-opus/03-regard.md)      | Trouver un défaut, le corriger, expliquer son choix       | Six familles d’exercices avec corrigés et nouvelle tentative                               |
+| 4 · P1          | [Éditeur et variables](docs/atelier-neon-opus/04-variable.md)   | Voir les points se déplacer entre Regular et Bold         | Diagnostic, exploration, second axe éprouvé, parcours de création d’axes et export vérifié |
+| 5 · P1          | [Projets de fin de cours](docs/atelier-neon-opus/05-projets.md) | Recevoir une commande et remettre une planche argumentée  | Cinq commandes utilisables, dossier relu et réimporté                                      |
+| 6 · P2          | [Livre personnel](docs/atelier-neon-opus/06-livre.md)           | Feuilleter ses pages avec sa propre couverture            | Version 2D et 3D cohérentes, décors personnels et visuels exportés                         |
+
+P0 protège l’usage de toutes les salles. P1 développe le cours et la création. P2 finalise la présentation. Le rang indique une priorité de produit. **Seules les dépendances de chaque ticket déterminent son ordre technique.** Pour un lot, réaliser les tickets dont les prérequis sont satisfaits. Distinguer une première démonstration de la validation complète.
+
+### Trois chemins possibles
+
+- **Tout dans l’ordre** — 1 à 6. Le dernier ticket de chaque lot sert de point de contrôle. Les démonstrations intermédiaires restent utilisables. Le dossier du lot 5 accueille la vue 3D après 6.7.
+- **Voir vite son premier mot** — 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → 2.3 → 2.4 → 2.5. Lire « non » dans Épreuve. Puis revenir aux tickets ouverts du lot 1. Le second axe peut attendre.
+- **Préparer un cours** — 1.1 → 1.2 → 3.1 → 3.2 → 3.3 → 3.4 → 3.5 → 3.6. Réutiliser les familles embarquées. Ensuite 1.3 à 1.5 pour la projection, puis le reste du lot 3. Aucun projet personnel requis pour les exercices de découverte.
+
+### Points de décision
+
+| Moment | Choix de départ proposé                                                 | Pourquoi le revoir                                                                                            |
+| ------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 1.1    | Mesurer le poids réel de la distribution avant d’ajouter des composants | Le budget porte aussi sur les modules différés. Documenter toute évolution du plafond et son coût hors ligne. |
+| 1.3    | Mode atelier intégré avec accès facultatif au plein écran du navigateur | Intégration dans une page embarquée ou refus de permission. L’atelier doit fonctionner dans les deux cas.     |
+| 2.3    | Retour descriptif, sans note sur 100                                    | Un modèle de geste admet des variantes. Étalonner les conseils avec des essais humains avant de généraliser.  |
+| 2.5    | Conversion éditable limitée d’abord aux formes vérifiées                | Une enveloppe d’encre peut se croiser. Garder l’original, la prévisualisation et une sortie explicite.        |
+| 4.5    | Prototype de largeur sur une copie de projet                            | Le stockage actuel contient deux masters. Une extension impose une migration et une stratégie de retour.      |
+| 4.7    | Valider une sortie multi-axes indépendante du moteur d’aperçu           | En cas d’échec, conserver le téléchargement mono-axe et identifier le prototype comme expérimental.           |
+| 6.2    | Un seul jeu de pages pour texte accessible et texture                   | Si le moteur ne reproduit pas une composition, indiquer l’écart et préserver la lecture HTML.                 |
+
+## Carte du dépôt à utiliser avant toute modification
+
+| Déjà présent à la révision de référence                                                                                            | À prolonger                                           | À préserver                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [26 salles](src/rooms/registry.ts), [énoncés](src/data/learning.ts), FR/EN, préférences de lecture                                 | Ateliers et renvois dans les salles existantes        | Liens directs, clavier, lecture libre et famille active                       |
+| [Ajustement](src/components/useFirstScreenFit.ts), [choix partagés](src/components/SelectionGroup.tsx), mode Projection            | Planche, panneaux et interactions communs             | Cas ultrawide déjà corrigés et retour à la vue normale                        |
+| [Ductus](src/rooms/DuctusRoomPractice.tsx) animé, 119 signes, trois outils, décalque et essai libre                                | Comparer un essai, transférer vers le dessin          | Lecture ralentie, pas à pas, boucle, mouvement réduit                         |
+| [Guide de création](src/data/creation-guide.ts), [ordre des glyphes](src/data/td-ordre.ts), [fabrique](src/lib/glyph-factory.ts)   | Relier la leçon à un glyphe réel et à une épreuve     | Étapes et observations, provenance des dessins                                |
+| [Projets](src/lib/project-workspace.ts), annulation, 20 jalons, [dossier](src/lib/production-dossier.ts)                           | Comparer des versions, assembler les preuves du cours | Anciennes sauvegardes, fichiers de référence locaux et séparation des projets |
+| [TTF variable](src/lib/variable-ttf.ts) sur `wght` 400–700, OTF statique et UFO                                                    | Contrôler les interpolations et créer d’autres axes   | Résultats mono-axe, signalement des glyphes figés et limites d’export         |
+| [Spécimen Google](src/specimen-google/GoogleSpecimen.tsx) et [pilote Effect UI](src/specimen-google/picker.ts)                     | Réutiliser une frontière React / Effect UI éprouvée   | Chargement volontaire, fonctionnement hors réseau du cours                    |
+| [Livre OGL](src/lib/book-scene.ts), [huit extraits](src/lib/book-pages.ts), [ateliers éditoriaux](src/rooms/EditorialWorkshop.tsx) | Appliquer les vraies décisions de l’élève au livre    | Livre du cours indépendant, solution HTML et schéma utilisables sans GPU      |
+
+## Règles de réalisation
+
+1. **Une notion, un geste, un résultat visible, une justification.** Introduire le vocabulaire dans son contexte. Donner un contre-exemple et un moyen d’essayer à nouveau. Réserver les diagnostics de moteur à un volet technique facultatif.
+2. **Laisser le cours ouvert.** Lire une leçon, examiner un exemple ou lancer une démonstration ne doit pas créer de projet. Prévoir le cas où l’espace de travail est plein. Écrire dans le projet choisi lors d’une action volontaire.
+3. **Séparer les preuves.** Une salle déclarée terminée, une observation rédigée, un dessin existant et un fichier effectivement relu sont quatre faits distincts. Aucune coche ne vaut validation technique.
+4. **Nommer ce qui est rendu.** Distinguer face étudiée, substitut, essai manuscrit, contour, fichier compilé et simulation. Afficher la provenance dès qu’elle influence une conclusion.
+5. **Garder les choix réversibles.** Prévisualiser les changements destructifs, prévoir annulation, restauration et export préalable. Éviter les écritures au survol et les changements silencieux de projet.
+6. **Conserver l’identité de l’atelier.** Suivre [DESIGN.md](DESIGN.md) et [PRODUCT.md](PRODUCT.md). Les caractères enseignés prennent la place principale. Les commandes gardent leur police d’interface. Préférer l’explication à la multiplication des indicateurs.
+7. **Travailler localement.** Suivre [AGENTS.md](AGENTS.md) et [la décision de livraison statique](docs/adr/001-web-statique-canonique.md). Toute dépendance de réseau doit être explicite, facultative et documentée.
+
+## Quand considérer l’ensemble terminé
+
+- Un novice réalise le scénario « non » et sait expliquer une correction de dessin et une correction d’espacement.
+- Une seconde personne ouvre le dossier exporté dans un profil vierge, identifie les limites, compare deux états et retrouve une épreuve lisible.
+- Les tests de données, la compilation, les contrôles d’interface et les essais sur machines indiqués dans [RECETTE](docs/atelier-neon-opus/RECETTE.md) disposent chacun d’une trace. Les validations humaines restent distinctes des mesures automatisées.
+- Le guide, le journal et les commandes décrivent la version réellement livrée. Les éventuelles limites sont visibles à l’endroit où elles ont un effet. La publication sur un site relève d’une demande séparée.

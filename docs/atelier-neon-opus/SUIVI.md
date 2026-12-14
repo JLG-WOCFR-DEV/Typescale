@@ -1,0 +1,116 @@
+# Journal de réalisation · Neon / Opus
+
+[Plan](../../ROADMAP-NEON-OPUS.md) · [Messages de reprise](PILOTAGE.md) · [Contrôles communs](RECETTE.md)
+
+**Point de départ** — `7ad4c38`, plan rédigé le 14 décembre 2026. Le tableau suit les travaux de ce plan uniquement. L’état initial « À faire » inclut la vérification des acquis. Il ne signifie pas que les salles ou les outils mentionnés sont absents.
+
+**Première action** — ouvrir [1.1](01-interface.md) et établir les mesures de référence. Une fois la réalisation commencée, consulter le bloc daté le plus récent en bas du fichier.
+
+## Convention de suivi
+
+- **À faire** — travail prévu. Disponible si toutes les dépendances sont validées.
+- **En cours** — préciser la sous-étape et le périmètre des fichiers en cours d’édition.
+- **À vérifier** — résultat présent, preuve ou contrôle encore attendu. Identifier ce qui manque, y compris les essais humains.
+- **Bloqué** — cause précise, reproduction, option de reprise et tickets indépendants encore possibles.
+- **Validé** — critères du ticket observés, contrôles applicables réussis, preuves citées et limites documentées. Une nouvelle régression rouvre le ticket concerné.
+
+Remplacer le tiret dans la dernière colonne par la date de l’entrée de journal, la référence Git si disponible ou le chemin de la preuve. Une fiche complète peut déjà exister dans un autre état du dépôt. Dans ce cas, vérifier puis consigner le résultat sans la réimplémenter.
+
+## Lot 1
+
+| ID  | Travail                                                                      | Prérequis       | État    | Dernière preuve |
+| --- | ---------------------------------------------------------------------------- | --------------- | ------- | --------------- |
+| 1.1 | [Établir la référence des 26 salles](01-interface.md#ticket-1-1)             | aucun prérequis | À faire | —               |
+| 1.2 | [Aligner les commandes et sécuriser leurs états](01-interface.md#ticket-1-2) | 1.1             | À faire | —               |
+| 1.3 | [Entrer et sortir de l’atelier plein écran](01-interface.md#ticket-1-3)      | 1.2             | À faire | —               |
+| 1.4 | [Rendre les panneaux réglables](01-interface.md#ticket-1-4)                  | 1.3             | À faire | —               |
+| 1.5 | [Ajuster les planches et enrichir Projection](01-interface.md#ticket-1-5)    | 1.4             | À faire | —               |
+| 1.6 | [Comparer deux états avec un séparateur](01-interface.md#ticket-1-6)         | 1.3             | À faire | —               |
+| 1.7 | [Feuilleter les jalons sans les restaurer](01-interface.md#ticket-1-7)       | 1.6             | À faire | —               |
+| 1.8 | [Vérifier l’interface complète](01-interface.md#ticket-1-8)                  | 1.5, 1.7        | À faire | —               |
+
+## Lot 2
+
+| ID  | Travail                                                                              | Prérequis | État    | Dernière preuve |
+| --- | ------------------------------------------------------------------------------------ | --------- | ------- | --------------- |
+| 2.1 | [Conserver un essai exploitable](02-dessin.md#ticket-2-1)                            | 1.3       | À faire | —               |
+| 2.2 | [Comparer les trajectoires sans confondre les erreurs](02-dessin.md#ticket-2-2)      | 2.1       | À faire | —               |
+| 2.3 | [Donner un conseil actionnable dans Ductus](02-dessin.md#ticket-2-3)                 | 2.2       | À faire | —               |
+| 2.4 | [Passer du squelette à l’encre, puis aux points](02-dessin.md#ticket-2-4)            | 2.3       | À faire | —               |
+| 2.5 | [Créer un n et un o depuis l’essai](02-dessin.md#ticket-2-5)                         | 2.4       | À faire | —               |
+| 2.6 | [Construire des familles de formes](02-dessin.md#ticket-2-6)                         | 2.5       | À faire | —               |
+| 2.7 | [Apprendre à corriger les contours dans l’éditeur et Figma](02-dessin.md#ticket-2-7) | 2.5       | À faire | —               |
+| 2.8 | [Étendre et contrôler les 119 caractères](02-dessin.md#ticket-2-8)                   | 2.6, 2.7  | À faire | —               |
+
+## Lot 3
+
+| ID  | Travail                                                              | Prérequis                    | État    | Dernière preuve |
+| --- | -------------------------------------------------------------------- | ---------------------------- | ------- | --------------- |
+| 3.1 | [Partager la mécanique d’exercice](03-regard.md#ticket-3-1)          | 1.2                          | À faire | —               |
+| 3.2 | [Trouver l’intrus dans un dessin](03-regard.md#ticket-3-2)           | 3.1                          | À faire | —               |
+| 3.3 | [Corriger l’espace dans un mot](03-regard.md#ticket-3-3)             | 3.1                          | À faire | —               |
+| 3.4 | [Reconnaître une famille sans lire son nom](03-regard.md#ticket-3-4) | 3.1                          | À faire | —               |
+| 3.5 | [Diagnostiquer une page composée](03-regard.md#ticket-3-5)           | 3.1                          | À faire | —               |
+| 3.6 | [Choisir un duo pour une commande](03-regard.md#ticket-3-6)          | 3.1                          | À faire | —               |
+| 3.7 | [Comparer deux versions à l’aveugle](03-regard.md#ticket-3-7)        | 1.7, 3.1                     | À faire | —               |
+| 3.8 | [Composer une séance de quinze minutes](03-regard.md#ticket-3-8)     | 3.2, 3.3, 3.4, 3.5, 3.6, 3.7 | À faire | —               |
+
+## Lot 4
+
+| ID  | Travail                                                                        | Prérequis | État    | Dernière preuve |
+| --- | ------------------------------------------------------------------------------ | --------- | ------- | --------------- |
+| 4.1 | [Inspecter les contours sans les modifier](04-variable.md#ticket-4-1)          | 1.2       | À faire | —               |
+| 4.2 | [Explorer les axes réellement présents avec Effect](04-variable.md#ticket-4-2) | 1.2       | À faire | —               |
+| 4.3 | [Voir les points se déplacer entre les masters](04-variable.md#ticket-4-3)     | 4.1       | À faire | —               |
+| 4.4 | [Trouver les déformations intermédiaires](04-variable.md#ticket-4-4)           | 4.2, 4.3  | À faire | —               |
+| 4.5 | [Concevoir un format de projet multi-axes](04-variable.md#ticket-4-5)          | 4.4       | À faire | —               |
+| 4.6 | [Dessiner un deuxième axe de largeur](04-variable.md#ticket-4-6)               | 4.5       | À faire | —               |
+| 4.7 | [Exporter un fichier variable et le relire](04-variable.md#ticket-4-7)         | 4.6       | À faire | —               |
+| 4.8 | [Guider la création d’un axe personnalisé](04-variable.md#ticket-4-8)          | 4.7       | À faire | —               |
+
+## Lot 5
+
+| ID  | Travail                                                                | Prérequis               | État    | Dernière preuve |
+| --- | ---------------------------------------------------------------------- | ----------------------- | ------- | --------------- |
+| 5.1 | [Décrire les commandes et leur évaluation](05-projets.md#ticket-5-1)   | 1.2                     | À faire | —               |
+| 5.2 | [Commencer, reprendre et remettre un projet](05-projets.md#ticket-5-2) | 5.1                     | À faire | —               |
+| 5.3 | [Affiche « non » · débutant](05-projets.md#ticket-5-3)                 | 5.2, 2.5                | À faire | —               |
+| 5.4 | [Revue « Trames » · intermédiaire](05-projets.md#ticket-5-4)           | 5.2, 3.6                | À faire | —               |
+| 5.5 | [Roman « Les heures lentes » · avancé](05-projets.md#ticket-5-5)       | 5.2, 2.7                | À faire | —               |
+| 5.6 | [Identité « Intervalle » · avancé](05-projets.md#ticket-5-6)           | 5.2, 4.4                | À faire | —               |
+| 5.7 | [Livre « Une année à l’atelier » · synthèse](05-projets.md#ticket-5-7) | 5.2, 5.5                | À faire | —               |
+| 5.8 | [Assembler et rouvrir le dossier final](05-projets.md#ticket-5-8)      | 5.3, 5.4, 5.5, 5.6, 5.7 | À faire | —               |
+
+## Lot 6
+
+| ID  | Travail                                                                       | Prérequis                    | État    | Dernière preuve |
+| --- | ----------------------------------------------------------------------------- | ---------------------------- | ------- | --------------- |
+| 6.1 | [Séparer le livre du cours et celui du projet](06-livre.md#ticket-6-1)        | 1.5                          | À faire | —               |
+| 6.2 | [Partager la pagination et les fontes entre 2D et 3D](06-livre.md#ticket-6-2) | 6.1                          | À faire | —               |
+| 6.3 | [Appliquer les pages au volume et au feuilletage](06-livre.md#ticket-6-3)     | 6.2                          | À faire | —               |
+| 6.4 | [Composer le plat, le dos et la quatrième](06-livre.md#ticket-6-4)            | 6.2                          | À faire | —               |
+| 6.5 | [Donner une fonction aux matières et à la lumière](06-livre.md#ticket-6-5)    | 6.3, 6.4                     | À faire | —               |
+| 6.6 | [Créer un décor de tranche personnel](06-livre.md#ticket-6-6)                 | 6.3                          | À faire | —               |
+| 6.7 | [Exporter les visuels de présentation](06-livre.md#ticket-6-7)                | 6.4, 6.5, 6.6                | À faire | —               |
+| 6.8 | [Valider le parcours du premier trait au livre](06-livre.md#ticket-6-8)       | 6.7, 5.8, 1.8, 2.8, 3.8, 4.8 | À faire | —               |
+
+## Bloc à ajouter après chaque session de travail
+
+Copier ce modèle sous « Journal », en gardant les entrées précédentes. Ne pas inscrire d’informations privées, de jetons ni de fichiers de fontes importées. Les rapports temporaires peuvent disparaître. Recopier ici leurs résultats chiffrés utiles, les conditions d’essai et la commande pour les régénérer.
+
+```md
+### AAAA-MM-JJ · ticket · modèle choisi · état
+
+- Révision de départ, branche et modifications déjà présentes
+- Résultat observable et étape effectivement terminée
+- Fichiers modifiés, nouveaux fichiers et zones à préserver
+- Décision prise, raison et solution de repli
+- Commandes, résultats, mesures avant/après et chemins des preuves
+- Essais non réalisés ou échec précis avec procédure de reproduction
+- Travail non commité, référence du commit uniquement s’il existe
+- Prochaine action concrète, premier test à relancer et ticket suivant disponible
+```
+
+## Journal
+
+Aucune session de réalisation enregistrée pour ce plan.
