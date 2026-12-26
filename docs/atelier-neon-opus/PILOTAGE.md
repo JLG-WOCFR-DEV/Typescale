@@ -16,9 +16,30 @@ La répartition est libre. Les modèles ne se lancent pas mutuellement. Un chang
 
 ## Messages prêts à coller
 
+### Première session et reprise
+
+Commencer par 0.1. Les anciens messages qui commencent par 1.1 concernent l’interface. Les tickets 7.1 et 7.2 peuvent démarrer dès 0.1. Pour une séance centrée sur un besoin, reprendre la séquence correspondante dans [le plan](../../ROADMAP-NEON-OPUS.md).
+
+Le [contrôle du suivi](verifier.mjs) lit uniquement les fiches et le journal. Il signale les divergences et liste les tickets dont tous les prérequis sont validés. Depuis la racine, suivre les instructions Portly de [RECETTE](RECETTE.md) et lancer la commande suivante avec la fonction qui y est définie.
+
+```sh
+atelier_controle_local suivi 'node docs/atelier-neon-opus/verifier.mjs'
+atelier_controle_local parcours-crenage 'node docs/atelier-neon-opus/verifier.mjs 4.10'
+```
+
+La seconde commande affiche, dans un ordre réalisable, les prérequis du crénage et leur état. Remplacer 4.10 par le ticket visé. Ces commandes ne changent aucun état. Elles contrôlent la présence d’une référence de preuve, dont la qualité reste à vérifier à la lecture. Pour ajouter un ticket, conserver l’ancre, l’identifiant, les dépendances, les étapes et la preuve dans la fiche. Reporter le même titre et les mêmes dépendances dans [SUIVI](SUIVI.md). L’ordre du tableau privilégie la lecture par lot. La séquence proposée pour une livraison peut traverser plusieurs lots.
+
+### Sécuriser le travail avant une migration
+
+> Reprends la séquence 0.1 à 0.5 dans ROADMAP-NEON-OPUS.md. Commence par le premier ticket encore ouvert. Utilise uniquement des profils jetables et les données de test de RECETTE. Avant la migration, prouve que le fichier de secours de 0.2 peut être relu. Si la relecture échoue, corrige-la et rejoue-la avant de basculer le stockage. Conserve les anciennes données. Documente la dernière écriture confirmée, les échecs et le retour arrière dans SUIVI. Aucune publication.
+
+### Lancer un pilote sans inventer de résultats
+
+> Prépare 7.1 et 7.2 avec les fonctions réellement disponibles. Fournis une séance d’une heure, une fiche d’observation vierge et les consignes de secours. S’il manque des participants, indique les essais humains en attente et poursuis les éléments indépendants. Distingue les incidents reproduits par le logiciel des observations faites auprès d’élèves.
+
 ### Démarrer vite
 
-> Dans ROADMAP-NEON-OPUS.md, prends le premier ticket disponible de SUIVI, dans l’ordre des lots. Lis sa fiche, AGENTS.md et RECETTE. Réalise ce ticket de bout en bout, vérifie-le localement et mets à jour SUIVI. Respecte les changements existants. Indique les preuves, les limites et le prochain ticket disponible. Reste sur ce modèle, sans commit, push ni publication.
+> Dans ROADMAP-NEON-OPUS.md, reprends la dernière tâche active ou choisis un ticket disponible de SUIVI selon l’ordre recommandé dans le plan. Lis sa fiche, AGENTS.md et RECETTE. Réalise ce ticket de bout en bout, vérifie-le localement et mets à jour SUIVI. Respecte les changements existants. Indique les preuves, les limites et le prochain ticket disponible. Reste sur ce modèle, sans commit, push ni publication.
 
 ### Faire un ticket précis
 

@@ -104,6 +104,32 @@
 
 **Preuve attendue** — Rapport de 357 combinaisons à répertoire constant, avec tests de données et statut de relecture distincts. Les conseils couvrent chaque catégorie. Documenter le périmètre exact des conversions sans annoncer une conversion universelle.
 
+<a id="ticket-2-9"></a>
+
+## 2.9 — Dessiner avec la pression du stylet
+
+**Dépend de** 2.1, 2.4.
+
+1. Conserver les échantillons de pression réellement disponibles et les points intermédiaires pris en charge. Distinguer une valeur fixe, une plume levée et un outil sans capteur. Prévoir un réglage manuel et un interrupteur de pression.
+2. Calibrer sur trois gestes légers, moyens et appuyés. Comparer, à squelette constant, le trait égal, la plume pointue et le bec. Expliquer le rôle propre de l’outil et éviter de modifier la largeur du trait égal par inadvertance.
+3. Vérifier perte de capture, paume, zoom, annulation et changement d’outil. Un rejeu utilise les mesures du geste enregistré.
+
+**Preuve attendue** — Courbe synthétique de pression et essai réel sur un stylet identifié. Au clavier ou à la souris, tous les exercices restent faisables. Documenter la validation matérielle manquante le cas échéant.
+
+<a id="ticket-2-10"></a>
+
+## 2.10 — Utiliser un dessin sur papier comme calque
+
+**Dépend de** 2.5, 0.5.
+
+1. Importer une photo locale, contrôler type, dimensions et poids décodé avant de l’afficher. Recadrer et redresser avec deux repères de ligne de base. Régler hauteur d’x, opacité, verrouillage et visibilité.
+2. Décalquer le dessin dans l’éditeur en conservant séparément la référence et les contours. Montrer comment choisir les points aux extrema et éviter de reproduire chaque défaut du papier.
+3. Garder la photo en séance par défaut. Si l’élève choisit de la conserver, l’associer au bon projet, informer des exclusions de la sauvegarde et proposer sa suppression indépendante.
+
+**Preuve attendue** — Une photo inclinée permet d’aligner puis de redessiner un o. Masquer ou supprimer la photo laisse le contour intact. Aucun envoi réseau, aucune image ou métadonnée privée dans le dossier partagé.
+
 ## Démonstration de sortie
 
 Choisir « n », suivre le geste, inverser volontairement un trait, consulter le conseil et recommencer. Convertir un n et un o, retoucher l’épaule, vérifier « non » en deux tailles. Comparer les contours avant/après puis retrouver les deux dessins après réimportation. Exécuter la recette D.
+
+Vérifier séparément les extensions avec un stylet et une feuille photographiée. Le parcours de base fonctionne sans les deux périphériques.

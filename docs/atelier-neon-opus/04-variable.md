@@ -60,7 +60,7 @@
 
 ## 4.5 — Concevoir un format de projet multi-axes
 
-**Dépend de** 4.4.
+**Dépend de** 4.4, 0.5.
 
 1. Écrire une décision d’architecture. Décrire identifiant d’axe, nom localisé, balise, minimum, défaut, maximum, coordonnées des sources, commandes, chasses et correspondance des glyphes. Définir les bornes de taille avant import.
 2. Migrer en mémoire un ancien projet vers deux sources aux coordonnées de graisse existantes. Vérifier copie, jalon, annulation et export. Ne réécrire aucune sauvegarde au simple chargement. Prévoir export de secours de la version originale.
@@ -104,6 +104,44 @@
 
 **Preuve attendue** — Un exemple original peut être créé, enregistré, modifié et exporté avec une balise vérifiée, puis relu. Recette D avec comparaison du mono-axe, du deuxième axe et de l’axe personnalisé.
 
+<a id="ticket-4-9"></a>
+
+## 4.9 — Transférer un essai de crénage au projet
+
+**Dépend de** 0.5.
+
+1. Lire `KerningPractice.tsx`, `project-workspace.ts` et `ufo.ts`. Séparer le réglage de démonstration sur la face du cours du crénage de la fonte personnelle. Proposer « Essayer dans ma fonte » avec deux glyphes effectivement présents.
+2. Ajouter des paires ordonnées par source, en unités de la fonte. Convertir explicitement l’unité de l’exercice. Montrer justification, signe et effet à deux corps. Une valeur d’essai provenant d’une autre face demande une nouvelle vérification.
+3. Créer les cas AV, VA, To et une paire témoin non modifiée. Tester zéro, suppression, annulation, changement de master et aller-retour du projet. Prévenir toute double application entre CSS et crénage natif.
+
+**Preuve attendue** — Le mot « AVAL » montre la différence, VA ne reçoit pas la correction de AV. Les avances propres des glyphes ne changent pas. Une ancienne sauvegarde s’ouvre avec un ensemble de paires vide.
+
+<a id="ticket-4-10"></a>
+
+## 4.10 — Vérifier le crénage dans les fontes livrées
+
+**Dépend de** 4.9.
+
+1. Produire les paires dans les sources UFO, puis définir la prise en charge du positionnement OpenType dans l’OTF statique et la TTF variable actuelle. Commencer par une paire constante et tester ensuite deux valeurs différentes aux extrêmes.
+2. Comparer la position du second glyphe avec la fonction kern activée puis désactivée dans un moteur de composition indépendant. Relever les écarts en unités de fonte sur AV et To, sur la paire témoin et aux graisses 400, 550 et 700.
+3. Montrer par format ce qui est inclus, figé ou omis. En cas de prise en charge partielle, garder l’export précédent disponible et signaler la limite avant le téléchargement. Rejouer après 4.7 pour les fichiers multi-axes.
+
+**Preuve attendue** — Un dossier témoin contient valeurs attendues et observées, sources et méthode de relecture. Une table présente sans effet mesuré ne valide pas le ticket. Le parcours mono-axe est vérifiable avant 4.7.
+
+<a id="ticket-4-11"></a>
+
+## 4.11 — Créer une ligature et des chiffres elzéviriens
+
+**Dépend de** 4.9.
+
+1. Préparer des variantes de glyphes internes sans remplacer les caractères f, i ou les chiffres saisis. Étendre le modèle de nommage et de sauvegarde pour les glyphes sans caractère propre. Tester collisions, ordre et réouverture.
+2. Dessiner une ligature fi et une série de dix chiffres. Montrer le maintien du texte copiable et les différences de hauteur et de rythme entre chiffres courants et variantes. Rendre les fonctions liga et onum indépendantes.
+3. Décrire les règles dans les sources puis vérifier les substitutions du binaire produit. Tester « office 2026 », des chiffres isolés et une variante manquante. Identifier chaque voie d’export réellement prise en charge.
+
+**Preuve attendue** — À texte identique, la lecture indépendante montre le changement d’identifiants de glyphes attendu lorsque chaque fonction est activée. Désactiver l’une conserve l’autre et l’original reste éditable.
+
 ## Démonstration de sortie
 
 Repérer une tangente cassée, l’examiner sur Regular et Bold, vérifier le milieu à 550, puis comparer deux largeurs. Exporter le fichier et retrouver dans une lecture indépendante un changement de contour et un changement de métrique prévus. Montrer aussi un glyphe incompatible et la façon de le reprendre.
+
+Les tickets 4.9 à 4.11 forment une voie indépendante de l’extension multi-axes. Ouvrir le fichier exporté et démontrer le changement d’espacement puis la substitution de formes, en conservant la même chaîne de texte.

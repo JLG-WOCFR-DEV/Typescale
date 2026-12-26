@@ -104,6 +104,44 @@
 
 **Preuve attendue** — Recette D, tableau avant/après avec mesures et liste explicite des essais matériels ou humains restants. Tout contrôle bloquant dispose d’un cas reproductible.
 
+<a id="ticket-1-9"></a>
+
+## 1.9 — Choisir entre découvrir, reprendre et dessiner
+
+**Dépend de** 1.2.
+
+1. Tester trois entrées à l’accueil sans hash. « Je découvre » ouvre un premier exemple guidé, « Je reprends » annonce la salle et le projet mémorisés, « Je dessine » ouvre Ductus. Conserver un accès direct à Spécimen.
+2. Garder la priorité des liens partagés, l’historique, la famille et la langue. En profil vierge, expliquer où retrouver une séance ou une sauvegarde. N’écrire aucune progression en ouvrant l’accueil.
+3. Comparer avec l’accueil actuel pendant le pilote 7.1. Si la reprise devient moins facile, garder l’accès direct depuis Spécimen.
+
+**Preuve attendue** — Essais sur profil vide, séance périmée, lien direct et retour arrière. Une seule activation conduit à la dernière salle valide. Aucun écran d’accueil interposé dans un lien de cours.
+
+<a id="ticket-1-10"></a>
+
+## 1.10 — Faire écouter les parcours clés
+
+**Dépend de** 1.5, 1.9.
+
+1. Préparer une fiche pour VoiceOver sur Mac et NVDA sur Windows. Faire identifier la salle, la famille réellement rendue, l’objectif et la prochaine commande.
+2. Parcourir l’énoncé, trois modes Ductus, cinq repères d’Anatomie et l’aperçu d’une épreuve. Relever les annonces exactes, l’ordre et la possibilité de quitter chaque mode. Tester ensuite les retours d’erreur de sauvegarde lorsque 0.5 est disponible.
+3. Corriger les annonces redondantes ou absentes et documenter le parcours équivalent aux manipulations graphiques. Conserver les résultats automatisés séparément.
+
+**Preuve attendue** — Compte rendu d’écoute par lecteur et navigateur, tâche accomplie ou blocage, puis contre-essai. En attente d’un test humain, garder « À vérifier » et avancer sur les tâches indépendantes.
+
+<a id="ticket-1-11"></a>
+
+## 1.11 — Isoler les responsabilités du shell et de Fonte
+
+**Dépend de** 1.8.
+
+1. Recenser dans AtelierShell et FonteRoom les interactions qui partagent un état. Tester d’abord changement de salle, gestion du focus, import, erreur, sauvegarde et export depuis les composants actuels.
+2. Extraire une seule responsabilité par modification, par exemple la boîte d’import ou la gestion d’un dialogue. Garder les sélecteurs utiles et l’identité des éditeurs montés. Éviter les extractions sans bénéfice mesurable.
+3. Comparer les scénarios, le poids de démarrage et le nombre de montages après chaque extraction. Si une frontière ajoute un deuxième propriétaire de données, la revoir.
+
+**Preuve attendue** — Un test au niveau de chaque écran protège les flux principaux. Le focus, le brouillon, l’historique et l’export sont inchangés. Documenter les responsabilités conservées et les raisons.
+
 ## Démonstration de sortie
 
 Depuis Ductus, dessiner, agrandir l’atelier, replier le cours, modifier un réglage au clavier et revenir. Dans Fonte, comparer deux jalons puis quitter sans restaurer. Dans Maquette, projeter la double page, agrandir, ajuster et vérifier ses quatre coins.
+
+Pour les extensions 1.9 à 1.11, partir d’un lien partagé puis d’une ouverture sans lien. Retrouver la même salle avec le clavier et faire vérifier les annonces sur les deux plateformes.

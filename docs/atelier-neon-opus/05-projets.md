@@ -24,7 +24,7 @@
 
 ## 5.2 — Commencer, reprendre et remettre un projet
 
-**Dépend de** 5.1.
+**Dépend de** 5.1, 0.5.
 
 1. Placer les commandes dans Ressources et le guide de création. Lire la commande sans créer de projet. Proposer démarrer dans un nouveau projet, rattacher volontairement à l’actuel ou dupliquer.
 2. Conserver l’identifiant et la version de commande, l’étape, les observations et les références aux preuves. Réutiliser les jalons. Distinguer progression globale et avancement du projet. Rendre visible une preuve obsolète après changement du dessin.

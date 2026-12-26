@@ -1,8 +1,8 @@
 # Roadmap produit et technique
 
-## Plan de réalisation Neon / Opus — 14 décembre 2026
+## Plan de réalisation Neon / Opus — 26 décembre 2026
 
-La [roadmap du premier geste au livre](./ROADMAP-NEON-OPUS.md) détaille les six prochains lots. Pour démarrer ou changer de modèle, consulter les [prompts de pilotage](./docs/atelier-neon-opus/PILOTAGE.md), le [suivi des 48 tickets](./docs/atelier-neon-opus/SUIVI.md) et la [recette locale](./docs/atelier-neon-opus/RECETTE.md). Les plans antérieurs ci-dessous restent consultables comme historique.
+La [roadmap du premier geste au livre](./ROADMAP-NEON-OPUS.md) détaille huit lots. Commencer par [la sauvegarde et la reprise](docs/atelier-neon-opus/00-fiabilite.md), puis organiser [un pilote en classe](docs/atelier-neon-opus/07-enseignement.md#ticket-7-1) dès que les premières mesures sont disponibles. Pour démarrer ou changer de modèle, consulter les [prompts de pilotage](./docs/atelier-neon-opus/PILOTAGE.md), le [suivi des 72 tickets](./docs/atelier-neon-opus/SUIVI.md) et la [recette locale](./docs/atelier-neon-opus/RECETTE.md). Les plans antérieurs ci-dessous restent consultables comme historique.
 
 ## Consolidation technique — 13 octobre 2026
 
