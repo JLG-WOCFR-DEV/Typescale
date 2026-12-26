@@ -40,6 +40,20 @@ export const commonEn = {
         action: 'Resume my session',
         target: '{{number}} {{room}} · {{face}}',
     },
+    welcome: {
+        region: 'Atelier welcome',
+        title: 'Choose your starting point',
+        continueSpecimen: 'Continue in Specimen',
+        discoverTitle: 'Discover',
+        discoverBody: 'First guided example: 03 Anatomy ({{face}}) to name letterform parts.',
+        resumeTitle: 'Resume',
+        resumeProject: 'Project: {{project}}',
+        resumeEmpty:
+            'No saved session in this browser yet. Your work saves here automatically; you can also restore a backup (.json).',
+        restoreBackup: 'Restore a backup (.json)',
+        drawTitle: 'Draw',
+        drawBody: 'Open 01 Ductus ({{face}}) to practice stroke order and direction.',
+    },
     app: {
         title: 'Atelier — typography',
         description:

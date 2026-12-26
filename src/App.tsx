@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { DEFAULT_FACE, FACES, type Face, type FaceId } from './data/library';
 import { neighborRoom, parsePlace, placeHash, placeTitle, type AtelierPlace } from './data/place';
 import { AtelierShell } from './components/AtelierShell';
+import { AtelierWelcome } from './components/AtelierWelcome';
 import { RoomErrorBoundary } from './components/RoomErrorBoundary';
 import { ROOM_BY_ID, ROOMS, type RoomComponent, type RoomId } from './rooms/registry';
 import { italicFileId } from './data/font-files';
@@ -38,13 +39,20 @@ function initialPlace(): AtelierPlace {
 
 export function App() {
     const { t, i18n } = useTranslation(['common', 'course']);
-    const [navigation, setNavigation] = useState(() => ({
-        place: initialPlace(),
-        resume: window.location.hash ? null : readSessionPlace(),
-        record: Boolean(parsePlace(window.location.hash)),
-    }));
+    const [navigation, setNavigation] = useState(() => {
+        const hasHash = Boolean(window.location.hash);
+        const directEntry = new URLSearchParams(window.location.search).get('direct') === '1';
+        return {
+            place: initialPlace(),
+            resume: hasHash ? null : readSessionPlace(),
+            welcome: !hasHash && !directEntry,
+            record: Boolean(parsePlace(window.location.hash)),
+        };
+    });
+    const [backupRequestId, setBackupRequestId] = useState(0);
     const { room, faceId } = navigation.place;
     const resume = navigation.resume;
+    const showWelcome = navigation.welcome;
     const [roomAttempts, setRoomAttempts] = useState<Partial<Record<RoomId, number>>>({});
     const { fonts } = useReferenceFonts();
     useCourseFonts(room, faceId);
@@ -87,7 +95,13 @@ export function App() {
             const next = parsePlace(window.location.hash);
             if (!next) return;
             flushPendingWorkspaceWrite();
-            setNavigation(cur => ({ ...cur, place: next, resume: null, record: true }));
+            setNavigation(cur => ({
+                ...cur,
+                place: next,
+                resume: null,
+                welcome: false,
+                record: true,
+            }));
         };
         window.addEventListener('hashchange', onHash);
         window.addEventListener('popstate', onHash);
@@ -102,6 +116,7 @@ export function App() {
         setNavigation(current => ({
             place: { ...current.place, room: id },
             resume: null,
+            welcome: false,
             record: true,
         }));
     }, []);
@@ -110,6 +125,7 @@ export function App() {
         setNavigation(current => ({
             place: { ...current.place, faceId: id },
             resume: null,
+            welcome: false,
             record: true,
         }));
     }, []);
@@ -118,6 +134,7 @@ export function App() {
         setNavigation(current => ({
             place: { ...current.place, room: neighborRoom(current.place.room, delta) },
             resume: null,
+            welcome: false,
             record: true,
         }));
     }, []);
@@ -126,8 +143,25 @@ export function App() {
         const hash = placeHash(place.room, place.faceId);
         // Save the outgoing page's scroll position before React replaces its content.
         if (window.location.hash !== hash) history.pushState(null, '', hash);
-        setNavigation({ place, resume: null, record: true });
+        setNavigation({ place, resume: null, welcome: false, record: true });
     }, []);
+
+    const focusCourseMain = useCallback(() => {
+        queueMicrotask(() => {
+            const main = document.getElementById('course-content');
+            main?.scrollIntoView({ block: 'start' });
+            main?.focus({ preventScroll: true });
+        });
+    }, []);
+
+    const navigateFromWelcome = useCallback(
+        (place: AtelierPlace) => {
+            flushPendingWorkspaceWrite();
+            setNavigation({ place, resume: null, welcome: false, record: true });
+            focusCourseMain();
+        },
+        [focusCourseMain]
+    );
 
     return (
         <AtelierShell
@@ -137,31 +171,21 @@ export function App() {
             onFace={onFace}
             onStep={onStep}
             onPlace={onPlace}
+            backupRequestId={backupRequestId}
         >
-            {resume && (
-                <div className="border-b border-(--color-rule) px-4 py-3 sm:px-8">
-                    <button
-                        type="button"
-                        className="min-h-11 border border-(--color-ink) px-4 py-2 text-left text-ui-control"
-                        onClick={() => {
-                            setNavigation({ place: resume, resume: null, record: true });
-                            queueMicrotask(() => {
-                                const main = document.getElementById('course-content');
-                                main?.scrollIntoView({ block: 'start' });
-                                main?.focus({ preventScroll: true });
-                            });
-                        }}
-                    >
-                        <span className="block font-medium">{t($ => $.resume.action)}</span>
-                        <span className="block text-(--color-ink-soft)">
-                            {t($ => $.resume.target, {
-                                number: ROOM_BY_ID[resume.room].num,
-                                room: t($ => $.rooms[resume.room].title, { ns: 'course' }),
-                                face: t($ => $.faces[resume.faceId].name, { ns: 'course' }),
-                            })}
-                        </span>
-                    </button>
-                </div>
+            {showWelcome && (
+                <AtelierWelcome
+                    faceId={face.id}
+                    sessionPlace={resume}
+                    onDiscover={() => navigateFromWelcome({ room: 'anatomie', faceId: face.id })}
+                    onResume={target => navigateFromWelcome(target)}
+                    onDraw={() => navigateFromWelcome({ room: 'ductus', faceId: face.id })}
+                    onContinueSpecimen={() => {
+                        setNavigation(cur => ({ ...cur, welcome: false, resume: null }));
+                        focusCourseMain();
+                    }}
+                    onOpenBackup={() => setBackupRequestId(n => n + 1)}
+                />
             )}
             <RoomErrorBoundary
                 resetKey={roomRenderKey}

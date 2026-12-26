@@ -37,6 +37,21 @@ export const commonFr = {
         action: 'Reprendre ma séance',
         target: '{{number}} {{room}} · {{face}}',
     },
+    welcome: {
+        region: 'Accueil de l’atelier',
+        title: 'Choisir votre point d’entrée',
+        continueSpecimen: 'Continuer dans Spécimen',
+        discoverTitle: 'Je découvre',
+        discoverBody:
+            'Premier exemple guidé : 03 Anatomie ({{face}}) pour nommer les parties d’une lettre.',
+        resumeTitle: 'Je reprends',
+        resumeProject: 'Projet : {{project}}',
+        resumeEmpty:
+            'Aucune séance enregistrée dans ce navigateur. Vos travaux sont mémorisés ici automatiquement ; vous pouvez aussi rouvrir une sauvegarde (.json).',
+        restoreBackup: 'Restaurer une sauvegarde (.json)',
+        drawTitle: 'Je dessine',
+        drawBody: 'Ouvrir 01 Ductus ({{face}}) pour tracer l’ordre et la direction des traits.',
+    },
     app: {
         title: 'Atelier — typographie',
         description:

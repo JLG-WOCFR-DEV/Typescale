@@ -112,10 +112,20 @@ type Props = {
     onFace: (id: FaceId) => void;
     onStep: (delta: number) => void;
     onPlace?: (place: AtelierPlace) => void;
+    backupRequestId?: number;
     children: React.ReactNode;
 };
 
-export function AtelierShell({ room, onRoom, face, onFace, onStep, onPlace, children }: Props) {
+export function AtelierShell({
+    room,
+    onRoom,
+    face,
+    onFace,
+    onStep,
+    onPlace,
+    backupRequestId = 0,
+    children,
+}: Props) {
     const { t } = useTranslation(['common', 'course']);
     const localeController = useLocaleController();
     const [mobileRoomsOpen, setMobileRoomsOpen] = useState(false);
@@ -207,6 +217,10 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, onPlace, chil
         },
         [commandDialogMode, onStep, redo, undo]
     );
+
+    useEffect(() => {
+        if (backupRequestId > 0) setBackupOpen(true);
+    }, [backupRequestId]);
 
     useEffect(() => {
         if (commandDialogMode !== null) return;

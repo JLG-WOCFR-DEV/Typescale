@@ -102,8 +102,9 @@ function load(): LearningSnapshot {
         return { completed: new Set(), storageStatus: 'memory' };
     }
     const migrated = migrateFromProjects();
+    if (!migrated.length) return { completed: new Set(), storageStatus: 'saved' };
     const next = persist(new Set(migrated));
-    if (migrated.length) queueMicrotask(() => stripProjectSettingPrefix(SETTING_PREFIX));
+    queueMicrotask(() => stripProjectSettingPrefix(SETTING_PREFIX));
     return next;
 }
 

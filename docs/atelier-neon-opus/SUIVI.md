@@ -42,19 +42,19 @@ Remplacer le tiret dans la dernière colonne par la date de l’entrée de journ
 
 ## Lot 1
 
-| ID   | Travail                                                                        | Prérequis       | Taille | Jalon  | État    | Dernière preuve |
-| ---- | ------------------------------------------------------------------------------ | --------------- | ------ | ------ | ------- | --------------- |
-| 1.1  | [Établir la référence des 26 salles](01-interface.md#ticket-1-1)               | aucun prérequis | M      | Après  | À faire | —               |
-| 1.2  | [Aligner les commandes et sécuriser leurs états](01-interface.md#ticket-1-2)   | 1.1             | M      | Après  | À faire | —               |
-| 1.3  | [Entrer et sortir de l’atelier plein écran](01-interface.md#ticket-1-3)        | 1.2             | M      | Après  | À faire | —               |
-| 1.4  | [Rendre les panneaux réglables](01-interface.md#ticket-1-4)                    | 1.3             | M      | Après  | À faire | —               |
-| 1.5  | [Ajuster les planches et enrichir Projection](01-interface.md#ticket-1-5)      | 1.4             | L      | Après  | À faire | —               |
-| 1.6  | [Comparer deux états avec un séparateur](01-interface.md#ticket-1-6)           | 1.3             | M      | Après  | À faire | —               |
-| 1.7  | [Feuilleter les jalons sans les restaurer](01-interface.md#ticket-1-7)         | 1.6             | M      | Après  | À faire | —               |
-| 1.8  | [Vérifier l’interface complète](01-interface.md#ticket-1-8)                    | 1.5, 1.7        | M      | Après  | À faire | —               |
-| 1.9  | [Choisir entre découvrir, reprendre et dessiner](01-interface.md#ticket-1-9)   | 0.3             | S      | V1 · 7 | À faire | —               |
-| 1.10 | [Faire écouter les parcours clés](01-interface.md#ticket-1-10)                 | 1.5, 1.9        | M      | Après  | À faire | —               |
-| 1.11 | [Isoler les responsabilités du shell et de Fonte](01-interface.md#ticket-1-11) | 1.8             | M      | Après  | À faire | —               |
+| ID   | Travail                                                                        | Prérequis       | Taille | Jalon  | État    | Dernière preuve                     |
+| ---- | ------------------------------------------------------------------------------ | --------------- | ------ | ------ | ------- | ----------------------------------- |
+| 1.1  | [Établir la référence des 26 salles](01-interface.md#ticket-1-1)               | aucun prérequis | M      | Après  | À faire | —                                   |
+| 1.2  | [Aligner les commandes et sécuriser leurs états](01-interface.md#ticket-1-2)   | 1.1             | M      | Après  | À faire | —                                   |
+| 1.3  | [Entrer et sortir de l’atelier plein écran](01-interface.md#ticket-1-3)        | 1.2             | M      | Après  | À faire | —                                   |
+| 1.4  | [Rendre les panneaux réglables](01-interface.md#ticket-1-4)                    | 1.3             | M      | Après  | À faire | —                                   |
+| 1.5  | [Ajuster les planches et enrichir Projection](01-interface.md#ticket-1-5)      | 1.4             | L      | Après  | À faire | —                                   |
+| 1.6  | [Comparer deux états avec un séparateur](01-interface.md#ticket-1-6)           | 1.3             | M      | Après  | À faire | —                                   |
+| 1.7  | [Feuilleter les jalons sans les restaurer](01-interface.md#ticket-1-7)         | 1.6             | M      | Après  | À faire | —                                   |
+| 1.8  | [Vérifier l’interface complète](01-interface.md#ticket-1-8)                    | 1.5, 1.7        | M      | Après  | À faire | —                                   |
+| 1.9  | [Choisir entre découvrir, reprendre et dessiner](01-interface.md#ticket-1-9)   | 0.3             | S      | V1 · 7 | Validé  | 2026-12-26 · tests 1.9 + Chrome 159 |
+| 1.10 | [Faire écouter les parcours clés](01-interface.md#ticket-1-10)                 | 1.5, 1.9        | M      | Après  | À faire | —                                   |
+| 1.11 | [Isoler les responsabilités du shell et de Fonte](01-interface.md#ticket-1-11) | 1.8             | M      | Après  | À faire | —                                   |
 
 ## Lot 2
 
@@ -344,3 +344,26 @@ Copier ce modèle sous « Journal », en gardant les entrées précédentes. Ne 
 - **Essais non réalisés** : test navigateur exécuté sur Chrome macOS (pas encore rejoué sur Safari/WebKit ni Firefox).
 - **Taille** : `M` réalisée en une passe, aucun repli nécessaire. Toute la chaîne fiabilité V1 du lot 0 (`0.1 → 0.6 → 0.2 → 0.3 → 0.4 → 0.5`) est désormais validée (6/10 du jalon V1).
 - **Prochaine action concrète** : ouvrir `1.9` (`V1 · 7` — _Choisir entre découvrir, reprendre et dessiner_) ou `4.9` (`V1 · 8` — _Transférer un essai de crénage au projet_). Premier test à relancer : `npm test -- src/lib/atelier-restore.test.tsx src/components/BackupDialog.test.tsx src/lib/atelier-backup.test.ts`.
+
+### 2026-12-26 · Ticket 1.9 — Choisir entre découvrir, reprendre et dessiner
+
+- **Révision de départ** : branche `main`, commit `9eb31ac` (ticket `0.5` commité en local).
+- **Résultat observable et étape terminée** :
+    1. **Accueil à trois entrées sur ouverture sans hash** ([src/components/AtelierWelcome.tsx](../../src/components/AtelierWelcome.tsx), [src/App.tsx](../../src/App.tsx), [src/components/AtelierShell.tsx](../../src/components/AtelierShell.tsx)) :
+        - **« Je découvre »** ouvre le premier exemple guidé (`03 Anatomie` sur la famille active), place le focus sur `<main>` et conserve la langue.
+        - **« Je reprends »** s’appuie sur le store hydraté (`0.3`) : annonce la salle mémorisée, la famille **et le nom du projet** en une seule activation ; en cas de séance périmée/invalide mais avec un projet significatif présent, retombe proprement sur `11 Fonte` pour ce projet ; en profil vierge, explique où retrouver une séance locale et propose un bouton direct **Restaurer une sauvegarde (.json)** ouvrant `BackupDialog`.
+        - **« Je dessine »** ouvre `01 Ductus` sur la famille active et conserve l’historique navigateur (retour arrière vers Spécimen sans boucle).
+        - **Accès direct à Spécimen conservé** : Spécimen reste visible juste sous le bandeau d’accueil avec un bouton **Continuer dans Spécimen**, et `?direct=1` garde l’ouverture directe sans bandeau comme point de comparaison pour le pilote `7.1`.
+    2. **Priorité des liens partagés et zéro écriture de progression** ([src/lib/learning-progress.ts](../../src/lib/learning-progress.ts)) :
+        - Tout lien direct avec hash (`#/echelle/didot`, `#/fonte/garamond`, etc.) ouvre la salle cible sans interposer aucun accueil.
+        - `learning-progress.ts` n’écrit plus `atelier-learning-v1` au démarrage quand aucune salle n’est encore validée ; l’ouverture sans hash laisse `atelier-learning-v1` et `atelier-session-place-v1` intacts (`null`).
+- **Preuves et mesures** :
+    - `npm run check` (job Portly `tmp_96699048`, exit 0) : `oxfmt`, `oxlint --deny-warnings`, **142 fichiers / 733 tests verts** (dont 5 nouveaux tests dans `src/components/AtelierWelcome.test.tsx` couvrant profil vierge sans écriture, « Je découvre » au clavier + retour arrière, « Je dessine », séance périmée avec projet hydraté, lien direct + `?direct=1`, ouverture de `BackupDialog` et « Continuer dans Spécimen » ; tous les 10 tests `App.test.tsx` et 32 tests `AtelierShell.test.tsx` inchangés et verts).
+    - **Budget de distribution** : `Bundle: 3.70 Mo (entrée 465.6 Ko), 40 fontes (0.86 Mo), marge 64 426 octets ; licences 5 fichiers ; 71 empreintes locales contrôlées.` (sous les plafonds `470 Ko` et `3,765 Mo`).
+    - **Vérification Chrome headless `159.0.8154.6` sur `dist/` réel (job Portly `tmp_96699048`, exit 0)** : profil vierge sans hash (`freshLearningNull: true`, `freshSessionNull: true`, `overflowDesktop: false`, `overflowMobile: false` à `390 × 844`), clic « Je dessine » + `goBack()` vers `#/specimen/inter`, lien direct `#/fonte/garamond` sans accueil (`welcomeOnDirectLink: 0`), saisie de `Garamond Accueil 1.9`, fermeture/réouverture du navigateur puis reprise en un clic depuis « Je reprends » (`resumedFamilyName: "Garamond Accueil 1.9"`).
+- **Fichiers modifiés / nouveaux** :
+    - Nouveaux : `src/components/AtelierWelcome.tsx`, `src/components/AtelierWelcome.test.tsx`.
+    - Modifiés : `src/App.tsx`, `src/components/AtelierShell.tsx`, `src/lib/learning-progress.ts`, `src/i18n/resources/fr/common.ts`, `src/i18n/resources/en/common.ts`, `docs/atelier-neon-opus/SUIVI.md`.
+- **Essais non réalisés** : test navigateur exécuté sur Chrome macOS ; observation humaine prévue pendant le pilote `7.1` (et écoute lecteur d’écran en `1.10`).
+- **Taille** : `S` confirmée (1 session), aucun repli nécessaire.
+- **Prochaine action concrète** : ouvrir `4.9` (`V1 · 8` — _Transférer un essai de crénage au projet_). Premier test à relancer : `npm test -- src/components/AtelierWelcome.test.tsx src/App.test.tsx`.
