@@ -16,11 +16,26 @@ function addBundles(locale: LoadableLocale, pack: Record<string, object>) {
     }
 }
 
+let frenchPackEnsurer: (() => Promise<void>) | null = null;
+
+export function registerFrenchPackEnsurer(ensurer: () => Promise<void>) {
+    frenchPackEnsurer = ensurer;
+}
+
 export async function ensureLocaleResources(locale: LoadableLocale): Promise<void> {
-    if (locale === 'fr' || i18n.hasResourceBundle(locale, defaultNamespace)) return;
+    if (locale === 'fr') {
+        await frenchPackEnsurer?.();
+        return;
+    }
+    if (i18n.hasResourceBundle(locale, defaultNamespace)) return;
     const { englishResources } = await import('./packs/en');
     if (locale === 'en-XA') addBundles('en-XA', pseudoLocalize(englishResources));
     else addBundles('en', englishResources);
+}
+
+export async function preloadAllFrenchResourcesForTests(): Promise<void> {
+    const { frenchResources } = await import('./packs/fr');
+    addBundles('fr', frenchResources);
 }
 
 export function initI18n(locale: UiLocale, options: { pseudo?: boolean } = {}): Promise<unknown> {
@@ -36,7 +51,7 @@ export function initI18n(locale: UiLocale, options: { pseudo?: boolean } = {}): 
                 ns: ['common', 'course', 'rooms', 'exports', 'learning'],
                 defaultNS: defaultNamespace,
                 fallbackNS: defaultNamespace,
-                resources: { fr: resources.fr },
+                resources: { fr: { ...resources.fr } },
                 returnNull: false,
                 interpolation: { escapeValue: false },
                 react: { useSuspense: false },
@@ -47,7 +62,7 @@ export function initI18n(locale: UiLocale, options: { pseudo?: boolean } = {}): 
                     await ensureLocaleResources(resolved);
                     await i18n.changeLanguage(resolved);
                 } catch (error) {
-                    // French is bundled with the entry chunk: keep the atelier usable.
+                    // Core French shell/course/learning stay bundled with the entry chunk.
                     console.error('Locale resources unavailable, staying in French', error);
                 }
             });

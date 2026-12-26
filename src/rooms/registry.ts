@@ -1,8 +1,18 @@
 import type { ComponentType } from 'react';
 import type { Face, FaceId } from '../data/library';
 import { LEARNING_CONTRACTS, LEARNING_GROUPS } from '../data/learning';
+import { ensureFrenchRoomResources, type FrenchRoomPackId } from '../i18n/room-packs';
 
 export type RoomComponent = ComponentType<{ face: Face; onFace?: (id: FaceId) => void }>;
+
+function loadRoom(
+    id: FrenchRoomPackId,
+    loader: () => Promise<RoomComponent>
+): Promise<RoomComponent> {
+    return Promise.all([ensureFrenchRoomResources(id), loader()]).then(
+        ([, component]) => component
+    );
+}
 
 export type RoomDefinition = {
     id: string;
@@ -23,7 +33,10 @@ export const ROOMS = [
         title: 'Spécimen',
         blurb: 'Juger une face.',
         contract: LEARNING_CONTRACTS.specimen,
-        load: () => import('./SpecimenRoom').then(module => module.SpecimenRoom),
+        load: () =>
+            loadRoom('specimen', () =>
+                import('./SpecimenRoom').then(module => module.SpecimenRoom)
+            ),
     },
     {
         id: 'ductus',
@@ -31,7 +44,8 @@ export const ROOMS = [
         title: 'Ductus',
         blurb: 'Ordre et direction des traits.',
         contract: LEARNING_CONTRACTS.ductus,
-        load: () => import('./DuctusRoom').then(module => module.DuctusRoom),
+        load: () =>
+            loadRoom('ductus', () => import('./DuctusRoom').then(module => module.DuctusRoom)),
     },
     {
         id: 'histoire',
@@ -39,7 +53,8 @@ export const ROOMS = [
         title: 'Écriture',
         blurb: 'De la pierre au romain.',
         contract: LEARNING_CONTRACTS.histoire,
-        load: () => import('./WritingRoom').then(module => module.WritingRoom),
+        load: () =>
+            loadRoom('histoire', () => import('./WritingRoom').then(module => module.WritingRoom)),
     },
     {
         id: 'anatomie',
@@ -47,7 +62,8 @@ export const ROOMS = [
         title: 'Anatomie',
         blurb: 'Nommer les parties.',
         contract: LEARNING_CONTRACTS.anatomie,
-        load: () => import('./AnatomyRoom').then(module => module.AnatomyRoom),
+        load: () =>
+            loadRoom('anatomie', () => import('./AnatomyRoom').then(module => module.AnatomyRoom)),
     },
     {
         id: 'classification',
@@ -55,7 +71,10 @@ export const ROOMS = [
         title: 'Classification',
         blurb: 'Familles de caractères et limites.',
         contract: LEARNING_CONTRACTS.classification,
-        load: () => import('./ClassificationRoom').then(module => module.ClassificationRoom),
+        load: () =>
+            loadRoom('classification', () =>
+                import('./ClassificationRoom').then(module => module.ClassificationRoom)
+            ),
     },
     {
         id: 'machine',
@@ -63,7 +82,8 @@ export const ROOMS = [
         title: 'Machine',
         blurb: 'Chasse fixe, Selectric.',
         contract: LEARNING_CONTRACTS.machine,
-        load: () => import('./MachineRoom').then(module => module.MachineRoom),
+        load: () =>
+            loadRoom('machine', () => import('./MachineRoom').then(module => module.MachineRoom)),
     },
     {
         id: 'fichier',
@@ -71,7 +91,7 @@ export const ROOMS = [
         title: 'Fichier',
         blurb: 'Bézier, tables, variable.',
         contract: LEARNING_CONTRACTS.fichier,
-        load: () => import('./FileRoom').then(module => module.FileRoom),
+        load: () => loadRoom('fichier', () => import('./FileRoom').then(module => module.FileRoom)),
     },
     {
         id: 'raster',
@@ -79,7 +99,8 @@ export const ROOMS = [
         title: 'Raster',
         blurb: 'Aliasing, hinting, opsz.',
         contract: LEARNING_CONTRACTS.raster,
-        load: () => import('./RasterRoom').then(module => module.RasterRoom),
+        load: () =>
+            loadRoom('raster', () => import('./RasterRoom').then(module => module.RasterRoom)),
     },
     {
         id: 'espace',
@@ -87,7 +108,8 @@ export const ROOMS = [
         title: 'Espacement',
         blurb: 'Approche, crénage, interlignage.',
         contract: LEARNING_CONTRACTS.espace,
-        load: () => import('./EspaceRoom').then(module => module.EspaceRoom),
+        load: () =>
+            loadRoom('espace', () => import('./EspaceRoom').then(module => module.EspaceRoom)),
     },
     {
         id: 'echelle',
@@ -95,7 +117,8 @@ export const ROOMS = [
         title: 'Échelle',
         blurb: 'Hiérarchie, rythme.',
         contract: LEARNING_CONTRACTS.echelle,
-        load: () => import('./EchelleRoom').then(module => module.EchelleRoom),
+        load: () =>
+            loadRoom('echelle', () => import('./EchelleRoom').then(module => module.EchelleRoom)),
     },
     {
         id: 'appariement',
@@ -103,7 +126,10 @@ export const ROOMS = [
         title: 'Appariement',
         blurb: 'Associer des polices.',
         contract: LEARNING_CONTRACTS.appariement,
-        load: () => import('./AppariementRoom').then(module => module.AppariementRoom),
+        load: () =>
+            loadRoom('appariement', () =>
+                import('./AppariementRoom').then(module => module.AppariementRoom)
+            ),
     },
     {
         id: 'figma',
@@ -111,7 +137,7 @@ export const ROOMS = [
         title: 'Vers Figma',
         blurb: 'Construire un glyphe.',
         contract: LEARNING_CONTRACTS.figma,
-        load: () => import('./FigmaRoom').then(module => module.FigmaRoom),
+        load: () => loadRoom('figma', () => import('./FigmaRoom').then(module => module.FigmaRoom)),
     },
     {
         id: 'fonte',
@@ -119,7 +145,7 @@ export const ROOMS = [
         title: 'Fonte',
         blurb: 'Du SVG à la fonte.',
         contract: LEARNING_CONTRACTS.fonte,
-        load: () => import('./FonteRoom').then(module => module.FonteRoom),
+        load: () => loadRoom('fonte', () => import('./FonteRoom').then(module => module.FonteRoom)),
     },
     {
         id: 'variable',
@@ -127,7 +153,10 @@ export const ROOMS = [
         title: 'Variable',
         blurb: 'Deux masters, un axe.',
         contract: LEARNING_CONTRACTS.variable,
-        load: () => import('./VariableFontRoom').then(module => module.VariableFontRoom),
+        load: () =>
+            loadRoom('variable', () =>
+                import('./VariableFontRoom').then(module => module.VariableFontRoom)
+            ),
     },
     {
         id: 'italique',
@@ -135,7 +164,10 @@ export const ROOMS = [
         title: 'Italique',
         blurb: 'Romain, italique et oblique.',
         contract: LEARNING_CONTRACTS.italique,
-        load: () => import('./ItaliqueRoom').then(module => module.ItaliqueRoom),
+        load: () =>
+            loadRoom('italique', () =>
+                import('./ItaliqueRoom').then(module => module.ItaliqueRoom)
+            ),
     },
     {
         id: 'epreuve',
@@ -143,7 +175,8 @@ export const ROOMS = [
         title: 'Épreuve',
         blurb: 'Composer une page.',
         contract: LEARNING_CONTRACTS.epreuve,
-        load: () => import('./EpreuveRoom').then(module => module.EpreuveRoom),
+        load: () =>
+            loadRoom('epreuve', () => import('./EpreuveRoom').then(module => module.EpreuveRoom)),
     },
     {
         id: 'composition',
@@ -151,7 +184,10 @@ export const ROOMS = [
         title: 'Composition',
         blurb: 'Espaces, langues.',
         contract: LEARNING_CONTRACTS.composition,
-        load: () => import('./CompositionRoom').then(module => module.CompositionRoom),
+        load: () =>
+            loadRoom('composition', () =>
+                import('./CompositionRoom').then(module => module.CompositionRoom)
+            ),
     },
     {
         id: 'approche',
@@ -159,7 +195,10 @@ export const ROOMS = [
         title: 'Approche',
         blurb: 'nnnn, nonon.',
         contract: LEARNING_CONTRACTS.approche,
-        load: () => import('./ApprocheRoom').then(module => module.ApprocheRoom),
+        load: () =>
+            loadRoom('approche', () =>
+                import('./ApprocheRoom').then(module => module.ApprocheRoom)
+            ),
     },
     {
         id: 'optique',
@@ -167,7 +206,8 @@ export const ROOMS = [
         title: 'Optique',
         blurb: 'Adapter le dessin au corps.',
         contract: LEARNING_CONTRACTS.optique,
-        load: () => import('./OptiqueRoom').then(module => module.OptiqueRoom),
+        load: () =>
+            loadRoom('optique', () => import('./OptiqueRoom').then(module => module.OptiqueRoom)),
     },
     {
         id: 'neural',
@@ -175,7 +215,8 @@ export const ROOMS = [
         title: 'Neural',
         blurb: 'Rêve, NIV, script.',
         contract: LEARNING_CONTRACTS.neural,
-        load: () => import('./NeuralRoom').then(module => module.NeuralRoom),
+        load: () =>
+            loadRoom('neural', () => import('./NeuralRoom').then(module => module.NeuralRoom)),
     },
     {
         id: 'shaping',
@@ -183,7 +224,8 @@ export const ROOMS = [
         title: 'Shaping',
         blurb: 'Du texte aux glyphes.',
         contract: LEARNING_CONTRACTS.shaping,
-        load: () => import('./ShapingRoom').then(module => module.ShapingRoom),
+        load: () =>
+            loadRoom('shaping', () => import('./ShapingRoom').then(module => module.ShapingRoom)),
     },
     {
         id: 'interface',
@@ -191,7 +233,10 @@ export const ROOMS = [
         title: 'Interface',
         blurb: 'Tester la typo en produit.',
         contract: LEARNING_CONTRACTS.interface,
-        load: () => import('./InterfaceRoom').then(module => module.InterfaceRoom),
+        load: () =>
+            loadRoom('interface', () =>
+                import('./InterfaceRoom').then(module => module.InterfaceRoom)
+            ),
     },
     {
         id: 'maquette',
@@ -200,7 +245,10 @@ export const ROOMS = [
         title: 'Maquette',
         blurb: 'Construire la double page.',
         contract: LEARNING_CONTRACTS.maquette,
-        load: () => import('./MaquetteRoom').then(module => module.MaquetteRoom),
+        load: () =>
+            loadRoom('maquette', () =>
+                import('./MaquetteRoom').then(module => module.MaquetteRoom)
+            ),
     },
     {
         id: 'livre',
@@ -209,7 +257,7 @@ export const ROOMS = [
         title: 'Livre',
         blurb: 'Conduire une lecture longue.',
         contract: LEARNING_CONTRACTS.livre,
-        load: () => import('./LivreRoom').then(module => module.LivreRoom),
+        load: () => loadRoom('livre', () => import('./LivreRoom').then(module => module.LivreRoom)),
     },
     {
         id: 'edition',
@@ -218,7 +266,8 @@ export const ROOMS = [
         title: 'Édition',
         blurb: 'Notes, légendes et tableaux.',
         contract: LEARNING_CONTRACTS.edition,
-        load: () => import('./EditionRoom').then(module => module.EditionRoom),
+        load: () =>
+            loadRoom('edition', () => import('./EditionRoom').then(module => module.EditionRoom)),
     },
     {
         id: 'impression',
@@ -226,7 +275,10 @@ export const ROOMS = [
         title: 'Impression',
         blurb: 'Encres, passages et prépresse.',
         contract: LEARNING_CONTRACTS.impression,
-        load: () => import('./PrintmakingRoom').then(module => module.PrintmakingRoom),
+        load: () =>
+            loadRoom('impression', () =>
+                import('./PrintmakingRoom').then(module => module.PrintmakingRoom)
+            ),
     },
 ] as const satisfies readonly RoomDefinition[];
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { englishResources } from './packs/en';
+import { frenchResources } from './packs/fr';
 import { resources } from './resources';
 
 function leaves(value: unknown, prefix = ''): Map<string, string> {
@@ -21,12 +22,13 @@ function variables(text: string): string[] {
 }
 
 describe('translation resources', () => {
-    it('keeps French in the initial bundle and English as a separate pack', () => {
+    it('keeps only core French namespaces in the initial bundle and defers room/English packs', () => {
         expect(Object.keys(resources)).toEqual(['fr']);
+        expect(Object.keys(resources.fr).sort()).toEqual(['common', 'course', 'learning']);
     });
 
     it('keeps French and English keys and placeholders aligned', () => {
-        const fr = leaves(resources.fr);
+        const fr = leaves(frenchResources);
         const en = leaves(englishResources);
         expect([...en.keys()].sort()).toEqual([...fr.keys()].sort());
         for (const [key, text] of fr) {

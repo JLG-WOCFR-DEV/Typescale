@@ -48,6 +48,8 @@ export const commonFr = {
         search: 'Rechercher',
         resources: 'Ressources',
         settings: 'Réglages',
+        historyAtlas: 'Atlas historique',
+        creationGuide: 'Guide de création',
         fontLicenses: 'Licences des polices',
         opensInNewTab: '(nouvel onglet)',
 

@@ -29,9 +29,15 @@ const LIMITS = {
     // chunking saves about 9 KB. Measured at 4,172,355 bytes; keep the 553-byte margin.
     // Bilingual drawing exercises, accent construction, kerning practice and Italic export
     // add about 16.4 KB of JS/text/CSS, without shipping another font.
-    totalBytes: 4_192_200,
-    fontBytes: 2_000_000,
-    fontFiles: 90,
+    // 2026-12 (0.6): removed 28 duplicate .woff files (-584,584 B) and deferred unopened
+    // room French i18n + Google Fonts catalogue out of cold load (entry JS 649 KB -> 436 KB).
+    // Measured at ~3,613,800 B total (40 .woff2 = 858,312 B) and ~435,900 B entry JS.
+    // Keep an explicit ~150 KB V1 reserve (0.2-0.5 storage/export/sync, 1.2/1.9 UI, 4.10 GPOS)
+    // and lock in zero duplicate .woff binaries so the 584 KB gain cannot silently erode.
+    totalBytes: 3_765_000,
+    entryJsBytes: 470_000,
+    fontBytes: 900_000,
+    fontFiles: 40,
 };
 
 function filesUnder(directory) {
@@ -52,13 +58,20 @@ const fonts = files.filter(file =>
 // Oct. 2026 (H3): license texts must ship with the fonts (OFL 1.1 §2). They are legal
 // text, never loaded by the app, so they stay outside the performance budget.
 const licenseFiles = files.filter(file => file.name.startsWith('licenses/'));
+const indexHtml = readFileSync(join(DIST_DIR, 'index.html'), 'utf8');
+const entryJsRef = indexHtml.match(/<script[^>]+type="module"[^>]+src="\.\/([^"]+)"/)?.[1];
+const entryJsFile = files.find(file => file.name === entryJsRef);
 const metrics = {
     totalBytes: files
         .filter(file => !licenseFiles.includes(file))
         .reduce((total, file) => total + file.bytes, 0),
+    entryJsBytes: entryJsFile?.bytes ?? 0,
     fontBytes: fonts.reduce((total, file) => total + file.bytes, 0),
     fontFiles: fonts.length,
 };
+const duplicateWoffFiles = fonts
+    .filter(font => extname(font.path) === '.woff')
+    .map(font => font.name);
 const unexpectedFontSubsets = fonts
     .filter(font => !font.name.includes('-latin-'))
     .map(font => font.name);
@@ -107,9 +120,16 @@ if (missingLicenses.length) {
 if (unexpectedFontSubsets.length) {
     failures.push(`fontes hors sous-ensemble latin : ${unexpectedFontSubsets.join(', ')}`);
 }
+if (duplicateWoffFiles.length) {
+    failures.push(`doublons .woff présents dans dist : ${duplicateWoffFiles.join(', ')}`);
+}
+if (!entryJsFile) {
+    failures.push('script d’entrée introuvable dans dist/index.html');
+}
 
 console.log(
-    `Bundle: ${(metrics.totalBytes / 1_000_000).toFixed(2)} Mo, ` +
+    `Bundle: ${(metrics.totalBytes / 1_000_000).toFixed(2)} Mo ` +
+        `(entrée ${(metrics.entryJsBytes / 1_000).toFixed(1)} Ko), ` +
         `${metrics.fontFiles} fontes (${(metrics.fontBytes / 1_000_000).toFixed(2)} Mo), ` +
         `marge ${LIMITS.totalBytes - metrics.totalBytes} octets ; ` +
         `licences ${licenseFiles.length} fichiers ; ` +

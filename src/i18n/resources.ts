@@ -1,7 +1,7 @@
-import { frenchResources } from './packs/fr';
+import { frenchCoreResources } from './packs/fr-core';
 
 export const defaultNamespace = 'common';
 
 export const resources = {
-    fr: frenchResources,
+    fr: frenchCoreResources,
 } as const;

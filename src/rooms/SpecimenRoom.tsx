@@ -7,10 +7,65 @@ import { FitHeadline } from '../components/FitHeadline';
 import { SubstituteBanner } from '../components/SubstituteBanner';
 import { useTranslation } from 'react-i18next';
 import { useProjectSetting } from '../lib/td-draft';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { SpecimenComparison } from './SpecimenComparison';
+import '../specimen-google/specimen-google.css';
 
 const GoogleSpecimen = lazy(() => import('../specimen-google/GoogleSpecimen'));
+
+function GoogleSpecimenGate({
+    faceId,
+    sample,
+    english,
+}: {
+    faceId: string;
+    sample: string;
+    english: boolean;
+}) {
+    const [opened, setOpened] = useState(false);
+    const desktop = '__TAURI_INTERNALS__' in window;
+    if (opened) {
+        return (
+            <Suspense
+                fallback={
+                    <section className="google-specimen" aria-label="Google Fonts">
+                        <p role="status">
+                            {english ? 'Loading online catalogue…' : 'Chargement du catalogue…'}
+                        </p>
+                    </section>
+                }
+            >
+                <GoogleSpecimen initialEnabled faceId={faceId} sample={sample} />
+            </Suspense>
+        );
+    }
+    return (
+        <section className="google-specimen" aria-label="Google Fonts">
+            <header>
+                <div>
+                    <h2>Google Fonts</h2>
+                    <p>
+                        {english
+                            ? 'Compare up to four families using your specimen text.'
+                            : 'Comparez jusqu’à quatre familles sur le texte de votre spécimen.'}
+                    </p>
+                </div>
+            </header>
+            <button type="button" disabled={desktop} onClick={() => setOpened(true)}>
+                {english ? 'Open online catalogue' : 'Ouvrir le catalogue en ligne'}
+            </button>
+            <small>
+                {desktop
+                    ? english
+                        ? 'Online catalogue available on the website.'
+                        : 'Catalogue en ligne disponible sur le site web.'
+                    : english
+                      ? 'Selected fonts load from Google.'
+                      : 'Le navigateur contacte Google pour charger les fontes choisies.'}
+            </small>
+        </section>
+    );
+}
 
 const MOOD: Record<
     SpecimenMood,
@@ -162,9 +217,11 @@ export function SpecimenRoom({ face, onFace }: { face: Face; onFace?: (id: FaceI
                 </p>
             </section>
 
-            <Suspense fallback={null}>
-                <GoogleSpecimen faceId={face.id} sample={customText || primaryPhrase.text} />
-            </Suspense>
+            <GoogleSpecimenGate
+                faceId={face.id}
+                sample={customText || primaryPhrase.text}
+                english={Boolean(isEn)}
+            />
 
             <section className="grid min-h-[260px] grid-cols-1 md:grid-cols-2">
                 <div

@@ -9,7 +9,7 @@ import { mountPicker } from './picker';
 import { loadChoice } from './load';
 import './specimen-google.css';
 
-type Props = { faceId: string; sample: string };
+type Props = { faceId: string; sample: string; initialEnabled?: boolean };
 type Loaded = Effect.Success<ReturnType<typeof loadChoice>>;
 
 function VariantControls({
@@ -157,12 +157,12 @@ function FontCard({
     );
 }
 
-export default function GoogleSpecimen({ faceId, sample }: Props) {
+export default function GoogleSpecimen({ faceId, sample, initialEnabled = false }: Props) {
     const { i18n } = useTranslation();
     const en = i18n.resolvedLanguage?.startsWith('en') ?? false;
     const [raw, setRaw] = useProjectSetting(faceId, 'specimen.google.choices', '[]');
     const [size, setSize] = useProjectSetting(faceId, 'specimen.google.size', 32);
-    const [enabled, setEnabled] = useState(false);
+    const [enabled, setEnabled] = useState(initialEnabled);
     const [notice, setNotice] = useState('');
     const [busy, setBusy] = useState(false);
     const host = useRef<HTMLDivElement>(null);

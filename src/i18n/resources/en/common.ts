@@ -51,6 +51,8 @@ export const commonEn = {
         search: 'Search',
         resources: 'Resources',
         settings: 'Settings',
+        historyAtlas: 'Historical atlas',
+        creationGuide: 'Creation guide',
         fontLicenses: 'Font licenses',
         opensInNewTab: '(new tab)',
 

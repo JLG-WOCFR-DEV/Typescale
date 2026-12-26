@@ -2,13 +2,19 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 import { beforeEach } from 'vitest';
-import { ensureLocaleResources, i18n, initI18n } from '../i18n/config';
+import {
+    ensureLocaleResources,
+    i18n,
+    initI18n,
+    preloadAllFrenchResourcesForTests,
+} from '../i18n/config';
 import { resetLearningProgressForTests } from '../lib/learning-progress';
 import { resetWorkspaceStoreForTests } from '../lib/project-workspace';
 import { resetProjectAssetsForTests } from '../lib/project-assets';
 import { resetReadingPreferenceForTests } from '../lib/reading-preference';
 
 await initI18n('fr');
+await preloadAllFrenchResourcesForTests();
 await ensureLocaleResources('en');
 
 class MemoryStorage implements Storage {

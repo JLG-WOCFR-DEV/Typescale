@@ -29,17 +29,27 @@ import { CommandDialog, type CommandDialogMode } from './CommandDialog';
 import { useReferenceFonts } from '../lib/reference-fonts';
 import { containDialogTab } from '../lib/dialog-focus';
 
+import { ensureFrenchDialogResources } from '../i18n/room-packs';
+
 const ReferenceFontsDialog = lazy(() =>
     import('./ReferenceFontsDialog').then(module => ({ default: module.ReferenceFontsDialog }))
 );
 
-const HistoricalAtlas = lazy(() =>
-    import('./HistoricalAtlas').then(module => ({ default: module.HistoricalAtlas }))
-);
+const HistoricalAtlas = lazy(async () => {
+    const [, module] = await Promise.all([
+        ensureFrenchDialogResources('historyAtlas'),
+        import('./HistoricalAtlas'),
+    ]);
+    return { default: module.HistoricalAtlas };
+});
 
-const CreationGuide = lazy(() =>
-    import('./CreationGuide').then(module => ({ default: module.CreationGuide }))
-);
+const CreationGuide = lazy(async () => {
+    const [, module] = await Promise.all([
+        ensureFrenchDialogResources('creationGuide'),
+        import('./CreationGuide'),
+    ]);
+    return { default: module.CreationGuide };
+});
 
 const DESKTOP_MQ = '(min-width: 768px)';
 
@@ -827,7 +837,7 @@ function AuxiliaryPanels({
     onOpenGuide: () => void;
     guideDisabled: boolean;
 }) {
-    const { t } = useTranslation(['common', 'rooms']);
+    const { t } = useTranslation('common');
     const toggles = ['resources', 'settings'] as const;
     const optionsRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
@@ -884,7 +894,7 @@ function AuxiliaryPanels({
                     onClick={onOpenAtlas}
                     className="mt-2 min-h-11 w-full border border-(--color-rule) px-2 text-ui-control"
                 >
-                    {t($ => $.historyAtlas.open, { ns: 'rooms' })}
+                    {t($ => $.navigation.historyAtlas)}
                 </button>
                 <button
                     type="button"
@@ -892,7 +902,7 @@ function AuxiliaryPanels({
                     disabled={guideDisabled}
                     className="mt-2 min-h-11 w-full border border-(--color-rule) px-2 text-ui-control disabled:opacity-50"
                 >
-                    {t($ => $.creationGuide.open, { ns: 'rooms' })}
+                    {t($ => $.navigation.creationGuide)}
                 </button>
                 <a
                     href="./licenses/NOTICE.txt"

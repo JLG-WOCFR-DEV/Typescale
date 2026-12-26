@@ -1,2 +1,15 @@
-@import '@fontsource/cinzel/latin-400.css';
-@import '@fontsource/cinzel/latin-700.css';
+/* Course face loads on demand, using only WOFF2. */
+@font-face {
+    font-family: 'Cinzel';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
+    src: url('@fontsource/cinzel/files/cinzel-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Cinzel';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 700;
+    src: url('@fontsource/cinzel/files/cinzel-latin-700-normal.woff2') format('woff2');
+}

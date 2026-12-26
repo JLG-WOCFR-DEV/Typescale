@@ -29,16 +29,16 @@ Remplacer le tiret dans la dernière colonne par la date de l’entrée de journ
 
 ## Lot 0
 
-| ID  | Travail                                                                                | Prérequis       | Taille | Jalon  | État    | Dernière preuve                     |
-| --- | -------------------------------------------------------------------------------------- | --------------- | ------ | ------ | ------- | ----------------------------------- |
-| 0.1 | [Reproduire les limites de sauvegarde](00-fiabilite.md#ticket-0-1)                     | aucun prérequis | S      | V1 · 1 | Validé  | 2026-12-26 · tests 0.1 + Chrome 159 |
-| 0.2 | [Sauvegarder tout le travail pédagogique](00-fiabilite.md#ticket-0-2)                  | 0.1             | M      | V1 · 3 | À faire | —                                   |
-| 0.3 | [Migrer les projets et jalons dans IndexedDB](00-fiabilite.md#ticket-0-3)              | 0.2             | L      | V1 · 4 | À faire | —                                   |
-| 0.4 | [Résoudre les écritures concurrentes](00-fiabilite.md#ticket-0-4)                      | 0.3             | L      | V1 · 5 | À faire | —                                   |
-| 0.5 | [Restaurer avec aperçu et retour arrière](00-fiabilite.md#ticket-0-5)                  | 0.4             | M      | V1 · 6 | À faire | —                                   |
-| 0.6 | [Mesurer le chargement et éliminer les doublons de fontes](00-fiabilite.md#ticket-0-6) | 0.1             | M      | V1 · 2 | À faire | —                                   |
-| 0.7 | [Rouvrir le cours avec le réseau coupé](00-fiabilite.md#ticket-0-7)                    | 0.6             | L      | Après  | À faire | —                                   |
-| 0.8 | [Automatiser le parcours de récupération](00-fiabilite.md#ticket-0-8)                  | 0.5, 0.7        | M      | Après  | À faire | —                                   |
+| ID  | Travail                                                                                | Prérequis       | Taille | Jalon  | État    | Dernière preuve                                |
+| --- | -------------------------------------------------------------------------------------- | --------------- | ------ | ------ | ------- | ---------------------------------------------- |
+| 0.1 | [Reproduire les limites de sauvegarde](00-fiabilite.md#ticket-0-1)                     | aucun prérequis | S      | V1 · 1 | Validé  | 2026-12-26 · tests 0.1 + Chrome 159            |
+| 0.2 | [Sauvegarder tout le travail pédagogique](00-fiabilite.md#ticket-0-2)                  | 0.1             | M      | V1 · 3 | À faire | —                                              |
+| 0.3 | [Migrer les projets et jalons dans IndexedDB](00-fiabilite.md#ticket-0-3)              | 0.2             | L      | V1 · 4 | À faire | —                                              |
+| 0.4 | [Résoudre les écritures concurrentes](00-fiabilite.md#ticket-0-4)                      | 0.3             | L      | V1 · 5 | À faire | —                                              |
+| 0.5 | [Restaurer avec aperçu et retour arrière](00-fiabilite.md#ticket-0-5)                  | 0.4             | M      | V1 · 6 | À faire | —                                              |
+| 0.6 | [Mesurer le chargement et éliminer les doublons de fontes](00-fiabilite.md#ticket-0-6) | 0.1             | M      | V1 · 2 | Validé  | 2026-12-26 · build WOFF2 + bench 5× Chrome 159 |
+| 0.7 | [Rouvrir le cours avec le réseau coupé](00-fiabilite.md#ticket-0-7)                    | 0.6             | L      | Après  | À faire | —                                              |
+| 0.8 | [Automatiser le parcours de récupération](00-fiabilite.md#ticket-0-8)                  | 0.5, 0.7        | M      | Après  | À faire | —                                              |
 
 ## Lot 1
 
@@ -204,3 +204,45 @@ Copier ce modèle sous « Journal », en gardant les entrées précédentes. Ne 
 - **Taille** : `S` confirmée (1 session), aucun déclencheur de repli.
 - **Travail non commité** : `src/lib/storage-limits-diagnostic.test.ts`, `src/rooms/StorageLimitsVisible.test.tsx`, `docs/atelier-neon-opus/SUIVI.md` (commit précédent `019e72a` pour la roadmap V1).
 - **Prochaine action concrète** : ouvrir `0.6` (`V1 · 2` — _Mesurer le chargement et éliminer les doublons de fontes_) pour libérer la marge du budget avant `0.2`. Premier test à relancer : `npm test -- src/lib/storage-limits-diagnostic.test.ts src/rooms/StorageLimitsVisible.test.tsx`.
+
+### 2026-12-26 · Ticket 0.6 — Mesurer le chargement et éliminer les doublons de fontes
+
+- **Révision de départ** : branche `main`, commit `2123e2a` (ticket `0.1` commité en local).
+- **Résultat observable et étape terminée** :
+    1. **Suppression des 28 doublons `.woff` (étape 2 livrée en premier)** : les 10 feuilles de faces importées par `course-fonts.ts` (`baskerville.css`, `bodoni.css`, `cinzel.css`, `cormorant.css`, `courier.css`, `jost.css`, `libre-franklin.css`, `roboto-slab.css`, `source-sans.css`, `source-serif.css`) ainsi que `inter.css` déclarent désormais des règles `@font-face` explicites WOFF2 uniquement avec `font-display: swap` (comme `garamond.css`, `fraunces.css` et `index.css`). Gain brut immédiat de l’étape 2 seule : **`-586 414` octets** (`4 191 341` → `3 604 927` o, `68` → `40` fontes, `0` `.woff`).
+        - **Exceptions documentées** : les parseurs embarqués (`font-files.ts`, `font-outline.ts`, `anatomy-annotations.ts`, `hinting-fixtures.json`, `webfont-load.ts`) lisaient déjà uniquement du `.woff2` ; `scripts/generate-shaping-traces.mjs` (hors distribution, exécuté hors ligne avec `hb-shape`) conserve ses sources `.woff` dans `node_modules` ; `ReferenceFontsDialog.tsx` continue d’accepter `.otf,.ttf,.woff,.woff2` pour les fichiers importés par l’élève ; les 5 fichiers de licences (`licenses/NOTICE.txt`, `OFL-1.1.txt`, `Apache-2.0.txt`, `carbon-icons.txt`, plus vérification des familles) restent inchangés.
+    2. **Report des ressources de salles non ouvertes (étape 3)** :
+        - **Textes FR différés** : `src/i18n/packs/fr-core.ts` garde uniquement `common`, `course` et `learning` dans le bundle d’entrée (navigation, recherche `CommandDialog`, titres/concepts/objectifs des 26 salles, messages d’erreur et contrats d’apprentissage immédiatement disponibles). Les deux libellés de boutons du shell (`historyAtlas`, `creationGuide`) passent dans `common.navigation`. Les textes des salles (`specimen-room.ts`, `anatomy-room.ts`, `rooms-inline.ts` et les 16 sous-modules existants) sont chargés à la demande en parallèle du JS de chaque salle dans `src/rooms/registry.ts` et des dialogues `HistoricalAtlas`/`CreationGuide` dans `AtelierShell.tsx` via `src/i18n/room-packs.ts` (avec `preloadAllFrenchResourcesForTests()` dans `src/test/setup.ts`).
+        - **Catalogue Google Fonts différé** : `SpecimenRoom.tsx` affiche la carte fermée (`GoogleSpecimenGate`, même rendu/CSS) et ne télécharge le chunk `GoogleSpecimen-*.js` (`288 Ko` / `88 Ko` gzip) qu’au clic sur « Ouvrir le catalogue en ligne ».
+    3. **Plafonds de budget verrouillés (`scripts/check-bundle-budget.mjs`)** :
+        - `totalBytes`: `4 192 200` → **`3 765 000`** (`3 613 611` o mesurés + réserve explicite V1 d’environ `151 Ko` pour `0.2`–`0.5`, `1.9` et `4.10`, soit `-427 Ko` par rapport à l’ancien plafond).
+        - `entryJsBytes`: ajout d’un plafond dédié **`470 000`** (`435 729` o mesurés + `34 Ko` de réserve).
+        - `fontBytes`: `2 000 000` → **`900 000`** (`858 312` o mesurés).
+        - `fontFiles`: `90` → **`40`** + garde explicite bloquant tout fichier `.woff` dans `dist/`.
+- **Tableau avant / après (build propre servi en HTTP gzip local + Chrome headless `159.0.8154.6`, 1440 × 900)** :
+    - **Total distribué hors licences** : `4 191 341` o (`155` fichiers, gzip `2 344 608` o) → **`3 613 611` o** (`147` fichiers, gzip `1 772 315` o) · **`-577 730` o (`-13,8 %`)**, **`-572 293` o gzip (`-24,4 %`)**.
+    - **Fontes distribuées** : `68` (`28` `.woff` = `584 584` o + `40` `.woff2` = `858 312` o = `1 442 896` o) → **`40`** (`0` `.woff` + `40` `.woff2` = `858 312` o) · **`-584 584` o (`-40,5 %`)**.
+    - **Entrée JS (`index-*.js`)** : `649 037` o (`211 115` o gzip) → **`435 729` o (`135 244` o gzip)** · **`-213 308` o (`-32,9 %` brut / `-35,9 %` gzip)** (alerte Vite `> 500 kB` disparue).
+    - **Entrée CSS (`index-*.css`)** : `64 880` o (`12 940` o gzip) → `64 880` o (`12 940` o gzip).
+    - **Pack EN différé (`en-*.js`)** : `226 887` o (`81 100` o gzip) → `226 958` o (`81 125` o gzip) · non chargé en FR.
+    - **Workers (`font.worker` + `outline.worker`)** : `655 617` o (`235 164` o gzip) → inchangés, non chargés au premier écran.
+    - **Premier écran (`#/specimen/inter`)** : `1 105 735` o demandés / `393 092` o transférés (`10` req.) → **`608 544` o demandés / `232 106` o transférés (`10` req.)** · **`-497 191` o (`-45,0 %`)**, **`-160 986` o transférés (`-41,0 %`)**.
+    - **Temps d’entrée à froid (médiane sur 5 chargements, profils vierges)** : `DCL 69 ms · FCP 196 ms · ready 321 ms` (runs : `1816, 377, 261, 321, 231 ms`) → **`DCL 28 ms · FCP 88 ms · ready 121 ms`** (runs : `197, 121, 114, 94, 139 ms`).
+    - **Première visite d’une autre salle (depuis `#/specimen/inter` vers `#/<salle>/garamond`)** :
+        - `Ductus` : `82 891` o / `62 850` o gzip (`376 ms`) → `155 244` o / `89 773` o gzip (`334 ms`, inclut `rooms-inline` `26,9 Ko` gzip une seule fois).
+        - `Anatomie` : `926 773` o / `426 645` o gzip (`415 ms`, deux réponses worker captées avant) → `581 914` o / `282 896` o gzip (`341 ms`, inclut `anatomy-room` + `anatomy-comparisons` = `8,1 Ko` gzip).
+        - `Fonte` : `534 545` o / `240 597` o gzip (`410 ms`) → `626 572` o / `276 804` o gzip (`349 ms`, inclut les packs FR de Fonte `34,6 Ko` gzip).
+    - **Clic « Ouvrir le catalogue en ligne »** : télécharge `GoogleSpecimen-*.js` (`200`) et affiche le champ de recherche.
+    - **Parcours des 26 salles** : `0` erreur HTTP, `0` requête en échec, `0` erreur JS, même provenance et licences (`5` fichiers).
+- **Fichiers modifiés / nouveaux** :
+    - Fontes WOFF2 seules : `src/fonts/faces/{baskerville,bodoni,cinzel,cormorant,courier,inter,jost,libre-franklin,roboto-slab,source-sans,source-serif}.css`.
+    - i18n différé : `src/i18n/packs/fr-core.ts`, `src/i18n/room-packs.ts`, `src/i18n/resources/fr/{specimen-room,anatomy-room,rooms-inline,rooms,common}.ts`, `src/i18n/resources/en/common.ts`, `src/i18n/{config,resources,i18next.d}.ts`, `src/components/AtelierShell.tsx`, `src/rooms/registry.ts`, `src/test/setup.ts`.
+    - Google Fonts différé : `src/rooms/SpecimenRoom.tsx`, `src/specimen-google/GoogleSpecimen.tsx`.
+    - Budget & tests : `scripts/check-bundle-budget.mjs`, `src/i18n/resources.test.ts`, `src/i18n/room-packs.test.ts`.
+- **Commandes et preuves** :
+    - `npm run format && npm run check` (job Portly `tmp_0ac59284`, exit 0 — `136` fichiers / `696` tests verts, `Bundle: 3.61 Mo (entrée 435.7 Ko), 40 fontes (0.86 Mo), marge 151389 octets ; licences 5 fichiers ; 71 empreintes locales contrôlées.`)
+    - Banc Playwright Chrome `159.0.8154.6` avant (`tmp_77c361f0`) et après (`tmp_0ac59284`) : 5 chargements à froid + 3 premières visites + clic Google Fonts + balayage des 26 salles (`0` erreur).
+    - `node docs/atelier-neon-opus/verifier.mjs` (lancé à la clôture ci-dessous).
+- **Essais non réalisés** : temps à froid mesurés sur Chrome macOS local (pas de mesure réseau bridé 3G ni Safari/Firefox dans cette passe).
+- **Taille** : `M` réalisée en une session, aucun repli nécessaire.
+- **Prochaine action concrète** : ouvrir `0.2` (`V1 · 3` — _Sauvegarder tout le travail pédagogique_). Premier test à relancer : `npm test -- src/i18n/room-packs.test.ts src/i18n/resources.test.ts src/lib/storage-limits-diagnostic.test.ts`.
