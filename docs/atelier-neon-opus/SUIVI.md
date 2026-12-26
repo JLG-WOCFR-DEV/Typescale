@@ -128,16 +128,16 @@ Remplacer le tiret dans la dernière colonne par la date de l’entrée de journ
 
 ## Lot 7
 
-| ID  | Travail                                                                              | Prérequis                | Taille | Jalon   | État    | Dernière preuve |
-| --- | ------------------------------------------------------------------------------------ | ------------------------ | ------ | ------- | ------- | --------------- |
-| 7.1 | [Observer trois à cinq élèves sur le parcours actuel](07-enseignement.md#ticket-7-1) | 0.1                      | S      | V1 · 10 | À faire | —               |
-| 7.2 | [Construire trois parcours et un guide enseignant](07-enseignement.md#ticket-7-2)    | 0.1                      | M      | Après   | À faire | —               |
-| 7.3 | [Partager une séance par lien](07-enseignement.md#ticket-7-3)                        | 7.2                      | M      | Après   | À faire | —               |
-| 7.4 | [Revoir les notions qui ont posé problème](07-enseignement.md#ticket-7-4)            | 3.1                      | M      | Après   | À faire | —               |
-| 7.5 | [Comparer une classe de rendus localement](07-enseignement.md#ticket-7-5)            | 5.8                      | M      | Après   | À faire | —               |
-| 7.6 | [Décider de la diffusion en anglais](07-enseignement.md#ticket-7-6)                  | 0.6                      | M      | Après   | À faire | —               |
-| 7.7 | [Clarifier la réutilisation et soigner le partage](07-enseignement.md#ticket-7-7)    | 0.6                      | S      | Après   | À faire | —               |
-| 7.8 | [Rejouer une séance et décider de la suite](07-enseignement.md#ticket-7-8)           | 7.1, 7.3, 7.4, 7.5, 1.10 | M      | Après   | À faire | —               |
+| ID  | Travail                                                                              | Prérequis                | Taille | Jalon   | État       | Dernière preuve                                         |
+| --- | ------------------------------------------------------------------------------------ | ------------------------ | ------ | ------- | ---------- | ------------------------------------------------------- |
+| 7.1 | [Observer trois à cinq élèves sur le parcours actuel](07-enseignement.md#ticket-7-1) | 0.1                      | S      | V1 · 10 | À vérifier | 2026-12-26 · protocole prêt, séances humaines attendues |
+| 7.2 | [Construire trois parcours et un guide enseignant](07-enseignement.md#ticket-7-2)    | 0.1                      | M      | Après   | À faire    | —                                                       |
+| 7.3 | [Partager une séance par lien](07-enseignement.md#ticket-7-3)                        | 7.2                      | M      | Après   | À faire    | —                                                       |
+| 7.4 | [Revoir les notions qui ont posé problème](07-enseignement.md#ticket-7-4)            | 3.1                      | M      | Après   | À faire    | —                                                       |
+| 7.5 | [Comparer une classe de rendus localement](07-enseignement.md#ticket-7-5)            | 5.8                      | M      | Après   | À faire    | —                                                       |
+| 7.6 | [Décider de la diffusion en anglais](07-enseignement.md#ticket-7-6)                  | 0.6                      | M      | Après   | À faire    | —                                                       |
+| 7.7 | [Clarifier la réutilisation et soigner le partage](07-enseignement.md#ticket-7-7)    | 0.6                      | S      | Après   | À faire    | —                                                       |
+| 7.8 | [Rejouer une séance et décider de la suite](07-enseignement.md#ticket-7-8)           | 7.1, 7.3, 7.4, 7.5, 1.10 | M      | Après   | À faire    | —                                                       |
 
 ## Bloc à ajouter après chaque session de travail
 
@@ -433,3 +433,13 @@ Copier ce modèle sous « Journal », en gardant les entrées précédentes. Ne 
 - **Essais non réalisés** : test navigateur exécuté sur Chrome macOS + `hb-shape 15.0.0` + `fontkit` + `opentype.js` (pas encore rejoué dans Safari/Firefox ni après l’extension multi-axes `4.7`).
 - **Taille** : `L` réalisée en une passe structurée `4.10a → 4.10d`, repli non déclenché. Les **9 tickets techniques du jalon V1 (`0.1, 0.6, 0.2, 0.3, 0.4, 0.5, 1.9, 4.9, 4.10`) sont tous validés**.
 - **Prochaine action concrète** : mener l’observation humaine du pilote **`7.1` (`V1 · 10` — _Observer trois à cinq élèves sur le parcours actuel_)** pour clôturer le jalon V1 et arbitrer la suite (`V2`). Premier test à relancer : `npm test -- src/lib/opentype-kerning.test.tsx src/lib/kerning.test.tsx src/lib/variable-ttf.test.ts`.
+
+### 2026-12-26 · Ticket 7.1 — Protocole de pilote préparé (À vérifier)
+
+- **Révision de départ** : branche `main`, commit `69ebaeb` (les 9 tickets techniques du jalon V1 validés et poussés).
+- **Résultat observable et étape terminée** :
+    - Protocole prêt à l’emploi rédigé dans [PILOTE-7-1-PROTOCOLE.md](PILOTE-7-1-PROTOCOLE.md) : cadre éthique et consentement anonymisé (`E1`–`E5`), préparation sur deux profils vierges jetables (Profil A travail + Profil B reprise), comparaison `/` (`1.9`) vs `/?direct=1`, frontière explicite entre le périmètre V1 livré et le futur lot 2, scénario en 6 tâches séquentielles (`T0` à `T6`, dont les 5 consignes de référence + vérification de la reprise `0.2`/`0.5` et du crénage `4.9`/`4.10`), codage des obstacles (`P`/`I`/`B`/`H`) et règles de décision (perte de données en priorité absolue, règle des deux occurrences).
+    - Cahier de résultats réels strictement séparé dans [PILOTE-7-1-RESULTATS.md](PILOTE-7-1-RESULTATS.md) : vierge, fiches `E1`–`E5`, synthèse en effectifs bruts sans extrapolation, tableau _obstacle → hypothèse vérifiable → correctif_, et gabarit d’arbitrage fin de jalon V1.
+- **Ce qui manque pour passer à « Validé »** : conduire les **3 à 5 séances réelles** avec des élèves/débutants sur la révision `69ebaeb`, renseigner [PILOTE-7-1-RESULTATS.md](PILOTE-7-1-RESULTATS.md), puis soumettre la proposition d’arbitrage V2 au responsable du projet. Aucune observation supposée n’a été saisie.
+- **Fichiers modifiés / nouveaux** : `docs/atelier-neon-opus/PILOTE-7-1-PROTOCOLE.md`, `docs/atelier-neon-opus/PILOTE-7-1-RESULTATS.md`, `docs/atelier-neon-opus/SUIVI.md`.
+- **Prochaine action concrète** : mener les 3 à 5 séances humaines avec [PILOTE-7-1-PROTOCOLE.md](PILOTE-7-1-PROTOCOLE.md) (ou arbitrer dès maintenant le déblocage d’un ticket V2 indépendant si souhaité).
