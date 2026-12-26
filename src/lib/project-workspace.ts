@@ -1114,6 +1114,93 @@ export function resolveConflictReload(conflictId: string): boolean {
     return true;
 }
 
+/**
+ * Atomically persist a fully staged workspace generation (used by 0.5 restore & rollback).
+ * If the durable write fails (e.g. quota or aborted transaction), restores the exact previous
+ * in-memory state so no partial mutation ever leaks.
+ */
+export async function applyWorkspaceGeneration(
+    nextWorkspace: ProjectWorkspace
+): Promise<{ ok: true } | { ok: false; reason: 'invalid' | 'capacity' | 'quota' | 'aborted' }> {
+    if (nextWorkspace.projects.length > MAX_PROJECTS) {
+        return { ok: false, reason: 'capacity' };
+    }
+    if (!isWorkspaceValidForAdapter(nextWorkspace)) {
+        return { ok: false, reason: 'invalid' };
+    }
+
+    await flushWorkspaceWrites();
+    const previousSnapshot = current();
+    const previousVersions = { ...committedProjectVersions };
+    const previousConflicts = [...activeConflicts];
+    const currentAdapter = activeAdapter();
+    const delta = computeDelta(
+        previousSnapshot.workspace,
+        nextWorkspace,
+        writeRevision + 1,
+        writeSequence + 1
+    );
+
+    if (!currentAdapter.isAsync && currentAdapter.writeSync) {
+        writeSequence = delta.sequence;
+        const result = currentAdapter.writeSync(nextWorkspace, delta, {
+            recovery: null,
+        });
+        if (!result.ok) {
+            return { ok: false, reason: result.reason === 'quota' ? 'quota' : 'aborted' };
+        }
+        writeRevision = result.revision;
+        committedProjectVersions = result.projectVersions
+            ? { ...committedProjectVersions, ...result.projectVersions }
+            : committedProjectVersions;
+        for (const deletedId of delta.deleteProjectIds) {
+            delete committedProjectVersions[deletedId];
+        }
+        activeConflicts = [];
+        projectHistories.clear();
+        snapshot = withConflicts({
+            workspace: nextWorkspace,
+            storageStatus: result.storageStatus,
+            recovery: null,
+            mutationError: null,
+        });
+        emit();
+        return { ok: true };
+    }
+
+    const result = await currentAdapter.writeBatch(nextWorkspace, delta, { recovery: null });
+    if (!result.ok) {
+        // Restore exact prior versions/conflicts; previous snapshot was never replaced.
+        committedProjectVersions = previousVersions;
+        activeConflicts = previousConflicts;
+        return {
+            ok: false,
+            reason: result.reason === 'quota' ? 'quota' : 'aborted',
+        };
+    }
+
+    writeRevision = Math.max(writeRevision, result.revision);
+    writeSequence = delta.sequence;
+    if (result.projectVersions) {
+        for (const [pid, ver] of Object.entries(result.projectVersions)) {
+            committedProjectVersions[pid] = ver;
+        }
+    }
+    for (const deletedId of delta.deleteProjectIds) {
+        delete committedProjectVersions[deletedId];
+    }
+    activeConflicts = [];
+    projectHistories.clear();
+    snapshot = withConflicts({
+        workspace: nextWorkspace,
+        storageStatus: result.storageStatus,
+        recovery: null,
+        mutationError: null,
+    });
+    emit();
+    return { ok: true };
+}
+
 export function canCreateProject(): boolean {
     return current().workspace.projects.length < MAX_PROJECTS;
 }

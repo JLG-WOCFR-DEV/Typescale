@@ -548,12 +548,12 @@ function validateGlyphList(value: unknown, label: string): string | null {
         if (
             typeof g.advance !== 'number' ||
             !Number.isFinite(g.advance) ||
-            g.advance < 0 ||
+            g.advance <= 0 ||
             g.advance > MAX_COORDINATE
         ) {
             return `${label}[${i}].advance is invalid`;
         }
-        if (g.source !== 'figma' && g.source !== 'reference') {
+        if (g.source !== 'figma' && g.source !== 'construction') {
             return `${label}[${i}].source is invalid`;
         }
         if (!Array.isArray(g.commands)) return `${label}[${i}].commands is not an array`;

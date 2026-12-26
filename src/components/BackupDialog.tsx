@@ -4,12 +4,20 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     BackupAbortedError,
-    parseAndVerifyAtelierBackup,
     prepareVerifiedAtelierBackup,
     type AtelierBackupExcludedAsset,
-    type BackupVerificationResult,
+    type BackupVerificationErrorCode,
     type PreparedAtelierBackup,
 } from '../lib/atelier-backup';
+import {
+    executeAtelierRestore,
+    previewAtelierRestore,
+    rollbackToSafetyBackup,
+    type RestoreAssetPreview,
+    type RestoreExecutionResult,
+    type RestoreMode,
+    type RestorePreviewResult,
+} from '../lib/atelier-restore';
 import { containDialogTab } from '../lib/dialog-focus';
 import { BACKUP_LIMITS, MAX_TEXT_IMPORT_BYTES } from '../lib/import-limits';
 import {
@@ -48,7 +56,15 @@ function reattachCopy(asset: AtelierBackupExcludedAsset, en: boolean): string {
 }
 
 function verificationErrorCopy(
-    result: Extract<BackupVerificationResult, { ok: false }>,
+    result: {
+        error: {
+            code: BackupVerificationErrorCode;
+            detail: string;
+            foundFormat?: string;
+            foundVersion?: unknown;
+        };
+        utf8Bytes: number;
+    },
     en: boolean
 ): string {
     switch (result.error.code) {
@@ -81,6 +97,20 @@ function verificationErrorCopy(
     }
 }
 
+function assetStatusCopy(item: RestoreAssetPreview, en: boolean): string {
+    if (item.status === 'matched-by-hash') {
+        return en
+            ? 'SHA-256 fingerprint matched locally.'
+            : 'Empreinte SHA-256 confirmée localement.';
+    }
+    if (item.status === 'missing-unmatched-name') {
+        return en
+            ? 'A local file shares this filename, but its SHA-256 differs: never auto-reattached.'
+            : 'Un fichier local porte ce nom mais son empreinte SHA-256 diffère : jamais rattaché automatiquement.';
+    }
+    return reattachCopy(item.asset, en);
+}
+
 export function BackupDialog({ onClose }: { onClose: () => void }) {
     const { t, i18n } = useTranslation('common');
     const en = i18n.resolvedLanguage?.startsWith('en') ?? false;
@@ -89,13 +119,20 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const returnFocusRef = useRef<HTMLElement | null>(null);
     const abortRef = useRef<AbortController | null>(null);
+    const restoreAbortRef = useRef<AbortController | null>(null);
 
     const [preparing, setPreparing] = useState(true);
     const [prepared, setPrepared] = useState<PreparedAtelierBackup | null>(null);
     const [prepError, setPrepError] = useState<string | null>(null);
     const [statusMessage, setStatusMessage] = useState('');
     const [inspectedFileName, setInspectedFileName] = useState<string | null>(null);
-    const [inspected, setInspected] = useState<BackupVerificationResult | null>(null);
+    const [inspectedBytes, setInspectedBytes] = useState<Uint8Array | null>(null);
+    const [restorePreview, setRestorePreview] = useState<RestorePreviewResult | null>(null);
+    const [restoreMode, setRestoreMode] = useState<RestoreMode>('add-as-copies');
+    const [restoring, setRestoring] = useState(false);
+    const [restoreOutcome, setRestoreOutcome] = useState<RestoreExecutionResult | null>(null);
+    const [rollbackMessage, setRollbackMessage] = useState<string | null>(null);
+    const [rollingBack, setRollingBack] = useState(false);
     const [persistence, setPersistence] = useState<BrowserPersistenceReport | null>(null);
     const [requestingPersistence, setRequestingPersistence] = useState(false);
 
@@ -157,11 +194,17 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
         return () => {
             cancelled = true;
             abortRef.current?.abort();
+            restoreAbortRef.current?.abort();
             returnFocusRef.current?.focus();
         };
     }, [runPreparation]);
 
     function handleCancelOrClose() {
+        if (restoring) {
+            restoreAbortRef.current?.abort();
+            setRestoring(false);
+            return;
+        }
         if (preparing) {
             abortRef.current?.abort();
             setPreparing(false);
@@ -188,8 +231,11 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
     async function handleInspectFile(file: File | undefined) {
         if (!file) return;
         setInspectedFileName(file.name);
+        setRestoreOutcome(null);
+        setRollbackMessage(null);
         if (file.size > BACKUP_LIMITS.maxBackupBytes) {
-            setInspected({
+            setInspectedBytes(null);
+            setRestorePreview({
                 ok: false,
                 error: {
                     code: 'too-large',
@@ -201,14 +247,92 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
         }
         try {
             const bytes = new Uint8Array(await file.arrayBuffer());
-            setInspected(parseAndVerifyAtelierBackup(bytes));
+            const preview = previewAtelierRestore(bytes);
+            setRestorePreview(preview);
+            if (preview.ok) {
+                setInspectedBytes(bytes);
+                setRestoreMode(preview.recommendedMode);
+            } else {
+                setInspectedBytes(null);
+            }
         } catch {
-            setInspected({
+            setInspectedBytes(null);
+            setRestorePreview({
                 ok: false,
                 error: { code: 'invalid-json', detail: 'File read failed' },
                 utf8Bytes: file.size,
             });
         }
+    }
+
+    function handleClearPreview() {
+        restoreAbortRef.current?.abort();
+        setInspectedFileName(null);
+        setInspectedBytes(null);
+        setRestorePreview(null);
+        setRestoreOutcome(null);
+        setRollbackMessage(null);
+    }
+
+    async function handleExecuteRestore() {
+        if (!inspectedBytes || !restorePreview?.ok) return;
+        restoreAbortRef.current?.abort();
+        const controller = new AbortController();
+        restoreAbortRef.current = controller;
+        setRestoring(true);
+        setRestoreOutcome(null);
+        setRollbackMessage(null);
+        try {
+            const result = await executeAtelierRestore(inspectedBytes, {
+                mode: restoreMode,
+                signal: controller.signal,
+            });
+            setRestoreOutcome(result);
+            if (result.ok) {
+                // Re-compute preview against updated workspace so re-running clearly shows duplicates
+                setRestorePreview(previewAtelierRestore(inspectedBytes));
+                void runPreparation();
+            }
+        } finally {
+            setRestoring(false);
+        }
+    }
+
+    async function handleRollback() {
+        if (!restoreOutcome?.ok || !restoreOutcome.safetyBackup) return;
+        setRollingBack(true);
+        setRollbackMessage(null);
+        try {
+            const rolled = await rollbackToSafetyBackup(restoreOutcome.safetyBackup);
+            if (rolled.ok) {
+                setRestoreOutcome(null);
+                if (inspectedBytes) {
+                    setRestorePreview(previewAtelierRestore(inspectedBytes));
+                }
+                setRollbackMessage(
+                    en
+                        ? 'Rolled back to the exact state captured before restore.'
+                        : 'Retour arrière effectué : l’atelier a retrouvé son état exact d’avant restauration.'
+                );
+                void runPreparation();
+            } else {
+                setRollbackMessage(
+                    en
+                        ? `Rollback could not complete (${rolled.reason}). Download the safety backup file.`
+                        : `Le retour arrière n’a pas pu aboutir (${rolled.reason}). Téléchargez la sauvegarde de sécurité.`
+                );
+            }
+        } finally {
+            setRollingBack(false);
+        }
+    }
+
+    function handleDownloadSafetyBackup(safety: PreparedAtelierBackup) {
+        const safetyName = safety.fileName.replace(
+            /^atelier-sauvegarde-/,
+            'atelier-securite-avant-restauration-'
+        );
+        downloadBlob(new Blob([safety.json], { type: 'application/json' }), safetyName);
     }
 
     async function handleRequestPersistence() {
@@ -519,57 +643,280 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
                     </section>
                 )}
 
-                <section className="border-t border-(--color-rule) pt-4">
+                <section
+                    aria-label={
+                        en
+                            ? 'Verify or restore a backup file'
+                            : 'Vérifier ou restaurer une sauvegarde'
+                    }
+                    className="border-t border-(--color-rule) pt-4"
+                >
                     <h3 className="text-ui-control font-medium">
                         {en
-                            ? 'Verify a backup file (read-only)'
-                            : 'Vérifier un fichier de sauvegarde (lecture seule)'}
+                            ? 'Verify or restore a backup file (.json)'
+                            : 'Vérifier ou restaurer une sauvegarde (.json)'}
                     </h3>
                     <p className="mt-1 text-ui-caption text-(--color-ink-soft)">
                         {en
-                            ? 'Inspects structure, identities, limits, and exclusions without modifying your current workspace.'
-                            : 'Contrôle le format, les identifiants, les bornes et les exclusions sans modifier votre atelier courant.'}
+                            ? 'Validates the archive read-only first, previews additions, duplicates, collisions, capacity, and missing assets, and captures a verifiable safety backup before writing.'
+                            : 'Contrôle d’abord l’archive sans écriture, prévisualise les ajouts, doublons, collisions, capacités et actifs manquants, puis génère une sauvegarde de sécurité vérifiée avant toute écriture.'}
                     </p>
-                    <label
-                        htmlFor={verifyInputId}
-                        className="mt-2 inline-flex min-h-11 cursor-pointer items-center border border-(--color-rule) px-3.5 text-ui-control"
-                    >
-                        {en ? 'Choose a backup file (.json)' : 'Choisir un fichier (.json)'}
-                        <input
-                            id={verifyInputId}
-                            type="file"
-                            accept=".json,application/json"
-                            className="sr-only"
-                            onChange={event => {
-                                void handleInspectFile(event.target.files?.[0]);
-                                event.target.value = '';
-                            }}
-                        />
-                    </label>
-                    {inspected && (
-                        <div
-                            role={inspected.ok ? 'status' : 'alert'}
-                            className="mt-3 border border-(--color-rule) bg-(--color-surface) p-3 text-ui-caption"
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <label
+                            htmlFor={verifyInputId}
+                            className="inline-flex min-h-11 cursor-pointer items-center border border-(--color-rule) px-3.5 text-ui-control"
                         >
-                            {inspected.ok ? (
+                            {en ? 'Choose a backup file (.json)' : 'Choisir un fichier (.json)'}
+                            <input
+                                id={verifyInputId}
+                                type="file"
+                                accept=".json,application/json"
+                                className="sr-only"
+                                onChange={event => {
+                                    void handleInspectFile(event.target.files?.[0]);
+                                    event.target.value = '';
+                                }}
+                            />
+                        </label>
+                        {restorePreview && (
+                            <button
+                                type="button"
+                                disabled={restoring}
+                                onClick={handleClearPreview}
+                                className="min-h-11 border border-(--color-rule) px-3.5 text-ui-control disabled:opacity-50"
+                            >
+                                {en ? 'Cancel preview' : 'Effacer l’aperçu'}
+                            </button>
+                        )}
+                    </div>
+
+                    {restorePreview && (
+                        <div
+                            role={restorePreview.ok ? 'region' : 'alert'}
+                            aria-label={en ? 'Restore preview' : 'Aperçu avant restauration'}
+                            className="mt-3 space-y-3 border border-(--color-rule) bg-(--color-surface) p-3.5 text-ui-caption"
+                        >
+                            {restorePreview.ok ? (
                                 <>
-                                    <p className="font-medium text-(--color-ink)">
-                                        {en
-                                            ? `Valid backup (${inspectedFileName}) — ${formatBytes(inspected.metrics.utf8Bytes, true)}`
-                                            : `Sauvegarde valide (${inspectedFileName}) — ${formatBytes(inspected.metrics.utf8Bytes, false)}`}
-                                    </p>
-                                    <p className="mt-1 text-(--color-ink-soft)">
-                                        {en
-                                            ? `${inspected.metrics.counts.projects} project(s), ${inspected.metrics.counts.revisions} revision(s), ${inspected.metrics.counts.observations} observation(s), ${inspected.metrics.counts.completedRooms} completed room(s), ${inspected.metrics.counts.excludedAssets} excluded asset(s). Exported ${inspected.backup.exportedAt}.`
-                                            : `${inspected.metrics.counts.projects} projet(s), ${inspected.metrics.counts.revisions} jalon(s), ${inspected.metrics.counts.observations} observation(s), ${inspected.metrics.counts.completedRooms} salle(s) validée(s), ${inspected.metrics.counts.excludedAssets} actif(s) exclu(s). Exportée le ${inspected.backup.exportedAt}.`}
-                                    </p>
+                                    <div>
+                                        <p className="font-medium text-(--color-ink)">
+                                            {en
+                                                ? `Valid backup (${inspectedFileName}) — ${formatBytes(restorePreview.metrics.utf8Bytes, true)}`
+                                                : `Sauvegarde valide (${inspectedFileName}) — ${formatBytes(restorePreview.metrics.utf8Bytes, false)}`}
+                                        </p>
+                                        <p className="mt-1 text-(--color-ink-soft)">
+                                            {en
+                                                ? `${restorePreview.metrics.counts.projects} project(s), ${restorePreview.metrics.counts.revisions} revision(s), ${restorePreview.metrics.counts.observations} observation(s), ${restorePreview.metrics.counts.completedRooms} completed room(s), ${restorePreview.metrics.counts.excludedAssets} excluded asset(s). Exported ${restorePreview.backup.exportedAt}.`
+                                                : `${restorePreview.metrics.counts.projects} projet(s), ${restorePreview.metrics.counts.revisions} jalon(s), ${restorePreview.metrics.counts.observations} observation(s), ${restorePreview.metrics.counts.completedRooms} salle(s) validée(s), ${restorePreview.metrics.counts.excludedAssets} actif(s) exclu(s). Exportée le ${restorePreview.backup.exportedAt}.`}
+                                        </p>
+                                    </div>
+
+                                    <div className="grid gap-2 border-t border-(--color-rule) pt-2.5 sm:grid-cols-2">
+                                        <p className="tabular text-(--color-ink)">
+                                            {en
+                                                ? `Additions: ${restorePreview.counts.additions} · Exact duplicates: ${restorePreview.counts.duplicates} · Collisions: ${restorePreview.counts.collisions}`
+                                                : `Ajouts : ${restorePreview.counts.additions} · Doublons exacts : ${restorePreview.counts.duplicates} · Collisions : ${restorePreview.counts.collisions}`}
+                                        </p>
+                                        <p className="tabular text-(--color-ink-soft)">
+                                            {en
+                                                ? `Capacity: ${restorePreview.currentProjectCount} current / ${restorePreview.capacity.maxProjects} max`
+                                                : `Capacité : ${restorePreview.currentProjectCount} actuels / ${restorePreview.capacity.maxProjects} max`}
+                                        </p>
+                                    </div>
+
+                                    {restorePreview.counts.internalDuplicates > 0 && (
+                                        <p className="text-(--color-ink)">
+                                            {en
+                                                ? `Notice: this archive contains ${restorePreview.counts.internalDuplicates} internal duplicate project(s).`
+                                                : `Attention : cette archive contient ${restorePreview.counts.internalDuplicates} doublon(s) interne(s).`}
+                                        </p>
+                                    )}
+
+                                    {restorePreview.requiresCollisionChoice && (
+                                        <p className="font-medium text-(--color-ink)">
+                                            {en
+                                                ? 'Some projects already exist in this atelier. Choose how to handle duplicates or collisions before restoring.'
+                                                : 'Certains projets existent déjà dans cet atelier. Choisissez comment traiter les doublons ou collisions avant de restaurer.'}
+                                        </p>
+                                    )}
+
+                                    {restorePreview.assets.length > 0 && (
+                                        <div className="border-t border-(--color-rule) pt-2.5">
+                                            <p className="font-medium text-(--color-ink)">
+                                                {en
+                                                    ? `Excluded assets (${restorePreview.counts.missingAssets} missing locally)`
+                                                    : `Actifs exclus (${restorePreview.counts.missingAssets} absent(s) localement)`}
+                                            </p>
+                                            <ul className="mt-1 space-y-1">
+                                                {restorePreview.assets.map((item, idx) => (
+                                                    <li
+                                                        key={`${item.asset.kind}-${item.asset.fileName ?? idx}`}
+                                                        className="text-(--color-ink-soft)"
+                                                    >
+                                                        <span className="font-medium text-(--color-ink)">
+                                                            {item.asset.fileName ?? item.asset.kind}
+                                                        </span>
+                                                        {' — '}
+                                                        {assetStatusCopy(item, en)}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    )}
+
+                                    <fieldset className="space-y-1.5 border-t border-(--color-rule) pt-2.5">
+                                        <legend className="font-medium text-(--color-ink)">
+                                            {en ? 'Restore strategy' : 'Mode de restauration'}
+                                        </legend>
+                                        <label className="flex items-start gap-2">
+                                            <input
+                                                type="radio"
+                                                name="restore-mode"
+                                                value="add-as-copies"
+                                                checked={restoreMode === 'add-as-copies'}
+                                                disabled={!restorePreview.capacity.addAsCopiesFits}
+                                                onChange={() => setRestoreMode('add-as-copies')}
+                                                className="mt-0.5"
+                                            />
+                                            <span>
+                                                {en
+                                                    ? `Add as copies (${restorePreview.capacity.addAsCopiesTotal} / ${restorePreview.capacity.maxProjects} projects) — keeps all existing work intact.`
+                                                    : `Ajouter en copies (${restorePreview.capacity.addAsCopiesTotal} / ${restorePreview.capacity.maxProjects} projets) — conserve tous vos projets actuels.`}
+                                            </span>
+                                        </label>
+                                        <label className="flex items-start gap-2">
+                                            <input
+                                                type="radio"
+                                                name="restore-mode"
+                                                value="skip-duplicates"
+                                                checked={restoreMode === 'skip-duplicates'}
+                                                disabled={
+                                                    !restorePreview.capacity.skipDuplicatesFits
+                                                }
+                                                onChange={() => setRestoreMode('skip-duplicates')}
+                                                className="mt-0.5"
+                                            />
+                                            <span>
+                                                {en
+                                                    ? `Skip exact duplicates (${restorePreview.capacity.skipDuplicatesTotal} / ${restorePreview.capacity.maxProjects} projects) — imports only new or changed projects as copies.`
+                                                    : `Ignorer les doublons exacts (${restorePreview.capacity.skipDuplicatesTotal} / ${restorePreview.capacity.maxProjects} projets) — ajoute seulement les projets nouveaux ou modifiés.`}
+                                            </span>
+                                        </label>
+                                        <label className="flex items-start gap-2">
+                                            <input
+                                                type="radio"
+                                                name="restore-mode"
+                                                value="replace-all"
+                                                checked={restoreMode === 'replace-all'}
+                                                disabled={!restorePreview.capacity.replaceAllFits}
+                                                onChange={() => setRestoreMode('replace-all')}
+                                                className="mt-0.5"
+                                            />
+                                            <span>
+                                                {en
+                                                    ? `Replace entire atelier (${restorePreview.capacity.replaceAllTotal} / ${restorePreview.capacity.maxProjects} projects) — captures a verified safety backup first for rollback.`
+                                                    : `Remplacer tout l’atelier (${restorePreview.capacity.replaceAllTotal} / ${restorePreview.capacity.maxProjects} projets) — génère d’abord une sauvegarde de sécurité vérifiée pour permettre le retour arrière.`}
+                                            </span>
+                                        </label>
+                                    </fieldset>
+
+                                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                                        <button
+                                            type="button"
+                                            disabled={
+                                                restoring ||
+                                                (restoreMode === 'add-as-copies' &&
+                                                    !restorePreview.capacity.addAsCopiesFits) ||
+                                                (restoreMode === 'skip-duplicates' &&
+                                                    !restorePreview.capacity.skipDuplicatesFits) ||
+                                                (restoreMode === 'replace-all' &&
+                                                    !restorePreview.capacity.replaceAllFits)
+                                            }
+                                            onClick={() => void handleExecuteRestore()}
+                                            className="min-h-11 border border-(--color-ink) bg-(--color-ink) px-4 text-ui-control font-medium text-(--color-paper) disabled:opacity-50"
+                                        >
+                                            {restoring
+                                                ? en
+                                                    ? 'Restoring…'
+                                                    : 'Restauration en cours…'
+                                                : restoreMode === 'replace-all'
+                                                  ? en
+                                                      ? 'Create safety backup & replace atelier'
+                                                      : 'Créer la sécurité et remplacer l’atelier'
+                                                  : en
+                                                    ? 'Restore selected backup'
+                                                    : 'Restaurer cette sauvegarde'}
+                                        </button>
+                                    </div>
                                 </>
                             ) : (
                                 <p className="text-(--color-proof-text)">
-                                    {verificationErrorCopy(inspected, en)}
+                                    {verificationErrorCopy(restorePreview, en)}
                                 </p>
                             )}
                         </div>
+                    )}
+
+                    {restoreOutcome && (
+                        <div
+                            role={restoreOutcome.ok ? 'status' : 'alert'}
+                            className="mt-3 space-y-2 border border-(--color-ink) bg-(--color-surface) p-3.5 text-ui-caption"
+                        >
+                            {restoreOutcome.ok ? (
+                                <>
+                                    <p className="font-medium text-(--color-ink)">
+                                        {en
+                                            ? `Restore complete: ${restoreOutcome.addedCount} project(s) restored${restoreOutcome.skippedDuplicates > 0 ? `, ${restoreOutcome.skippedDuplicates} exact duplicate(s) skipped` : ''}.`
+                                            : `Restauration terminée : ${restoreOutcome.addedCount} projet(s) restauré(s)${restoreOutcome.skippedDuplicates > 0 ? `, ${restoreOutcome.skippedDuplicates} doublon(s) exact(s) ignoré(s)` : ''}.`}
+                                    </p>
+                                    {restoreOutcome.safetyBackup && (
+                                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                                            <button
+                                                type="button"
+                                                disabled={rollingBack}
+                                                onClick={() => void handleRollback()}
+                                                className="min-h-11 border border-(--color-ink) px-3.5 text-ui-control font-medium disabled:opacity-50"
+                                            >
+                                                {rollingBack
+                                                    ? en
+                                                        ? 'Rolling back…'
+                                                        : 'Retour arrière…'
+                                                    : en
+                                                      ? 'Roll back to previous state'
+                                                      : 'Revenir à l’état précédent'}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    if (restoreOutcome.safetyBackup) {
+                                                        handleDownloadSafetyBackup(
+                                                            restoreOutcome.safetyBackup
+                                                        );
+                                                    }
+                                                }}
+                                                className="min-h-11 border border-(--color-rule) px-3.5 text-ui-control"
+                                            >
+                                                {en
+                                                    ? 'Download safety backup (.json)'
+                                                    : 'Télécharger la sauvegarde de sécurité (.json)'}
+                                            </button>
+                                        </div>
+                                    )}
+                                </>
+                            ) : (
+                                <p className="text-(--color-proof-text)">
+                                    {en
+                                        ? `Restore failed (${restoreOutcome.reason}): your previous atelier was left untouched.`
+                                        : `Restauration impossible (${restoreOutcome.reason}) : votre atelier précédent reste intact.`}
+                                </p>
+                            )}
+                        </div>
+                    )}
+
+                    {rollbackMessage && (
+                        <p role="status" className="mt-2 text-ui-caption text-(--color-ink)">
+                            {rollbackMessage}
+                        </p>
                     )}
                 </section>
             </div>

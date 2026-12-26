@@ -145,6 +145,13 @@ export function getLearningSnapshot(): LearningSnapshot {
     return current();
 }
 
+export function replaceLearningCompletedRooms(rooms: readonly RoomId[]): LearningSnapshot {
+    const unique = new Set(rooms.filter((item): item is RoomId => isRoomId(item)));
+    snapshot = persist(unique);
+    emit();
+    return snapshot;
+}
+
 export function useLearningProgress(faceId: string) {
     const workspace = useSyncExternalStore(
         subscribeWorkspace,

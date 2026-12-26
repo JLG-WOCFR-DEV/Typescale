@@ -59,6 +59,14 @@ export async function bootstrap(deps: BootstrapDeps): Promise<'app' | 'failure'>
                 console.error('Workspace hydration failed, continuing in memory-only mode', error);
             }
         }
+        if (storage?.getItem('atelier-restore-journal-v1')) {
+            try {
+                const { recoverInterruptedRestore } = await import('./lib/atelier-restore');
+                recoverInterruptedRestore();
+            } catch (error) {
+                console.error('Interrupted restore recovery failed', error);
+            }
+        }
         deps.render(deps.root);
         return 'app';
     } catch (error) {
