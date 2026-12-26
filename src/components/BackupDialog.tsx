@@ -12,6 +12,11 @@ import {
 } from '../lib/atelier-backup';
 import { containDialogTab } from '../lib/dialog-focus';
 import { BACKUP_LIMITS, MAX_TEXT_IMPORT_BYTES } from '../lib/import-limits';
+import {
+    inspectBrowserStoragePersistence,
+    requestBrowserStoragePersistence,
+    type BrowserPersistenceReport,
+} from '../lib/storage-persistence';
 import { downloadBlob } from '../lib/zip-store';
 import { IconButton } from './IconButton';
 
@@ -91,6 +96,8 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
     const [statusMessage, setStatusMessage] = useState('');
     const [inspectedFileName, setInspectedFileName] = useState<string | null>(null);
     const [inspected, setInspected] = useState<BackupVerificationResult | null>(null);
+    const [persistence, setPersistence] = useState<BrowserPersistenceReport | null>(null);
+    const [requestingPersistence, setRequestingPersistence] = useState(false);
 
     const runPreparation = useCallback(async () => {
         abortRef.current?.abort();
@@ -143,6 +150,9 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
 
         openWhenIdle();
         void runPreparation();
+        void inspectBrowserStoragePersistence().then(report => {
+            if (!cancelled) setPersistence(report);
+        });
 
         return () => {
             cancelled = true;
@@ -198,6 +208,16 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
                 error: { code: 'invalid-json', detail: 'File read failed' },
                 utf8Bytes: file.size,
             });
+        }
+    }
+
+    async function handleRequestPersistence() {
+        setRequestingPersistence(true);
+        try {
+            const report = await requestBrowserStoragePersistence();
+            setPersistence(report);
+        } finally {
+            setRequestingPersistence(false);
         }
     }
 
@@ -437,6 +457,66 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
                     <p role="status" className="text-ui-control text-(--color-ink-soft)">
                         {statusMessage}
                     </p>
+                )}
+
+                {persistence && (
+                    <section
+                        aria-label={
+                            en ? 'Browser storage persistence' : 'Persistance du navigateur'
+                        }
+                        className="border-t border-(--color-rule) pt-4"
+                    >
+                        <h3 className="text-ui-control font-medium">
+                            {en ? 'Browser storage persistence' : 'Persistance du navigateur'}
+                        </h3>
+                        <p className="mt-1 text-ui-caption text-(--color-ink-soft)">
+                            {persistence.state === 'granted'
+                                ? en
+                                    ? 'Persistence granted by this browser: automatic eviction is less likely, though retention is never guaranteed. Keep an external backup file.'
+                                    : 'Persistance accordée par ce navigateur : l’effacement automatique est limité, sans garantie absolue. Gardez toujours une sauvegarde externe.'
+                                : persistence.state === 'denied'
+                                  ? en
+                                      ? 'The browser declined persistent storage (common in private mode or before repeated visits). Download regular backups to keep your work.'
+                                      : 'Le navigateur a refusé la persistance (fréquent en navigation privée ou avant des visites répétées). Téléchargez régulièrement une sauvegarde.'
+                                  : persistence.state === 'unavailable'
+                                    ? en
+                                        ? 'This browser does not expose persistent storage controls. Rely on downloaded backups.'
+                                        : 'Ce navigateur ne propose pas le contrôle de persistance. Appuyez-vous sur la sauvegarde téléchargée.'
+                                    : en
+                                      ? 'Storage is currently best-effort and may be cleared if disk space runs low.'
+                                      : 'Le stockage local reste temporaire par défaut et peut être vidé si l’espace manque.'}
+                        </p>
+                        {persistence.estimate.usageBytes !== null &&
+                            persistence.estimate.quotaBytes !== null && (
+                                <p className="mt-1 tabular text-ui-caption text-(--color-ink-soft)">
+                                    {en
+                                        ? `Estimated browser space: ${formatBytes(persistence.estimate.usageBytes, true)} used / ${formatBytes(persistence.estimate.quotaBytes, true)} quota.`
+                                        : `Espace navigateur estimé : ${formatBytes(persistence.estimate.usageBytes, false)} utilisés / ${formatBytes(persistence.estimate.quotaBytes, false)} de quota.`}
+                                </p>
+                            )}
+                        {persistence.estimate.lowSpace && (
+                            <p
+                                role="alert"
+                                className="mt-1 text-ui-caption text-(--color-proof-text)"
+                            >
+                                {en
+                                    ? 'Available browser storage looks low: export a full backup file now.'
+                                    : 'Espace disponible faible dans ce navigateur : téléchargez une sauvegarde complète dès maintenant.'}
+                            </p>
+                        )}
+                        {persistence.state !== 'granted' && persistence.state !== 'unavailable' && (
+                            <button
+                                type="button"
+                                disabled={requestingPersistence}
+                                onClick={() => void handleRequestPersistence()}
+                                className="mt-2 min-h-11 border border-(--color-rule) px-3.5 text-ui-control disabled:opacity-50"
+                            >
+                                {en
+                                    ? 'Request persistent storage'
+                                    : 'Demander la persistance au navigateur'}
+                            </button>
+                        )}
+                    </section>
                 )}
 
                 <section className="border-t border-(--color-rule) pt-4">

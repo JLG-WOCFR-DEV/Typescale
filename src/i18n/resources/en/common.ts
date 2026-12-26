@@ -27,6 +27,14 @@ export const commonEn = {
             'Project storage could not be opened. Atelier started in memory-only mode without overwriting existing data; retry loading or save a backup.',
         retryHydration: 'Retry loading storage',
         openBackup: 'Save full atelier backup',
+        conflictTitle: 'Concurrent changes detected',
+        conflictBody:
+            'Another tab saved a newer revision of “{{name}}”. Your local draft stays protected in memory.',
+        conflictLegacyBody:
+            'An older tab wrote to legacy storage for “{{name}}”. Compare both versions or keep a copy.',
+        conflictCompare: 'Compare',
+        conflictKeepCopy: 'Keep a copy',
+        conflictReload: 'Reload',
     },
     resume: {
         action: 'Resume my session',

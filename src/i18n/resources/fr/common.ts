@@ -24,6 +24,14 @@ export const commonFr = {
             'Le stockage des projets n’a pas pu s’ouvrir. L’atelier démarre en mémoire seule sans rien écraser ; réessayez ou sauvegardez vos données.',
         retryHydration: 'Réessayer le chargement',
         openBackup: 'Sauvegarder tout l’atelier',
+        conflictTitle: 'Modifications concurrentes détectées',
+        conflictBody:
+            'Un autre onglet a enregistré une version plus récente de « {{name}} ». Votre essai local reste protégé en mémoire.',
+        conflictLegacyBody:
+            'Un ancien onglet a écrit dans l’ancien stockage pour « {{name}} ». Comparez les deux versions ou conservez une copie.',
+        conflictCompare: 'Comparer',
+        conflictKeepCopy: 'Conserver une copie',
+        conflictReload: 'Recharger',
     },
     resume: {
         action: 'Reprendre ma séance',

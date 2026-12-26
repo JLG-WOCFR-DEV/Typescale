@@ -7,6 +7,7 @@ import { RoomErrorBoundary } from './components/RoomErrorBoundary';
 import { ROOM_BY_ID, ROOMS, type RoomComponent, type RoomId } from './rooms/registry';
 import { italicFileId } from './data/font-files';
 import { retryFaceOutline } from './lib/font-outline';
+import { flushPendingWorkspaceWrite } from './lib/project-workspace';
 import { useCourseFonts } from './lib/course-fonts';
 import { referenceFace, useReferenceFonts } from './lib/reference-fonts';
 import { readSessionPlace, saveSessionPlace } from './lib/session-place';
@@ -85,6 +86,7 @@ export function App() {
         const onHash = () => {
             const next = parsePlace(window.location.hash);
             if (!next) return;
+            flushPendingWorkspaceWrite();
             setNavigation(cur => ({ ...cur, place: next, resume: null, record: true }));
         };
         window.addEventListener('hashchange', onHash);
@@ -96,6 +98,7 @@ export function App() {
     }, []);
 
     const onRoom = useCallback((id: RoomId) => {
+        flushPendingWorkspaceWrite();
         setNavigation(current => ({
             place: { ...current.place, room: id },
             resume: null,
@@ -103,6 +106,7 @@ export function App() {
         }));
     }, []);
     const onFace = useCallback((id: FaceId) => {
+        flushPendingWorkspaceWrite();
         setNavigation(current => ({
             place: { ...current.place, faceId: id },
             resume: null,
@@ -110,6 +114,7 @@ export function App() {
         }));
     }, []);
     const onStep = useCallback((delta: number) => {
+        flushPendingWorkspaceWrite();
         setNavigation(current => ({
             place: { ...current.place, room: neighborRoom(current.place.room, delta) },
             resume: null,
@@ -117,6 +122,7 @@ export function App() {
         }));
     }, []);
     const onPlace = useCallback((place: AtelierPlace) => {
+        flushPendingWorkspaceWrite();
         const hash = placeHash(place.room, place.faceId);
         // Save the outgoing page's scroll position before React replaces its content.
         if (window.location.hash !== hash) history.pushState(null, '', hash);

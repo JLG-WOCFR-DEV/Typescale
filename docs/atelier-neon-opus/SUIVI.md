@@ -29,16 +29,16 @@ Remplacer le tiret dans la dernière colonne par la date de l’entrée de journ
 
 ## Lot 0
 
-| ID  | Travail                                                                                | Prérequis       | Taille | Jalon  | État    | Dernière preuve                                |
-| --- | -------------------------------------------------------------------------------------- | --------------- | ------ | ------ | ------- | ---------------------------------------------- |
-| 0.1 | [Reproduire les limites de sauvegarde](00-fiabilite.md#ticket-0-1)                     | aucun prérequis | S      | V1 · 1 | Validé  | 2026-12-26 · tests 0.1 + Chrome 159            |
-| 0.2 | [Sauvegarder tout le travail pédagogique](00-fiabilite.md#ticket-0-2)                  | 0.1             | M      | V1 · 3 | Validé  | 2026-12-26 · tests 0.2 + Chrome 159            |
-| 0.3 | [Migrer les projets et jalons dans IndexedDB](00-fiabilite.md#ticket-0-3)              | 0.2             | L      | V1 · 4 | Validé  | 2026-12-26 · contrat IDB + Chrome 159          |
-| 0.4 | [Résoudre les écritures concurrentes](00-fiabilite.md#ticket-0-4)                      | 0.3             | L      | V1 · 5 | À faire | —                                              |
-| 0.5 | [Restaurer avec aperçu et retour arrière](00-fiabilite.md#ticket-0-5)                  | 0.4             | M      | V1 · 6 | À faire | —                                              |
-| 0.6 | [Mesurer le chargement et éliminer les doublons de fontes](00-fiabilite.md#ticket-0-6) | 0.1             | M      | V1 · 2 | Validé  | 2026-12-26 · build WOFF2 + bench 5× Chrome 159 |
-| 0.7 | [Rouvrir le cours avec le réseau coupé](00-fiabilite.md#ticket-0-7)                    | 0.6             | L      | Après  | À faire | —                                              |
-| 0.8 | [Automatiser le parcours de récupération](00-fiabilite.md#ticket-0-8)                  | 0.5, 0.7        | M      | Après  | À faire | —                                              |
+| ID  | Travail                                                                                | Prérequis       | Taille | Jalon  | État    | Dernière preuve                                 |
+| --- | -------------------------------------------------------------------------------------- | --------------- | ------ | ------ | ------- | ----------------------------------------------- |
+| 0.1 | [Reproduire les limites de sauvegarde](00-fiabilite.md#ticket-0-1)                     | aucun prérequis | S      | V1 · 1 | Validé  | 2026-12-26 · tests 0.1 + Chrome 159             |
+| 0.2 | [Sauvegarder tout le travail pédagogique](00-fiabilite.md#ticket-0-2)                  | 0.1             | M      | V1 · 3 | Validé  | 2026-12-26 · tests 0.2 + Chrome 159             |
+| 0.3 | [Migrer les projets et jalons dans IndexedDB](00-fiabilite.md#ticket-0-3)              | 0.2             | L      | V1 · 4 | Validé  | 2026-12-26 · contrat IDB + Chrome 159           |
+| 0.4 | [Résoudre les écritures concurrentes](00-fiabilite.md#ticket-0-4)                      | 0.3             | L      | V1 · 5 | Validé  | 2026-12-26 · concurrence + Chrome 159 2 onglets |
+| 0.5 | [Restaurer avec aperçu et retour arrière](00-fiabilite.md#ticket-0-5)                  | 0.4             | M      | V1 · 6 | À faire | —                                               |
+| 0.6 | [Mesurer le chargement et éliminer les doublons de fontes](00-fiabilite.md#ticket-0-6) | 0.1             | M      | V1 · 2 | Validé  | 2026-12-26 · build WOFF2 + bench 5× Chrome 159  |
+| 0.7 | [Rouvrir le cours avec le réseau coupé](00-fiabilite.md#ticket-0-7)                    | 0.6             | L      | Après  | À faire | —                                               |
+| 0.8 | [Automatiser le parcours de récupération](00-fiabilite.md#ticket-0-8)                  | 0.5, 0.7        | M      | Après  | À faire | —                                               |
 
 ## Lot 1
 
@@ -295,3 +295,28 @@ Copier ce modèle sous « Journal », en gardant les entrées précédentes. Ne 
 - **Essais non réalisés** : test navigateur IndexedDB exécuté sur Chrome macOS (pas encore rejoué sur Safari/WebKit ni Firefox).
 - **Taille** : `L` réalisée en une passe structurée `0.3a`→`0.3d`, repli non déclenché.
 - **Prochaine action concrète** : ouvrir `0.4` (`V1 · 5` — _Résoudre les écritures concurrentes_) ou `1.9` (`V1 · 7` — _Choisir entre découvrir, reprendre et dessiner_). Premier test à relancer : `npm test -- src/lib/workspace-storage-contract.test.ts src/bootstrap.test.ts src/lib/project-workspace.test.ts`.
+
+### 2026-12-26 · Ticket 0.4 — Résoudre les écritures concurrentes
+
+- **Révision de départ** : branche `main`, commit `e58f73e` (ticket `0.3` commité en local).
+- **Résultat observable et étape terminée** :
+    1. **Version par projet, séquence, coalescence de glissement et vidage sur changement de salle** ([src/lib/workspace-storage.ts](../../src/lib/workspace-storage.ts), [src/lib/project-workspace.ts](../../src/lib/project-workspace.ts), [src/App.tsx](../../src/App.tsx)) :
+        - Chaque projet porte un compteur `storageVersion` vérifié individuellement, et chaque lot d’écriture porte `baseVersions` (par projet), `sequence` monotone par onglet et `changedFaces` (fusionnant `activeByFace` sans écraser les faces d’un autre onglet).
+        - Les événements continus de glissement (`mergeKey`) sont regroupés sur une fenêtre de `120 ms` en mode asynchrone, puis immédiatement vidés (`flushPendingWorkspaceWrite`) lors de tout changement de salle/face (`onRoom`, `onFace`, `onStep`, `onPlace`, `hashchange`), `visibilitychange` (`hidden`) et `pagehide` afin que la dernière valeur soit toujours enregistrée.
+    2. **Contrôle transactionnel de révision, synchronisation multi-onglets et ancien onglet `localStorage`** :
+        - Dans la transaction `readwrite` IndexedDB (et de manière identique dans l’adaptateur mémoire de contrat), toute écriture dont `storedVersion !== expectedBase` annule atomiquement la transaction (`tx.abort()`), protège la version plus récente sur disque et renvoie un `WorkspaceConflict` avec l’essai local et la version distante complète.
+        - Après validation (`tx.oncomplete`), `BroadcastChannel` notifie les autres onglets : les projets indépendants fusionnent sans conflit, tandis qu’une divergence sur un même projet déclenche un conflit en protégeant l’essai local en mémoire.
+        - `subscribeExternal` écoute aussi les événements `storage` sur `atelier-workspace-v1` pour signaler un **ancien onglet** écrivant encore dans l’ancien stockage (`source: 'legacy-storage'`).
+    3. **Résolution de conflit et persistance navigateur volontaire** ([src/components/WorkspaceNotice.tsx](../../src/components/WorkspaceNotice.tsx), [src/components/ConflictDialog.tsx](../../src/components/ConflictDialog.tsx), [src/lib/storage-persistence.ts](../../src/lib/storage-persistence.ts), [src/components/BackupDialog.tsx](../../src/components/BackupDialog.tsx)) :
+        - En cas de conflit, `WorkspaceNotice` affiche l’alerte avec **Comparer** (dialogue lazy `ConflictDialog` montrant les écarts de glyphes, jalons et réglages), **Conserver une copie** (`resolveConflictKeepCopy`, qui crée `<Nom> (copie locale)` tout en gardant la version de l’autre onglet), **Recharger** (`resolveConflictReload`) et **Sauvegarder tout l’atelier** (extraction de la copie mémoire `0.2`).
+        - Dans `BackupDialog`, la section **Persistance du navigateur** lit `navigator.storage.persisted()` + `estimate()` sans invite automatique, alerte en cas d’espace faible (`< 50 Mio` ou `> 85 %`), et ne tente `navigator.storage.persist()` que sur clic volontaire, en expliquant refus, indisponibilité et absence de garantie absolue.
+- **Preuves et mesures** :
+    - `npm run check` (job Portly `tmp_9bef6fde`, exit 0) : `oxfmt`, `oxlint --deny-warnings`, **140 fichiers / 721 tests verts** (dont les 6 tests dédiés dans `src/lib/workspace-concurrency.test.tsx` : coalescence + flush avant changement de salle, deux onglets sur deux projets, conflit transactionnel sur même projet + extraction sauvegarde mémoire + UI Comparer/Conserver copie, ancien onglet `localStorage` + Recharger, contrat mémoire, persistance volontaire / refus / espace faible / indisponible).
+    - **Budget de distribution** : `Bundle: 3.68 Mo (entrée 459.5 Ko), 40 fontes (0.86 Mo), marge 86 276 octets ; licences 5 fichiers ; 71 empreintes locales contrôlées.` (`+9,2 Ko` sur l’entrée JS, `ConflictDialog` différé, toujours sous les plafonds `470 Ko` et `3,765 Mo`).
+    - **Vérification Chrome headless `159.0.8154.6` sur `dist/` réel (job Portly `tmp_9bef6fde`, exit 0)** : profil jetable persistant avec deux vrais onglets (`pageA`, `pageB`) — deux projets distincts (`garamond`, `didot`) sans conflit (`twoProjectsConflictCount: 0`), puis divergence sur `garamond` détectée en direct, ouverture de `ConflictDialog`, clic « Conserver mon essai en copie », arrêt forcé du contexte navigateur et réouverture sur le même profil confirmant la conservation durable des trois projets (`didot:Didot Tab B`, `garamond:Garamond Tab B Concurrent`, `garamond:Garamond Tab A Stale (copie locale)`) et la présence de la section `Persistance du navigateur`.
+- **Fichiers modifiés / nouveaux** :
+    - Nouveaux : `src/lib/storage-persistence.ts`, `src/components/ConflictDialog.tsx`, `src/lib/workspace-concurrency.test.tsx`.
+    - Modifiés : `src/lib/workspace-storage.ts`, `src/lib/project-workspace.ts`, `src/App.tsx`, `src/components/WorkspaceNotice.tsx`, `src/components/BackupDialog.tsx`, `src/i18n/resources/fr/common.ts`, `src/i18n/resources/en/common.ts`, `docs/atelier-neon-opus/SUIVI.md`.
+- **Essais non réalisés** : test multi-onglets et arrêt forcé exécutés sur Chrome macOS (pas encore rejoués sur Safari/WebKit ni Firefox).
+- **Taille** : `L` réalisée en une passe, comparaison livrée directement sans déclencher le repli.
+- **Prochaine action concrète** : ouvrir `0.5` (`V1 · 6` — _Restaurer avec aperçu et retour arrière_). Premier test à relancer : `npm test -- src/lib/workspace-concurrency.test.tsx src/lib/workspace-storage-contract.test.ts src/lib/atelier-backup.test.ts`.

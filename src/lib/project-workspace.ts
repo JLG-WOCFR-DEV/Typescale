@@ -6,6 +6,7 @@ import {
     createLegacyLocalStorageAdapter,
     isLegacyStorageOverrideActive,
     type LegacyWorkspaceReader,
+    type WorkspaceConflict,
     type WorkspaceLoadError,
     type WorkspaceLoadResult,
     type WorkspaceStorageAdapter,
@@ -83,6 +84,7 @@ export type WorkspaceSnapshot = {
     recovery: { raw: string; backupSaved: boolean } | null;
     mutationError: 'invalid' | 'capacity' | null;
     loadError?: WorkspaceLoadError;
+    conflicts?: WorkspaceConflict[];
 };
 
 type UndoableProjectState = Pick<AtelierProject, 'familyName' | 'glyphs' | 'bold' | 'settings'>;
@@ -104,22 +106,31 @@ const EMPTY_WORKSPACE: ProjectWorkspace = {
     projects: [],
 };
 
+const DRAG_COALESCE_MS = 120;
+
 let snapshot: WorkspaceSnapshot | null = null;
 let hydrated = false;
 let hydrationPromise: Promise<WorkspaceSnapshot> | null = null;
 let persistenceBlocked = false;
 let writeRevision = 0;
+let writeSequence = 0;
+let committedProjectVersions: Record<string, number> = {};
 let adapter: WorkspaceStorageAdapter | null = null;
 let unsubscribeExternal: (() => void) | null = null;
 
-// Coalescing ordered async write queue (per-project delta batching, 0.3).
+// Coalescing ordered async write queue (per-project delta batching + optimistic concurrency, 0.3/0.4).
 let inFlightWrite: Promise<void> | null = null;
+let inFlightProjectIds = new Set<string>();
+let coalesceTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingWorkspace: ProjectWorkspace | null = null;
 const pendingUpserts = new Map<string, AtelierProject>();
 const pendingDeletes = new Set<string>();
+const pendingBaseVersions = new Map<string, number>();
+const pendingChangedFaces = new Set<string>();
 let pendingActiveByFace: Record<string, string> | null = null;
 let pendingRecovery: { raw: string; backupSaved: boolean } | null | undefined;
 let pendingPreserveStatus: Exclude<WorkspaceStorageStatus, 'saving'> | undefined;
+let activeConflicts: WorkspaceConflict[] = [];
 
 const listeners = new Set<() => void>();
 const projectHistories = new Map<string, ProjectHistory>();
@@ -460,47 +471,201 @@ function activeAdapter(): WorkspaceStorageAdapter {
     return adapter;
 }
 
+function projectsDiffer(a: AtelierProject, b: AtelierProject): boolean {
+    return (
+        a.familyName !== b.familyName ||
+        JSON.stringify(a.glyphs) !== JSON.stringify(b.glyphs) ||
+        JSON.stringify(a.bold) !== JSON.stringify(b.bold) ||
+        JSON.stringify(a.settings) !== JSON.stringify(b.settings) ||
+        JSON.stringify(a.revisions) !== JSON.stringify(b.revisions)
+    );
+}
+
+function mergeConflicts(incoming: readonly WorkspaceConflict[]) {
+    if (!incoming.length) return;
+    const byProject = new Map(activeConflicts.map(c => [c.projectId, c]));
+    for (const conflict of incoming) {
+        byProject.set(conflict.projectId, conflict);
+    }
+    activeConflicts = [...byProject.values()];
+}
+
+function withConflicts(base: WorkspaceSnapshot): WorkspaceSnapshot {
+    if (activeConflicts.length) return { ...base, conflicts: [...activeConflicts] };
+    if (!('conflicts' in base)) return base;
+    const next = { ...base };
+    delete next.conflicts;
+    return next;
+}
+
 function applyLoadedResult(result: WorkspaceLoadResult): WorkspaceSnapshot {
     writeRevision = Math.max(writeRevision, result.revision);
+    committedProjectVersions = { ...result.projectVersions };
     persistenceBlocked = Boolean(result.loadError);
-    const next: WorkspaceSnapshot = {
+    const next: WorkspaceSnapshot = withConflicts({
         workspace: result.workspace,
         storageStatus: result.storageStatus,
         recovery: result.recovery,
         mutationError: null,
         ...(result.loadError ? { loadError: result.loadError } : {}),
-    };
+    });
     snapshot = next;
     return next;
 }
 
-function bindExternalListener(target: WorkspaceStorageAdapter) {
-    unsubscribeExternal?.();
-    unsubscribeExternal = target.subscribeExternal(result => {
-        // Do not clobber local in-flight edits from an async queue with an older external echo.
-        if (inFlightWrite || pendingWorkspace) return;
+function handleExternalUpdate(result: WorkspaceLoadResult) {
+    // An older tab wrote directly to legacy localStorage while this tab runs on IndexedDB.
+    if (result.externalSource === 'legacy-storage' && snapshot) {
+        const localById = new Map(snapshot.workspace.projects.map(p => [p.id, p]));
+        const localByFace = new Map(snapshot.workspace.projects.map(p => [p.faceId, p]));
+        const legacyConflicts: WorkspaceConflict[] = [];
+        for (const remote of result.workspace.projects) {
+            const match = localById.get(remote.id) ?? localByFace.get(remote.faceId);
+            if (match && projectsDiffer(match, remote)) {
+                legacyConflicts.push({
+                    id: `conflict:legacy-storage:${match.id}:${Date.now()}`,
+                    projectId: match.id,
+                    faceId: match.faceId,
+                    source: 'legacy-storage',
+                    localProject: structuredClone(match),
+                    remoteProject: structuredClone(remote),
+                    baseVersion: committedProjectVersions[match.id] ?? 1,
+                    remoteVersion: committedProjectVersions[match.id] ?? 1,
+                    detectedAt: Date.now(),
+                });
+            }
+        }
+        if (legacyConflicts.length > 0) {
+            mergeConflicts(legacyConflicts);
+            snapshot = withConflicts(snapshot);
+            emit();
+        }
+        return;
+    }
+
+    // Standard sync-adapter replacement when there are no local dirty writes.
+    if (!activeAdapter().isAsync && !inFlightWrite && !pendingWorkspace) {
         applyLoadedResult(result);
         projectHistories.clear();
         emit();
+        return;
+    }
+
+    // Async IndexedDB cross-tab update: merge untouched projects cleanly, flag conflicts on dirty ones!
+    if (!snapshot) {
+        applyLoadedResult(result);
+        emit();
+        return;
+    }
+
+    const dirtyIds = new Set<string>([
+        ...pendingUpserts.keys(),
+        ...pendingDeletes,
+        ...inFlightProjectIds,
+    ]);
+    const localById = new Map(snapshot.workspace.projects.map(p => [p.id, p]));
+    const remoteById = new Map(result.workspace.projects.map(p => [p.id, p]));
+    const mergedProjects: AtelierProject[] = [];
+    const seen = new Set<string>();
+    const detectedConflicts: WorkspaceConflict[] = [];
+
+    for (const remote of result.workspace.projects) {
+        seen.add(remote.id);
+        const local = localById.get(remote.id);
+        const remoteVer = result.projectVersions[remote.id] ?? 1;
+        const knownVer = committedProjectVersions[remote.id] ?? 0;
+
+        if (
+            dirtyIds.has(remote.id) &&
+            local &&
+            remoteVer !== knownVer &&
+            projectsDiffer(local, remote)
+        ) {
+            // Preserve local draft in memory and raise a conflict for explicit user resolution.
+            mergedProjects.push(local);
+            detectedConflicts.push({
+                id: `conflict:indexeddb:${remote.id}:${remoteVer}:${Date.now()}`,
+                projectId: remote.id,
+                faceId: remote.faceId,
+                source: 'indexeddb',
+                localProject: structuredClone(local),
+                remoteProject: structuredClone(remote),
+                baseVersion: pendingBaseVersions.get(remote.id) ?? knownVer,
+                remoteVersion: remoteVer,
+                detectedAt: Date.now(),
+            });
+        } else if (dirtyIds.has(remote.id) && local) {
+            mergedProjects.push(local);
+        } else {
+            mergedProjects.push(remote);
+            committedProjectVersions[remote.id] = remoteVer;
+            if (local && projectsDiffer(local, remote)) {
+                projectHistories.delete(remote.id);
+            }
+        }
+    }
+
+    // Preserve local newly created (not yet committed) projects.
+    for (const local of snapshot.workspace.projects) {
+        if (!seen.has(local.id) && dirtyIds.has(local.id)) {
+            mergedProjects.push(local);
+        } else if (!seen.has(local.id) && !remoteById.has(local.id)) {
+            delete committedProjectVersions[local.id];
+            projectHistories.delete(local.id);
+        }
+    }
+
+    const mergedActive: Record<string, string> = { ...result.workspace.activeByFace };
+    for (const face of pendingChangedFaces) {
+        const localActive = snapshot.workspace.activeByFace[face];
+        if (localActive) mergedActive[face] = localActive;
+    }
+
+    writeRevision = Math.max(writeRevision, result.revision);
+    if (detectedConflicts.length > 0) mergeConflicts(detectedConflicts);
+
+    snapshot = withConflicts({
+        ...snapshot,
+        workspace: { version: 1, activeByFace: mergedActive, projects: mergedProjects },
     });
+    emit();
+}
+
+function bindExternalListener(target: WorkspaceStorageAdapter) {
+    unsubscribeExternal?.();
+    unsubscribeExternal = target.subscribeExternal(handleExternalUpdate);
+}
+
+function clearCoalesceTimer() {
+    if (coalesceTimer !== null) {
+        clearTimeout(coalesceTimer);
+        coalesceTimer = null;
+    }
 }
 
 export function setWorkspaceStorageAdapter(next: WorkspaceStorageAdapter | null) {
     unsubscribeExternal?.();
     unsubscribeExternal = null;
+    clearCoalesceTimer();
     adapter = next;
     snapshot = null;
     hydrated = false;
     hydrationPromise = null;
     persistenceBlocked = false;
     writeRevision = 0;
+    writeSequence = 0;
+    committedProjectVersions = {};
     inFlightWrite = null;
+    inFlightProjectIds.clear();
     pendingWorkspace = null;
     pendingUpserts.clear();
     pendingDeletes.clear();
+    pendingBaseVersions.clear();
+    pendingChangedFaces.clear();
     pendingActiveByFace = null;
     pendingRecovery = undefined;
     pendingPreserveStatus = undefined;
+    activeConflicts = [];
     projectHistories.clear();
     if (adapter) bindExternalListener(adapter);
 }
@@ -528,6 +693,7 @@ export async function hydrateWorkspace(): Promise<WorkspaceSnapshot> {
                 storageStatus: 'memory',
                 recovery: null,
                 revision: 0,
+                projectVersions: {},
                 loadError: 'failed',
             });
             emit();
@@ -546,11 +712,30 @@ export async function retryWorkspaceHydration(): Promise<WorkspaceSnapshot> {
     return hydrateWorkspace();
 }
 
+/**
+ * Synchronously kick off any coalesced drag write immediately (called on room change,
+ * visibilitychange, and pagehide so the last value is never dropped).
+ */
+export function flushPendingWorkspaceWrite(): void {
+    clearCoalesceTimer();
+    if (pendingWorkspace && !inFlightWrite) {
+        drainWriteQueue();
+    }
+}
+
 export async function flushWorkspaceWrites(): Promise<void> {
+    clearCoalesceTimer();
     while (inFlightWrite || pendingWorkspace) {
         if (inFlightWrite) await inFlightWrite;
         if (pendingWorkspace) drainWriteQueue();
     }
+}
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    window.addEventListener('pagehide', () => flushPendingWorkspaceWrite());
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushPendingWorkspaceWrite();
+    });
 }
 
 function loadSyncInitial(): WorkspaceSnapshot {
@@ -589,36 +774,55 @@ function rejectMutation(reason: WorkspaceSnapshot['mutationError']): false {
 function computeDelta(
     prev: ProjectWorkspace,
     next: ProjectWorkspace,
-    revision: number
+    revision: number,
+    sequence: number
 ): WorkspaceStorageDelta {
     const prevById = new Map(prev.projects.map(p => [p.id, p]));
     const nextIds = new Set(next.projects.map(p => p.id));
     const upsertProjects: AtelierProject[] = [];
+    const baseVersions: Record<string, number> = {};
     for (const project of next.projects) {
         if (prevById.get(project.id) !== project) {
             upsertProjects.push(project);
+            baseVersions[project.id] = committedProjectVersions[project.id] ?? 0;
         }
     }
     const deleteProjectIds: string[] = [];
     for (const project of prev.projects) {
         if (!nextIds.has(project.id)) {
             deleteProjectIds.push(project.id);
+            baseVersions[project.id] = committedProjectVersions[project.id] ?? 0;
         }
+    }
+    const changedFaces: string[] = [];
+    const allFaces = new Set([
+        ...Object.keys(prev.activeByFace),
+        ...Object.keys(next.activeByFace),
+    ]);
+    for (const face of allFaces) {
+        if (prev.activeByFace[face] !== next.activeByFace[face]) changedFaces.push(face);
     }
     return {
         upsertProjects,
         deleteProjectIds,
         activeByFace: { ...next.activeByFace },
+        changedFaces,
+        baseVersions,
+        sequence,
         revision,
     };
 }
 
 function drainWriteQueue() {
     if (inFlightWrite || !pendingWorkspace) return;
+    clearCoalesceTimer();
     const targetAdapter = activeAdapter();
     const workspaceToWrite = pendingWorkspace;
     const upsertProjects = [...pendingUpserts.values()];
     const deleteProjectIds = [...pendingDeletes];
+    const baseVersions: Record<string, number> = {};
+    for (const [id, ver] of pendingBaseVersions.entries()) baseVersions[id] = ver;
+    const changedFaces = [...pendingChangedFaces];
     const activeByFace = pendingActiveByFace ?? { ...workspaceToWrite.activeByFace };
     const recovery = pendingRecovery;
     const preserveStatus = pendingPreserveStatus;
@@ -626,42 +830,72 @@ function drainWriteQueue() {
     pendingWorkspace = null;
     pendingUpserts.clear();
     pendingDeletes.clear();
+    pendingBaseVersions.clear();
+    pendingChangedFaces.clear();
     pendingActiveByFace = null;
     pendingRecovery = undefined;
     pendingPreserveStatus = undefined;
 
     const batchRevision = ++writeRevision;
+    const batchSequence = ++writeSequence;
+    inFlightProjectIds = new Set([...upsertProjects.map(p => p.id), ...deleteProjectIds]);
     const delta: WorkspaceStorageDelta = {
         upsertProjects,
         deleteProjectIds,
         activeByFace,
+        changedFaces,
+        baseVersions,
+        sequence: batchSequence,
         revision: batchRevision,
     };
 
     const run = targetAdapter
         .writeBatch(workspaceToWrite, delta, { recovery })
         .then(result => {
-            // Only finalize status once no newer writes are queued behind this batch.
+            if (result.ok) {
+                writeRevision = Math.max(writeRevision, result.revision);
+                if (result.projectVersions) {
+                    for (const [pid, ver] of Object.entries(result.projectVersions)) {
+                        committedProjectVersions[pid] = ver;
+                        // Advance queued edits that were chained on top of THIS tab's just-committed batch.
+                        if (
+                            pendingBaseVersions.has(pid) &&
+                            pendingBaseVersions.get(pid) === baseVersions[pid]
+                        ) {
+                            pendingBaseVersions.set(pid, ver);
+                        }
+                    }
+                }
+                for (const deletedId of deleteProjectIds) {
+                    delete committedProjectVersions[deletedId];
+                }
+            } else if (result.reason === 'conflict' && result.conflicts?.length) {
+                mergeConflicts(result.conflicts);
+            }
+
             if (!pendingWorkspace && snapshot) {
                 const nextStatus: WorkspaceStorageStatus = result.ok
                     ? (preserveStatus ?? result.storageStatus)
                     : 'memory';
-                snapshot = {
+                snapshot = withConflicts({
                     ...snapshot,
                     storageStatus: nextStatus,
                     ...(result.recovery !== undefined ? { recovery: result.recovery } : {}),
-                };
+                });
                 emit();
             }
         })
         .catch(() => {
             if (!pendingWorkspace && snapshot) {
-                snapshot = { ...snapshot, storageStatus: 'memory' };
+                snapshot = withConflicts({ ...snapshot, storageStatus: 'memory' });
                 emit();
             }
         })
         .finally(() => {
-            if (inFlightWrite === run) inFlightWrite = null;
+            if (inFlightWrite === run) {
+                inFlightWrite = null;
+                inFlightProjectIds.clear();
+            }
             if (pendingWorkspace) drainWriteQueue();
         });
 
@@ -679,7 +913,8 @@ function isWorkspaceValidForAdapter(workspace: ProjectWorkspace): boolean {
 function save(
     workspace: ProjectWorkspace,
     preserveStatus?: WorkspaceStorageStatus,
-    serialized?: string
+    serialized?: string,
+    coalesceDrag = false
 ): boolean {
     const currentAdapter = activeAdapter();
     if (currentAdapter.kind === 'legacy-local') {
@@ -694,32 +929,45 @@ function save(
         preserveStatus === 'saving' ? undefined : preserveStatus;
 
     if (persistenceBlocked) {
-        snapshot = {
+        snapshot = withConflicts({
             ...state,
             workspace,
             storageStatus: 'memory',
             mutationError: null,
-        };
+        });
         emit();
         return true;
     }
 
-    const delta = computeDelta(state.workspace, workspace, writeRevision + 1);
+    const delta = computeDelta(state.workspace, workspace, writeRevision + 1, writeSequence + 1);
 
     if (!currentAdapter.isAsync && currentAdapter.writeSync) {
+        writeSequence = delta.sequence;
         const result = currentAdapter.writeSync(workspace, delta, {
             recovery: state.recovery,
         });
-        if (result.ok) writeRevision = result.revision;
+        if (result.ok) {
+            writeRevision = result.revision;
+            if (result.projectVersions) {
+                for (const [pid, ver] of Object.entries(result.projectVersions)) {
+                    committedProjectVersions[pid] = ver;
+                }
+            }
+            for (const deletedId of delta.deleteProjectIds) {
+                delete committedProjectVersions[deletedId];
+            }
+        } else if (result.reason === 'conflict' && result.conflicts?.length) {
+            mergeConflicts(result.conflicts);
+        }
         const nextStatus: WorkspaceStorageStatus = result.ok
             ? (durablePreserve ?? result.storageStatus)
             : 'memory';
-        snapshot = {
+        snapshot = withConflicts({
             workspace,
             storageStatus: nextStatus,
             recovery: result.recovery !== undefined ? result.recovery : state.recovery,
             mutationError: null,
-        };
+        });
         emit();
         return true;
     }
@@ -728,24 +976,141 @@ function save(
     for (const p of delta.upsertProjects) {
         pendingDeletes.delete(p.id);
         pendingUpserts.set(p.id, p);
+        if (!pendingBaseVersions.has(p.id)) {
+            pendingBaseVersions.set(p.id, committedProjectVersions[p.id] ?? 0);
+        }
     }
     for (const deletedId of delta.deleteProjectIds) {
         pendingUpserts.delete(deletedId);
         pendingDeletes.add(deletedId);
+        if (!pendingBaseVersions.has(deletedId)) {
+            pendingBaseVersions.set(deletedId, committedProjectVersions[deletedId] ?? 0);
+        }
     }
+    for (const face of delta.changedFaces ?? []) pendingChangedFaces.add(face);
     pendingWorkspace = workspace;
     pendingActiveByFace = delta.activeByFace;
     pendingRecovery = state.recovery;
     pendingPreserveStatus = durablePreserve;
 
-    snapshot = {
+    snapshot = withConflicts({
         ...state,
         workspace,
         storageStatus: 'saving',
         mutationError: null,
-    };
+    });
     emit();
-    drainWriteQueue();
+
+    if (coalesceDrag && !inFlightWrite) {
+        clearCoalesceTimer();
+        coalesceTimer = setTimeout(() => {
+            coalesceTimer = null;
+            drainWriteQueue();
+        }, DRAG_COALESCE_MS);
+    } else if (!coalesceDrag) {
+        clearCoalesceTimer();
+        drainWriteQueue();
+    }
+    return true;
+}
+
+/**
+ * Resolve a write conflict by keeping the remote durable project intact AND saving the
+ * diverging local attempt as a new copy so zero work is lost from either tab.
+ */
+export function resolveConflictKeepCopy(conflictId: string): AtelierProject | null {
+    const conflict = activeConflicts.find(c => c.id === conflictId);
+    if (!conflict) return null;
+    const state = current();
+    if (state.workspace.projects.length >= MAX_PROJECTS) {
+        rejectMutation('capacity');
+        return null;
+    }
+
+    const baseName = conflict.localProject.familyName.replace(/\s*\(copie locale\)$/i, '').trim();
+    const copyName = `${baseName || 'Atelier TD'} (copie locale)`.slice(0, 200);
+    const localCopy: AtelierProject = {
+        ...structuredClone(conflict.localProject),
+        id: id('project'),
+        familyName: copyName,
+        updatedAt: Date.now(),
+    };
+    const remoteRestored = structuredClone(conflict.remoteProject);
+
+    // Update known committed version for the original project to match remote, and clear its conflict.
+    committedProjectVersions[conflict.projectId] = conflict.remoteVersion;
+    activeConflicts = activeConflicts.filter(c => c.id !== conflictId);
+    pendingUpserts.delete(conflict.projectId);
+    pendingBaseVersions.delete(conflict.projectId);
+
+    const hasOriginal = state.workspace.projects.some(p => p.id === conflict.projectId);
+    const projects = hasOriginal
+        ? [
+              ...state.workspace.projects.map(p =>
+                  p.id === conflict.projectId ? remoteRestored : p
+              ),
+              localCopy,
+          ]
+        : [...state.workspace.projects, remoteRestored, localCopy];
+
+    // Update snapshot so only the brand-new copy is written as an upsert (remote is already on disk).
+    snapshot = withConflicts({
+        ...state,
+        workspace: {
+            ...state.workspace,
+            projects: hasOriginal
+                ? state.workspace.projects.map(p =>
+                      p.id === conflict.projectId ? remoteRestored : p
+                  )
+                : [...state.workspace.projects, remoteRestored],
+        },
+    });
+    const accepted = save({
+        ...snapshot.workspace,
+        activeByFace: { ...snapshot.workspace.activeByFace, [localCopy.faceId]: localCopy.id },
+        projects,
+    });
+    return accepted ? localCopy : null;
+}
+
+/**
+ * Resolve a write conflict by discarding the diverging local attempt and reloading the
+ * remote durable version for that project.
+ */
+export function resolveConflictReload(conflictId: string): boolean {
+    const conflict = activeConflicts.find(c => c.id === conflictId);
+    if (!conflict) return false;
+    const state = current();
+    const remoteRestored = structuredClone(conflict.remoteProject);
+
+    committedProjectVersions[conflict.projectId] = conflict.remoteVersion;
+    activeConflicts = activeConflicts.filter(c => c.id !== conflictId);
+    pendingUpserts.delete(conflict.projectId);
+    pendingBaseVersions.delete(conflict.projectId);
+    projectHistories.delete(conflict.projectId);
+
+    const hasOriginal = state.workspace.projects.some(p => p.id === conflict.projectId);
+    const nextProjects = hasOriginal
+        ? state.workspace.projects.map(p => (p.id === conflict.projectId ? remoteRestored : p))
+        : [...state.workspace.projects, remoteRestored];
+
+    const nextWorkspace: ProjectWorkspace = {
+        ...state.workspace,
+        projects: nextProjects,
+    };
+
+    if (conflict.source === 'legacy-storage') {
+        // Persist the chosen legacy copy into IndexedDB so both storages agree on the reloaded version.
+        return save(nextWorkspace);
+    }
+
+    snapshot = withConflicts({
+        ...state,
+        workspace: nextWorkspace,
+        storageStatus: state.recovery ? 'recovered' : 'saved',
+        mutationError: null,
+    });
+    emit();
     return true;
 }
 
@@ -1021,7 +1386,8 @@ function updateProject(
     if (!isWorkspaceValidForAdapter(workspace)) return rejectMutation('invalid');
     if (historyPolicy === 'ignore') closeProjectTransaction(project.id);
     else recordProjectChange(project, historyPolicy.mergeKey);
-    return save(workspace);
+    const isContinuousDrag = historyPolicy !== 'ignore' && Boolean(historyPolicy.mergeKey);
+    return save(workspace, undefined, undefined, isContinuousDrag);
 }
 
 export function setActiveProject(faceId: string, projectId: string): boolean {
@@ -1297,19 +1663,26 @@ export function redoProjectChange(projectId: string): boolean {
 export function resetWorkspaceStoreForTests() {
     unsubscribeExternal?.();
     unsubscribeExternal = null;
+    clearCoalesceTimer();
     adapter = null;
     snapshot = null;
     hydrated = false;
     hydrationPromise = null;
     persistenceBlocked = false;
     writeRevision = 0;
+    writeSequence = 0;
+    committedProjectVersions = {};
     inFlightWrite = null;
+    inFlightProjectIds.clear();
     pendingWorkspace = null;
     pendingUpserts.clear();
     pendingDeletes.clear();
+    pendingBaseVersions.clear();
+    pendingChangedFaces.clear();
     pendingActiveByFace = null;
     pendingRecovery = undefined;
     pendingPreserveStatus = undefined;
+    activeConflicts = [];
     listeners.clear();
     projectHistories.clear();
 }
