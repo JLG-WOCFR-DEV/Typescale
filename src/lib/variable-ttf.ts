@@ -1,5 +1,7 @@
 import type { PathCommand } from 'fontkit';
 import type { OutlineMetrics } from './font-outline';
+import type { ProjectKerning } from './kerning';
+import { buildKerningTables } from './opentype-kerning';
 import { splitContours } from './path-geom';
 import { compatibility, type TdGlyph } from './td-outline';
 import { withCoreGlyphs } from './ufo';
@@ -56,6 +58,8 @@ export type VariableFontInput = {
     familyName: string;
     regular: TdGlyph[];
     bold: TdGlyph[];
+    /** Optional per-master kerning pairs written into GPOS (and GDEF ItemVariationStore when varying). */
+    kerning?: ProjectKerning;
     /** Injected for reproducible output; defaults to the current time. */
     timestamp?: Date;
 };
@@ -838,7 +842,15 @@ export function compileVariableFont(input: VariableFontInput): VariableFont {
     const gasp = new ByteWriter();
     gasp.u16(1).u16(1).u16(0xffff).u16(0x000a); // grayscale + symmetric smoothing everywhere
 
-    const tables = (
+    const kerningTables = input.kerning
+        ? buildKerningTables(
+              glyphs.map(g => g.char),
+              input.kerning.regular,
+              input.kerning.bold
+          )
+        : null;
+
+    const rawEntries: Array<{ tag: string; length: number; bytes: Uint8Array }> = (
         [
             ['HVAR', hvarTable(glyphs)],
             ['OS/2', os2],
@@ -857,6 +869,28 @@ export function compileVariableFont(input: VariableFontInput): VariableFont {
             ['post', post],
         ] as const
     ).map(([tag, writer]) => ({ tag, length: writer.length, bytes: writer.pad(4).toUint8Array() }));
+
+    if (kerningTables) {
+        const pad4 = (src: Uint8Array) => {
+            const out = new Uint8Array((src.length + 3) & ~3);
+            out.set(src);
+            return out;
+        };
+        rawEntries.push({
+            tag: 'GPOS',
+            length: kerningTables.gpos.length,
+            bytes: pad4(kerningTables.gpos),
+        });
+        if (kerningTables.gdef) {
+            rawEntries.push({
+                tag: 'GDEF',
+                length: kerningTables.gdef.length,
+                bytes: pad4(kerningTables.gdef),
+            });
+        }
+    }
+
+    const tables = rawEntries.sort((a, b) => (a.tag < b.tag ? -1 : a.tag > b.tag ? 1 : 0));
 
     const file = new ByteWriter();
     const entrySelector = Math.floor(Math.log2(tables.length));

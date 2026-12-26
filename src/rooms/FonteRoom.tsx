@@ -45,6 +45,8 @@ import { stemFromCourse } from '../lib/fonte-construction';
 import { createProjectDownloads } from '../lib/fonte-exports';
 import { ingestFonteText, splitFonteImportWarning } from '../lib/fonte-ingest';
 import { MAX_TEXT_IMPORT_BYTES, mebibytes } from '../lib/import-limits';
+import { KerningExportNotice } from '../components/KerningExportNotice';
+import type { ProjectKerning } from '../lib/kerning';
 import { MAX_PROJECTS, parsePortableProject } from '../lib/project-workspace';
 import type { TdGlyph } from '../lib/td-outline';
 import { withCoreGlyphs } from '../lib/ufo';
@@ -91,6 +93,7 @@ export function FonteRoom({ face }: { face: Face }) {
         familyName,
         glyphs,
         bold,
+        kerning,
         storageStatus,
         setFamilyName,
         upsert,
@@ -122,12 +125,14 @@ export function FonteRoom({ face }: { face: Face }) {
         previewBold
             ? { familyName: projectFamily, styleName: 'Bold', weightClass: 700 }
             : { familyName: projectFamily, styleName: 'Regular', weightClass: 400 },
-        previewBold ? bold : glyphs
+        previewBold ? bold : glyphs,
+        previewBold ? kerning.bold : kerning.regular
     );
     const downloads = createProjectDownloads({
         metrics,
         glyphs,
         bold,
+        kerning,
         projectFamily,
         projectStem,
         artifactLocale,
@@ -317,6 +322,7 @@ export function FonteRoom({ face }: { face: Face }) {
                         onChar={setChar}
                         glyphs={glyphs}
                         bold={bold}
+                        kerning={kerning}
                         groups={groups}
                         steps={steps}
                         layer={layer}
@@ -691,6 +697,7 @@ function FonteControls({
     onChar,
     glyphs,
     bold,
+    kerning,
     groups,
     steps,
     layer,
@@ -710,6 +717,7 @@ function FonteControls({
     onChar: (char: string) => void;
     glyphs: TdGlyph[];
     bold: TdGlyph[];
+    kerning: ProjectKerning;
     groups: ReturnType<typeof groupsWithStart>;
     steps: string[];
     layer: FonteLayerId;
@@ -804,6 +812,14 @@ function FonteControls({
             </div>
             {layer === 'compile' && glyphs.length > 0 && (
                 <ItalicExport onDownload={onDownloadItalic} />
+            )}
+            {(layer === 'ufo' || layer === 'compile') && (
+                <KerningExportNotice
+                    kerning={kerning}
+                    regularGlyphs={glyphs}
+                    boldGlyphs={bold}
+                    context={layer}
+                />
             )}
             <input
                 ref={fileRef}

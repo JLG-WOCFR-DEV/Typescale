@@ -21,7 +21,12 @@ workerScope.addEventListener('message', event => {
     const request = event.data;
     try {
         if (request.kind === 'compile') {
-            const buffer = compileOpenType(request.metrics, request.style, request.glyphs);
+            const buffer = compileOpenType(
+                request.metrics,
+                request.style,
+                request.glyphs,
+                request.kerning
+            );
             workerScope.postMessage({ kind: 'compile', id: request.id, ok: true, buffer }, [
                 buffer,
             ]);

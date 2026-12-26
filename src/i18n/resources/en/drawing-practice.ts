@@ -78,7 +78,7 @@ export const drawingPracticeEn = {
             pairsTitle: 'Saved pairs ({{master}})',
             pairsEmpty: 'No kerning pairs saved in this master yet.',
             exportNote:
-                'Pairs are saved with your project, revisions, and full backup. UFO / GPOS export comes in 4.10.',
+                'Pairs are saved with your project, revisions, and full backup, and exported into UFO sources (kerning.plist), static OTF (GPOS kern), and variable TTF (GPOS kern + GDEF variations).',
             presetControl: 'Unmodified control',
         },
     },

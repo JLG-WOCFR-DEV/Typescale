@@ -1,4 +1,5 @@
 import type { OutlineMetrics } from './font-outline';
+import type { KerningPairEntry } from './kerning';
 import type { TdGlyph } from './td-outline';
 import type { UfoStyle } from './ufo';
 
@@ -8,6 +9,7 @@ export type CompileFontRequest = {
     metrics: OutlineMetrics;
     style: UfoStyle;
     glyphs: TdGlyph[];
+    kerning?: readonly KerningPairEntry[];
 };
 
 export type CompileFontResponse =

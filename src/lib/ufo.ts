@@ -1,5 +1,6 @@
 import type { PathCommand } from 'fontkit';
 import type { OutlineMetrics } from './font-outline';
+import type { KerningPairEntry } from './kerning';
 import { notdefCommands, spaceGlyph, type TdGlyph } from './td-outline';
 import type { ZipFile } from './zip-store';
 import { getArtifactT } from '../i18n/artifact-translation';
@@ -129,11 +130,55 @@ function fmt(n: number): string {
     return Number.isInteger(n) ? String(n) : n.toFixed(2);
 }
 
+export function ufoKerningPlist(
+    glyphs: readonly TdGlyph[],
+    kerningPairs: readonly KerningPairEntry[]
+): string | null {
+    const present = new Set(glyphs.map(g => g.char));
+    const grouped = new Map<string, Array<{ rightName: string; value: number }>>();
+    for (const pair of kerningPairs) {
+        const value = Math.round(pair.value);
+        if (value === 0) continue;
+        if (!present.has(pair.left) || !present.has(pair.right)) continue;
+        const leftName = glyphName(pair.left);
+        const rightName = glyphName(pair.right);
+        const list = grouped.get(leftName) ?? [];
+        list.push({ rightName, value });
+        grouped.set(leftName, list);
+    }
+    if (!grouped.size) return null;
+
+    const sortedLefts = [...grouped.keys()].sort();
+    const body = sortedLefts
+        .map(leftName => {
+            const rights = grouped
+                .get(leftName)!
+                .sort((a, b) => a.rightName.localeCompare(b.rightName))
+                .map(
+                    ({ rightName, value }) =>
+                        `      <key>${esc(rightName)}</key>\n      <integer>${value}</integer>`
+                )
+                .join('\n');
+            return `    <key>${esc(leftName)}</key>\n    <dict>\n${rights}\n    </dict>`;
+        })
+        .join('\n');
+
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+${body}
+  </dict>
+</plist>
+`;
+}
+
 export function ufoFiles(
     folder: string,
     metrics: OutlineMetrics,
     style: UfoStyle,
-    glyphs: TdGlyph[]
+    glyphs: TdGlyph[],
+    kerningPairs?: readonly KerningPairEntry[]
 ): ZipFile[] {
     const desc = metrics.descent < 0 ? metrics.descent : -metrics.descent;
     const entries = glyphs.map(g => ({
@@ -198,6 +243,15 @@ ${contents}
             name: `${folder}/glyphs/${glyphFile(g.char)}`,
             text: glif(n, g.advance, g.char === ' ' ? ' ' : g.char, g.commands),
         });
+    }
+    if (kerningPairs?.length) {
+        const kerningXml = ufoKerningPlist(glyphs, kerningPairs);
+        if (kerningXml) {
+            files.push({
+                name: `${folder}/kerning.plist`,
+                text: kerningXml,
+            });
+        }
     }
     return files;
 }

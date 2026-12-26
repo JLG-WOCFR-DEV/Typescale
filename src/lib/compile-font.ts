@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { OutlineMetrics } from './font-outline';
 import type { CompileFontRequest, CompileFontResponse } from './compile-font-protocol';
+import type { KerningPairEntry } from './kerning';
 import type { TdGlyph } from './td-outline';
 import type { UfoStyle } from './ufo';
 
@@ -20,9 +21,9 @@ export function compileOpenTypeAsync(
     metrics: OutlineMetrics,
     style: UfoStyle,
     glyphs: TdGlyph[],
-    options: { signal?: AbortSignal } = {}
+    options: { signal?: AbortSignal; kerning?: readonly KerningPairEntry[] } = {}
 ): Promise<ArrayBuffer> {
-    const { signal } = options;
+    const { signal, kerning } = options;
     if (signal?.aborted) return Promise.reject(abortError());
 
     if (typeof Worker === 'undefined') return Promise.reject(workerUnavailableError());
@@ -37,7 +38,7 @@ export function compileOpenTypeAsync(
         return Promise.reject(workerUnavailableError());
     }
     const id = ++requestSequence;
-    const request: CompileFontRequest = { kind: 'compile', id, metrics, style, glyphs };
+    const request: CompileFontRequest = { kind: 'compile', id, metrics, style, glyphs, kerning };
 
     return new Promise((resolve, reject) => {
         let settled = false;
@@ -71,7 +72,8 @@ export function otfBlob(buffer: ArrayBuffer): Blob {
 export function useCompiledFace(
     metrics: OutlineMetrics | null,
     style: UfoStyle,
-    glyphs: TdGlyph[]
+    glyphs: TdGlyph[],
+    kerning?: readonly KerningPairEntry[]
 ) {
     const [url, setUrl] = useState<string | null>(null);
     const { familyName, styleName, weightClass } = style;
@@ -85,6 +87,7 @@ export function useCompiledFace(
         const timer = window.setTimeout(() => {
             void compileOpenTypeAsync(metrics, { familyName, styleName, weightClass }, glyphs, {
                 signal: controller.signal,
+                kerning,
             })
                 .then(buffer => {
                     if (controller.signal.aborted) return;
@@ -102,7 +105,7 @@ export function useCompiledFace(
             controller.abort();
             if (objectUrl) URL.revokeObjectURL(objectUrl);
         };
-    }, [metrics, glyphs, familyName, styleName, weightClass]);
+    }, [metrics, glyphs, kerning, familyName, styleName, weightClass]);
 
     return url;
 }

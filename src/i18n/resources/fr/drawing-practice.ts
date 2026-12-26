@@ -75,7 +75,7 @@ export const drawingPracticeFr = {
             pairsTitle: 'Paires enregistrées ({{master}})',
             pairsEmpty: 'Aucune paire enregistrée dans ce master.',
             exportNote:
-                'Les paires sont enregistrées avec le projet, ses jalons et la sauvegarde complète. L’écriture dans UFO / GPOS intervient en 4.10.',
+                'Les paires sont enregistrées avec le projet, ses jalons et la sauvegarde complète, puis écrites dans les sources UFO (kerning.plist), l’OTF statique (GPOS kern) et la TTF variable (GPOS kern + variations GDEF).',
             presetControl: 'Témoin sans crénage',
         },
     },

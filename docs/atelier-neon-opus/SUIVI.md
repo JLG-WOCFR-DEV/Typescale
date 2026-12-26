@@ -86,19 +86,19 @@ Remplacer le tiret dans la dernière colonne par la date de l’entrée de journ
 
 ## Lot 4
 
-| ID   | Travail                                                                        | Prérequis | Taille | Jalon  | État    | Dernière preuve                     |
-| ---- | ------------------------------------------------------------------------------ | --------- | ------ | ------ | ------- | ----------------------------------- |
-| 4.1  | [Inspecter les contours sans les modifier](04-variable.md#ticket-4-1)          | 1.2       | M      | Après  | À faire | —                                   |
-| 4.2  | [Explorer les axes réellement présents avec Effect](04-variable.md#ticket-4-2) | 1.2       | M      | Après  | À faire | —                                   |
-| 4.3  | [Voir les points se déplacer entre les masters](04-variable.md#ticket-4-3)     | 4.1       | M      | Après  | À faire | —                                   |
-| 4.4  | [Trouver les déformations intermédiaires](04-variable.md#ticket-4-4)           | 4.2, 4.3  | M      | Après  | À faire | —                                   |
-| 4.5  | [Concevoir un format de projet multi-axes](04-variable.md#ticket-4-5)          | 4.4, 0.5  | L      | Après  | À faire | —                                   |
-| 4.6  | [Dessiner un deuxième axe de largeur](04-variable.md#ticket-4-6)               | 4.5       | L      | Après  | À faire | —                                   |
-| 4.7  | [Exporter un fichier variable et le relire](04-variable.md#ticket-4-7)         | 4.6       | L      | Après  | À faire | —                                   |
-| 4.8  | [Guider la création d’un axe personnalisé](04-variable.md#ticket-4-8)          | 4.7       | M      | Après  | À faire | —                                   |
-| 4.9  | [Transférer un essai de crénage au projet](04-variable.md#ticket-4-9)          | 0.5       | M      | V1 · 8 | Validé  | 2026-12-26 · tests 4.9 + Chrome 159 |
-| 4.10 | [Vérifier le crénage dans les fontes livrées](04-variable.md#ticket-4-10)      | 4.9       | L      | V1 · 9 | À faire | —                                   |
-| 4.11 | [Créer une ligature et des chiffres elzéviriens](04-variable.md#ticket-4-11)   | 4.9       | L      | Après  | À faire | —                                   |
+| ID   | Travail                                                                        | Prérequis | Taille | Jalon  | État    | Dernière preuve                                       |
+| ---- | ------------------------------------------------------------------------------ | --------- | ------ | ------ | ------- | ----------------------------------------------------- |
+| 4.1  | [Inspecter les contours sans les modifier](04-variable.md#ticket-4-1)          | 1.2       | M      | Après  | À faire | —                                                     |
+| 4.2  | [Explorer les axes réellement présents avec Effect](04-variable.md#ticket-4-2) | 1.2       | M      | Après  | À faire | —                                                     |
+| 4.3  | [Voir les points se déplacer entre les masters](04-variable.md#ticket-4-3)     | 4.1       | M      | Après  | À faire | —                                                     |
+| 4.4  | [Trouver les déformations intermédiaires](04-variable.md#ticket-4-4)           | 4.2, 4.3  | M      | Après  | À faire | —                                                     |
+| 4.5  | [Concevoir un format de projet multi-axes](04-variable.md#ticket-4-5)          | 4.4, 0.5  | L      | Après  | À faire | —                                                     |
+| 4.6  | [Dessiner un deuxième axe de largeur](04-variable.md#ticket-4-6)               | 4.5       | L      | Après  | À faire | —                                                     |
+| 4.7  | [Exporter un fichier variable et le relire](04-variable.md#ticket-4-7)         | 4.6       | L      | Après  | À faire | —                                                     |
+| 4.8  | [Guider la création d’un axe personnalisé](04-variable.md#ticket-4-8)          | 4.7       | M      | Après  | À faire | —                                                     |
+| 4.9  | [Transférer un essai de crénage au projet](04-variable.md#ticket-4-9)          | 0.5       | M      | V1 · 8 | Validé  | 2026-12-26 · tests 4.9 + Chrome 159                   |
+| 4.10 | [Vérifier le crénage dans les fontes livrées](04-variable.md#ticket-4-10)      | 4.9       | L      | V1 · 9 | Validé  | 2026-12-26 · UFO + fontkit + hb-shape 15 + Chrome 159 |
+| 4.11 | [Créer une ligature et des chiffres elzéviriens](04-variable.md#ticket-4-11)   | 4.9       | L      | Après  | À faire | —                                                     |
 
 ## Lot 5
 
@@ -393,3 +393,43 @@ Copier ce modèle sous « Journal », en gardant les entrées précédentes. Ne 
 - **Essais non réalisés** : test navigateur exécuté sur Chrome macOS (pas encore sur Safari/WebKit ni Firefox).
 - **Taille** : `M` réalisée en une passe, aucun repli nécessaire.
 - **Prochaine action concrète** : ouvrir `4.10` (`V1 · 9` — _Vérifier le crénage dans les fontes livrées_, découpé en `4.10a` UFO `kerning.plist`, `4.10b` GPOS paire constante TTF, `4.10c` OTF, `4.10d` valeurs variables selon la graisse). Premier test à relancer : `npm test -- src/lib/kerning.test.tsx src/rooms/KerningPractice.test.tsx src/lib/variable-ttf.test.ts`.
+
+### 2026-12-26 · Ticket 4.10 — Vérifier le crénage dans les fontes livrées
+
+- **Révision de départ** : branche `main`, commit `9d9e237` (ticket `4.9` commité et poussé sur `origin/main`).
+- **Résultat observable et étape terminée** (les quatre sous-étapes `4.10a → 4.10d` livrées sans repli) :
+    1. **`4.10a` — Sources UFO (`kerning.plist`)** ([src/lib/ufo.ts](../../src/lib/ufo.ts), [src/lib/fonte-exports.ts](../../src/lib/fonte-exports.ts), [src/lib/variable-exports.ts](../../src/lib/variable-exports.ts)) :
+        - `ufoKerningPlist()` et `ufoFiles()` écrivent `<master>.ufo/kerning.plist` (format UFO 3 XML plist) pour Regular et Bold séparément, en filtrant les paires nulles ou visant des glyphes absents du master exporté.
+    2. **`4.10b` — Crénage GPOS constant dans la TTF variable** ([src/lib/opentype-kerning.ts](../../src/lib/opentype-kerning.ts), [src/lib/variable-ttf.ts](../../src/lib/variable-ttf.ts)) :
+        - `buildKerningTables()` génère une table `GPOS` v1.0 (`DFLT` + `latn`, feature `kern`, lookup Type 2 `PairPosFormat1`, `valueFormat1 = 0x0004`) intégrée au répertoire trié de `compileVariableFont()` avec sommes de contrôle SFNT exactes (`0xb1b0afba`).
+    3. **`4.10c` — Injection `GPOS` dans l’OTF statique (`OTTO`)** ([src/lib/opentype-kerning.ts](../../src/lib/opentype-kerning.ts), [src/lib/compile-font-core.ts](../../src/lib/compile-font-core.ts), [src/lib/compile-font-protocol.ts](../../src/lib/compile-font-protocol.ts), [src/lib/font.worker.ts](../../src/lib/font.worker.ts), [src/lib/compile-font.ts](../../src/lib/compile-font.ts)) :
+        - `injectSfntTables()` ajoute la table `GPOS` au binaire `OTTO` produit par `opentype.js`, retrie le répertoire, aligne sur 4 octets et recalcule toutes les sommes de contrôle + `head.checkSumAdjustment`.
+        - Regular/Italic OTF embarquent `kerning.regular` ; une instance statique exportée à une graisse `wght` (`downloadVariableInstance`) embarque les paires linéairement interpolées (`interpolateKerningPairs`) et figées à cette graisse.
+    4. **`4.10d` — Crénage variable selon la graisse (`GPOS PairPosFormat2` + `GDEF v1.3 ItemVariationStore`)** ([src/lib/opentype-kerning.ts](../../src/lib/opentype-kerning.ts), [src/lib/variable-ttf.ts](../../src/lib/variable-ttf.ts), [src/lib/use-variable-face.ts](../../src/lib/use-variable-face.ts)) :
+        - Quand au moins une paire diffère entre Regular et Bold, `buildKerningTables()` émet `GPOS` `PairPosFormat2` (`valueFormat1 = 0x0044`, `X_ADVANCE | X_ADVANCE_DEVICE` pointant vers des tables `VariationIndex` `deltaFormat = 0x8000`) et `GDEF` v1.3 (en-tête 18 octets + `ItemVariationStore` sur l’axe `wght` `[0.0, 1.0, 1.0]`).
+        - **Décision technique vérifiée sur quatre moteurs** : `PairPosFormat1` présentant une divergence connue d’offset de base pour `VariationIndex` entre `fontkit` (base `PairPosFormat1`) et HarfBuzz/Chrome/CoreText (base `PairSet`, vérifié sur `/System/Library/Fonts/NewYork.ttf`), le recours à `PairPosFormat2` (où `ValueRecord` réside directement dans le sous-tableau) garantit une interprétation rigoureusement identique sur tous les moteurs de composition.
+    5. **Transparence par format avant téléchargement** ([src/lib/kerning-export-summary.ts](../../src/lib/kerning-export-summary.ts), [src/components/KerningExportNotice.tsx](../../src/components/KerningExportNotice.tsx), [src/rooms/FonteRoom.tsx](../../src/rooms/FonteRoom.tsx), [src/rooms/VariableFontRoom.tsx](../../src/rooms/VariableFontRoom.tsx)) :
+        - Affiche avant téléchargement le nombre de paires incluses (Regular / Bold), le comportement exact par format (UFO `kerning.plist`, OTF statique `GPOS` figé à `wght`, TTF variable `GPOS` + `GDEF ItemVariationStore`) et les paires omises si des glyphes manquent.
+- **Dossier témoin — valeurs attendues vs observées** (`AV`: Regular `−80`, Bold `−40` ; `To`: Regular `−50`, Bold `−20` ; `VA` inverse `0` ; `AL` témoin `0` ; `1 000 UPM`) :
+    - **Relecture `fontkit`** (`Garamond-Kern410-VF.ttf` + `Garamond-Kern410-Regular.otf`) :
+        - `VF wght=400` : `AV = −80` (att. `−80`), `To = −50` (att. `−50`), `VA = 0`, `AL = 0`.
+        - `VF wght=550` : `AV = −60` (att. `−60`), `To = −35` (att. `−35`), `VA = 0`, `AL = 0`.
+        - `VF wght=700` : `AV = −40` (att. `−40`), `To = −20` (att. `−20`), `VA = 0`, `AL = 0`.
+        - `OTF Regular` : `AV = −80`, `To = −50`, `VA = 0`, `AL = 0` (`opentype.js` confirme également `−80`, `−50`, `0`).
+    - **Relecture HarfBuzz CLI (`hb-shape 15.0.0`, `--features=kern=1` vs `kern=0` sur `AVAL`)** :
+        - `wght=400` : `gid2` `560` vs `640` → **`−80`**.
+        - `wght=550` : `gid2` `600` vs `660` → **`−60`**.
+        - `wght=700` : `gid2` `640` vs `680` → **`−40`**.
+        - `OTF Regular` : `A` `560` vs `640` → **`−80`**.
+    - **Relecture Chrome headless `159.0.8154.6` (`FontFace` + OTS + Blink/HarfBuzz à `1 000 px`, `font-kerning: normal` vs `none`, 0 avertissement console)** :
+        - `VF` : `AV` = **`−80` / `−60` / `−40 px`** à `400 / 550 / 700` ; `To` = **`−50` / `−35` / `−20 px`** à `400 / 550 / 700` ; `VA = 0 px`, `AL = 0 px`.
+        - `OTF` : `AV = −80 px`, `To = −50 px`, `VA = 0 px`.
+- **Preuves et mesures** :
+    - `npm run check` + vérification Chrome/HarfBuzz (`verify-4-10-chrome.mjs`, job Portly `tmp_0c05352d`, exit 0) : `oxfmt`, `oxlint --deny-warnings`, **144 fichiers / 742 tests verts** (dont les 5 tests dédiés dans `src/lib/opentype-kerning.test.tsx`).
+    - **Budget de distribution** : `Bundle: 3.73 Mo (entrée 468.9 Ko), 40 fontes (0.86 Mo), marge 33 477 octets ; licences 5 fichiers ; 71 empreintes locales contrôlées.` (**`+0` octet sur l’entrée JS**).
+- **Fichiers modifiés / nouveaux** :
+    - Nouveaux : `src/lib/opentype-kerning.ts`, `src/lib/kerning-export-summary.ts`, `src/components/KerningExportNotice.tsx`, `src/lib/opentype-kerning.test.tsx`.
+    - Modifiés : `src/lib/ufo.ts`, `src/lib/variable-ttf.ts`, `src/lib/compile-font-core.ts`, `src/lib/compile-font-protocol.ts`, `src/lib/font.worker.ts`, `src/lib/compile-font.ts`, `src/lib/fonte-exports.ts`, `src/lib/variable-exports.ts`, `src/lib/use-variable-face.ts`, `src/rooms/FonteRoom.tsx`, `src/rooms/VariableFontRoom.tsx`, `src/i18n/resources/fr/drawing-practice.ts`, `src/i18n/resources/en/drawing-practice.ts`, `docs/atelier-neon-opus/SUIVI.md`.
+- **Essais non réalisés** : test navigateur exécuté sur Chrome macOS + `hb-shape 15.0.0` + `fontkit` + `opentype.js` (pas encore rejoué dans Safari/Firefox ni après l’extension multi-axes `4.7`).
+- **Taille** : `L` réalisée en une passe structurée `4.10a → 4.10d`, repli non déclenché. Les **9 tickets techniques du jalon V1 (`0.1, 0.6, 0.2, 0.3, 0.4, 0.5, 1.9, 4.9, 4.10`) sont tous validés**.
+- **Prochaine action concrète** : mener l’observation humaine du pilote **`7.1` (`V1 · 10` — _Observer trois à cinq élèves sur le parcours actuel_)** pour clôturer le jalon V1 et arbitrer la suite (`V2`). Premier test à relancer : `npm test -- src/lib/opentype-kerning.test.tsx src/lib/kerning.test.tsx src/lib/variable-ttf.test.ts`.

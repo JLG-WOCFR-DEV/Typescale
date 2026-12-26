@@ -4,6 +4,7 @@ import type { Face } from '../data/library';
 import type { VariableLayerId } from '../data/variable-font';
 import { ordreFor, proofWord } from '../data/td-ordre';
 import { RoomFrame, RoomHeader, RoomStage } from '../components/RoomFrame';
+import { KerningExportNotice } from '../components/KerningExportNotice';
 import { VariableAside } from './VariableAside';
 import { VariableControls, VariableLayerNav, VariableStage } from './VariableStages';
 import type { GlyphEdit, GlyphEditMeta } from '../components/BezierGlyphEditor';
@@ -92,7 +93,13 @@ export function VariableFontRoom({ face }: { face: Face }) {
         [ready, newChar]
     );
     const ordre = ordreFor(face);
-    const { familyName, glyphs: draftReg, bold: draftBold, setMasters } = useTdDraft(face.id);
+    const {
+        familyName,
+        glyphs: draftReg,
+        bold: draftBold,
+        kerning,
+        setMasters,
+    } = useTdDraft(face.id);
     const projectHistory = useProjectHistory(face.id);
     const projectFamily = effectiveFamilyName(familyName);
     const projectStem = projectFileStem(familyName);
@@ -139,7 +146,7 @@ export function VariableFontRoom({ face }: { face: Face }) {
             ? { regular: patch(masters.regular), bold: masters.bold }
             : { regular: masters.regular, bold: patch(masters.bold) };
     }, [masters, preview]);
-    const variable = useVariableFace(metrics, projectFamily, liveMasters);
+    const variable = useVariableFace(metrics, projectFamily, liveMasters, kerning);
 
     const editableChars = useMemo(
         () =>
@@ -209,6 +216,7 @@ export function VariableFontRoom({ face }: { face: Face }) {
         downloadVariablePackage({
             metrics,
             masters,
+            kerning,
             projectFamily,
             projectStem,
             artifactLocale,
@@ -220,6 +228,7 @@ export function VariableFontRoom({ face }: { face: Face }) {
         await downloadVariableInstance({
             metrics,
             instance,
+            kerning,
             projectFamily,
             projectStem,
             wght,
@@ -345,6 +354,17 @@ export function VariableFontRoom({ face }: { face: Face }) {
                     showReset={!!(custom || fromFigma)}
                     onReset={resetToDemo}
                 />
+                {(layer === 'axe' || layer === 'fontmake') && masters && (
+                    <div className="px-8">
+                        <KerningExportNotice
+                            kerning={kerning}
+                            regularGlyphs={masters.regular}
+                            boldGlyphs={masters.bold}
+                            context="variable"
+                            wght={wght}
+                        />
+                    </div>
+                )}
 
                 <VariableStage
                     layer={layer}

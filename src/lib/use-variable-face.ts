@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { OutlineMetrics } from './font-outline';
+import type { ProjectKerning } from './kerning';
 import type { MasterSet } from './variable-masters';
 import {
     compileVariableFont,
@@ -27,7 +28,8 @@ let faceSequence = 0;
 export function useVariableFace(
     metrics: OutlineMetrics | null,
     familyName: string,
-    masters: MasterSet | null
+    masters: MasterSet | null,
+    kerning?: ProjectKerning
 ): VariableFace | null {
     const [face, setFace] = useState<(VariableFace & { handle: FontFace | null }) | null>(null);
 
@@ -45,6 +47,7 @@ export function useVariableFace(
                     familyName,
                     regular: masters.regular,
                     bold: masters.bold,
+                    kerning,
                 });
             } catch (error) {
                 console.error('Compilation de la fonte variable impossible', error);
@@ -74,7 +77,7 @@ export function useVariableFace(
             cancelled = true;
             window.clearTimeout(timer);
         };
-    }, [metrics, familyName, masters]);
+    }, [metrics, familyName, masters, kerning]);
 
     // Runs after the next build is on screen, and on unmount.
     useEffect(() => {

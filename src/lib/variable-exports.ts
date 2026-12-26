@@ -1,8 +1,10 @@
 import { compileOpenTypeAsync, otfBlob } from './compile-font';
 import type { OutlineMetrics } from './font-outline';
+import type { ProjectKerning } from './kerning';
+import { interpolateKerningPairs } from './opentype-kerning';
 import type { TdGlyph } from './td-outline';
 import { designspaceXml, fontmakePython, fontmakeReadme, ufoFiles, withCoreGlyphs } from './ufo';
-import type { MasterSet } from './variable-masters';
+import { axisMix, type MasterSet } from './variable-masters';
 import { downloadBlob, zipStore } from './zip-store';
 
 export function fontmakeClipboardCommand(projectStem: string): string {
@@ -12,12 +14,14 @@ export function fontmakeClipboardCommand(projectStem: string): string {
 export function variablePackageEntries({
     metrics,
     masters,
+    kerning,
     projectFamily,
     projectStem,
     artifactLocale,
 }: {
     metrics: OutlineMetrics;
     masters: MasterSet;
+    kerning?: ProjectKerning;
     projectFamily: string;
     projectStem: string;
     artifactLocale: 'fr' | 'en';
@@ -27,13 +31,15 @@ export function variablePackageEntries({
             `${projectStem}-Regular.ufo`,
             metrics,
             { familyName: projectFamily, styleName: 'Regular', weightClass: 400 },
-            withCoreGlyphs(metrics, masters.regular)
+            withCoreGlyphs(metrics, masters.regular),
+            kerning?.regular
         ),
         ...ufoFiles(
             `${projectStem}-Bold.ufo`,
             metrics,
             { familyName: projectFamily, styleName: 'Bold', weightClass: 700 },
-            withCoreGlyphs(metrics, masters.bold)
+            withCoreGlyphs(metrics, masters.bold),
+            kerning?.bold
         ),
         {
             name: `${projectStem}.designspace`,
@@ -50,12 +56,14 @@ export function variablePackageEntries({
 export function downloadVariablePackage({
     metrics,
     masters,
+    kerning,
     projectFamily,
     projectStem,
     artifactLocale,
 }: {
     metrics: OutlineMetrics;
     masters: MasterSet;
+    kerning?: ProjectKerning;
     projectFamily: string;
     projectStem: string;
     artifactLocale: 'fr' | 'en';
@@ -65,6 +73,7 @@ export function downloadVariablePackage({
             variablePackageEntries({
                 metrics,
                 masters,
+                kerning,
                 projectFamily,
                 projectStem,
                 artifactLocale,
@@ -77,21 +86,27 @@ export function downloadVariablePackage({
 export async function downloadVariableInstance({
     metrics,
     instance,
+    kerning,
     projectFamily,
     projectStem,
     wght,
 }: {
     metrics: OutlineMetrics;
     instance: TdGlyph[];
+    kerning?: ProjectKerning;
     projectFamily: string;
     projectStem: string;
     wght: number;
 }): Promise<void> {
     if (!instance.length) return;
+    const interpolatedKerning = kerning
+        ? interpolateKerningPairs(kerning.regular, kerning.bold, axisMix(wght))
+        : undefined;
     const buf = await compileOpenTypeAsync(
         metrics,
         { familyName: projectFamily, styleName: `wght${wght}`, weightClass: wght },
-        instance
+        instance,
+        { kerning: interpolatedKerning }
     );
     downloadBlob(otfBlob(buf), `${projectStem}-wght${wght}.otf`);
 }

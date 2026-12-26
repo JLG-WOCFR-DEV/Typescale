@@ -1,6 +1,8 @@
 import { Font, Glyph, Path, type FontConstructorOptions } from 'opentype.js';
 import type { PathCommand } from 'fontkit';
 import type { OutlineMetrics } from './font-outline';
+import type { KerningPairEntry } from './kerning';
+import { buildKerningTables, injectSfntTables } from './opentype-kerning';
 import { withCoreGlyphs, type UfoStyle } from './ufo';
 import type { TdGlyph } from './td-outline';
 
@@ -42,7 +44,8 @@ function psName(family: string, style: string): string {
 export function compileOpenType(
     metrics: OutlineMetrics,
     style: UfoStyle,
-    glyphs: TdGlyph[]
+    glyphs: TdGlyph[],
+    kerningPairs?: readonly KerningPairEntry[]
 ): ArrayBuffer {
     const descender = metrics.descent < 0 ? metrics.descent : -metrics.descent;
     const allGlyphs = withCoreGlyphs(metrics, glyphs);
@@ -59,6 +62,13 @@ export function compileOpenType(
         });
     });
 
+    const kerningTables = kerningPairs?.length
+        ? buildKerningTables(
+              allGlyphs.map(g => g.char),
+              kerningPairs
+          )
+        : null;
+
     const options: FontConstructorOptions & { italicAngle?: number } = {
         familyName: style.familyName,
         styleName: style.styleName,
@@ -69,9 +79,13 @@ export function compileOpenType(
         glyphs: openTypeGlyphs,
         designer: 'Atelier TD',
         license: 'Travail d’étudiant — pas une fonte de fonderie.',
-        description: 'Quelques glyphes, pas de GPOS. Compile de démonstration (opentype.js).',
+        description: kerningTables
+            ? 'Compile de démonstration (opentype.js) avec table GPOS kern.'
+            : 'Quelques glyphes, pas de GPOS. Compile de démonstration (opentype.js).',
         version: '0.1',
         postScriptName: psName(style.familyName, style.styleName),
     };
-    return new Font(options).toArrayBuffer();
+    const baseBuffer = new Font(options).toArrayBuffer();
+    if (!kerningTables) return baseBuffer;
+    return injectSfntTables(baseBuffer, [{ tag: 'GPOS', bytes: kerningTables.gpos }]);
 }

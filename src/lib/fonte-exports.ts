@@ -1,5 +1,6 @@
 import { compileOpenTypeAsync, otfBlob } from './compile-font';
 import type { OutlineMetrics } from './font-outline';
+import type { ProjectKerning } from './kerning';
 import type { PortableAtelierProject } from './project-workspace';
 import type { TdGlyph } from './td-outline';
 import { designspaceXml, fontmakePython, fontmakeReadme, ufoFiles, withCoreGlyphs } from './ufo';
@@ -9,6 +10,7 @@ export function createProjectDownloads({
     metrics,
     glyphs,
     bold,
+    kerning,
     projectFamily,
     projectStem,
     artifactLocale,
@@ -17,6 +19,7 @@ export function createProjectDownloads({
     metrics: OutlineMetrics | null;
     glyphs: TdGlyph[];
     bold: TdGlyph[];
+    kerning?: ProjectKerning;
     projectFamily: string;
     projectStem: string;
     artifactLocale: 'fr' | 'en';
@@ -30,7 +33,8 @@ export function createProjectDownloads({
         const buffer = await compileOpenTypeAsync(
             metrics,
             { familyName: projectFamily, styleName, weightClass: 400, italicAngle },
-            glyphs
+            glyphs,
+            { kerning: kerning?.regular }
         );
         downloadBlob(otfBlob(buffer), `${projectStem}-${styleName}.otf`);
     }
@@ -43,7 +47,8 @@ export function createProjectDownloads({
                     `${projectStem}-Regular.ufo`,
                     metrics,
                     { familyName: projectFamily, styleName: 'Regular', weightClass: 400 },
-                    withCoreGlyphs(metrics, glyphs)
+                    withCoreGlyphs(metrics, glyphs),
+                    kerning?.regular
                 ),
             ];
             if (bold.length) {
@@ -52,7 +57,8 @@ export function createProjectDownloads({
                         `${projectStem}-Bold.ufo`,
                         metrics,
                         { familyName: projectFamily, styleName: 'Bold', weightClass: 700 },
-                        withCoreGlyphs(metrics, bold)
+                        withCoreGlyphs(metrics, bold),
+                        kerning?.bold
                     ),
                     {
                         name: `${projectStem}.designspace`,
