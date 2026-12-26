@@ -4,7 +4,7 @@
 
 **But.** Une enseignante peut préparer une séance, la faire ouvrir depuis un lien, lire les productions sur son poste et améliorer la consigne à partir des hésitations observées.
 
-**Quand démarrer.** Le numéro 7 conserve les repères des six lots existants. Organiser le premier pilote dès 0.1. Les élèves utilisent la version disponible avec des données fictives. Les étapes suivantes peuvent évoluer en fonction de leurs retours.
+**Quand démarrer.** Le numéro 7 conserve les repères des six lots existants. Seul 7.1 appartient au jalon V1. Sa préparation commence dès 0.1. La séance de référence se tient en fin de jalon, quand la sauvegarde, l’accueil et le crénage sont livrés. Une séance plus courte avant cette date reste utile si des élèves sont disponibles. Les autres tickets du lot attendent l’arbitrage fondé sur ces observations.
 
 **Points d’entrée.** [Énoncés](../../src/data/learning.ts), [routes](../../src/data/place.ts), [progression](../../src/lib/learning-progress.ts), [reprise](../../src/lib/session-place.ts), [guide de création](../../src/components/CreationGuide.tsx) et [configuration des langues](../../src/i18n/preview.ts).
 
@@ -17,8 +17,9 @@
 1. Préparer le protocole et le tableau ci-dessous. Séparer ce qui se fait déjà avec la fabrique de glyphes des nouveautés du lot 2. Faire tester le parcours sans compte sur un profil de démonstration.
 2. Observer trois à cinq personnes avec leur accord. Noter la première action, l’aide requise, le résultat et une formulation anonymisée. Distinguer une difficulté de cours, une commande invisible et un défaut du logiciel.
 3. Transformer chaque obstacle en hypothèse vérifiable. Traiter toute perte de données en premier. Si deux personnes butent sur la même étape, proposer une correction et refaire l’essai. Conserver les effectifs bruts, sans extrapolation.
+4. Rédiger la proposition d’arbitrage du [jalon V1](../../ROADMAP-NEON-OPUS.md#jalon-v1). Pour chaque ticket retenu ensuite, citer l’observation qui le justifie. Laisser la décision au responsable du projet.
 
-**Preuve attendue** — Protocole prêt et résultats réels séparés. En attendant les séances, laisser le ticket « À vérifier ». Publier dans le journal les changements de priorité motivés, sans identité d’élève.
+**Preuve attendue** — Protocole prêt et résultats réels séparés. En attendant les séances, laisser le ticket « À vérifier ». Ne jamais remplacer une observation manquante par une supposition. Publier dans le journal les changements de priorité motivés, sans identité d’élève.
 
 <a id="ticket-7-2"></a>
 

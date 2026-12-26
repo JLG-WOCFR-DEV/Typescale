@@ -66,6 +66,8 @@
 2. Distinguer Ajuster, 100 % et zoom manuel. Préserver l’ancrage pendant le défilement. En Anatomie conserver les cinq repères et signaler la direction d’une ligne hors champ.
 3. Étendre la préférence Projection existante avec un accès direct depuis l’atelier, une explication affichable et des commandes secondaires repliables. Garder la taille du spécimen explicitement réglée par l’élève.
 
+**Repli** — Déclencheur, une salle exige une mise en page propre. Terminer les planches qui réutilisent l’ajustement existant et laisser les autres dans leur flux normal, avec la liste des salles écartées.
+
 **Preuve attendue** — Rapport des coins, libellés, commandes et marges avant/après Ajuster. Zéro boucle de redimensionnement. Réessayer à 125 % interne et à 200 % navigateur. Lecture accessible si la planche entière ne tient plus.
 
 <a id="ticket-1-6"></a>
@@ -108,11 +110,13 @@
 
 ## 1.9 — Choisir entre découvrir, reprendre et dessiner
 
-**Dépend de** 1.2.
+**Dépend de** 0.3.
+
+**Place dans le jalon V1.** Ce ticket ne dépend ni de l’alignement 1.2 ni du plein écran. Il réutilise les composants de commande actuels. Il attend 0.3 parce que « Je reprends » annonce un projet mémorisé, connu seulement après l’hydratation. Le livrer avant la séance 7.1 permet d’observer une vraie première visite.
 
 1. Tester trois entrées à l’accueil sans hash. « Je découvre » ouvre un premier exemple guidé, « Je reprends » annonce la salle et le projet mémorisés, « Je dessine » ouvre Ductus. Conserver un accès direct à Spécimen.
 2. Garder la priorité des liens partagés, l’historique, la famille et la langue. En profil vierge, expliquer où retrouver une séance ou une sauvegarde. N’écrire aucune progression en ouvrant l’accueil.
-3. Comparer avec l’accueil actuel pendant le pilote 7.1. Si la reprise devient moins facile, garder l’accès direct depuis Spécimen.
+3. Observer cet accueil pendant le pilote 7.1 et garder l’ouverture directe dans Spécimen comme point de comparaison. Si la reprise devient moins facile, rétablir l’accès direct.
 
 **Preuve attendue** — Essais sur profil vide, séance périmée, lien direct et retour arrière. Une seule activation conduit à la dernière salle valide. Aucun écran d’accueil interposé dans un lien de cours.
 

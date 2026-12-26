@@ -2,7 +2,7 @@
 
 ## Plan de réalisation Neon / Opus — 26 décembre 2026
 
-La [roadmap du premier geste au livre](./ROADMAP-NEON-OPUS.md) détaille huit lots. Commencer par [la sauvegarde et la reprise](docs/atelier-neon-opus/00-fiabilite.md), puis organiser [un pilote en classe](docs/atelier-neon-opus/07-enseignement.md#ticket-7-1) dès que les premières mesures sont disponibles. Pour démarrer ou changer de modèle, consulter les [prompts de pilotage](./docs/atelier-neon-opus/PILOTAGE.md), le [suivi des 72 tickets](./docs/atelier-neon-opus/SUIVI.md) et la [recette locale](./docs/atelier-neon-opus/RECETTE.md). Les plans antérieurs ci-dessous restent consultables comme historique.
+La [roadmap du premier geste au livre](./ROADMAP-NEON-OPUS.md) détaille huit lots. Un [jalon V1 de dix tickets](./ROADMAP-NEON-OPUS.md#jalon-v1) passe avant tout le reste et se termine par [un pilote avec des élèves](docs/atelier-neon-opus/07-enseignement.md#ticket-7-1). Les 62 autres tickets sont gelés jusqu’à l’arbitrage qui suit. Pour démarrer ou changer de modèle, consulter les [prompts de pilotage](./docs/atelier-neon-opus/PILOTAGE.md), le [suivi des 72 tickets](./docs/atelier-neon-opus/SUIVI.md) et la [recette locale](./docs/atelier-neon-opus/RECETTE.md). Les plans antérieurs ci-dessous restent consultables comme historique.
 
 ## Consolidation technique — 13 octobre 2026
 

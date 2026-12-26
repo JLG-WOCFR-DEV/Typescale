@@ -8,7 +8,7 @@
 
 **Réutiliser** [les pistes H7, H10b et H12](../roadmap-2026-10-13/ROADMAP-TECHNIQUE.md), [les fichiers d’épreuve](../../src/lib/project-assets.ts), [les références](../../src/lib/reference-font-storage.ts) et [l’ADR de livraison](../adr/001-web-statique-canonique.md). Garder les anciennes données lisibles jusqu’au contrôle de la migration. Toute opération destructive du protocole se fait sur des profils jetables.
 
-**Ordre conseillé.** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 protège les dessins. La séquence 0.6 → 0.7 prépare la diffusion dès que 0.1 est terminé. 0.8 rassemble les preuves.
+**Ordre conseillé.** 0.1, puis 0.6, puis 0.2 → 0.3 → 0.4 → 0.5. Le ticket 0.6 passe en deuxième parce que le contrôle de poids bloque tout ajout de code tant que les doublons de fontes occupent la place. Ces six tickets appartiennent au jalon V1. 0.7 et 0.8 attendent l’arbitrage qui le suit.
 
 <a id="ticket-0-1"></a>
 
@@ -40,11 +40,23 @@
 
 **Dépend de** 0.2.
 
-1. Séparer un instantané synchrone lisible par React et la persistance asynchrone. Définir les états initialisation, écriture en cours, enregistré, mémoire seule et récupération. Bloquer uniquement les modifications dépendant d’un chargement incomplet. Interdire la création d’un projet vide par défaut pendant l’ouverture.
+**Contrat d’architecture, fixé avant la première ligne de code.** À la révision `2140de9`, 44 modules et 25 fichiers de test importent le store et supposent une lecture synchrone. Le contrat évite de les réécrire.
+
+- **Façade inchangée.** `project-workspace.ts` garde ses fonctions exportées, leurs signatures et leurs retours immédiats. L’état en mémoire reste la seule source lue par React à travers `useSyncExternalStore`. Aucun composant n’attend une promesse pour lire un projet.
+- **Hydratation avant le premier rendu.** Ajouter la lecture du stockage aux dépendances injectées de [bootstrap.ts](../../src/bootstrap.ts), après les traductions et avant `render`. `ensureProject` ne peut donc pas créer un projet vide pendant l’ouverture. `learning-progress.ts` relit lui aussi les projets au démarrage et vient après l’hydratation. Une ouverture trop longue ou refusée démarre en mémoire seule, avec un message et une nouvelle tentative. Elle n’écrit rien par-dessus les données existantes.
+- **Écriture en file.** Une mutation change la mémoire, rend la main, puis entre dans une file ordonnée et regroupée par projet. L’adaptateur expose lire, écrire un lot et s’abonner aux changements extérieurs. Il ne connaît ni React ni l’historique d’annulation.
+- **Deux adaptateurs, un même jeu de tests.** IndexedDB en production, mémoire synchrone injectée par `src/test/setup.ts` dans Vitest. La même suite de contrat s’exécute sur les deux. Le dépôt n’a pas de simulateur IndexedDB partagé, `project-assets.test.ts` écrit le sien. Décider en premier entre l’extraire et ajouter une dépendance de développement.
+- **États affichés.** Ajouter « écriture en cours » à enregistré, mémoire seule et récupéré. Adapter les quatre écrans qui lisent `storageStatus` (WorkspaceNotice, FonteRoom, PrintmakingPanels, EditorialControls) et leur relais `td-draft.ts`.
+
+**Découpage.** 0.3a adaptateur mémoire et suite de contrat, sans changement visible. 0.3b hydratation dans `bootstrap`, toujours sur l’ancien stockage. 0.3c adaptateur IndexedDB et migration. 0.3d bascule et retour arrière. Chaque sous-étape laisse `npm run check` au vert.
+
+1. Réaliser 0.3a et 0.3b. Rejouer les tests existants. Huit fichiers citent directement la clé de l’ancien stockage. Seuls ceux-là peuvent changer, avec la raison dans SUIVI. Tous les autres passent sans modification.
 2. Écrire par projet et par jalon, vérifier les relations et le numéro de révision en transaction. Prévoir une migration idempotente depuis les clés actuelles et historiques. Ne marquer la migration achevée qu’après validation de la transaction puis relecture. Conserver l’original et éviter de le réimporter au démarrage suivant.
 3. Tester absence d’IndexedDB, mise à niveau bloquée, interruption, quota et données récupérées. N’afficher « enregistré » qu’après confirmation. Si la migration échoue, permettre reprise et export depuis les données encore présentes. Documenter le retour à l’ancien lecteur sans écraser un projet récent.
 
-**Preuve attendue** — Ancien projet, deux masters, historique plein, sélection active et progrès retrouvés après deux démarrages. Tuer la migration à trois étapes et vérifier une seule copie cohérente à la reprise. La modification d’un glyphe ne réécrit plus tous les projets.
+**Repli** — Déclencheur, 0.3c échoue encore à l’un des trois essais d’interruption après trois sessions. Garder les projets courants dans `localStorage` et déplacer seulement les jalons dans IndexedDB. Dans l’estimation de l’audit, 20 jalons représentent environ 95 % du volume d’un projet complet. Le bénéfice principal est donc conservé avec une migration plus simple.
+
+**Preuve attendue** — Ancien projet, deux masters, historique plein, sélection active et progrès retrouvés après deux démarrages. Tuer la migration à trois étapes et vérifier une seule copie cohérente à la reprise. La modification d’un glyphe ne réécrit plus tous les projets. La suite de contrat passe sur les deux adaptateurs et la liste des tests modifiés est justifiée.
 
 <a id="ticket-0-4"></a>
 
@@ -55,6 +67,8 @@
 1. Rattacher chaque écriture à un projet, une version de départ et une séquence. Regrouper les événements d’un glissement. La dernière valeur doit être enregistrée même si elle arrive juste avant le changement de salle.
 2. Vérifier la révision en transaction. Notifier les autres onglets après validation. Si deux essais divergent sur un même projet, offrir comparer, conserver une copie ou recharger, avec protection de l’essai local. Gérer aussi un ancien onglet qui écrit encore dans l’ancien stockage.
 3. Déclencher un rechargement avant et après confirmation et un arrêt forcé du profil de test. Vérifier la dernière version réellement durable. Tenter la persistance navigateur sur action volontaire quand disponible. Expliquer refus et espace insuffisant sans garantir la conservation.
+
+**Repli** — Déclencheur, l’écran de comparaison entre deux versions retarde la protection. Livrer la détection et deux issues, garder une copie ou recharger. La comparaison visuelle rejoint alors 1.6. Perdre une écriture sans avertissement n’est jamais un repli acceptable.
 
 **Preuve attendue** — Deux onglets sur deux projets, puis sur le même projet. Aucune écriture tardive ne remplace une révision plus récente sans avertissement. Pendant une panne, l’utilisateur peut extraire sa copie en mémoire.
 
@@ -76,6 +90,8 @@
 
 **Dépend de** 0.1.
 
+**Pourquoi si tôt.** Au 26 décembre, la distribution contient 28 fichiers `.woff` pour 584 584 octets, à côté des `.woff2`. Le contrôle de poids ne laisse que quelques centaines d’octets. Livrer l’étape 2 en premier, puis fixer un plafond égal à la nouvelle mesure plus une réserve explicite pour le jalon V1. Ne pas laisser le gain disparaître sans trace.
+
 1. Mesurer sur build propre entrée JS, CSS, textes FR/EN, fontes référencées par CSS et par JS, workers et premier écran. Distinguer poids distribué, octets demandés et transfert compressé. Vérifier les chiffres de l’audit avant de fixer une cible.
 2. Essayer WOFF2 seul pour les paires strictement équivalentes. Vérifier formats lus par les parseurs, tracés, métriques, licences et références des leçons. Garder les fichiers nécessaires et documenter chaque exception.
 3. Différer les ressources de salles non ouvertes. Garder la recherche, les messages d’erreur et les intitulés de navigation disponibles. Comparer les temps d’entrée à froid sur cinq chargements puis le coût de la première visite d’une autre salle.
@@ -91,6 +107,8 @@
 1. Valider d’abord le dossier statique servi localement depuis une clé ou un disque, sans accès externe. Documenter le lancement et la restauration des projets si l’origine change. Séparer cet usage de la réouverture d’une adresse web sans serveur joignable.
 2. Pour le second usage, tester les capacités de l’hébergement, puis prévoir manifeste et service worker versionné avec installation volontaire. Préparer les salles différées, fontes embarquées, traductions utiles et workers. Limiter le cache aux ressources distribuées, exclure références personnelles et téléchargements Google.
 3. Signaler « prêt hors ligne » après contrôle de disponibilité. Simuler installation incomplète, actualisation pendant une séance, ancienne version active et reprise après coupure. Garder une version cohérente tant que la suivante est incomplète.
+
+**Repli** — Déclencheur, l’hébergement refuse le service worker ou sert une version incohérente. Livrer le dossier statique avec serveur local, documenté et testé, et retirer la promesse de réouverture du site sans réseau.
 
 **Preuve attendue** — Après préparation, fermer, couper le réseau et rouvrir une salle jamais visitée. Composer et exporter. Consigner séparément serveur local, site hébergé et contexte embarqué. En cas de limite d’hébergement, conserver l’option locale et laisser l’autre résultat ouvert.
 

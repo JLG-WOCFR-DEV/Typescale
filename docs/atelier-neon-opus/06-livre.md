@@ -30,6 +30,8 @@
 2. Compiler et charger les glyphes personnels dans une famille isolée. Autoriser une famille différente pour l’intérieur. Vérifier la couverture avant composition. Utiliser une tâche annulable identifiée par projet et révision pour invalider les résultats tardifs.
 3. Tester l’égalité des mots de début et fin de ligne, folios, coupures, accents et ordre des pages entre la vue de lecture et les données remises au moteur. Signaler toute différence d’arrondi ou de rendu.
 
+**Repli** — Déclencheur, les coupures de ligne diffèrent encore entre la vue et le modèle de pages. Rendre chaque page depuis la composition HTML existante et utiliser cette image comme texture, avec le texte accessible à côté. Aucun second moteur de pagination.
+
 **Preuve attendue** — Sur les huit pages témoins, aucun fragment perdu ni dupliqué. Modifier une marge ou une lettre personnelle déclenche la mise à jour attendue. Un chargement tardif ne remplace jamais le dernier choix.
 
 <a id="ticket-6-3"></a>
@@ -41,6 +43,8 @@
 1. Adapter `drawPage` et la scène pour recevoir les pages du projet. Préparer les surfaces visibles, le recto et le verso du feuillet mobile et la double page suivante. Précharger les voisines avec une limite mémoire.
 2. Coordonner page logique, progression, sens, courbure et déplacement des blocs. Gérer couverture, première page à droite, fin impaire, changement rapide de sens et interruption pendant l’animation.
 3. Lire le même passage sous le canevas. Avec mouvement réduit, aller directement à la destination. Libérer textures, ressources et écouteurs au démontage ou à la perte de contexte.
+
+**Repli** — Déclencheur, une page s’affiche au mauvais endroit pendant l’animation ou la mémoire dépasse la limite fixée. Remplacer le feuilletage par un passage direct d’une double page à l’autre, livre ouvert, avec les pages du projet.
 
 **Preuve attendue** — Vérifier aux positions 0, 25, 50, 75 et 100 % l’identité des textures et la destination. Un aller-retour retrouve exactement la page de départ. Le feuillet n’est jamais imprimé à l’envers.
 

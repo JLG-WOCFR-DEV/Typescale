@@ -66,6 +66,8 @@
 2. Gérer raccords, chevauchements et simplification avec un contrôle de distance au contour initial. Tester les courbes et la direction des contours. En cas de croisement ambigu, conserver le tracé comme référence non destructive et expliquer comment le reprendre.
 3. Prévisualiser dans l’éditeur, comparer à l’essai, choisir le projet et confirmer le remplacement éventuel. Examiner la provenance `TdGlyph.source` avant de l’étendre. Préparer les deux masters compatibles ou indiquer la limite. Réaliser une seule opération annulable.
 
+**Repli** — Déclencheur, les contours de `n` ou `o` se croisent encore sur les gestes témoins après trois sessions. Livrer l’essai comme calque verrouillé dans l’éditeur, avec les points de départ de `glyph-factory.ts` déjà compatibles entre masters. L’élève redessine par-dessus. La conversion automatique est retirée de l’interface, et 5.3 utilise ces glyphes redessinés.
+
 **Preuve attendue** — Une variation volontaire du tracé change réellement le contour obtenu. Éditer un point, annuler, composer « non » depuis le brouillon, exporter et rouvrir. Une conversion refusée préserve le dessin et l’ancien glyphe.
 
 <a id="ticket-2-6"></a>
@@ -101,6 +103,8 @@
 1. Générer la matrice depuis `DUCTUS_SERIES` et les trois outils. Par tranche, vérifier minuscules, capitales, chiffres, formes accentuées et ligatures, ponctuation. Contrôler départs, levées, sens et cohérence de l’indication.
 2. Proposer la comparaison descriptive pour chaque combinaison. Étendre la conversion par familles de topologie validées, noter séparément pour chaque signe les modes modèle, comparaison et contour éditable. Indiquer clairement tout signe limité à la référence.
 3. Relire manuellement les changements de forme, accents, signes courts et symboles à plusieurs traits. Vérifier la parité FR/EN et la version sans animation.
+
+**Repli** — Déclencheur, une famille de formes ne passe pas la relecture. Livrer la comparaison pour les 119 signes et la conversion pour les seules familles validées, avec le statut de chaque signe.
 
 **Preuve attendue** — Rapport de 357 combinaisons à répertoire constant, avec tests de données et statut de relecture distincts. Les conseils couvrent chaque catégorie. Documenter le périmètre exact des conversions sans annoncer une conversion universelle.
 
