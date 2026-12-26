@@ -1,5 +1,12 @@
 import type { PathCommand } from 'fontkit';
 import { MAX_TEXT_IMPORT_BYTES } from './import-limits';
+import {
+    cloneProjectKerning,
+    hasAnyKerningPairs,
+    isProjectKerning,
+    normalizeProjectKerning,
+    type ProjectKerning,
+} from './kerning';
 import type { TdGlyph } from './td-outline';
 import {
     createIndexedDbWorkspaceAdapter,
@@ -46,6 +53,7 @@ export type ProjectRevision = {
     glyphs: TdGlyph[];
     bold: TdGlyph[];
     settings: ProjectSettings;
+    kerning?: ProjectKerning;
 };
 
 export type AtelierProject = {
@@ -57,6 +65,7 @@ export type AtelierProject = {
     glyphs: TdGlyph[];
     bold: TdGlyph[];
     settings: ProjectSettings;
+    kerning?: ProjectKerning;
     revisions: ProjectRevision[];
 };
 
@@ -75,6 +84,7 @@ export type PortableAtelierProject = {
     glyphs: TdGlyph[];
     bold: TdGlyph[];
     settings: ProjectSettings;
+    kerning?: ProjectKerning;
     revisions: PortableProjectRevision[];
 };
 
@@ -87,7 +97,10 @@ export type WorkspaceSnapshot = {
     conflicts?: WorkspaceConflict[];
 };
 
-type UndoableProjectState = Pick<AtelierProject, 'familyName' | 'glyphs' | 'bold' | 'settings'>;
+type UndoableProjectState = Pick<
+    AtelierProject,
+    'familyName' | 'glyphs' | 'bold' | 'settings' | 'kerning'
+>;
 
 type ProjectHistory = {
     past: UndoableProjectState[];
@@ -213,7 +226,8 @@ function isRevision(value: unknown): value is ProjectRevision {
         revision.familyName.length <= 200 &&
         isGlyphList(revision.glyphs) &&
         isGlyphList(revision.bold) &&
-        isSettings(revision.settings)
+        isSettings(revision.settings) &&
+        (revision.kerning === undefined || isProjectKerning(revision.kerning))
     );
 }
 
@@ -229,7 +243,8 @@ function isPortableRevision(value: unknown): value is PortableProjectRevision {
         revision.familyName.length <= 200 &&
         isGlyphList(revision.glyphs) &&
         isGlyphList(revision.bold) &&
-        isSettings(revision.settings)
+        isSettings(revision.settings) &&
+        (revision.kerning === undefined || isProjectKerning(revision.kerning))
     );
 }
 
@@ -250,6 +265,7 @@ function isProject(value: unknown): value is AtelierProject {
         isGlyphList(project.glyphs) &&
         isGlyphList(project.bold) &&
         isSettings(project.settings) &&
+        (project.kerning === undefined || isProjectKerning(project.kerning)) &&
         Array.isArray(project.revisions) &&
         project.revisions.length <= MAX_REVISIONS &&
         project.revisions.every(isRevision)
@@ -477,6 +493,8 @@ function projectsDiffer(a: AtelierProject, b: AtelierProject): boolean {
         JSON.stringify(a.glyphs) !== JSON.stringify(b.glyphs) ||
         JSON.stringify(a.bold) !== JSON.stringify(b.bold) ||
         JSON.stringify(a.settings) !== JSON.stringify(b.settings) ||
+        JSON.stringify(cloneProjectKerning(a.kerning)) !==
+            JSON.stringify(cloneProjectKerning(b.kerning)) ||
         JSON.stringify(a.revisions) !== JSON.stringify(b.revisions)
     );
 }
@@ -1287,6 +1305,9 @@ function undoableState(project: AtelierProject): UndoableProjectState {
         glyphs: cloneGlyphs(project.glyphs),
         bold: cloneGlyphs(project.bold),
         settings: cloneSettings(undoableSettings(project.settings)),
+        ...(hasAnyKerningPairs(project.kerning)
+            ? { kerning: cloneProjectKerning(project.kerning) }
+            : {}),
     };
 }
 
@@ -1297,7 +1318,7 @@ function restoreUndoableState(
     const viewSettings = Object.fromEntries(
         Object.entries(project.settings).filter(([key]) => !isUndoableSettingKey(key))
     );
-    return {
+    const next: AtelierProject = {
         ...project,
         familyName: state.familyName,
         glyphs: cloneGlyphs(state.glyphs),
@@ -1305,6 +1326,12 @@ function restoreUndoableState(
         settings: { ...viewSettings, ...cloneSettings(state.settings) },
         updatedAt: Date.now(),
     };
+    if (hasAnyKerningPairs(state.kerning)) {
+        next.kerning = cloneProjectKerning(state.kerning);
+    } else {
+        delete next.kerning;
+    }
+    return next;
 }
 
 function historyFor(projectId: string): ProjectHistory {
@@ -1353,9 +1380,12 @@ function closeProjectTransaction(projectId: string) {
 function newProject(
     faceId: string,
     familyName: string,
-    source?: Partial<Pick<AtelierProject, 'glyphs' | 'bold' | 'settings'>>
+    source?: Partial<Pick<AtelierProject, 'glyphs' | 'bold' | 'settings' | 'kerning'>>
 ): AtelierProject {
     const now = Date.now();
+    const kerning = hasAnyKerningPairs(source?.kerning)
+        ? normalizeProjectKerning(source?.kerning)
+        : undefined;
     return {
         id: id('project'),
         faceId,
@@ -1365,6 +1395,7 @@ function newProject(
         glyphs: cloneGlyphs(source?.glyphs ?? []),
         bold: cloneGlyphs(source?.bold ?? []),
         settings: cloneSettings(source?.settings ?? {}),
+        ...(kerning ? { kerning } : {}),
         revisions: [],
     } satisfies AtelierProject;
 }
@@ -1501,11 +1532,17 @@ export function portableProject(projectId: string): PortableAtelierProject | nul
         glyphs: cloneGlyphs(project.glyphs),
         bold: cloneGlyphs(project.bold),
         settings: cloneSettings(project.settings),
+        ...(hasAnyKerningPairs(project.kerning)
+            ? { kerning: cloneProjectKerning(project.kerning) }
+            : {}),
         revisions: project.revisions.map(({ id: _id, ...revision }) => ({
             ...revision,
             glyphs: cloneGlyphs(revision.glyphs),
             bold: cloneGlyphs(revision.bold),
             settings: cloneSettings(revision.settings),
+            ...(hasAnyKerningPairs(revision.kerning)
+                ? { kerning: cloneProjectKerning(revision.kerning) }
+                : {}),
         })),
     };
 }
@@ -1525,6 +1562,7 @@ export function parsePortableProject(text: string): PortableAtelierProject | nul
             !isGlyphList(project.glyphs) ||
             !isGlyphList(project.bold) ||
             !isSettings(project.settings) ||
+            (project.kerning !== undefined && !isProjectKerning(project.kerning)) ||
             !Array.isArray(project.revisions) ||
             project.revisions.length > MAX_REVISIONS ||
             !project.revisions.every(isPortableRevision)
@@ -1557,6 +1595,9 @@ export function importPortableProject(
         glyphs: cloneGlyphs(revision.glyphs),
         bold: cloneGlyphs(revision.bold),
         settings: cloneSettings(revision.settings),
+        ...(hasAnyKerningPairs(revision.kerning)
+            ? { kerning: cloneProjectKerning(revision.kerning) }
+            : {}),
     }));
     return addProject(project);
 }
@@ -1592,14 +1633,15 @@ export function deleteProject(projectId: string, fallbackFamilyName: string): st
 
 export function patchActiveProject(
     faceId: string,
-    patch: Partial<Pick<AtelierProject, 'familyName' | 'glyphs' | 'bold'>>,
+    patch: Partial<Pick<AtelierProject, 'familyName' | 'glyphs' | 'bold' | 'kerning'>>,
     historyPolicy: Exclude<HistoryPolicy, 'ignore'> = {}
 ) {
     if (
         (patch.familyName !== undefined &&
             (typeof patch.familyName !== 'string' || patch.familyName.length > 200)) ||
         (patch.glyphs !== undefined && !isGlyphList(patch.glyphs)) ||
-        (patch.bold !== undefined && !isGlyphList(patch.bold))
+        (patch.bold !== undefined && !isGlyphList(patch.bold)) ||
+        (patch.kerning !== undefined && !isProjectKerning(patch.kerning))
     ) {
         return rejectMutation('invalid');
     }
@@ -1607,12 +1649,20 @@ export function patchActiveProject(
     if (!project) return rejectMutation('capacity');
     return updateProject(
         project.id,
-        currentProject => ({
-            ...currentProject,
-            ...patch,
-            familyName: patch.familyName ?? currentProject.familyName,
-            updatedAt: Date.now(),
-        }),
+        currentProject => {
+            const next: AtelierProject = {
+                ...currentProject,
+                ...patch,
+                familyName: patch.familyName ?? currentProject.familyName,
+                updatedAt: Date.now(),
+            };
+            if (patch.kerning !== undefined) {
+                const normalized = normalizeProjectKerning(patch.kerning);
+                if (hasAnyKerningPairs(normalized)) next.kerning = normalized;
+                else delete next.kerning;
+            }
+            return next;
+        },
         historyPolicy
     );
 }
@@ -1652,6 +1702,9 @@ function snapshotProject(project: AtelierProject, label: string): ProjectRevisio
         glyphs: cloneGlyphs(project.glyphs),
         bold: cloneGlyphs(project.bold),
         settings: cloneSettings(project.settings),
+        ...(hasAnyKerningPairs(project.kerning)
+            ? { kerning: cloneProjectKerning(project.kerning) }
+            : {}),
     };
 }
 
@@ -1683,17 +1736,25 @@ export function restoreProjectRevision(
     // Capture the target before limiting history; otherwise the safety snapshot
     // would evict the oldest milestone before it can be restored.
     const safety = safetyLabel === undefined ? null : snapshotProject(project, safetyLabel);
-    return updateProject(projectId, currentProject => ({
-        ...currentProject,
-        familyName: revision.familyName,
-        glyphs: cloneGlyphs(revision.glyphs),
-        bold: cloneGlyphs(revision.bold),
-        settings: cloneSettings(revision.settings),
-        revisions: safety
-            ? [safety, ...currentProject.revisions].slice(0, MAX_REVISIONS)
-            : currentProject.revisions,
-        updatedAt: Date.now(),
-    }));
+    return updateProject(projectId, currentProject => {
+        const next: AtelierProject = {
+            ...currentProject,
+            familyName: revision.familyName,
+            glyphs: cloneGlyphs(revision.glyphs),
+            bold: cloneGlyphs(revision.bold),
+            settings: cloneSettings(revision.settings),
+            revisions: safety
+                ? [safety, ...currentProject.revisions].slice(0, MAX_REVISIONS)
+                : currentProject.revisions,
+            updatedAt: Date.now(),
+        };
+        if (hasAnyKerningPairs(revision.kerning)) {
+            next.kerning = cloneProjectKerning(revision.kerning);
+        } else {
+            delete next.kerning;
+        }
+        return next;
+    });
 }
 
 export function projectHistoryStatus(projectId: string): {

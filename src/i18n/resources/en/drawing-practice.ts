@@ -38,7 +38,7 @@ export const drawingPracticeEn = {
     spacingLink: 'Set sidebearings and practise kerning in room 17',
     kerning: {
         title: 'Adjust a kerning pair',
-        intro: 'Balance sidebearings in “HHHH” and “nonon” first. With this reference font, examine the gap in AV or To and move the second letter.',
+        intro: 'Balance sidebearings in “HHHH” and “nonon” first. With this reference font, examine the gap in AV, VA or To and move the second letter.',
         pair: 'Pair to adjust',
         adjust: 'Pair adjustment, in thousandths of an em',
         original: 'Sidebearings only',
@@ -46,7 +46,41 @@ export const drawingPracticeEn = {
         reset: 'Reset adjustment to zero',
         feedback:
             'Compare the pair with the rest of the word. Back off if the white space is cramped or the letters touch. Check the value in small text.',
-        output: 'Record the pair and value to enter in a font editor. The setting stays in this exercise. Atelier exports do not write it into GPOS.',
+        output: 'This demonstration setting stays on the course face (native kerning disabled to prevent double application). Use the section below to transfer and refine ordered pairs in your own project.',
+        personal: {
+            title: 'Try in my typeface',
+            intro: 'Pairs saved here belong to your project “{{project}}” (per master, in font units). Individual glyph advance widths remain unchanged.',
+            masterLabel: 'Project master',
+            regular: 'Regular (400)',
+            bold: 'Bold (700)',
+            conversion:
+                'Explicit exercise unit conversion ({{face}}): {{milli}} ‰ em × {{upm}} UPM = {{units}} u.',
+            transferAction: 'Transfer {{pair}} ({{units}} u) into my typeface',
+            missingGlyphs:
+                'Missing glyphs in this master: {{missing}}. Draw them in room 11 (Font) to kern this pair in your typeface.',
+            pairLeft: 'First glyph',
+            pairRight: 'Second glyph',
+            projectAdjust: 'Project kerning for {{pair}} (in font units)',
+            noteLabel: 'Pair justification',
+            notePlaceholder: 'E.g. diagonal A and V open too much white space',
+            needsReview:
+                'Value transferred from a reference face ({{source}}): re-check it optically on your own glyphs.',
+            markReviewed: 'Mark verified',
+            removePair: 'Remove pair',
+            undo: 'Undo',
+            redo: 'Redo',
+            proofUnkerned: 'My typeface — sidebearings only',
+            proofKerned: 'My typeface — project kerning',
+            sizeDisplay: 'Display size',
+            sizeText: 'Reading size',
+            advancesIntact:
+                'Glyph advances unchanged: {{left}} = {{leftAdv}} u, {{right}} = {{rightAdv}} u. Ordered pair: {{pair}} does not affect {{reverse}}.',
+            pairsTitle: 'Saved pairs ({{master}})',
+            pairsEmpty: 'No kerning pairs saved in this master yet.',
+            exportNote:
+                'Pairs are saved with your project, revisions, and full backup. UFO / GPOS export comes in 4.10.',
+            presetControl: 'Unmodified control',
+        },
     },
     bold: {
         title: 'Draw a Bold for reading',

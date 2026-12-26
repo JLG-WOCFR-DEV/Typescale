@@ -86,19 +86,19 @@ Remplacer le tiret dans la dernière colonne par la date de l’entrée de journ
 
 ## Lot 4
 
-| ID   | Travail                                                                        | Prérequis | Taille | Jalon  | État    | Dernière preuve |
-| ---- | ------------------------------------------------------------------------------ | --------- | ------ | ------ | ------- | --------------- |
-| 4.1  | [Inspecter les contours sans les modifier](04-variable.md#ticket-4-1)          | 1.2       | M      | Après  | À faire | —               |
-| 4.2  | [Explorer les axes réellement présents avec Effect](04-variable.md#ticket-4-2) | 1.2       | M      | Après  | À faire | —               |
-| 4.3  | [Voir les points se déplacer entre les masters](04-variable.md#ticket-4-3)     | 4.1       | M      | Après  | À faire | —               |
-| 4.4  | [Trouver les déformations intermédiaires](04-variable.md#ticket-4-4)           | 4.2, 4.3  | M      | Après  | À faire | —               |
-| 4.5  | [Concevoir un format de projet multi-axes](04-variable.md#ticket-4-5)          | 4.4, 0.5  | L      | Après  | À faire | —               |
-| 4.6  | [Dessiner un deuxième axe de largeur](04-variable.md#ticket-4-6)               | 4.5       | L      | Après  | À faire | —               |
-| 4.7  | [Exporter un fichier variable et le relire](04-variable.md#ticket-4-7)         | 4.6       | L      | Après  | À faire | —               |
-| 4.8  | [Guider la création d’un axe personnalisé](04-variable.md#ticket-4-8)          | 4.7       | M      | Après  | À faire | —               |
-| 4.9  | [Transférer un essai de crénage au projet](04-variable.md#ticket-4-9)          | 0.5       | M      | V1 · 8 | À faire | —               |
-| 4.10 | [Vérifier le crénage dans les fontes livrées](04-variable.md#ticket-4-10)      | 4.9       | L      | V1 · 9 | À faire | —               |
-| 4.11 | [Créer une ligature et des chiffres elzéviriens](04-variable.md#ticket-4-11)   | 4.9       | L      | Après  | À faire | —               |
+| ID   | Travail                                                                        | Prérequis | Taille | Jalon  | État    | Dernière preuve                     |
+| ---- | ------------------------------------------------------------------------------ | --------- | ------ | ------ | ------- | ----------------------------------- |
+| 4.1  | [Inspecter les contours sans les modifier](04-variable.md#ticket-4-1)          | 1.2       | M      | Après  | À faire | —                                   |
+| 4.2  | [Explorer les axes réellement présents avec Effect](04-variable.md#ticket-4-2) | 1.2       | M      | Après  | À faire | —                                   |
+| 4.3  | [Voir les points se déplacer entre les masters](04-variable.md#ticket-4-3)     | 4.1       | M      | Après  | À faire | —                                   |
+| 4.4  | [Trouver les déformations intermédiaires](04-variable.md#ticket-4-4)           | 4.2, 4.3  | M      | Après  | À faire | —                                   |
+| 4.5  | [Concevoir un format de projet multi-axes](04-variable.md#ticket-4-5)          | 4.4, 0.5  | L      | Après  | À faire | —                                   |
+| 4.6  | [Dessiner un deuxième axe de largeur](04-variable.md#ticket-4-6)               | 4.5       | L      | Après  | À faire | —                                   |
+| 4.7  | [Exporter un fichier variable et le relire](04-variable.md#ticket-4-7)         | 4.6       | L      | Après  | À faire | —                                   |
+| 4.8  | [Guider la création d’un axe personnalisé](04-variable.md#ticket-4-8)          | 4.7       | M      | Après  | À faire | —                                   |
+| 4.9  | [Transférer un essai de crénage au projet](04-variable.md#ticket-4-9)          | 0.5       | M      | V1 · 8 | Validé  | 2026-12-26 · tests 4.9 + Chrome 159 |
+| 4.10 | [Vérifier le crénage dans les fontes livrées](04-variable.md#ticket-4-10)      | 4.9       | L      | V1 · 9 | À faire | —                                   |
+| 4.11 | [Créer une ligature et des chiffres elzéviriens](04-variable.md#ticket-4-11)   | 4.9       | L      | Après  | À faire | —                                   |
 
 ## Lot 5
 
@@ -367,3 +367,29 @@ Copier ce modèle sous « Journal », en gardant les entrées précédentes. Ne 
 - **Essais non réalisés** : test navigateur exécuté sur Chrome macOS ; observation humaine prévue pendant le pilote `7.1` (et écoute lecteur d’écran en `1.10`).
 - **Taille** : `S` confirmée (1 session), aucun repli nécessaire.
 - **Prochaine action concrète** : ouvrir `4.9` (`V1 · 8` — _Transférer un essai de crénage au projet_). Premier test à relancer : `npm test -- src/components/AtelierWelcome.test.tsx src/App.test.tsx`.
+
+### 2026-12-26 · Ticket 4.9 — Transférer un essai de crénage au projet
+
+- **Révision de départ** : branche `main`, commit `896794c` (ticket `1.9` commité et poussé sur `origin/main`).
+- **Résultat observable et étape terminée** :
+    1. **Modèle de crénage par master en unités de fonte et conversion explicite** ([src/lib/kerning.ts](../../src/lib/kerning.ts), [src/lib/kerning-layout.ts](../../src/lib/kerning-layout.ts)) :
+        - Stockage optionnel `kerning?: { regular: KerningPairEntry[]; bold: KerningPairEntry[] }` par paires ordonnées `(left, right)` avec valeur entière signée en unités de la fonte (`±2 000 u`), justification facultative (`note`), `sourceFaceId` et indicateur `needsReview`. Toute mise à zéro supprime la paire.
+        - Conversion explicite des millièmes de cadratin de l’exercice (`practiceToFontUnits(milliEm, unitsPerEm)`) : ex. `−65 ‰ × 1 000 UPM = −65 u`, `−65 ‰ × 2 048 UPM = −133 u`.
+        - Disposition `layoutPersonalWord()` strictement ordonnée sur les glyphes dessinés de l’élève : dans « AVAL », `AV` décale `V` sans toucher `VA` ni la paire témoin `AL`, et **les avances propres (`advance`) de chaque glyphe restent inchangées**.
+        - Garde anti-doublon `PERSONAL_CSS_KERNING_GUARD` (`fontKerning: 'none'`, `fontFeatureSettings: '"kern" 0'`) appliquée aux exemples HTML, tandis que la prévisualisation de la fonte personnelle rend directement les contours SVG.
+    2. **Persistance, historique, jalons, aller-retour et rétrocompatibilité** ([src/lib/project-workspace.ts](../../src/lib/project-workspace.ts), [src/lib/td-draft.ts](../../src/lib/td-draft.ts), [src/lib/atelier-backup.ts](../../src/lib/atelier-backup.ts), [src/lib/atelier-restore.ts](../../src/lib/atelier-restore.ts)) :
+        - Intégration complète dans `project-workspace.ts` (Annuler/Rétablir, jalons, duplication, export/import `atelier-project-v1`, détection de conflit), IndexedDB (`splitProject`/`assembleWorkspace`), sauvegarde `0.2` et restauration `0.5`.
+        - Toute ancienne sauvegarde ou ancien projet sans champ `kerning` s’ouvre proprement avec `{ regular: [], bold: [] }`.
+    3. **Séparation démonstration / « Essayer dans ma fonte »** ([src/rooms/KerningPractice.tsx](../../src/rooms/KerningPractice.tsx), [src/i18n/resources/fr/drawing-practice.ts](../../src/i18n/resources/fr/drawing-practice.ts), [src/i18n/resources/en/drawing-practice.ts](../../src/i18n/resources/en/drawing-practice.ts)) :
+        - La démonstration sur la face du cours reste isolée en haut (`AV`, `VA`, `To`).
+        - La section **« Essayer dans ma fonte »** affiche la conversion explicite en unités de fonte, contrôle la présence effective des deux glyphes dans le master choisi (`Regular (400)` / `Bold (700)`), transfère la paire avec alerte de vérification optique (`needsReview`, bouton **Marquer vérifiée**), édite valeur signée + justification, propose **Supprimer la paire / Annuler / Rétablir**, affiche la preuve SVG à deux corps (corps d’affiche `48 px` + corps de lecture `18 px` sur `AVAL`, `VALA`, `Total`) et rappelle honnêtement que l’écriture UFO/GPOS intervient en `4.10`.
+- **Preuves et mesures** :
+    - `npm run check` (job Portly `tmp_e4f1a7c2`, exit 0 sur `npm run check`) : `oxfmt`, `oxlint --deny-warnings`, **143 fichiers / 737 tests verts** (dont 4 tests dédiés dans `src/lib/kerning.test.tsx` couvrant conversion UPM, `AV`/`VA`/`To`/témoin `AL` sur `AVAL` sans altérer `advance`, zéro/suppression, masters Regular/Bold indépendants, Annuler/Rétablir, jalons, aller-retour portable + `0.2`/`0.5`, rétrocompatibilité ancienne sauvegarde vide, et parcours UI complet dans `KerningPractice.tsx` + `KerningPractice.test.tsx` inchangé et vert).
+    - **Budget de distribution** : `Bundle: 3.72 Mo (entrée 468.9 Ko), 40 fontes (0.86 Mo), marge 46 975 octets ; licences 5 fichiers ; 71 empreintes locales contrôlées.` (sous les plafonds `470 Ko` et `3,765 Mo` ; `kerning-layout.ts` et `KerningPractice` restent différés).
+    - **Vérification Chrome headless `159.0.8154.6` sur `dist/` réel (job Portly `tmp_82c8b940`, exit 0)** : migration d’un ancien projet sans champ `kerning`, réglage `−65 ‰` → `Transférer AV (-65 u) dans ma fonte`, alerte de révision (`reviewNoticeVisible: true`), preuves `AVAL` à deux corps (`displayProofVisible: true`, `textProofVisible: true`), master Bold vide indépendant (`boldEmptyVisible: true`), `overflowMobile: false` à `390 × 844`, fermeture/réouverture du profil confirmant `persistedValue: -65` en IndexedDB.
+- **Fichiers modifiés / nouveaux** :
+    - Nouveaux : `src/lib/kerning.ts`, `src/lib/kerning-layout.ts`, `src/lib/kerning.test.tsx`.
+    - Modifiés : `src/lib/project-workspace.ts`, `src/lib/td-draft.ts`, `src/lib/atelier-backup.ts`, `src/lib/atelier-restore.ts`, `src/rooms/KerningPractice.tsx`, `src/i18n/resources/fr/drawing-practice.ts`, `src/i18n/resources/en/drawing-practice.ts`, `docs/atelier-neon-opus/SUIVI.md`.
+- **Essais non réalisés** : test navigateur exécuté sur Chrome macOS (pas encore sur Safari/WebKit ni Firefox).
+- **Taille** : `M` réalisée en une passe, aucun repli nécessaire.
+- **Prochaine action concrète** : ouvrir `4.10` (`V1 · 9` — _Vérifier le crénage dans les fontes livrées_, découpé en `4.10a` UFO `kerning.plist`, `4.10b` GPOS paire constante TTF, `4.10c` OTF, `4.10d` valeurs variables selon la graisse). Premier test à relancer : `npm test -- src/lib/kerning.test.tsx src/rooms/KerningPractice.test.tsx src/lib/variable-ttf.test.ts`.

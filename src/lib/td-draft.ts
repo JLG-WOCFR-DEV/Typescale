@@ -31,6 +31,14 @@ import {
     type PortableAtelierProject,
     type WorkspaceStorageStatus,
 } from './project-workspace';
+import {
+    cloneProjectKerning,
+    removeKerningPair as removeKerningPairFromProject,
+    upsertKerningPair as upsertKerningPairInProject,
+    type KerningMaster,
+    type KerningPairEntry,
+    type ProjectKerning,
+} from './kerning';
 import type { TdGlyph } from './td-outline';
 
 export const DEFAULT_FAMILY_NAME = 'Atelier TD';
@@ -117,6 +125,7 @@ export function useTdDraft(faceId: string): {
     familyName: string;
     glyphs: TdGlyph[];
     bold: TdGlyph[];
+    kerning: ProjectKerning;
     storageStatus: DraftStorageStatus;
     unavailableReason: 'capacity' | null;
     projectBackup: PortableAtelierProject;
@@ -137,6 +146,12 @@ export function useTdDraft(faceId: string): {
         familyName?: string,
         history?: DraftHistoryOptions
     ) => boolean;
+    setKerningPair: (
+        master: KerningMaster,
+        entry: KerningPairEntry,
+        history?: DraftHistoryOptions
+    ) => boolean;
+    removeKerningPair: (master: KerningMaster, left: string, right: string) => boolean;
     remove: (char: string) => boolean;
     clear: () => boolean;
     canUndo: boolean;
@@ -242,6 +257,29 @@ export function useTdDraft(faceId: string): {
         [persist, project.bold, project.glyphs]
     );
     const clear = useCallback(() => persist([], []), [persist]);
+    const setKerningPair = useCallback(
+        (master: KerningMaster, entry: KerningPairEntry, history?: DraftHistoryOptions) => {
+            const currentProject = activeProject(faceId);
+            if (!currentProject) return false;
+            const nextKerning = upsertKerningPairInProject(currentProject.kerning, master, entry);
+            return patchActiveProject(faceId, { kerning: nextKerning }, history);
+        },
+        [faceId]
+    );
+    const removeKerningPair = useCallback(
+        (master: KerningMaster, left: string, right: string) => {
+            const currentProject = activeProject(faceId);
+            if (!currentProject) return false;
+            const nextKerning = removeKerningPairFromProject(
+                currentProject.kerning,
+                master,
+                left,
+                right
+            );
+            return patchActiveProject(faceId, { kerning: nextKerning });
+        },
+        [faceId]
+    );
     const historyStatus = projectHistoryStatus(project.id);
     const undo = useCallback(() => undoProjectChange(project.id), [project.id]);
     const redo = useCallback(() => redoProjectChange(project.id), [project.id]);
@@ -253,6 +291,7 @@ export function useTdDraft(faceId: string): {
         familyName: project.familyName,
         glyphs: project.glyphs,
         bold: project.bold,
+        kerning: cloneProjectKerning(project.kerning),
         storageStatus: project.id.startsWith('pending:') ? 'memory' : state.storageStatus,
         unavailableReason:
             project.id.startsWith('pending:') && !workspaceCanCreateProject() ? 'capacity' : null,
@@ -269,6 +308,8 @@ export function useTdDraft(faceId: string): {
         upsert,
         upsertMany,
         setMasters,
+        setKerningPair,
+        removeKerningPair,
         remove,
         clear,
         ...historyStatus,

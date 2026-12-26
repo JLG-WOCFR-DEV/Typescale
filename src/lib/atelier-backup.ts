@@ -3,6 +3,7 @@ import { isFaceId, isRoomId, type AtelierPlace } from '../data/place';
 import { readLocalePreference, type UiLocale } from '../i18n/locale';
 import type { RoomId } from '../rooms/registry';
 import { BACKUP_LIMITS, MAX_TEXT_IMPORT_BYTES, utf8ByteLength } from './import-limits';
+import { cloneProjectKerning, hasAnyKerningPairs, isProjectKerning } from './kerning';
 import { getLearningSnapshot } from './learning-progress';
 import { loadProjectFont } from './project-assets';
 import {
@@ -269,6 +270,9 @@ function cloneProject(project: AtelierProject): AtelierProject {
         glyphs: cloneGlyphs(project.glyphs),
         bold: cloneGlyphs(project.bold),
         settings: cloneSettings(project.settings),
+        ...(hasAnyKerningPairs(project.kerning)
+            ? { kerning: cloneProjectKerning(project.kerning) }
+            : {}),
         revisions: project.revisions.map(revision => ({
             id: revision.id,
             label: revision.label,
@@ -277,6 +281,9 @@ function cloneProject(project: AtelierProject): AtelierProject {
             glyphs: cloneGlyphs(revision.glyphs),
             bold: cloneGlyphs(revision.bold),
             settings: cloneSettings(revision.settings),
+            ...(hasAnyKerningPairs(revision.kerning)
+                ? { kerning: cloneProjectKerning(revision.kerning) }
+                : {}),
         })),
     };
 }
@@ -621,6 +628,9 @@ function validateRevision(
     if (typeof value.familyName !== 'string' || value.familyName.length > MAX_FAMILY_NAME_LENGTH) {
         return `${label}.familyName is invalid`;
     }
+    if (value.kerning !== undefined && !isProjectKerning(value.kerning)) {
+        return `${label}.kerning is invalid`;
+    }
     return (
         validateGlyphList(value.glyphs, `${label}.glyphs`) ??
         validateGlyphList(value.bold, `${label}.bold`) ??
@@ -877,7 +887,10 @@ export function parseAndVerifyAtelierBackup(
         const glyphError =
             validateGlyphList(p.glyphs, `projects[${i}].glyphs`) ??
             validateGlyphList(p.bold, `projects[${i}].bold`) ??
-            validateSettings(p.settings, `projects[${i}].settings`);
+            validateSettings(p.settings, `projects[${i}].settings`) ??
+            (p.kerning !== undefined && !isProjectKerning(p.kerning)
+                ? `projects[${i}].kerning is invalid`
+                : null);
         if (glyphError) return fail(glyphError);
 
         if (!Array.isArray(p.revisions)) return fail(`projects[${i}].revisions is not an array`);
@@ -1051,6 +1064,12 @@ export function compareBackupWithCurrent(
         }
         if (JSON.stringify(got.settings) !== JSON.stringify(exp.settings)) {
             differences.push(`project ${exp.id} settings/observations mismatch`);
+        }
+        if (
+            JSON.stringify(cloneProjectKerning(got.kerning)) !==
+            JSON.stringify(cloneProjectKerning(exp.kerning))
+        ) {
+            differences.push(`project ${exp.id} kerning mismatch`);
         }
         const gotRevOrder = got.revisions.map(r => r.id);
         const expRevOrder = exp.revisions.map(r => r.id);

@@ -11,6 +11,7 @@ import {
     type BackupVerificationMetrics,
     type PreparedAtelierBackup,
 } from './atelier-backup';
+import { cloneProjectKerning } from './kerning';
 import { getLearningSnapshot, replaceLearningCompletedRooms } from './learning-progress';
 import {
     applyWorkspaceGeneration,
@@ -141,6 +142,7 @@ function projectContentFingerprint(project: AtelierProject): string {
         glyphs: project.glyphs,
         bold: project.bold,
         settings: project.settings,
+        kerning: cloneProjectKerning(project.kerning),
         revisions: project.revisions.map(rev => ({
             label: rev.label,
             createdAt: rev.createdAt,
@@ -148,6 +150,7 @@ function projectContentFingerprint(project: AtelierProject): string {
             glyphs: rev.glyphs,
             bold: rev.bold,
             settings: rev.settings,
+            kerning: cloneProjectKerning(rev.kerning),
         })),
     });
 }

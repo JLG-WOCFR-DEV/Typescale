@@ -35,7 +35,7 @@ export const drawingPracticeFr = {
     spacingLink: 'Régler les approches et essayer le crénage en salle 17',
     kerning: {
         title: 'Régler une paire de crénage',
-        intro: 'Équilibrez d’abord les approches dans « HHHH » et « nonon ». Sur cette fonte de référence, observez le blanc entre AV ou To puis déplacez la deuxième lettre.',
+        intro: 'Équilibrez d’abord les approches dans « HHHH » et « nonon ». Sur cette fonte de référence, observez le blanc entre AV, VA ou To puis déplacez la deuxième lettre.',
         pair: 'Paire à régler',
         adjust: 'Correction de la paire, en millièmes de cadratin',
         original: 'Approches seules',
@@ -43,7 +43,41 @@ export const drawingPracticeFr = {
         reset: 'Remettre la correction à zéro',
         feedback:
             'Comparez la paire au reste du mot. Un blanc trop serré ou un contact demande de revenir en arrière. Essayez ensuite une valeur à petite taille dans le texte.',
-        output: 'Relevez la paire et la valeur pour la reporter dans un éditeur de fontes. Le réglage reste dans cet exercice. Les exports de l’Atelier ne l’écrivent pas dans GPOS.',
+        output: 'Ce réglage de démonstration reste sur la face du cours (crénage natif désactivé pour éviter tout doublon). Utilisez la section ci-dessous pour transférer et ajuster vos propres paires dans votre projet.',
+        personal: {
+            title: 'Essayer dans ma fonte',
+            intro: 'Les paires enregistrées ici appartiennent à votre projet « {{project}} » (par master, en unités de fonte). Les chasses propres de chaque glyphe restent inchangées.',
+            masterLabel: 'Master du projet',
+            regular: 'Regular (400)',
+            bold: 'Bold (700)',
+            conversion:
+                'Conversion explicite de l’exercice ({{face}}) : {{milli}} ‰ em × {{upm}} UPM = {{units}} u.',
+            transferAction: 'Transférer {{pair}} ({{units}} u) dans ma fonte',
+            missingGlyphs:
+                'Glyphes manquants dans ce master : {{missing}}. Dessinez-les en salle 11 (Fonte) pour régler cette paire dans votre fonte.',
+            pairLeft: 'Premier glyphe',
+            pairRight: 'Second glyphe',
+            projectAdjust: 'Crénage du projet pour {{pair}} (en unités de fonte)',
+            noteLabel: 'Justification de la paire',
+            notePlaceholder: 'Ex. diagonales A et V créent un blanc excessif',
+            needsReview:
+                'Valeur importée depuis la face de référence ({{source}}) : vérifiez-la à l’œil sur vos propres dessins.',
+            markReviewed: 'Marquer vérifiée',
+            removePair: 'Supprimer la paire',
+            undo: 'Annuler',
+            redo: 'Rétablir',
+            proofUnkerned: 'Ma fonte — approches seules',
+            proofKerned: 'Ma fonte — crénage du projet',
+            sizeDisplay: 'Corps d’affiche',
+            sizeText: 'Corps de lecture',
+            advancesIntact:
+                'Chasses propres inchangées : {{left}} = {{leftAdv}} u, {{right}} = {{rightAdv}} u. Paire ordonnée : {{pair}} ne modifie pas {{reverse}}.',
+            pairsTitle: 'Paires enregistrées ({{master}})',
+            pairsEmpty: 'Aucune paire enregistrée dans ce master.',
+            exportNote:
+                'Les paires sont enregistrées avec le projet, ses jalons et la sauvegarde complète. L’écriture dans UFO / GPOS intervient en 4.10.',
+            presetControl: 'Témoin sans crénage',
+        },
     },
     bold: {
         title: 'Dessiner le Bold pour la lecture',
