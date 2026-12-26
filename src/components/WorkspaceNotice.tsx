@@ -1,17 +1,22 @@
 import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getWorkspaceSnapshot, MAX_PROJECTS, subscribeWorkspace } from '../lib/project-workspace';
+import {
+    getWorkspaceSnapshot,
+    MAX_PROJECTS,
+    retryWorkspaceHydration,
+    subscribeWorkspace,
+} from '../lib/project-workspace';
 import { downloadBlob } from '../lib/zip-store';
 
 export function WorkspaceNotice({ onOpenBackup }: { onOpenBackup?: () => void } = {}) {
     const { t } = useTranslation('common');
-    const { recovery, mutationError, storageStatus } = useSyncExternalStore(
+    const { recovery, mutationError, storageStatus, loadError } = useSyncExternalStore(
         subscribeWorkspace,
         getWorkspaceSnapshot,
         getWorkspaceSnapshot
     );
     const memoryOnly = storageStatus === 'memory';
-    if (!recovery && !mutationError && !memoryOnly) return null;
+    if (!recovery && !mutationError && !memoryOnly && !loadError) return null;
     return (
         <section
             className="border-b border-(--color-rule) px-4 py-3 sm:px-8"
@@ -54,20 +59,33 @@ export function WorkspaceNotice({ onOpenBackup }: { onOpenBackup?: () => void } 
                     </div>
                 </div>
             )}
-            {memoryOnly && !recovery && (
+            {(memoryOnly || loadError) && !recovery && (
                 <div role="alert" className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-ui-control text-(--color-proof-text)">
-                        {t($ => $.workspace.memoryNotice)}
+                        {loadError
+                            ? t($ => $.workspace.loadErrorNotice)
+                            : t($ => $.workspace.memoryNotice)}
                     </p>
-                    {onOpenBackup && (
-                        <button
-                            type="button"
-                            className="min-h-11 border border-(--color-ink) px-3 text-ui-control"
-                            onClick={onOpenBackup}
-                        >
-                            {t($ => $.workspace.openBackup)}
-                        </button>
-                    )}
+                    <div className="flex flex-wrap gap-2">
+                        {loadError && (
+                            <button
+                                type="button"
+                                className="min-h-11 border border-(--color-rule) px-3 text-ui-control"
+                                onClick={() => void retryWorkspaceHydration()}
+                            >
+                                {t($ => $.workspace.retryHydration)}
+                            </button>
+                        )}
+                        {onOpenBackup && (
+                            <button
+                                type="button"
+                                className="min-h-11 border border-(--color-ink) px-3 text-ui-control"
+                                onClick={onOpenBackup}
+                            >
+                                {t($ => $.workspace.openBackup)}
+                            </button>
+                        )}
+                    </div>
                 </div>
             )}
             {mutationError && (

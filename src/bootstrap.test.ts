@@ -71,6 +71,32 @@ describe('bootstrap', () => {
         await expect(bootstrap(options)).resolves.toBe('failure');
         expect(options.initI18n).not.toHaveBeenCalled();
     });
+
+    it('hydrates workspace storage after translations and before the first render', async () => {
+        const order: string[] = [];
+        const options = deps({
+            initI18n: vi.fn(async () => {
+                order.push('i18n');
+            }),
+            hydrateWorkspace: vi.fn(async () => {
+                order.push('hydrate');
+            }),
+            render: vi.fn(() => {
+                order.push('render');
+            }),
+        });
+        await expect(bootstrap(options)).resolves.toBe('app');
+        expect(order).toEqual(['i18n', 'hydrate', 'render']);
+    });
+
+    it('continues rendering in memory-only mode when workspace hydration rejects', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        const options = deps({
+            hydrateWorkspace: vi.fn(async () => Promise.reject(new Error('idb-blocked'))),
+        });
+        await expect(bootstrap(options)).resolves.toBe('app');
+        expect(options.render).toHaveBeenCalledWith(options.root);
+    });
 });
 
 describe('initI18n', () => {

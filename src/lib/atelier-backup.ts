@@ -43,7 +43,12 @@ const COMMAND_ARG_COUNTS = {
     closePath: 0,
 } as const satisfies Record<PathCommand['command'], number>;
 
-const STORAGE_STATUSES: readonly WorkspaceStorageStatus[] = ['saved', 'memory', 'recovered'];
+const STORAGE_STATUSES: readonly WorkspaceStorageStatus[] = [
+    'saved',
+    'saving',
+    'memory',
+    'recovered',
+];
 const VALID_LOCALES: readonly UiLocale[] = ['fr', 'en'];
 
 export type AtelierBackupExcludedAssetKind =
@@ -447,7 +452,9 @@ export async function createAtelierBackup(
             generator: 'atelier-typographie',
             storageModeAtExport: workspaceSnap.storageStatus,
             includesInMemoryChanges:
-                workspaceSnap.storageStatus === 'memory' || learningSnap.storageStatus === 'memory',
+                workspaceSnap.storageStatus === 'memory' ||
+                workspaceSnap.storageStatus === 'saving' ||
+                learningSnap.storageStatus === 'memory',
             distinctFromSubmissionDossier: true,
             counts,
             limits: BACKUP_LIMITS,

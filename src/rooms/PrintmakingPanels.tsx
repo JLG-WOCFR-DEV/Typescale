@@ -223,7 +223,9 @@ export function PrintmakingProject({
                             : common($ =>
                                   draft.storageStatus === 'memory'
                                       ? $.storage.memory
-                                      : $.storage.saved
+                                      : draft.storageStatus === 'saving'
+                                        ? $.storage.saving
+                                        : $.storage.saved
                               )}
                     </p>
                 )}

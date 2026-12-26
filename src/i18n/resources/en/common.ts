@@ -23,6 +23,9 @@ export const commonEn = {
         manage: 'Manage projects for {{face}}',
         memoryNotice:
             'Local storage is unavailable or full: your changes remain in memory only. Save a full backup before leaving.',
+        loadErrorNotice:
+            'Project storage could not be opened. Atelier started in memory-only mode without overwriting existing data; retry loading or save a backup.',
+        retryHydration: 'Retry loading storage',
         openBackup: 'Save full atelier backup',
     },
     resume: {
@@ -166,6 +169,7 @@ export const commonEn = {
     },
     storage: {
         saved: 'Saved locally',
+        saving: 'Saving…',
         memory: 'Memory only — export the project to keep it.',
     },
     actions: {

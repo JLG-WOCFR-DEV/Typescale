@@ -137,6 +137,7 @@ export const editorialWorkshopEn = {
     },
     status: {
         saved: 'Settings kept in this browser.',
+        saving: 'Saving…',
         memory: 'Settings in memory: export your proof before closing.',
         recovered: 'Recovered project: check the recovery notice.',
         error: 'This setting could not be applied. The previous value is retained.',

@@ -1,6 +1,7 @@
 import { initI18n } from './i18n/config';
 import { readLocalePreference, resolveLocale, type UiLocale } from './i18n/locale';
 import { I18N_PREVIEW_ENABLED, I18N_PSEUDO_ENABLED } from './i18n/preview';
+import { hydrateWorkspace } from './lib/project-workspace';
 import { safeLocalStorage } from './lib/safe-storage';
 
 export type BootstrapDeps = {
@@ -11,6 +12,7 @@ export type BootstrapDeps = {
     previewEnabled: boolean;
     pseudoEnabled: boolean;
     initI18n: (locale: UiLocale, options: { pseudo?: boolean }) => Promise<unknown>;
+    hydrateWorkspace?: () => Promise<unknown>;
     render: (root: HTMLElement) => void;
 };
 
@@ -49,6 +51,14 @@ export async function bootstrap(deps: BootstrapDeps): Promise<'app' | 'failure'>
     if (!deps.root) return 'failure';
     try {
         await deps.initI18n(locale, { pseudo });
+        if (deps.hydrateWorkspace) {
+            try {
+                await deps.hydrateWorkspace();
+            } catch (error) {
+                // Storage failures fall back to memory-only without blocking app startup.
+                console.error('Workspace hydration failed, continuing in memory-only mode', error);
+            }
+        }
         deps.render(deps.root);
         return 'app';
     } catch (error) {
@@ -70,6 +80,7 @@ export function defaultBootstrapDeps(render: BootstrapDeps['render']): Bootstrap
         previewEnabled: I18N_PREVIEW_ENABLED,
         pseudoEnabled: I18N_PSEUDO_ENABLED,
         initI18n,
+        hydrateWorkspace,
         render,
     };
 }

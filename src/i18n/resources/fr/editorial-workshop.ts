@@ -134,6 +134,7 @@ export const editorialWorkshopFr = {
     },
     status: {
         saved: 'Réglages conservés dans ce navigateur.',
+        saving: 'Écriture en cours…',
         memory: 'Réglages en mémoire : exportez votre preuve avant de fermer.',
         recovered: 'Projet récupéré : vérifiez l’avertissement de récupération.',
         error: 'Ce réglage n’a pas pu être appliqué. La valeur précédente est conservée.',

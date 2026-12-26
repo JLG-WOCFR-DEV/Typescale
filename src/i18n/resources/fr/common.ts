@@ -20,6 +20,9 @@ export const commonFr = {
         manage: 'Gérer les projets de {{face}}',
         memoryNotice:
             'Stockage local indisponible ou saturé : vos modifications restent uniquement en mémoire. Faites une sauvegarde complète avant de quitter.',
+        loadErrorNotice:
+            'Le stockage des projets n’a pas pu s’ouvrir. L’atelier démarre en mémoire seule sans rien écraser ; réessayez ou sauvegardez vos données.',
+        retryHydration: 'Réessayer le chargement',
         openBackup: 'Sauvegarder tout l’atelier',
     },
     resume: {
@@ -164,6 +167,7 @@ export const commonFr = {
     },
     storage: {
         saved: 'Sauvegardé localement',
+        saving: 'Écriture en cours…',
         memory: 'Mémoire seulement — exportez le projet pour le conserver.',
     },
     actions: {

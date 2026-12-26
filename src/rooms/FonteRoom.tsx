@@ -880,18 +880,22 @@ function FonteAside({
                 />
                 <p
                     id="td-storage-status"
-                    role={storageStatus === 'saved' ? 'status' : 'alert'}
+                    role={
+                        storageStatus === 'saved' || storageStatus === 'saving' ? 'status' : 'alert'
+                    }
                     className={`mt-2 text-ui-caption ${
-                        storageStatus === 'saved'
+                        storageStatus === 'saved' || storageStatus === 'saving'
                             ? 'text-(--color-ink-soft)'
                             : 'text-(--color-proof-text)'
                     }`}
                 >
                     {storageStatus === 'saved'
                         ? t($ => $.fonte.status.saved)
-                        : storageStatus === 'recovered'
-                          ? t($ => $.fonte.status.recovered)
-                          : t($ => $.fonte.status.memory)}
+                        : storageStatus === 'saving'
+                          ? t($ => $.fonte.status.saving)
+                          : storageStatus === 'recovered'
+                            ? t($ => $.fonte.status.recovered)
+                            : t($ => $.fonte.status.memory)}
                 </p>
                 <p className="text-ui-section leading-tight tracking-[-0.02em]">
                     {t($ => $.fonte.layers[meta.id].title)}

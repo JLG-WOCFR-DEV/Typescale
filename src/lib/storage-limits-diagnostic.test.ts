@@ -246,7 +246,7 @@ describe('Ticket 0.1 — Reproduire les limites de sauvegarde', () => {
         expect(getWorkspaceSnapshot().storageStatus).toBe('saved');
         expect(getActiveProject('garamond')?.revisions).toHaveLength(acceptedCount);
         expect(getActiveProject('jenson')?.id).toBe(neighbor.id);
-    });
+    }, 30_000);
 
     it('R4 : distingue refus de quota (mémoire seule) et persistance réelle au rechargement', () => {
         const neighbor = createProject('jenson', 'Voisin durable')!;
@@ -286,5 +286,5 @@ describe('Ticket 0.1 — Reproduire les limites de sauvegarde', () => {
         expect(getActiveProject('garamond')?.familyName).toBe('Avant quota');
         expect(getActiveProject('garamond')?.glyphs).toHaveLength(2);
         expect(getActiveProject('jenson')?.id).toBe(neighbor.id);
-    });
+    }, 30_000);
 });

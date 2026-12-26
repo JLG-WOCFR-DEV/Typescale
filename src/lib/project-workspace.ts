@@ -1,6 +1,16 @@
 import type { PathCommand } from 'fontkit';
 import { MAX_TEXT_IMPORT_BYTES } from './import-limits';
 import type { TdGlyph } from './td-outline';
+import {
+    createIndexedDbWorkspaceAdapter,
+    createLegacyLocalStorageAdapter,
+    isLegacyStorageOverrideActive,
+    type LegacyWorkspaceReader,
+    type WorkspaceLoadError,
+    type WorkspaceLoadResult,
+    type WorkspaceStorageAdapter,
+    type WorkspaceStorageDelta,
+} from './workspace-storage';
 
 export const WORKSPACE_KEY = 'atelier-workspace-v1';
 export const WORKSPACE_RECOVERY_KEY = 'atelier-workspace-recovery-v1';
@@ -23,7 +33,7 @@ const COMMAND_ARG_COUNTS = {
     closePath: 0,
 } as const satisfies Record<PathCommand['command'], number>;
 
-export type WorkspaceStorageStatus = 'saved' | 'memory' | 'recovered';
+export type WorkspaceStorageStatus = 'saved' | 'saving' | 'memory' | 'recovered';
 export type ProjectSetting = string | number | boolean | null;
 export type ProjectSettings = Record<string, ProjectSetting>;
 
@@ -72,6 +82,7 @@ export type WorkspaceSnapshot = {
     storageStatus: WorkspaceStorageStatus;
     recovery: { raw: string; backupSaved: boolean } | null;
     mutationError: 'invalid' | 'capacity' | null;
+    loadError?: WorkspaceLoadError;
 };
 
 type UndoableProjectState = Pick<AtelierProject, 'familyName' | 'glyphs' | 'bold' | 'settings'>;
@@ -94,6 +105,22 @@ const EMPTY_WORKSPACE: ProjectWorkspace = {
 };
 
 let snapshot: WorkspaceSnapshot | null = null;
+let hydrated = false;
+let hydrationPromise: Promise<WorkspaceSnapshot> | null = null;
+let persistenceBlocked = false;
+let writeRevision = 0;
+let adapter: WorkspaceStorageAdapter | null = null;
+let unsubscribeExternal: (() => void) | null = null;
+
+// Coalescing ordered async write queue (per-project delta batching, 0.3).
+let inFlightWrite: Promise<void> | null = null;
+let pendingWorkspace: ProjectWorkspace | null = null;
+const pendingUpserts = new Map<string, AtelierProject>();
+const pendingDeletes = new Set<string>();
+let pendingActiveByFace: Record<string, string> | null = null;
+let pendingRecovery: { raw: string; backupSaved: boolean } | null | undefined;
+let pendingPreserveStatus: Exclude<WorkspaceStorageStatus, 'saving'> | undefined;
+
 const listeners = new Set<() => void>();
 const projectHistories = new Map<string, ProjectHistory>();
 
@@ -375,53 +402,174 @@ function backupRecovery(raw: string): boolean {
     }
 }
 
-function loadRaw(raw: string | null): WorkspaceSnapshot {
-    const valid = raw ? parseWorkspace(raw) : EMPTY_WORKSPACE;
-    if (valid) {
-        const recovery = savedRecovery();
-        return {
-            workspace: valid,
-            storageStatus: recovery ? 'recovered' : 'saved',
-            recovery,
-            mutationError: null,
-        };
-    }
-    const original = raw ?? '';
-    const workspace = recoverWorkspace(original);
-    const backupSaved = backupRecovery(original);
-    let storageStatus: WorkspaceStorageStatus = 'memory';
-    const repairedRaw = workspaceJSON(workspace);
-    if (backupSaved && repairedRaw !== null) {
-        try {
-            localStorage.setItem(WORKSPACE_KEY, repairedRaw);
-            storageStatus = 'recovered';
-        } catch {
-            /* The original remains intact; the repaired state stays in memory. */
+function readAllLegacyFaces(): { projects: AtelierProject[]; recovered: boolean } {
+    const projects: AtelierProject[] = [];
+    let recovered = false;
+    try {
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (!key || !key.startsWith(LEGACY_KEY_PREFIX)) continue;
+            const faceId = decodeURIComponent(key.slice(LEGACY_KEY_PREFIX.length));
+            const res = readLegacy(faceId);
+            if (res.recovered) recovered = true;
+            if (res.project) projects.push(res.project);
         }
+    } catch {
+        /* ignore storage enumeration failures */
     }
+    return { projects, recovered };
+}
+
+function legacyReader(): LegacyWorkspaceReader {
     return {
-        workspace,
-        storageStatus,
-        recovery: { raw: original, backupSaved },
+        readLegacyWorkspaceRaw: () => localStorage.getItem(WORKSPACE_KEY),
+        parseWorkspace,
+        recoverWorkspace,
+        readSavedRecovery: savedRecovery,
+        backupRecovery,
+        readAllLegacyFaces,
+        readLegacyFace: readLegacy,
+        serializeLegacyWorkspace: workspaceJSON,
+        writeLegacyWorkspaceRaw: raw => {
+            try {
+                localStorage.setItem(WORKSPACE_KEY, raw);
+                return true;
+            } catch {
+                return false;
+            }
+        },
+    };
+}
+
+export function defaultProductionWorkspaceAdapter(): WorkspaceStorageAdapter {
+    const legacy = legacyReader();
+    const useLegacy =
+        Boolean(import.meta.env.VITEST) ||
+        typeof indexedDB === 'undefined' ||
+        isLegacyStorageOverrideActive();
+    return useLegacy
+        ? createLegacyLocalStorageAdapter(legacy, WORKSPACE_KEY)
+        : createIndexedDbWorkspaceAdapter(legacy);
+}
+
+function activeAdapter(): WorkspaceStorageAdapter {
+    if (!adapter) {
+        adapter = defaultProductionWorkspaceAdapter();
+        bindExternalListener(adapter);
+    }
+    return adapter;
+}
+
+function applyLoadedResult(result: WorkspaceLoadResult): WorkspaceSnapshot {
+    writeRevision = Math.max(writeRevision, result.revision);
+    persistenceBlocked = Boolean(result.loadError);
+    const next: WorkspaceSnapshot = {
+        workspace: result.workspace,
+        storageStatus: result.storageStatus,
+        recovery: result.recovery,
+        mutationError: null,
+        ...(result.loadError ? { loadError: result.loadError } : {}),
+    };
+    snapshot = next;
+    return next;
+}
+
+function bindExternalListener(target: WorkspaceStorageAdapter) {
+    unsubscribeExternal?.();
+    unsubscribeExternal = target.subscribeExternal(result => {
+        // Do not clobber local in-flight edits from an async queue with an older external echo.
+        if (inFlightWrite || pendingWorkspace) return;
+        applyLoadedResult(result);
+        projectHistories.clear();
+        emit();
+    });
+}
+
+export function setWorkspaceStorageAdapter(next: WorkspaceStorageAdapter | null) {
+    unsubscribeExternal?.();
+    unsubscribeExternal = null;
+    adapter = next;
+    snapshot = null;
+    hydrated = false;
+    hydrationPromise = null;
+    persistenceBlocked = false;
+    writeRevision = 0;
+    inFlightWrite = null;
+    pendingWorkspace = null;
+    pendingUpserts.clear();
+    pendingDeletes.clear();
+    pendingActiveByFace = null;
+    pendingRecovery = undefined;
+    pendingPreserveStatus = undefined;
+    projectHistories.clear();
+    if (adapter) bindExternalListener(adapter);
+}
+
+export function getWorkspaceStorageAdapter(): WorkspaceStorageAdapter {
+    return activeAdapter();
+}
+
+export async function hydrateWorkspace(): Promise<WorkspaceSnapshot> {
+    if (hydrated && snapshot) return snapshot;
+    if (hydrationPromise) return hydrationPromise;
+    const currentAdapter = activeAdapter();
+    hydrationPromise = currentAdapter
+        .load()
+        .then(result => {
+            hydrated = true;
+            const next = applyLoadedResult(result);
+            emit();
+            return next;
+        })
+        .catch(() => {
+            hydrated = true;
+            const next = applyLoadedResult({
+                workspace: EMPTY_WORKSPACE,
+                storageStatus: 'memory',
+                recovery: null,
+                revision: 0,
+                loadError: 'failed',
+            });
+            emit();
+            return next;
+        })
+        .finally(() => {
+            hydrationPromise = null;
+        });
+    return hydrationPromise;
+}
+
+export async function retryWorkspaceHydration(): Promise<WorkspaceSnapshot> {
+    hydrated = false;
+    hydrationPromise = null;
+    persistenceBlocked = false;
+    return hydrateWorkspace();
+}
+
+export async function flushWorkspaceWrites(): Promise<void> {
+    while (inFlightWrite || pendingWorkspace) {
+        if (inFlightWrite) await inFlightWrite;
+        if (pendingWorkspace) drainWriteQueue();
+    }
+}
+
+function loadSyncInitial(): WorkspaceSnapshot {
+    const currentAdapter = activeAdapter();
+    if (currentAdapter.loadSync) {
+        return applyLoadedResult(currentAdapter.loadSync());
+    }
+    // Async adapter accessed before hydrateWorkspace() finished: stay memory-only without
+    // creating or overwriting durable records until hydration completes.
+    return {
+        workspace: EMPTY_WORKSPACE,
+        storageStatus: 'memory',
+        recovery: null,
         mutationError: null,
     };
 }
 
-function load(): WorkspaceSnapshot {
-    try {
-        return loadRaw(localStorage.getItem(WORKSPACE_KEY));
-    } catch {
-        return {
-            workspace: EMPTY_WORKSPACE,
-            storageStatus: 'memory',
-            recovery: null,
-            mutationError: null,
-        };
-    }
-}
-
 function current(): WorkspaceSnapshot {
-    snapshot ??= load();
+    snapshot ??= loadSyncInitial();
     return snapshot;
 }
 
@@ -438,49 +586,167 @@ function rejectMutation(reason: WorkspaceSnapshot['mutationError']): false {
     return false;
 }
 
+function computeDelta(
+    prev: ProjectWorkspace,
+    next: ProjectWorkspace,
+    revision: number
+): WorkspaceStorageDelta {
+    const prevById = new Map(prev.projects.map(p => [p.id, p]));
+    const nextIds = new Set(next.projects.map(p => p.id));
+    const upsertProjects: AtelierProject[] = [];
+    for (const project of next.projects) {
+        if (prevById.get(project.id) !== project) {
+            upsertProjects.push(project);
+        }
+    }
+    const deleteProjectIds: string[] = [];
+    for (const project of prev.projects) {
+        if (!nextIds.has(project.id)) {
+            deleteProjectIds.push(project.id);
+        }
+    }
+    return {
+        upsertProjects,
+        deleteProjectIds,
+        activeByFace: { ...next.activeByFace },
+        revision,
+    };
+}
+
+function drainWriteQueue() {
+    if (inFlightWrite || !pendingWorkspace) return;
+    const targetAdapter = activeAdapter();
+    const workspaceToWrite = pendingWorkspace;
+    const upsertProjects = [...pendingUpserts.values()];
+    const deleteProjectIds = [...pendingDeletes];
+    const activeByFace = pendingActiveByFace ?? { ...workspaceToWrite.activeByFace };
+    const recovery = pendingRecovery;
+    const preserveStatus = pendingPreserveStatus;
+
+    pendingWorkspace = null;
+    pendingUpserts.clear();
+    pendingDeletes.clear();
+    pendingActiveByFace = null;
+    pendingRecovery = undefined;
+    pendingPreserveStatus = undefined;
+
+    const batchRevision = ++writeRevision;
+    const delta: WorkspaceStorageDelta = {
+        upsertProjects,
+        deleteProjectIds,
+        activeByFace,
+        revision: batchRevision,
+    };
+
+    const run = targetAdapter
+        .writeBatch(workspaceToWrite, delta, { recovery })
+        .then(result => {
+            // Only finalize status once no newer writes are queued behind this batch.
+            if (!pendingWorkspace && snapshot) {
+                const nextStatus: WorkspaceStorageStatus = result.ok
+                    ? (preserveStatus ?? result.storageStatus)
+                    : 'memory';
+                snapshot = {
+                    ...snapshot,
+                    storageStatus: nextStatus,
+                    ...(result.recovery !== undefined ? { recovery: result.recovery } : {}),
+                };
+                emit();
+            }
+        })
+        .catch(() => {
+            if (!pendingWorkspace && snapshot) {
+                snapshot = { ...snapshot, storageStatus: 'memory' };
+                emit();
+            }
+        })
+        .finally(() => {
+            if (inFlightWrite === run) inFlightWrite = null;
+            if (pendingWorkspace) drainWriteQueue();
+        });
+
+    inFlightWrite = run;
+}
+
+function isWorkspaceValidForAdapter(workspace: ProjectWorkspace): boolean {
+    const currentAdapter = activeAdapter();
+    if (currentAdapter.kind === 'legacy-local') {
+        return workspaceJSON(workspace) !== null;
+    }
+    return isWorkspace(workspace);
+}
+
 function save(
     workspace: ProjectWorkspace,
     preserveStatus?: WorkspaceStorageStatus,
     serialized?: string
 ): boolean {
-    const raw = serialized ?? workspaceJSON(workspace);
-    if (raw === null) return rejectMutation('invalid');
+    const currentAdapter = activeAdapter();
+    if (currentAdapter.kind === 'legacy-local') {
+        const raw = serialized ?? workspaceJSON(workspace);
+        if (raw === null) return rejectMutation('invalid');
+    } else if (!isWorkspace(workspace)) {
+        return rejectMutation('invalid');
+    }
+
     const state = current();
-    let recovery = state.recovery;
-    if (recovery && !recovery.backupSaved) {
-        recovery = { ...recovery, backupSaved: backupRecovery(recovery.raw) };
+    const durablePreserve: Exclude<WorkspaceStorageStatus, 'saving'> | undefined =
+        preserveStatus === 'saving' ? undefined : preserveStatus;
+
+    if (persistenceBlocked) {
+        snapshot = {
+            ...state,
+            workspace,
+            storageStatus: 'memory',
+            mutationError: null,
+        };
+        emit();
+        return true;
     }
-    let storageStatus: WorkspaceStorageStatus = 'memory';
-    if (!recovery || recovery.backupSaved) {
-        try {
-            localStorage.setItem(WORKSPACE_KEY, raw);
-            storageStatus = preserveStatus ?? (recovery ? 'recovered' : 'saved');
-        } catch {
-            /* Accepted in memory, never reported as a durable save. */
-        }
+
+    const delta = computeDelta(state.workspace, workspace, writeRevision + 1);
+
+    if (!currentAdapter.isAsync && currentAdapter.writeSync) {
+        const result = currentAdapter.writeSync(workspace, delta, {
+            recovery: state.recovery,
+        });
+        if (result.ok) writeRevision = result.revision;
+        const nextStatus: WorkspaceStorageStatus = result.ok
+            ? (durablePreserve ?? result.storageStatus)
+            : 'memory';
+        snapshot = {
+            workspace,
+            storageStatus: nextStatus,
+            recovery: result.recovery !== undefined ? result.recovery : state.recovery,
+            mutationError: null,
+        };
+        emit();
+        return true;
     }
-    snapshot = { workspace, storageStatus, recovery, mutationError: null };
+
+    // Async adapter (IndexedDB): update memory immediately with 'saving' and coalesce queued writes.
+    for (const p of delta.upsertProjects) {
+        pendingDeletes.delete(p.id);
+        pendingUpserts.set(p.id, p);
+    }
+    for (const deletedId of delta.deleteProjectIds) {
+        pendingUpserts.delete(deletedId);
+        pendingDeletes.add(deletedId);
+    }
+    pendingWorkspace = workspace;
+    pendingActiveByFace = delta.activeByFace;
+    pendingRecovery = state.recovery;
+    pendingPreserveStatus = durablePreserve;
+
+    snapshot = {
+        ...state,
+        workspace,
+        storageStatus: 'saving',
+        mutationError: null,
+    };
     emit();
+    drainWriteQueue();
     return true;
-}
-
-function applyExternalWorkspace(raw: string | null) {
-    snapshot = loadRaw(raw);
-    projectHistories.clear();
-    emit();
-}
-
-if (typeof window !== 'undefined') {
-    window.addEventListener('storage', event => {
-        if (event.key !== null && event.key !== WORKSPACE_KEY) return;
-        if (event.key === null) {
-            snapshot = load();
-            projectHistories.clear();
-            emit();
-            return;
-        }
-        applyExternalWorkspace(event.newValue);
-    });
 }
 
 export function canCreateProject(): boolean {
@@ -700,7 +966,7 @@ export function ensureProject(faceId: string, defaultFamilyName: string): Atelie
         return existing;
     }
     if (!canCreateProject()) return null;
-    const legacy = readLegacy(faceId);
+    const legacy = activeAdapter().readLegacyFace?.(faceId) ?? { project: null, recovered: false };
     const project = legacy.project ?? newProject(faceId, defaultFamilyName);
     const accepted = save(
         {
@@ -752,11 +1018,10 @@ function updateProject(
         ...state.workspace,
         projects: state.workspace.projects.map(item => (item.id === projectId ? updated : item)),
     };
-    const raw = workspaceJSON(workspace);
-    if (raw === null) return rejectMutation('invalid');
+    if (!isWorkspaceValidForAdapter(workspace)) return rejectMutation('invalid');
     if (historyPolicy === 'ignore') closeProjectTransaction(project.id);
     else recordProjectChange(project, historyPolicy.mergeKey);
-    return save(workspace, undefined, raw);
+    return save(workspace);
 }
 
 export function setActiveProject(faceId: string, projectId: string): boolean {
@@ -1001,13 +1266,12 @@ export function undoProjectChange(projectId: string): boolean {
             item.id === projectId ? restoreUndoableState(item, previous) : item
         ),
     };
-    const raw = workspaceJSON(workspace);
-    if (raw === null) return rejectMutation('invalid');
+    if (!isWorkspaceValidForAdapter(workspace)) return rejectMutation('invalid');
     history.past = history.past.slice(0, -1);
     history.future = [...history.future, undoableState(project)].slice(-MAX_UNDO_STEPS);
     history.open = false;
     history.lastMergeKey = null;
-    return save(workspace, undefined, raw);
+    return save(workspace);
 }
 
 export function redoProjectChange(projectId: string): boolean {
@@ -1022,17 +1286,30 @@ export function redoProjectChange(projectId: string): boolean {
             item.id === projectId ? restoreUndoableState(item, next) : item
         ),
     };
-    const raw = workspaceJSON(workspace);
-    if (raw === null) return rejectMutation('invalid');
+    if (!isWorkspaceValidForAdapter(workspace)) return rejectMutation('invalid');
     history.future = history.future.slice(0, -1);
     history.past = [...history.past, undoableState(project)].slice(-MAX_UNDO_STEPS);
     history.open = false;
     history.lastMergeKey = null;
-    return save(workspace, undefined, raw);
+    return save(workspace);
 }
 
 export function resetWorkspaceStoreForTests() {
+    unsubscribeExternal?.();
+    unsubscribeExternal = null;
+    adapter = null;
     snapshot = null;
+    hydrated = false;
+    hydrationPromise = null;
+    persistenceBlocked = false;
+    writeRevision = 0;
+    inFlightWrite = null;
+    pendingWorkspace = null;
+    pendingUpserts.clear();
+    pendingDeletes.clear();
+    pendingActiveByFace = null;
+    pendingRecovery = undefined;
+    pendingPreserveStatus = undefined;
     listeners.clear();
     projectHistories.clear();
 }

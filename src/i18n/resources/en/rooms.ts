@@ -1699,6 +1699,7 @@ export const roomsEn = {
             dropHint:
                 'Drop atelier.json or an SVG, or create the glyph alongside from the course outline, a glyph already drawn or a base shape.',
             saved: 'Saved locally',
+            saving: 'Saving…',
             memory: 'Memory only — export the project before leaving.',
             recovered:
                 'The local draft was unreadable, so an empty project was opened. Export it after your next changes.',

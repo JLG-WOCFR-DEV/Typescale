@@ -1216,6 +1216,7 @@ export const roomsInlineFr = {
             dropHint:
                 'Déposez atelier.json ou un SVG, ou créez le glyphe ci-contre à partir du tracé du cours, d’un glyphe déjà dessiné ou d’une forme de base.',
             saved: 'Sauvegardé localement',
+            saving: 'Écriture en cours…',
             memory: 'Mémoire seulement — exportez le projet avant de quitter.',
             recovered:
                 'Brouillon local illisible — un projet vide a été ouvert. Exportez-le après vos prochaines modifications.',
