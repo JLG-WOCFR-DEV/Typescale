@@ -29,16 +29,16 @@ Remplacer le tiret dans la dernière colonne par la date de l’entrée de journ
 
 ## Lot 0
 
-| ID  | Travail                                                                                | Prérequis       | Taille | Jalon  | État    | Dernière preuve |
-| --- | -------------------------------------------------------------------------------------- | --------------- | ------ | ------ | ------- | --------------- |
-| 0.1 | [Reproduire les limites de sauvegarde](00-fiabilite.md#ticket-0-1)                     | aucun prérequis | S      | V1 · 1 | À faire | —               |
-| 0.2 | [Sauvegarder tout le travail pédagogique](00-fiabilite.md#ticket-0-2)                  | 0.1             | M      | V1 · 3 | À faire | —               |
-| 0.3 | [Migrer les projets et jalons dans IndexedDB](00-fiabilite.md#ticket-0-3)              | 0.2             | L      | V1 · 4 | À faire | —               |
-| 0.4 | [Résoudre les écritures concurrentes](00-fiabilite.md#ticket-0-4)                      | 0.3             | L      | V1 · 5 | À faire | —               |
-| 0.5 | [Restaurer avec aperçu et retour arrière](00-fiabilite.md#ticket-0-5)                  | 0.4             | M      | V1 · 6 | À faire | —               |
-| 0.6 | [Mesurer le chargement et éliminer les doublons de fontes](00-fiabilite.md#ticket-0-6) | 0.1             | M      | V1 · 2 | À faire | —               |
-| 0.7 | [Rouvrir le cours avec le réseau coupé](00-fiabilite.md#ticket-0-7)                    | 0.6             | L      | Après  | À faire | —               |
-| 0.8 | [Automatiser le parcours de récupération](00-fiabilite.md#ticket-0-8)                  | 0.5, 0.7        | M      | Après  | À faire | —               |
+| ID  | Travail                                                                                | Prérequis       | Taille | Jalon  | État    | Dernière preuve                     |
+| --- | -------------------------------------------------------------------------------------- | --------------- | ------ | ------ | ------- | ----------------------------------- |
+| 0.1 | [Reproduire les limites de sauvegarde](00-fiabilite.md#ticket-0-1)                     | aucun prérequis | S      | V1 · 1 | Validé  | 2026-12-26 · tests 0.1 + Chrome 159 |
+| 0.2 | [Sauvegarder tout le travail pédagogique](00-fiabilite.md#ticket-0-2)                  | 0.1             | M      | V1 · 3 | À faire | —                                   |
+| 0.3 | [Migrer les projets et jalons dans IndexedDB](00-fiabilite.md#ticket-0-3)              | 0.2             | L      | V1 · 4 | À faire | —                                   |
+| 0.4 | [Résoudre les écritures concurrentes](00-fiabilite.md#ticket-0-4)                      | 0.3             | L      | V1 · 5 | À faire | —                                   |
+| 0.5 | [Restaurer avec aperçu et retour arrière](00-fiabilite.md#ticket-0-5)                  | 0.4             | M      | V1 · 6 | À faire | —                                   |
+| 0.6 | [Mesurer le chargement et éliminer les doublons de fontes](00-fiabilite.md#ticket-0-6) | 0.1             | M      | V1 · 2 | À faire | —                                   |
+| 0.7 | [Rouvrir le cours avec le réseau coupé](00-fiabilite.md#ticket-0-7)                    | 0.6             | L      | Après  | À faire | —                                   |
+| 0.8 | [Automatiser le parcours de récupération](00-fiabilite.md#ticket-0-8)                  | 0.5, 0.7        | M      | Après  | À faire | —                                   |
 
 ## Lot 1
 
@@ -171,4 +171,36 @@ Copier ce modèle sous « Journal », en gardant les entrées précédentes. Ne 
 
 ## Journal
 
-Aucune session de réalisation enregistrée pour ce plan.
+### 2026-12-26 · 0.1 · Gemini Neon · Validé
+
+- **Révision de départ** : branche `main`, commit `019e72a` (mise à jour jalon V1 de la roadmap commité localement, aucun autre diff).
+- **Résultat observable et étape terminée** :
+    - **Inventaire complet des 13 propriétaires de données** :
+        - `localStorage` : `atelier-workspace-v1` (`src/lib/project-workspace.ts`, v1, 100 projets, 20 jalons/projet, seuil `raw.length <= 8 388 608` car. UTF-16), `atelier-workspace-recovery-v1` (copie brute avant réparation), `atelier-td-font-v3:<faceId>` (legacy migré à la demande, conservé), `atelier-learning-v1` (`src/lib/learning-progress.ts`, v1), `atelier-reading-preference-v1` (`src/lib/reading-preference.ts`, v1), `atelier-theme-mode-v1` (`src/lib/theme-preference.ts`, string), `atelier.preferences.v1` (`src/i18n/locale.ts`, v1), `atelier-session-place-v1` (`src/lib/session-place.ts`, v1).
+        - `sessionStorage` : `atelier-dev-course-fonts-only` (`src/lib/project-reference-fonts.ts`, mode dev).
+        - `IndexedDB` : `atelier-project-assets` v1 / store `assets` (`src/lib/project-assets.ts`, fontes d’épreuve ≤ 16 Mio + repli RAM), `atelier-reference-fonts` v1 / store `fonts` (`src/lib/reference-font-storage.ts`, polices locales ≤ 16 Mio, exclues des exports), `atelier-specimen-comparison` v1 / store `comparison` clé `'current'` (`src/lib/specimen-comparison-storage.ts`, comparateur A/B ≤ 16 Mio).
+        - Mémoire RAM seule : `projectHistories` (`src/lib/project-workspace.ts`, 30 pas Annuler/Rétablir par projet, perdu au rechargement).
+    - **Trois divergences majeures reproduites et isolées** :
+        1. **Auto-refus de l’export indenté** : `createProjectDownloads().project()` (`src/lib/fonte-exports.ts`) sérialise en `JSON.stringify(..., null, 2) + '\n'` (facteur ×3,60 à ×3,80). Un projet valide de 116 glyphes simples (7 courbes) × 2 masters × 20 jalons tient en compact (`2 715 777` car. / `2 718 398` octets UTF-8, `storageStatus = 'saved'`) mais son fichier téléchargé pèse `9 776 875` car. / `9 779 496` octets UTF-8 (> 8 Mio) et est **refusé par `FonteRoom` et `parsePortableProject()`**.
+        2. **Octets UTF-8 vs unités UTF-16** : `FonteRoom.tsx:283` et `VariableFontRoom.tsx:240` testent `file.size > 8_388_608` (octets UTF-8), alors que `parsePortableProject()` (`project-workspace.ts:796`), `workspaceJSON()` (`:254`) et `parseAtelierBundle()` testent `text.length > 8_388_608` (UTF-16). Un projet accentué de `5 000 000` caractères (`~9,5 Mio` UTF-8) passe `parsePortableProject()` mais est refusé à l’ouverture de fichier dans `FonteRoom`.
+        3. **Quota réel Chromium < plafond logiciel** : sur profil jetable Chromium/Chrome `159.0.8154.113` (`http://127.0.0.1:1420`), `localStorage` lève `QuotaExceededError` à exactement **`5 242 880` unités UTF-16** (clé + valeur, soit `5 242 871` car. pour `__probe__`, identique ASCII ou accentué `é`), bien sous le plafond logiciel de `8 388 608`. Un projet Garamond (40 courbes, 116 glyphes × 2 masters) bascule donc en **mémoire seule** dès ~8 jalons dans Chrome, puis en **refus de mutation** (`mutationError = 'invalid'`) avant 20 jalons (~14e jalon, `12,47 Mio` à 20 jalons).
+    - **Mesures R2 (Node / profil synthétique, 2 masters, accents)** :
+        - `2 glyphes · 7c · 0 jalon · ASCII` : compact `2 420` car. / `2 420` o (0,0 ms) · indenté `6 813` o · réouverture OK.
+        - `2 glyphes · 7c · 1 jalon · accents` : compact `5 032` car. / `5 094` o (0,1 ms) · indenté `15 463` o · réouverture OK.
+        - `2 glyphes · 7c · 20 jalons · accents` : compact `52 809` car. / `53 498` o (0,4 ms) · indenté `177 240` o · réouverture OK.
+        - `116 glyphes · 7c · 0 / 1 / 20 jalons · accents` : compact `129 327` / `258 648` / `2 715 777` car. (`129 448` / `258 894` / `2 718 398` o UTF-8 ; 0,4 / 1,9 / 16,0 ms) · indenté `381 683` / `851 575` / **`9 779 496` o** (réouverture **refusée** à 20 jalons).
+        - `116 glyphes · Garamond 40c · 0 / 1 / 20 jalons · accents` : compact `593 606` / `1 187 206` / **`12 465 636` car.** (5,9 / 9,1 / 109,8 ms) · indenté `1 848 898` / `4 122 869` / **`47 328 291` o** (refusé en compact et en export à 20 jalons).
+    - **Vérification visible Chrome `159.0.8154.113` (`#/fonte/garamond`, profil vierge)** : avant saturation `#td-storage-status` = « Sauvegardé localement » ; après remplissage à `5 242 416` car. et édition du nom, `#td-storage-status` (`role="alert"`) affiche « Mémoire seulement — exportez le projet avant de quitter. » ; après suppression du remplissage et rechargement, le nom revient à « Projet durable Chrome » (édition mémoire perdue sans export).
+- **Fichiers modifiés / nouveaux et zones à préserver** :
+    - Nouveaux tests : `src/lib/storage-limits-diagnostic.test.ts` (R1, R2, R3, R4), `src/rooms/StorageLimitsVisible.test.tsx` (R3 & R4 via commandes visibles `FonteRoom` + `WorkspaceNotice`).
+    - Modifié : `docs/atelier-neon-opus/SUIVI.md`.
+    - Aucune modification du code applicatif ni du budget de distribution.
+- **Décision prise** : aucun correctif anticipé dans 0.1 ; les trois divergences seront traitées dans `0.2` (export compact/versionné + bornes UTF-8 unifiées) et `0.3` (IndexedDB).
+- **Commandes et preuves** :
+    - `npm test -- src/lib/storage-limits-diagnostic.test.ts src/rooms/StorageLimitsVisible.test.tsx` (6/6 verts, job Portly `tmp_451b02e3`)
+    - `node docs/atelier-neon-opus/verifier.mjs` et `npm run check` (lancés à la clôture ci-dessous)
+    - Sonde Chromium headless `playwright-core` sur `http://127.0.0.1:1420` (serveur Portly `Typescale_like/dev`).
+- **Essais non réalisés** : quota `localStorage` mesuré sur Chrome macOS uniquement (WebKit/Firefox non mesurés dans cette passe ; ils peuvent être rejoués avec la même sonde).
+- **Taille** : `S` confirmée (1 session), aucun déclencheur de repli.
+- **Travail non commité** : `src/lib/storage-limits-diagnostic.test.ts`, `src/rooms/StorageLimitsVisible.test.tsx`, `docs/atelier-neon-opus/SUIVI.md` (commit précédent `019e72a` pour la roadmap V1).
+- **Prochaine action concrète** : ouvrir `0.6` (`V1 · 2` — _Mesurer le chargement et éliminer les doublons de fontes_) pour libérer la marge du budget avant `0.2`. Premier test à relancer : `npm test -- src/lib/storage-limits-diagnostic.test.ts src/rooms/StorageLimitsVisible.test.tsx`.
