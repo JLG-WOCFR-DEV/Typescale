@@ -32,7 +32,7 @@ Remplacer le tiret dans la dernière colonne par la date de l’entrée de journ
 | ID  | Travail                                                                                | Prérequis       | Taille | Jalon  | État    | Dernière preuve                                |
 | --- | -------------------------------------------------------------------------------------- | --------------- | ------ | ------ | ------- | ---------------------------------------------- |
 | 0.1 | [Reproduire les limites de sauvegarde](00-fiabilite.md#ticket-0-1)                     | aucun prérequis | S      | V1 · 1 | Validé  | 2026-12-26 · tests 0.1 + Chrome 159            |
-| 0.2 | [Sauvegarder tout le travail pédagogique](00-fiabilite.md#ticket-0-2)                  | 0.1             | M      | V1 · 3 | À faire | —                                              |
+| 0.2 | [Sauvegarder tout le travail pédagogique](00-fiabilite.md#ticket-0-2)                  | 0.1             | M      | V1 · 3 | Validé  | 2026-12-26 · tests 0.2 + Chrome 159            |
 | 0.3 | [Migrer les projets et jalons dans IndexedDB](00-fiabilite.md#ticket-0-3)              | 0.2             | L      | V1 · 4 | À faire | —                                              |
 | 0.4 | [Résoudre les écritures concurrentes](00-fiabilite.md#ticket-0-4)                      | 0.3             | L      | V1 · 5 | À faire | —                                              |
 | 0.5 | [Restaurer avec aperçu et retour arrière](00-fiabilite.md#ticket-0-5)                  | 0.4             | M      | V1 · 6 | À faire | —                                              |
@@ -246,3 +246,30 @@ Copier ce modèle sous « Journal », en gardant les entrées précédentes. Ne 
 - **Essais non réalisés** : temps à froid mesurés sur Chrome macOS local (pas de mesure réseau bridé 3G ni Safari/Firefox dans cette passe).
 - **Taille** : `M` réalisée en une session, aucun repli nécessaire.
 - **Prochaine action concrète** : ouvrir `0.2` (`V1 · 3` — _Sauvegarder tout le travail pédagogique_). Premier test à relancer : `npm test -- src/i18n/room-packs.test.ts src/i18n/resources.test.ts src/lib/storage-limits-diagnostic.test.ts`.
+
+### 2026-12-26 · Ticket 0.2 — Sauvegarder tout le travail pédagogique
+
+- **Révision de départ** : branche `main`, commit `f4e1ee3` (ticket `0.6` commité en local).
+- **Résultat observable et étape terminée** :
+    1. **Format versionné `atelier-backup-v1` (`src/lib/atelier-backup.ts`)** :
+        - Identifié par `format: "atelier-backup-v1"`, `schemaVersion: 1`, `purpose: "pedagogical-workspace-backup"`, `manifest.distinctFromSubmissionDossier: true` (explicitement distinct du dossier de remise 5.8 `atelier-production-dossier-v1` et de l’export individuel `atelier-project-v1`).
+        - Embarque date ISO (`exportedAt`), manifeste (`storageModeAtExport`, `includesInMemoryChanges`, compteurs, bornes, inventaire par projet), espace de travail (`activeByFace` par identifiant stable `project.id`, projets complets avec `id`, `faceId`, `familyName`, dessins `glyphs`/`bold`, `settings`/observations et `revisions` ordonnées avec `id` stable), progression (`learning.completed`), puis **séparément** `preferences` (`readingMode`, `themeMode`, `locale`) et `session` (`place`), et `excludedAssets`.
+        - Sérialisation JSON **compacte** (sans indentation `null, 2`, corrigeant le facteur ×3,7 constaté en `0.1`).
+        - Capture l’état courant **y compris en mode mémoire** (`storageStatus === 'memory'`), exclut systématiquement les binaires de référence/épreuve/comparaison et assainit tout nom de fichier (`sanitizeAssetFileName`) sans aucun chemin privé, avec instructions de rattachement (`reattachHint`) et empreinte SHA-256 (`contentHash`) quand disponible. Les exports individuels existants restent intacts.
+    2. **Bornes explicites documentées (`BACKUP_LIMITS` dans `src/lib/import-limits.ts`, unifiées en octets UTF-8)** :
+        - `maxBackupBytes = 64 Mio` UTF-8 (au-delà du seuil historique de `8 Mio` par projet), `maxProjectBytes = 16 Mio` UTF-8, `maxProjects = 100`, `maxRevisionsPerProject = 20`, `maxTotalRevisions = 2 000`, `maxGlyphsPerMaster = 2 048`, `maxCommandsPerGlyph = 20 000`, `maxTotalCommands = 2 000 000`, `maxSettingsPerProject = 512`, `maxTextSettingBytes = 60 000` o UTF-8, `maxExcludedAssets = 512`, `maxJsonDepth = 16`.
+    3. **Lecteur de vérification sans écriture (`parseAndVerifyAtelierBackup`, `compareBackupWithCurrent`, `prepareVerifiedAtelierBackup`)** :
+        - Relecture automatique sans écriture + comparaison structurelle avec l’état courant **avant** tout téléchargement, affichage de la taille UTF-8 réelle, des bornes, de l’inventaire et des exclusions.
+        - Prise en charge de l’annulation (`AbortSignal` / bouton « Annuler » sans téléchargement) et contrôle lecture seule de tout fichier `.json` choisi par l’élève (détection distincte de `truncated-json`, `invalid-json`, `wrong-format`, `unsupported-version`, `too-large`, `invalid-structure` dont fuite de chemin privé ou binaire).
+    4. **Accès visible y compris en mode mémoire** :
+        - Dialogue lazy-loadé [BackupDialog.tsx](../../src/components/BackupDialog.tsx) (`30,2 Ko` / `9,4 Ko` gzip, hors bundle initial), ouvert depuis **Ressources → Sauvegarde complète** (bureau et mobile), la palette de commandes (`openBackup`), et directement depuis l’alerte [WorkspaceNotice.tsx](../../src/components/WorkspaceNotice.tsx) qui s’affiche automatiquement en mode mémoire (`Sauvegarder tout l’atelier`).
+- **Preuves et mesures** :
+    - `npm run format && npm run check` (job Portly `tmp_3c890b50`, exit 0 sur le code) : format, `oxlint --deny-warnings`, **138 fichiers / 703 tests verts** (dont 5 tests dans `src/lib/atelier-backup.test.ts` couvrant projets homonymes + jalons + notes accentuées, mode mémoire, exclusions/chemins privés, archive globale > 8 Mio, archive tronquée, formats tiers, version future, dépassement et annulation ; + 2 tests UI dans `src/components/BackupDialog.test.tsx`).
+    - **Budget de distribution** : `Bundle: 3.65 Mo (entrée 438.1 Ko), 40 fontes (0.86 Mo), marge 118 058 octets` (`+2,4 Ko` sur l’entrée JS, `+33,3 Ko` au total dont `BackupDialog` différé, largement dans la réserve V1).
+    - **Vérification Chrome headless `159.0.8154.6` (job Portly `tmp_8d769018`, exit 0)** : saturation réelle du quota `localStorage` (`5 242 413` car.) sur `#/fonte/garamond` → édition du nom en `'Édition mémoire éàœ — 0.2 (hors quota Chrome)'` → apparition du bouton `Sauvegarder tout l’atelier`, ouverture de `BackupDialog` avec bandeau « Mode mémoire actif » et « Relecture sans écriture validée », téléchargement de `atelier-sauvegarde-2026-12-26.json` (`1 672` o UTF-8) contenant bien le changement en mémoire, et `mobileOverflow: false` à `390 × 844`.
+- **Fichiers modifiés / nouveaux** :
+    - Nouveaux : `src/lib/atelier-backup.ts`, `src/lib/atelier-backup.test.ts`, `src/components/BackupDialog.tsx`, `src/components/BackupDialog.test.tsx`.
+    - Modifiés : `src/lib/import-limits.ts`, `src/lib/theme-preference.ts`, `src/data/commands.ts`, `src/components/WorkspaceNotice.tsx`, `src/components/AtelierShell.tsx`, `src/i18n/resources/fr/common.ts`, `src/i18n/resources/en/common.ts`, `src/rooms/StorageLimitsVisible.test.tsx`, `docs/atelier-neon-opus/SUIVI.md`.
+- **Essais non réalisés** : test navigateur exécuté sur Chrome macOS (pas encore sur Safari/Firefox ni lecteur d’écran NVDA/VoiceOver).
+- **Taille** : `M` réalisée en une session, aucun repli nécessaire.
+- **Prochaine action concrète** : ouvrir `0.3` (`V1 · 4` — _Migrer les projets et jalons dans IndexedDB_, sous-étape `0.3a` adaptateur mémoire et suite de contrat). Premier test à relancer : `npm test -- src/lib/atelier-backup.test.ts src/components/BackupDialog.test.tsx src/lib/project-workspace.test.ts`.

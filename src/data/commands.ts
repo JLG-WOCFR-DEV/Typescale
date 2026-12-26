@@ -5,7 +5,8 @@ export type AppCommandId =
     | 'redoProject'
     | 'openPalette'
     | 'openHelp'
-    | 'openReferenceFonts';
+    | 'openReferenceFonts'
+    | 'openBackup';
 
 export type AppCommand = {
     id: AppCommandId;
@@ -62,6 +63,13 @@ export const APP_COMMANDS = [
     },
     {
         id: 'openReferenceFonts',
+        key: '',
+        shortcut: '—',
+        paletteOnly: true,
+        scope: 'global',
+    },
+    {
+        id: 'openBackup',
         key: '',
         shortcut: '—',
         paletteOnly: true,

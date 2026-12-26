@@ -19,6 +19,10 @@ function readStoredTheme(): ThemeMode {
 
 let currentTheme: ThemeMode = typeof window !== 'undefined' ? readStoredTheme() : 'system';
 
+export function getThemeMode(): ThemeMode {
+    return currentTheme;
+}
+
 function applyThemeToDocument(mode: ThemeMode) {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;

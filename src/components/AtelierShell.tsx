@@ -35,6 +35,10 @@ const ReferenceFontsDialog = lazy(() =>
     import('./ReferenceFontsDialog').then(module => ({ default: module.ReferenceFontsDialog }))
 );
 
+const BackupDialog = lazy(() =>
+    import('./BackupDialog').then(module => ({ default: module.BackupDialog }))
+);
+
 const HistoricalAtlas = lazy(async () => {
     const [, module] = await Promise.all([
         ensureFrenchDialogResources('historyAtlas'),
@@ -116,6 +120,7 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, onPlace, chil
     const localeController = useLocaleController();
     const [mobileRoomsOpen, setMobileRoomsOpen] = useState(false);
     const [fontsOpen, setFontsOpen] = useState(false);
+    const [backupOpen, setBackupOpen] = useState(false);
     const [atlasOpen, setAtlasOpen] = useState(false);
     const [guideOpen, setGuideOpen] = useState(false);
     const [auxiliaryPanel, setAuxiliaryPanel] = useState<'resources' | 'settings' | null>(null);
@@ -130,6 +135,7 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, onPlace, chil
     const focusMainAfterRoomChangeRef = useRef(false);
     const restoreMobileTriggerRef = useRef(true);
     const pendingReferenceFontsRef = useRef(false);
+    const pendingBackupRef = useRef(false);
     const isDesktop = useDesktopLayout();
     const currentRoom = ROOM_BY_ID[room];
     const readOnlyEntry = 'readOnlyEntry' in currentRoom && currentRoom.readOnlyEntry;
@@ -184,6 +190,17 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, onPlace, chil
                 }
                 return;
             }
+            if (command === 'openBackup') {
+                restoreMobileTriggerRef.current = false;
+                setMobileRoomsOpen(false);
+                if (commandDialogMode) {
+                    pendingBackupRef.current = true;
+                    setCommandDialogMode(null);
+                } else {
+                    setBackupOpen(true);
+                }
+                return;
+            }
             focusMainAfterRoomChangeRef.current = true;
             setCommandDialogMode(null);
             onStep(command === 'previousRoom' ? -1 : 1);
@@ -192,14 +209,19 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, onPlace, chil
     );
 
     useEffect(() => {
-        if (commandDialogMode !== null || !pendingReferenceFontsRef.current) return;
-        pendingReferenceFontsRef.current = false;
-        setFontsOpen(true);
+        if (commandDialogMode !== null) return;
+        if (pendingReferenceFontsRef.current) {
+            pendingReferenceFontsRef.current = false;
+            setFontsOpen(true);
+        } else if (pendingBackupRef.current) {
+            pendingBackupRef.current = false;
+            setBackupOpen(true);
+        }
     }, [commandDialogMode]);
 
     useEffect(() => {
         function onKey(e: KeyboardEvent) {
-            if (fontsOpen) return;
+            if (fontsOpen || backupOpen) return;
             if (e.defaultPrevented || e.isComposing) return;
             const command = commandForKeyboardEvent(e);
             if (!command) return;
@@ -216,7 +238,7 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, onPlace, chil
         }
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, [disabledCommands, fontsOpen, room, runCommand]);
+    }, [backupOpen, disabledCommands, fontsOpen, room, runCommand]);
 
     useEffect(() => {
         const navigation = document.querySelector('[data-room-navigation="desktop"] nav');
@@ -411,6 +433,7 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, onPlace, chil
                                         onHelp={() => runCommand('openHelp')}
                                         onSearch={() => runCommand('openPalette')}
                                         onManageFonts={() => runCommand('openReferenceFonts')}
+                                        onOpenBackup={() => runCommand('openBackup')}
                                         onOpenAtlas={() => {
                                             restoreMobileTriggerRef.current = false;
                                             setMobileRoomsOpen(false);
@@ -517,6 +540,7 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, onPlace, chil
                             onHelp={() => setCommandDialogMode('help')}
                             onSearch={() => setCommandDialogMode('palette')}
                             onManageFonts={() => setFontsOpen(true)}
+                            onOpenBackup={() => setBackupOpen(true)}
                             onOpenAtlas={() => {
                                 setGuideOpen(false);
                                 setAtlasOpen(true);
@@ -537,7 +561,7 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, onPlace, chil
                 aria-label={`${currentRoom.num} ${currentRoomTitle}`}
                 className="min-w-0 flex-1"
             >
-                <WorkspaceNotice />
+                <WorkspaceNotice onOpenBackup={() => setBackupOpen(true)} />
                 {atlasOpen && (
                     <Suspense fallback={<p role="status">{t($ => $.app.loadingRoom)}</p>}>
                         <HistoricalAtlas
@@ -600,6 +624,16 @@ export function AtelierShell({ room, onRoom, face, onFace, onStep, onPlace, chil
                         initialFaceId={face.id}
                         onClose={() => {
                             setFontsOpen(false);
+                            if (!isDesktop) queueMicrotask(() => mobileTriggerRef.current?.focus());
+                        }}
+                    />
+                </Suspense>
+            )}
+            {backupOpen && (
+                <Suspense fallback={<p role="status">{t($ => $.app.loadingRoom)}</p>}>
+                    <BackupDialog
+                        onClose={() => {
+                            setBackupOpen(false);
                             if (!isDesktop) queueMicrotask(() => mobileTriggerRef.current?.focus());
                         }}
                     />
@@ -821,6 +855,7 @@ function AuxiliaryPanels({
     onHelp,
     onSearch,
     onManageFonts,
+    onOpenBackup,
     onOpenAtlas,
     onOpenGuide,
     guideDisabled,
@@ -833,6 +868,7 @@ function AuxiliaryPanels({
     onHelp: () => void;
     onSearch: () => void;
     onManageFonts: () => void;
+    onOpenBackup: () => void;
     onOpenAtlas: () => void;
     onOpenGuide: () => void;
     guideDisabled: boolean;
@@ -888,6 +924,14 @@ function AuxiliaryPanels({
                     className="min-h-11 w-full border border-(--color-rule) px-2 text-ui-control"
                 >
                     {t($ => $.referenceFonts.title)}
+                </button>
+                <button
+                    type="button"
+                    onClick={onOpenBackup}
+                    aria-haspopup="dialog"
+                    className="mt-2 min-h-11 w-full border border-(--color-rule) px-2 text-ui-control"
+                >
+                    {t($ => $.navigation.fullBackup)}
                 </button>
                 <button
                     type="button"

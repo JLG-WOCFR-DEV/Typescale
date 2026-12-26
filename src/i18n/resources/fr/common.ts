@@ -18,6 +18,9 @@ export const commonFr = {
         capacity:
             'Les {{max}} projets sont conservés. Cette famille n’a pas encore de projet ; exportez et gérez vos projets existants avant de travailler ici.',
         manage: 'Gérer les projets de {{face}}',
+        memoryNotice:
+            'Stockage local indisponible ou saturé : vos modifications restent uniquement en mémoire. Faites une sauvegarde complète avant de quitter.',
+        openBackup: 'Sauvegarder tout l’atelier',
     },
     resume: {
         action: 'Reprendre ma séance',
@@ -50,6 +53,7 @@ export const commonFr = {
         settings: 'Réglages',
         historyAtlas: 'Atlas historique',
         creationGuide: 'Guide de création',
+        fullBackup: 'Sauvegarde complète',
         fontLicenses: 'Licences des polices',
         opensInNewTab: '(nouvel onglet)',
 
@@ -81,6 +85,7 @@ export const commonFr = {
             openPalette: 'Ouvrir la palette de commandes',
             openHelp: 'Afficher cette aide',
             openReferenceFonts: 'Polices de référence',
+            openBackup: 'Sauvegarde complète de l’atelier',
         },
     },
     confirm: {

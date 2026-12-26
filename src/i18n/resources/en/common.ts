@@ -21,6 +21,9 @@ export const commonEn = {
         capacity:
             'All {{max}} projects have been kept. This face has no project yet; export and manage your existing projects before working here.',
         manage: 'Manage projects for {{face}}',
+        memoryNotice:
+            'Local storage is unavailable or full: your changes remain in memory only. Save a full backup before leaving.',
+        openBackup: 'Save full atelier backup',
     },
     resume: {
         action: 'Resume my session',
@@ -53,6 +56,7 @@ export const commonEn = {
         settings: 'Settings',
         historyAtlas: 'Historical atlas',
         creationGuide: 'Creation guide',
+        fullBackup: 'Full backup',
         fontLicenses: 'Font licenses',
         opensInNewTab: '(new tab)',
 
@@ -84,6 +88,7 @@ export const commonEn = {
             openPalette: 'Open the command palette',
             openHelp: 'Show this help',
             openReferenceFonts: 'Reference fonts',
+            openBackup: 'Full atelier backup',
         },
     },
     confirm: {

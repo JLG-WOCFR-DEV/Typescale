@@ -3,14 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { getWorkspaceSnapshot, MAX_PROJECTS, subscribeWorkspace } from '../lib/project-workspace';
 import { downloadBlob } from '../lib/zip-store';
 
-export function WorkspaceNotice() {
+export function WorkspaceNotice({ onOpenBackup }: { onOpenBackup?: () => void } = {}) {
     const { t } = useTranslation('common');
     const { recovery, mutationError, storageStatus } = useSyncExternalStore(
         subscribeWorkspace,
         getWorkspaceSnapshot,
         getWorkspaceSnapshot
     );
-    if (!recovery && !mutationError) return null;
+    const memoryOnly = storageStatus === 'memory';
+    if (!recovery && !mutationError && !memoryOnly) return null;
     return (
         <section
             className="border-b border-(--color-rule) px-4 py-3 sm:px-8"
@@ -24,26 +25,53 @@ export function WorkspaceNotice() {
                     <p className="mt-1 text-ui-control text-(--color-ink-soft)">
                         {!recovery.backupSaved
                             ? t($ => $.workspace.recoveryMemory)
-                            : storageStatus === 'memory'
+                            : memoryOnly
                               ? t($ => $.workspace.recoveryStorageMemory)
                               : t($ => $.workspace.recovery)}
                     </p>
-                    <button
-                        type="button"
-                        className="mt-2 min-h-11 border border-(--color-rule) px-3 text-ui-control"
-                        onClick={() =>
-                            downloadBlob(
-                                new Blob([recovery.raw], { type: 'application/json' }),
-                                'atelier-workspace-recovery.json'
-                            )
-                        }
-                    >
-                        {t($ => $.workspace.downloadRecovery)}
-                    </button>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                        <button
+                            type="button"
+                            className="min-h-11 border border-(--color-rule) px-3 text-ui-control"
+                            onClick={() =>
+                                downloadBlob(
+                                    new Blob([recovery.raw], { type: 'application/json' }),
+                                    'atelier-workspace-recovery.json'
+                                )
+                            }
+                        >
+                            {t($ => $.workspace.downloadRecovery)}
+                        </button>
+                        {onOpenBackup && (
+                            <button
+                                type="button"
+                                className="min-h-11 border border-(--color-ink) px-3 text-ui-control"
+                                onClick={onOpenBackup}
+                            >
+                                {t($ => $.workspace.openBackup)}
+                            </button>
+                        )}
+                    </div>
+                </div>
+            )}
+            {memoryOnly && !recovery && (
+                <div role="alert" className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-ui-control text-(--color-proof-text)">
+                        {t($ => $.workspace.memoryNotice)}
+                    </p>
+                    {onOpenBackup && (
+                        <button
+                            type="button"
+                            className="min-h-11 border border-(--color-ink) px-3 text-ui-control"
+                            onClick={onOpenBackup}
+                        >
+                            {t($ => $.workspace.openBackup)}
+                        </button>
+                    )}
                 </div>
             )}
             {mutationError && (
-                <p role="alert" className="text-ui-control text-(--color-proof-text)">
+                <p role="alert" className="mt-1 text-ui-control text-(--color-proof-text)">
                     {mutationError === 'invalid'
                         ? t($ => $.workspace.invalidMutation)
                         : t($ => $.workspace.capacity, { max: MAX_PROJECTS })}

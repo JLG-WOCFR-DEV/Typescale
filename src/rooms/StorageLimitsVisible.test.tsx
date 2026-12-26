@@ -81,9 +81,12 @@ describe('Ticket 0.1 — Divergences observables via les commandes visibles', ()
         const familyInput = screen.getByLabelText('Nom du projet / de la famille');
         fireEvent.change(familyInput, { target: { value: 'Sauvegarde en mémoire' } });
 
-        expect(screen.getByRole('alert')).toHaveTextContent(
-            'Mémoire seulement — exportez le projet avant de quitter.'
-        );
+        const alerts = screen.getAllByRole('alert');
+        expect(
+            alerts.some(el =>
+                el.textContent?.includes('Mémoire seulement — exportez le projet avant de quitter.')
+            )
+        ).toBe(true);
         expect(screen.queryByText('Sauvegardé localement')).not.toBeInTheDocument();
 
         fireEvent.click(screen.getByRole('button', { name: 'Exporter JSON' }));
