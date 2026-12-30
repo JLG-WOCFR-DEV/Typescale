@@ -4,7 +4,7 @@
 
 **But.** Une enseignante peut préparer une séance, la faire ouvrir depuis un lien, lire les productions sur son poste et améliorer la consigne à partir des hésitations observées.
 
-**Quand démarrer.** Le numéro 7 conserve les repères des six lots existants. Seul 7.1 appartient au jalon V1. Sa préparation commence dès 0.1. La séance de référence se tient en fin de jalon, quand la sauvegarde, l’accueil et le crénage sont livrés. Une séance plus courte avant cette date reste utile si des élèves sont disponibles. Les autres tickets du lot attendent l’arbitrage fondé sur ces observations.
+**Quand démarrer.** Le numéro 7 conserve les repères des six lots existants. Seul 7.1 appartient au jalon V1. Sa préparation commence dès 0.1. La séance de référence se tient en fin de jalon, quand la sauvegarde, l’accueil et le crénage sont livrés. Une séance plus courte avant cette date reste utile si des élèves sont disponibles. Livrer d’abord [2.11](02-dessin.md#ticket-2-11) et [7.9](#ticket-7-9), qui corrigent des défauts capables de fausser la séance. Les autres tickets du lot attendent leur jalon.
 
 **Points d’entrée.** [Énoncés](../../src/data/learning.ts), [routes](../../src/data/place.ts), [progression](../../src/lib/learning-progress.ts), [reprise](../../src/lib/session-place.ts), [guide de création](../../src/components/CreationGuide.tsx) et [configuration des langues](../../src/i18n/preview.ts).
 
@@ -104,6 +104,33 @@
 3. Classer les retours par perte de travail, blocage pédagogique, friction et finition. Pour chaque action retenue, citer l’observation et un critère de correction. Rapporter séparément les décisions de diffusion 7.6 et 7.7.
 
 **Preuve attendue** — Séance observée, travaux récupérés et liste de décisions motivées. Fermer le volet pédagogique indépendamment des choix de publication encore en attente. Recette D sur les écrans modifiés.
+
+<a id="ticket-7-9"></a>
+
+## 7.9 — Corriger ce qui induit l’élève en erreur
+
+**Aucun prérequis.**
+
+**À livrer avant les séances de 7.1.** Ces défauts fausseraient les observations. Ils ont été reproduits ou relus dans le code le 30 décembre, révision `2189177`.
+
+1. **Approche.** Dans `KerningPractice.tsx`, transférer « To » pendant que « AV » est sélectionné copie la justification de AV. Lire la note de la paire cible dans le master choisi. Une nouvelle paire part sans note. Tester l’autre master, l’annulation et la réouverture.
+2. **Optique.** Deux lignes identiques à opsz 9 reçoivent « Exact » pour « Les lettres se resserrent ». Ajouter la réponse « Les deux dessins sont identiques », recalculer la correction quand le curseur bouge et distinguer longueur du mot, espacement et forme.
+3. **Renvois.** Le message de glyphe absent envoie en salle 11 alors que Fonte est la salle 12, en français et en anglais. Construire le numéro depuis `registry.ts` et ouvrir la salle. Chercher les autres numéros écrits à la main dans les textes et ajouter un test qui les compare au registre.
+4. **Crénage.** `README-GUIDE.md` et deux textes d’Épreuve décrivent encore un export sans crénage. Vérifier d’abord ce que l’Épreuve compile réellement. Transmettre les paires si elles manquent, puis corriger les textes dans les deux langues.
+
+**Preuve attendue** — Un test par défaut, rouge avant la correction. Recherche des anciennes phrases sans résultat. Parcours T1 à T5 du [protocole](PILOTE-7-1-PROTOCOLE.md) rejoué une fois par le modèle, sans le compter comme une observation d’élève.
+
+<a id="ticket-7-10"></a>
+
+## 7.10 — Vérifier que la main aide à apprendre
+
+**Dépend de** 2.13, 2.5.
+
+1. Avec trois à cinq personnes, montrer une lettre avec la main et une autre avec la plume seule. Inverser l’ordre d’une personne à l’autre. Garder ce protocole séparé du pilote 7.1.
+2. Demander ensuite un troisième geste sans aide. Relever l’ordre des traits, l’hésitation à la reprise et l’explication donnée. Faire suivre la chaîne complète jusqu’à « non » composé avec les lettres dessinées.
+3. Rédiger la proposition de V3. Décider si la main s’étend aux 119 signes, reste limitée à quelques lettres ou devient facultative. Citer les effectifs bruts et ne pas conclure au-delà.
+
+**Preuve attendue** — Protocole prêt, puis observations réelles séparées. Sans participants, garder « À vérifier ». Le responsable tranche l’extension.
 
 ## Démonstration de sortie
 

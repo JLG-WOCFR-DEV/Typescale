@@ -18,9 +18,9 @@ La répartition est libre. Les modèles ne se lancent pas mutuellement. Un chang
 
 ### Première session et reprise
 
-Commencer par 0.1. Les anciens messages qui commencent par 1.1 concernent l’interface. Suivre ensuite les dix tickets du [jalon V1](../../ROADMAP-NEON-OPUS.md#jalon-v1) dans leur ordre. Les autres tickets sont gelés jusqu’à l’arbitrage. Le responsable peut lever ce gel pour un ticket précis en le demandant dans son message.
+Les tickets techniques de la V1 sont livrés. Suivre maintenant les dix tickets du [jalon V2](../../ROADMAP-NEON-OPUS.md#jalon-v2) dans leur ordre, 2.11 est livré, continuer avec 7.9. Les autres tickets sont gelés jusqu’à l’arbitrage. Le responsable peut lever ce gel pour un ticket précis en le demandant dans son message.
 
-Le [contrôle du suivi](verifier.mjs) lit uniquement les fiches et le journal. Il signale les divergences, affiche en premier les tickets « En cours », puis les tickets disponibles du jalon dans l’ordre avec leur taille. Il refuse un ticket L sans repli, un jalon dont un prérequis manque ou vient trop tard, et une V1 de plus de dix tickets. Depuis la racine, suivre les instructions Portly de [RECETTE](RECETTE.md) et lancer la commande suivante avec la fonction qui y est définie.
+Le [contrôle du suivi](verifier.mjs) lit uniquement les fiches et le journal. Il signale les divergences, affiche en premier les tickets « En cours », puis les tickets disponibles du jalon dans l’ordre avec leur taille. Il refuse un ticket L sans repli, un jalon dont un prérequis manque ou vient trop tard, et un jalon de plus de dix tickets. Depuis la racine, suivre les instructions Portly de [RECETTE](RECETTE.md) et lancer la commande suivante avec la fonction qui y est définie.
 
 ```sh
 atelier_controle_local suivi 'node docs/atelier-neon-opus/verifier.mjs'
@@ -32,6 +32,10 @@ La seconde commande affiche, dans un ordre réalisable, les prérequis du créna
 ### Sécuriser le travail avant une migration
 
 > Reprends la séquence 0.1, 0.6, 0.2, 0.3, 0.4, 0.5 dans ROADMAP-NEON-OPUS.md. Commence par le premier ticket encore ouvert. Pour 0.3, respecte le contrat d’architecture de la fiche et livre les sous-étapes a à d séparément. Utilise uniquement des profils jetables et les données de test de RECETTE. Avant la migration, prouve que le fichier de secours de 0.2 peut être relu. Si la relecture échoue, corrige-la et rejoue-la avant de basculer le stockage. Conserve les anciennes données. Documente la dernière écriture confirmée, les échecs et le retour arrière dans SUIVI. Aucune publication.
+
+### Construire la main animée
+
+> Réalise 2.12 dans ROADMAP-NEON-OPUS.md après avoir vérifié que 2.11 est validé. Livre d’abord 2.12a, la plume seule verrouillée sur l’encre, et mesure l’écart entre la pointe et le trajet. Montre-moi une image de trois moments du n avant de commencer les doigts. Respecte la limite de poids de la fiche. Si le déclencheur du repli apparaît, livre la plume seule et explique ce qui n’a pas fonctionné. Aucun film, aucune image de main provenant d’une source extérieure, aucun commit ni publication.
 
 ### Lancer un pilote sans inventer de résultats
 

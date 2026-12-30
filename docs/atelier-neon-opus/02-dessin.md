@@ -12,7 +12,7 @@
 
 ## 2.1 — Conserver un essai exploitable
 
-**Dépend de** 1.3.
+**Dépend de** 2.11.
 
 1. Séparer les points bruts du geste, les traits après levée et les points rééchantillonnés. Conserver caractère, outil, repères, coordonnées de planche, ordre et temps relatif. Ne déduire aucune pression d’une souris.
 2. Utiliser la transformation inverse du SVG et vérifier les marges du dessin. Gérer stylet, doigt, souris et flèches avec Espace. Ignorer les doublons, borner la taille et traiter une interruption sans segment fantôme.
@@ -131,6 +131,54 @@
 3. Garder la photo en séance par défaut. Si l’élève choisit de la conserver, l’associer au bon projet, informer des exclusions de la sauvegarde et proposer sa suppression indépendante.
 
 **Preuve attendue** — Une photo inclinée permet d’aligner puis de redessiner un o. Masquer ou supprimer la photo laisse le contour intact. Aucun envoi réseau, aucune image ou métadonnée privée dans le dossier partagé.
+
+<a id="ticket-2-11"></a>
+
+## 2.11 — Garder ses essais et une lecture continue
+
+**Aucun prérequis.**
+
+**Défauts reproduits le 30 décembre, révision `2189177`.** Tracer un _o_, passer de Bec à Plume pointue puis revenir, l’essai a disparu. La clé React de `DuctusRoom.tsx` contient l’outil et recrée la planche. Choisir « Lent » pendant le tracé a fait reculer la lecture de 34 % à 7 %, parce que le changement de vitesse relance l’animation au début du trait.
+
+1. Écrire d’abord deux tests qui échouent sur ces deux cas. Conserver ensuite les essais par lettre, outil et mode pendant la séance, avec Annuler et Effacer limités à l’essai affiché. Permettre la superposition de deux essais, demandée par le cours.
+2. Remplacer le chronomètre relancé par une position de lecture unique, en temps du geste. Vitesse, boucle, pause et curseur agissent sur cette position sans la remettre à zéro. Ajouter une vraie pause avec reprise.
+3. Lier la consigne à la phase réelle, poser, tracer, lever. Vérifier que le dernier trait est complet à la fin et que le mouvement réduit garde les étapes fixes.
+
+**Preuve attendue** — Les deux tests passent. Dix changements de vitesse pendant un _n_ ne font jamais reculer la lecture. Deux essais au bec et à la plume pointue sont visibles ensemble après trois allers-retours entre outils.
+
+<a id="ticket-2-12"></a>
+
+## 2.12 — Montrer une main qui trace n, o et é
+
+**Dépend de** 2.11.
+
+**Choix de départ.** Commencer par une main illustrée en SVG, articulée et pilotée par la position de lecture de 2.11. Elle réutilise les trajectoires de `ductus-alphabet.ts`, pèse peu et ne demande aucun tournage. Son rythme est indiqué comme « simulé ». Un film de calligraphe reste une option, il ne conditionne pas ce ticket.
+
+**Poids.** Le 30 décembre, après 2.11, la distribution garde 28 139 octets de marge. Viser 20 Ko au plus pour la main, dans un module chargé avec Ductus. Tout film demande d’abord un plafond distinct, décidé par le responsable.
+
+**Découpage.** 2.12a plume seule, inclinée et verrouillée sur l’encre. 2.12b main droite avec trois segments par doigt utile et poignet. 2.12c levées, masquage, transparence et loupe. 2.12d main gauche.
+
+1. Placer la pointe exactement sur le trajet, puis calculer poignet et doigts à partir d’elle. Prévoir une tenue par outil. Ne jamais déplacer une image de main en un seul bloc.
+2. Pendant une levée, soulever la main, arrêter l’encre et montrer son ombre qui s’éloigne. Proposer main droite, main gauche, plume seule et main translucide. La main ne cache jamais le prochain point de contact.
+3. Pour la main gauche, garder le sens de l’écriture et faire relire la posture par une personne gauchère. En mouvement réduit, montrer une image par étape. Intituler la vue « Un geste possible », sans l’attribuer à l’auteur de la fonte.
+
+**Repli** — Déclencheur, les doigts se déforment ou la main paraît glisser sur le papier après trois sessions. Livrer 2.12a avec la plume, son ombre et les levées, et retirer la main. La leçon 2.13 fonctionne avec cette version.
+
+**Preuve attendue** — Sur 100 positions de chacune des trois lettres, l’écart entre la pointe et le trajet reste sous une unité de planche. Aucune encre pendant les levées. Temps de trame et poids mesurés, puis relecture visuelle par le responsable.
+
+<a id="ticket-2-13"></a>
+
+## 2.13 — Anticiper la reprise puis refaire de mémoire
+
+**Dépend de** 2.12, 2.3.
+
+**Question de la leçon.** « Où faut-il reposer la plume pour dessiner l’épaule du _n_ ? » Le détail pédagogique est dans [les propositions par salle](PROPOSITIONS-SALLES.md).
+
+1. Arrêter la démonstration après le premier fût et faire choisir le prochain point de contact, au clic ou au clavier. Montrer l’effet de trois départs, sans traiter un autre dessin viable comme une faute. Reprendre ensuite le geste.
+2. Faire décalquer, masquer le modèle, puis tracer de mémoire. Rejouer l’essai et le modèle au même avancement avec le conseil de 2.3.
+3. Passer au _m_ sans guide et demander où commence la deuxième arche. Donner accès à la suite même sans bonne réponse. N’afficher aucune note.
+
+**Preuve attendue** — La leçon se termine à la souris, au clavier et en mouvement réduit, en français et en anglais. Les trois essais restent consultables. Quitter puis revenir pendant la séance retrouve l’étape.
 
 ## Démonstration de sortie
 

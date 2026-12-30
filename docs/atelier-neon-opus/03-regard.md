@@ -104,6 +104,22 @@
 
 **Preuve attendue** — Tableau des 18 cas, leur type de réponse et les tests. Une séance complète reste possible en mode hors ligne, sans compte ni projet. Recette D.
 
+<a id="ticket-3-9"></a>
+
+## 3.9 — Essayer quatre expériences avant les vingt-six
+
+**Dépend de** 3.1.
+
+**Pourquoi quatre.** [Les propositions par salle](PROPOSITIONS-SALLES.md) décrivent une expérience pour chacune des 26 salles. Les construire toutes avant d’en avoir observé une reviendrait à répéter une même erreur 26 fois.
+
+1. Réaliser une expérience par groupe, 03 « Radiographie d’une lettre », 09 « Le titre qui passe sur trois lignes », 18 « Le piège du zoom » et 23 « Dans la peau du relieur ». Pour 23, commencer par la coupe légendée sans animation.
+2. Suivre la même trame, prédire, agir, expliquer, recommencer sur un exemple inédit. Réutiliser la mécanique de 3.1 et laisser le cours lisible sans l’exercice.
+3. Relever pour chacune le coût réel, le poids ajouté et ce que l’élève sait expliquer ensuite. Proposer garder, réduire ou abandonner pour les 22 autres.
+
+**Repli** — Déclencheur, la trame commune ne convient pas à deux des quatre salles. Livrer celles qui fonctionnent et garder les autres comme exemples commentés, sans exercice.
+
+**Preuve attendue** — Quatre expériences utilisables au clavier, en français et en anglais, avec leur bilan. Une décision motivée pour chaque salle restante.
+
 ## Démonstration de sortie
 
 Trouver une anomalie dans un o, régler AV puis choisir deux familles pour une revue. Refaire le dernier choix à une taille différente et justifier pourquoi la décision a changé. Vérifier qu’aucun atelier de production n’a été modifié involontairement.

@@ -100,7 +100,8 @@
 
 1. Étendre le dossier existant avec sommaire de lecture, énoncé versionné, planches avant/après, observations, état des vérifications et projet réimportable. Distinguer dossier de présentation et sources techniques.
 2. Prévisualiser la liste exacte des fichiers, leur poids et leur provenance avant téléchargement. Éviter les doublons, les noms ambigus et les chemins dangereux. Empêcher l’inclusion implicite de polices de référence ou de données d’un autre projet.
-3. Ouvrir chaque archive dans un profil vierge, réimporter son projet et comparer les résultats. Si une source externe manque, fournir un mode d’emploi pour rétablir le lien sans inventer de rendu.
+3. Ajouter un carnet de création imprimable, composé par l’élève à partir de ses jalons et de ses observations. Pour chaque étape retenue, montrer deux états du même exemple et trois phrases, ce que je voulais obtenir, ce que j’ai changé, ce que je vois. Ne rien y verser automatiquement.
+4. Ouvrir chaque archive dans un profil vierge, réimporter son projet et comparer les résultats. Si une source externe manque, fournir un mode d’emploi pour rétablir le lien sans inventer de rendu.
 
 **Preuve attendue** — Cinq dossiers témoins, dont un incomplet identifié comme tel, manifeste et preuves de réouverture. Vérifier annulation du téléchargement, échec de génération et noms accentués. Recette D.
 

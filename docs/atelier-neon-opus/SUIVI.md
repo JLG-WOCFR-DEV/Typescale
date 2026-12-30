@@ -4,12 +4,12 @@
 
 **Point de départ** — `2140de9`, révision du plan le 26 décembre 2026. Le tableau suit les travaux de ce plan uniquement. L’état initial « À faire » inclut la vérification des acquis. Il ne signifie pas que les salles ou les outils mentionnés sont absents.
 
-**Première action** — ouvrir [0.1](00-fiabilite.md#ticket-0-1) et reproduire les limites de sauvegarde sur profils jetables. Une fois la réalisation commencée, consulter le bloc daté le plus récent en bas du fichier.
+**Prochaine action** — ouvrir [7.9](07-enseignement.md#ticket-7-9). Tenir ensuite les séances de [7.1](07-enseignement.md#ticket-7-1). Consulter aussi le bloc daté le plus récent en bas du fichier.
 
 ## Reprendre en une minute
 
 1. Lire le dernier bloc daté. Faire passer le [contrôle du suivi](PILOTAGE.md) pour retrouver les tickets accessibles.
-2. Finir d’abord tout ticket « En cours », que le contrôle affiche en premier. Sinon prendre le premier ticket disponible du [jalon V1](../../ROADMAP-NEON-OPUS.md#jalon-v1). Pour une reprise après interruption, vérifier le diff avant de changer de ticket.
+2. Finir d’abord tout ticket « En cours », que le contrôle affiche en premier. Sinon prendre le premier ticket disponible du [jalon V2](../../ROADMAP-NEON-OPUS.md#jalon-v2). Pour une reprise après interruption, vérifier le diff avant de changer de ticket.
 3. Noter une preuve datée à chaque validation. Pour une écoute, un test matériel ou un pilote, préciser la personne ou la machine attendue sans publier d’identité. Continuer les travaux indépendants.
 
 ## Convention de suivi
@@ -58,31 +58,35 @@ Remplacer le tiret dans la dernière colonne par la date de l’entrée de journ
 
 ## Lot 2
 
-| ID   | Travail                                                                              | Prérequis | Taille | Jalon | État    | Dernière preuve |
-| ---- | ------------------------------------------------------------------------------------ | --------- | ------ | ----- | ------- | --------------- |
-| 2.1  | [Conserver un essai exploitable](02-dessin.md#ticket-2-1)                            | 1.3       | M      | Après | À faire | —               |
-| 2.2  | [Comparer les trajectoires sans confondre les erreurs](02-dessin.md#ticket-2-2)      | 2.1       | M      | Après | À faire | —               |
-| 2.3  | [Donner un conseil actionnable dans Ductus](02-dessin.md#ticket-2-3)                 | 2.2       | M      | Après | À faire | —               |
-| 2.4  | [Passer du squelette à l’encre, puis aux points](02-dessin.md#ticket-2-4)            | 2.3       | M      | Après | À faire | —               |
-| 2.5  | [Créer un n et un o depuis l’essai](02-dessin.md#ticket-2-5)                         | 2.4       | L      | Après | À faire | —               |
-| 2.6  | [Construire des familles de formes](02-dessin.md#ticket-2-6)                         | 2.5       | M      | Après | À faire | —               |
-| 2.7  | [Apprendre à corriger les contours dans l’éditeur et Figma](02-dessin.md#ticket-2-7) | 2.5       | M      | Après | À faire | —               |
-| 2.8  | [Étendre et contrôler les 119 caractères](02-dessin.md#ticket-2-8)                   | 2.6, 2.7  | L      | Après | À faire | —               |
-| 2.9  | [Dessiner avec la pression du stylet](02-dessin.md#ticket-2-9)                       | 2.1, 2.4  | M      | Après | À faire | —               |
-| 2.10 | [Utiliser un dessin sur papier comme calque](02-dessin.md#ticket-2-10)               | 2.5, 0.5  | M      | Après | À faire | —               |
+| ID   | Travail                                                                              | Prérequis       | Taille | Jalon  | État    | Dernière preuve                                                  |
+| ---- | ------------------------------------------------------------------------------------ | --------------- | ------ | ------ | ------- | ---------------------------------------------------------------- |
+| 2.1  | [Conserver un essai exploitable](02-dessin.md#ticket-2-1)                            | 2.11            | M      | V2 · 4 | À faire | —                                                                |
+| 2.2  | [Comparer les trajectoires sans confondre les erreurs](02-dessin.md#ticket-2-2)      | 2.1             | M      | V2 · 5 | À faire | —                                                                |
+| 2.3  | [Donner un conseil actionnable dans Ductus](02-dessin.md#ticket-2-3)                 | 2.2             | M      | V2 · 6 | À faire | —                                                                |
+| 2.4  | [Passer du squelette à l’encre, puis aux points](02-dessin.md#ticket-2-4)            | 2.3             | M      | V2 · 8 | À faire | —                                                                |
+| 2.5  | [Créer un n et un o depuis l’essai](02-dessin.md#ticket-2-5)                         | 2.4             | L      | V2 · 9 | À faire | —                                                                |
+| 2.6  | [Construire des familles de formes](02-dessin.md#ticket-2-6)                         | 2.5             | M      | Après  | À faire | —                                                                |
+| 2.7  | [Apprendre à corriger les contours dans l’éditeur et Figma](02-dessin.md#ticket-2-7) | 2.5             | M      | Après  | À faire | —                                                                |
+| 2.8  | [Étendre et contrôler les 119 caractères](02-dessin.md#ticket-2-8)                   | 2.6, 2.7        | L      | Après  | À faire | —                                                                |
+| 2.9  | [Dessiner avec la pression du stylet](02-dessin.md#ticket-2-9)                       | 2.1, 2.4        | M      | Après  | À faire | —                                                                |
+| 2.10 | [Utiliser un dessin sur papier comme calque](02-dessin.md#ticket-2-10)               | 2.5, 0.5        | M      | Après  | À faire | —                                                                |
+| 2.11 | [Garder ses essais et une lecture continue](02-dessin.md#ticket-2-11)                | aucun prérequis | M      | V2 · 1 | Validé  | Deux tests rouges puis verts, Chrome 159, journal du 30 décembre |
+| 2.12 | [Montrer une main qui trace n, o et é](02-dessin.md#ticket-2-12)                     | 2.11            | L      | V2 · 3 | À faire | —                                                                |
+| 2.13 | [Anticiper la reprise puis refaire de mémoire](02-dessin.md#ticket-2-13)             | 2.12, 2.3       | M      | V2 · 7 | À faire | —                                                                |
 
 ## Lot 3
 
-| ID  | Travail                                                              | Prérequis                    | Taille | Jalon | État    | Dernière preuve |
-| --- | -------------------------------------------------------------------- | ---------------------------- | ------ | ----- | ------- | --------------- |
-| 3.1 | [Partager la mécanique d’exercice](03-regard.md#ticket-3-1)          | 1.2                          | M      | Après | À faire | —               |
-| 3.2 | [Trouver l’intrus dans un dessin](03-regard.md#ticket-3-2)           | 3.1                          | S      | Après | À faire | —               |
-| 3.3 | [Corriger l’espace dans un mot](03-regard.md#ticket-3-3)             | 3.1                          | S      | Après | À faire | —               |
-| 3.4 | [Reconnaître une famille sans lire son nom](03-regard.md#ticket-3-4) | 3.1                          | S      | Après | À faire | —               |
-| 3.5 | [Diagnostiquer une page composée](03-regard.md#ticket-3-5)           | 3.1                          | M      | Après | À faire | —               |
-| 3.6 | [Choisir un duo pour une commande](03-regard.md#ticket-3-6)          | 3.1                          | S      | Après | À faire | —               |
-| 3.7 | [Comparer deux versions à l’aveugle](03-regard.md#ticket-3-7)        | 1.7, 3.1                     | M      | Après | À faire | —               |
-| 3.8 | [Composer une séance de quinze minutes](03-regard.md#ticket-3-8)     | 3.2, 3.3, 3.4, 3.5, 3.6, 3.7 | M      | Après | À faire | —               |
+| ID  | Travail                                                                   | Prérequis                    | Taille | Jalon | État    | Dernière preuve |
+| --- | ------------------------------------------------------------------------- | ---------------------------- | ------ | ----- | ------- | --------------- |
+| 3.1 | [Partager la mécanique d’exercice](03-regard.md#ticket-3-1)               | 1.2                          | M      | Après | À faire | —               |
+| 3.2 | [Trouver l’intrus dans un dessin](03-regard.md#ticket-3-2)                | 3.1                          | S      | Après | À faire | —               |
+| 3.3 | [Corriger l’espace dans un mot](03-regard.md#ticket-3-3)                  | 3.1                          | S      | Après | À faire | —               |
+| 3.4 | [Reconnaître une famille sans lire son nom](03-regard.md#ticket-3-4)      | 3.1                          | S      | Après | À faire | —               |
+| 3.5 | [Diagnostiquer une page composée](03-regard.md#ticket-3-5)                | 3.1                          | M      | Après | À faire | —               |
+| 3.6 | [Choisir un duo pour une commande](03-regard.md#ticket-3-6)               | 3.1                          | S      | Après | À faire | —               |
+| 3.7 | [Comparer deux versions à l’aveugle](03-regard.md#ticket-3-7)             | 1.7, 3.1                     | M      | Après | À faire | —               |
+| 3.8 | [Composer une séance de quinze minutes](03-regard.md#ticket-3-8)          | 3.2, 3.3, 3.4, 3.5, 3.6, 3.7 | M      | Après | À faire | —               |
+| 3.9 | [Essayer quatre expériences avant les vingt-six](03-regard.md#ticket-3-9) | 3.1                          | L      | Après | À faire | —               |
 
 ## Lot 4
 
@@ -128,16 +132,18 @@ Remplacer le tiret dans la dernière colonne par la date de l’entrée de journ
 
 ## Lot 7
 
-| ID  | Travail                                                                              | Prérequis                | Taille | Jalon   | État       | Dernière preuve                                         |
-| --- | ------------------------------------------------------------------------------------ | ------------------------ | ------ | ------- | ---------- | ------------------------------------------------------- |
-| 7.1 | [Observer trois à cinq élèves sur le parcours actuel](07-enseignement.md#ticket-7-1) | 0.1                      | S      | V1 · 10 | À vérifier | 2026-12-26 · protocole prêt, séances humaines attendues |
-| 7.2 | [Construire trois parcours et un guide enseignant](07-enseignement.md#ticket-7-2)    | 0.1                      | M      | Après   | À faire    | —                                                       |
-| 7.3 | [Partager une séance par lien](07-enseignement.md#ticket-7-3)                        | 7.2                      | M      | Après   | À faire    | —                                                       |
-| 7.4 | [Revoir les notions qui ont posé problème](07-enseignement.md#ticket-7-4)            | 3.1                      | M      | Après   | À faire    | —                                                       |
-| 7.5 | [Comparer une classe de rendus localement](07-enseignement.md#ticket-7-5)            | 5.8                      | M      | Après   | À faire    | —                                                       |
-| 7.6 | [Décider de la diffusion en anglais](07-enseignement.md#ticket-7-6)                  | 0.6                      | M      | Après   | À faire    | —                                                       |
-| 7.7 | [Clarifier la réutilisation et soigner le partage](07-enseignement.md#ticket-7-7)    | 0.6                      | S      | Après   | À faire    | —                                                       |
-| 7.8 | [Rejouer une séance et décider de la suite](07-enseignement.md#ticket-7-8)           | 7.1, 7.3, 7.4, 7.5, 1.10 | M      | Après   | À faire    | —                                                       |
+| ID   | Travail                                                                              | Prérequis                | Taille | Jalon   | État       | Dernière preuve                                         |
+| ---- | ------------------------------------------------------------------------------------ | ------------------------ | ------ | ------- | ---------- | ------------------------------------------------------- |
+| 7.1  | [Observer trois à cinq élèves sur le parcours actuel](07-enseignement.md#ticket-7-1) | 0.1                      | S      | V1 · 10 | À vérifier | 2026-12-26 · protocole prêt, séances humaines attendues |
+| 7.2  | [Construire trois parcours et un guide enseignant](07-enseignement.md#ticket-7-2)    | 0.1                      | M      | Après   | À faire    | —                                                       |
+| 7.3  | [Partager une séance par lien](07-enseignement.md#ticket-7-3)                        | 7.2                      | M      | Après   | À faire    | —                                                       |
+| 7.4  | [Revoir les notions qui ont posé problème](07-enseignement.md#ticket-7-4)            | 3.1                      | M      | Après   | À faire    | —                                                       |
+| 7.5  | [Comparer une classe de rendus localement](07-enseignement.md#ticket-7-5)            | 5.8                      | M      | Après   | À faire    | —                                                       |
+| 7.6  | [Décider de la diffusion en anglais](07-enseignement.md#ticket-7-6)                  | 0.6                      | M      | Après   | À faire    | —                                                       |
+| 7.7  | [Clarifier la réutilisation et soigner le partage](07-enseignement.md#ticket-7-7)    | 0.6                      | S      | Après   | À faire    | —                                                       |
+| 7.8  | [Rejouer une séance et décider de la suite](07-enseignement.md#ticket-7-8)           | 7.1, 7.3, 7.4, 7.5, 1.10 | M      | Après   | À faire    | —                                                       |
+| 7.9  | [Corriger ce qui induit l’élève en erreur](07-enseignement.md#ticket-7-9)            | aucun prérequis          | M      | V2 · 2  | À faire    | —                                                       |
+| 7.10 | [Vérifier que la main aide à apprendre](07-enseignement.md#ticket-7-10)              | 2.13, 2.5                | S      | V2 · 10 | À faire    | —                                                       |
 
 ## Bloc à ajouter après chaque session de travail
 
@@ -168,6 +174,15 @@ Copier ce modèle sous « Journal », en gardant les entrées précédentes. Ne 
 - **4.10 classé L.** La bibliothèque utilisée pour l’OTF n’écrit pas la table de crénage.
 - **État « Replié » ajouté.** Sans lui, un repli sur 4.7 bloquerait définitivement 4.8 et 6.8.
 - **Effect.** Décision unique en 4.2 selon trois seuils. Jusque-là, aucun nouvel usage d’Effect UI ailleurs.
+
+### 2026-12-30 · V2 fixée avant les séances
+
+- **Jalon V2 numéroté, confirmé par le responsable le 30 décembre**, avec la main illustrée comme point de départ. Dix tickets autour de Ductus, conformément à la priorité donnée à la main animée. Les séances de 7.1 n’ont pas eu lieu. Aucune observation d’élève n’appuie cet ordre et leurs résultats peuvent le changer.
+- **Six tickets ajoutés**, 2.11, 2.12, 2.13, 3.9, 7.9 et 7.10. Le total passe à 78. Les 72 identifiants précédents sont conservés.
+- **2.1 rattaché à 2.11** au lieu de 1.3. Conserver un essai ne demande pas le plein écran. La chaîne du geste au contour évite ainsi trois tickets d’interface.
+- **Main illustrée avant film.** Elle réutilise les trajectoires existantes et tient dans la marge de poids. Le film dépend d’une personne et d’un nouveau plafond.
+- **26 expériences gardées en réserve** dans [PROPOSITIONS-SALLES](PROPOSITIONS-SALLES.md). 3.9 en essaie quatre. Le carnet de création rejoint 5.8.
+- **Protocole 7.1 corrigé.** Numéro de Fonte, préparation du n, paires réellement disponibles et isolation des deux profils.
 
 ## Journal
 
@@ -443,3 +458,15 @@ Copier ce modèle sous « Journal », en gardant les entrées précédentes. Ne 
 - **Ce qui manque pour passer à « Validé »** : conduire les **3 à 5 séances réelles** avec des élèves/débutants sur la révision `69ebaeb`, renseigner [PILOTE-7-1-RESULTATS.md](PILOTE-7-1-RESULTATS.md), puis soumettre la proposition d’arbitrage V2 au responsable du projet. Aucune observation supposée n’a été saisie.
 - **Fichiers modifiés / nouveaux** : `docs/atelier-neon-opus/PILOTE-7-1-PROTOCOLE.md`, `docs/atelier-neon-opus/PILOTE-7-1-RESULTATS.md`, `docs/atelier-neon-opus/SUIVI.md`.
 - **Prochaine action concrète** : mener les 3 à 5 séances humaines avec [PILOTE-7-1-PROTOCOLE.md](PILOTE-7-1-PROTOCOLE.md) (ou arbitrer dès maintenant le déblocage d’un ticket V2 indépendant si souhaité).
+
+### 2026-12-30 · Ticket 2.11 — Garder ses essais et une lecture continue (Validé)
+
+- **Révision de départ** : `main` à `2189177`, modifications non commitées.
+- **Résultat observable** : les essais restent en mémoire par lettre, outil et mode, y compris en changeant de salle ou de famille. Ils disparaissent au rechargement, la conservation durable relève de 2.1. « Superposer les autres outils » affiche les autres essais en couleur. La lecture suit une position unique, avec Pause, Reprendre et Recommencer. La consigne suit la phase, poser, tracer, lever.
+- **Tests** : deux tests écrits avant la correction ont échoué, perte du mode et de l’essai, recul de 89 à 5. Ils passent après correction, avec trois tests de la chronologie.
+- **Chrome 159 sans fenêtre** : positions relevées sur le _n_ pendant dix changements de vitesse, 0, 0, 47, 86, 100, 100, 100, 100, 104, 123. Aucun recul, fin à 200 sur 200, pause stable. Essais au bec et à la plume pointue visibles ensemble après trois allers-retours. En mouvement réduit, seules les étapes complètes 100 et 200 apparaissent. Aucun débordement à 390 px, aucune erreur de console. Accessibilité de Ductus sans anomalie en clair, sombre et couleurs forcées.
+- **Suite complète** : 733 tests verts sur 748 en une passe. Les 15 autres ont dépassé leur délai sur une machine très chargée. Leurs 15 fichiers, 74 tests, passent en relance avec trois processus et un délai de 90 s. Types, lint et construction réussis.
+- **Poids** : entrée 469,4 Ko pour un plafond de 470 Ko, marge totale 28 139 octets contre 33 477 avant. La cible de 2.12 passe de 25 à 20 Ko. Mesurer dès 2.12a.
+- **Non essayé** : Safari, Firefox et stylet réel.
+- **Fichiers** : `src/lib/ductus-timeline.ts`, `src/lib/ductus-trials.ts`, `src/rooms/DuctusRoomPractice.tsx`, `src/rooms/DuctusRoom.tsx`, `src/rooms/DuctusRoom.css` et leurs tests.
+- **Prochaine action** : 7.9. Premier test à relancer, `npm test -- src/rooms/DuctusRoom.test.tsx src/lib/ductus-timeline.test.ts`.

@@ -9,13 +9,13 @@ Ne jamais préremplir de résultat supposé. Supprimer tout nom, prénom ou capt
 
 ## 1. Conditions de campagne
 
-| Champ                                         | Valeur constatée                  |
-| --------------------------------------------- | --------------------------------- |
-| Révision Git testée                           | `69ebaeb` (à confirmer le jour J) |
-| URL servie (locale ou hébergement statique)   | À renseigner                      |
-| Dates des séances                             | À renseigner                      |
-| Observateur(s)                                | À renseigner                      |
-| Nombre total de participants (`N`, cible 3–5) | `0`                               |
+| Champ                                         | Valeur constatée                |
+| --------------------------------------------- | ------------------------------- |
+| Révision Git testée                           | À renseigner, après 2.11 et 7.9 |
+| URL servie (locale ou hébergement statique)   | À renseigner                    |
+| Dates des séances                             | À renseigner                    |
+| Observateur(s)                                | À renseigner                    |
+| Nombre total de participants (`N`, cible 3–5) | `0`                             |
 
 ---
 

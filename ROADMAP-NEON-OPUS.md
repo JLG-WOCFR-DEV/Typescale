@@ -1,6 +1,8 @@
 # Atelier typographie · Du premier geste au livre
 
-**Plan de réalisation du 26 décembre 2026 · référence `main` à `2140de9` · 8 lots, 72 tickets.**
+**Plan de réalisation révisé le 30 décembre 2026 · référence `main` à `2189177` · 8 lots, 78 tickets.**
+
+**Où en est-on ?** Les neuf tickets techniques de la V1 sont livrés. Le pilote 7.1 attend de vrais élèves. La suite est le [jalon V2](#jalon-v2).
 
 **Commencer par [le mode d’emploi et les prompts](docs/atelier-neon-opus/PILOTAGE.md)** · [Suivre les tickets](docs/atelier-neon-opus/SUIVI.md) · [Vérifier une livraison](docs/atelier-neon-opus/RECETTE.md)
 
@@ -8,9 +10,9 @@ Ce plan guide Neon, Opus ou une alternance des deux. Choisir le modèle au débu
 
 <a id="jalon-v1"></a>
 
-## Jalon V1 avant tout le reste
+## Jalon V1 · Livré, pilote en attente
 
-**Dix tickets, puis on s’arrête pour décider.** Une élève arrive sur un accueil clair, dessine, retrouve son travail sur une autre machine et livre une fonte dont le crénage fonctionne. Trois à cinq personnes l’essaient. Les 62 autres tickets sont gelés jusque-là.
+**Dix tickets, puis on s’arrête pour décider.** Une élève arrive sur un accueil clair, dessine, retrouve son travail sur une autre machine et livre une fonte dont le crénage fonctionne. Trois à cinq personnes l’essaient ensuite.
 
 | Ordre | Ticket                                                                                     | Taille | Ce que l’on peut montrer                                          |
 | ----- | ------------------------------------------------------------------------------------------ | ------ | ----------------------------------------------------------------- |
@@ -25,17 +27,40 @@ Ce plan guide Neon, Opus ou une alternance des deux. Choisir le modèle au débu
 | 9     | [4.10 Livrer ce crénage](docs/atelier-neon-opus/04-variable.md#ticket-4-10)                | L      | L’écart mesuré dans le fichier exporté                            |
 | 10    | [7.1 Observer trois à cinq élèves](docs/atelier-neon-opus/07-enseignement.md#ticket-7-1)   | S      | Des hésitations réelles, et une proposition d’ordre pour la suite |
 
-Préparer 7.1 dès que 0.1 est terminé, pour trouver les participants à temps.
-
-**Arbitrage de sortie.** Le jalon est atteint quand les dix tickets sont « Validé » ou « Replié ». Relire alors les 62 tickets restants avec les observations de 7.1. Pour chacun, choisir garder, réduire, fusionner ou abandonner. Retenir dix tickets au plus pour une V2 et les numéroter dans [SUIVI](docs/atelier-neon-opus/SUIVI.md). Les autres restent « Après » sans engagement. Si les participants manquent, 7.1 reste « À vérifier » et le responsable peut arbitrer sans observation, en l’écrivant dans le journal.
+**Arbitrage de sortie.** Le jalon est atteint quand les dix tickets sont « Validé » ou « Replié ». Relire alors les tickets restants avec les observations de 7.1. Pour chacun, choisir garder, réduire, fusionner ou abandonner. Retenir dix tickets au plus pour une V2 et les numéroter dans [SUIVI](docs/atelier-neon-opus/SUIVI.md). Les autres restent « Après » sans engagement. Si les participants manquent, 7.1 reste « À vérifier » et le responsable peut arbitrer sans observation, en l’écrivant dans le journal.
 
 **Gel du périmètre.** Aucun nouveau ticket avant cet arbitrage. Une idée se note dans le journal. Un défaut qui fait perdre du travail se corrige tout de suite dans le ticket concerné. Le responsable peut lever le gel pour un ticket précis quand il le souhaite.
 
-Les 72 identifiants restent stables.
+Les identifiants existants restent stables.
 
-> **Premier message à coller dans le modèle choisi**
+<a id="jalon-v2"></a>
+
+## Jalon V2 · Du geste montré au mot dessiné
+
+**Ordre confirmé par le responsable le 30 décembre.** L’élève regarde une main tracer le _n_, prévoit où la plume se repose, refait le geste, reçoit un conseil, puis compose « non » avec ses propres lettres. Les dix tickets suivent ce seul fil.
+
+| Ordre | Ticket                                                                                     | Taille | Ce que l’on peut montrer                                 |
+| ----- | ------------------------------------------------------------------------------------------ | ------ | -------------------------------------------------------- |
+| 1     | [2.11 Garder ses essais](docs/atelier-neon-opus/02-dessin.md#ticket-2-11)                  | M      | Changer de plume et de vitesse sans rien perdre          |
+| 2     | [7.9 Corriger ce qui trompe l’élève](docs/atelier-neon-opus/07-enseignement.md#ticket-7-9) | M      | Des réponses, des renvois et des textes justes           |
+| 3     | [2.12 Une main qui trace n, o et é](docs/atelier-neon-opus/02-dessin.md#ticket-2-12)       | L      | La pointe suit l’encre, la main se lève entre les traits |
+| 4     | [2.1 Conserver un essai exploitable](docs/atelier-neon-opus/02-dessin.md#ticket-2-1)       | M      | Rejouer son propre geste                                 |
+| 5     | [2.2 Comparer deux trajectoires](docs/atelier-neon-opus/02-dessin.md#ticket-2-2)           | M      | Distinguer départ, direction et taille                   |
+| 6     | [2.3 Donner un conseil précis](docs/atelier-neon-opus/02-dessin.md#ticket-2-3)             | M      | Une seule chose à corriger, puis un nouvel essai         |
+| 7     | [2.13 Anticiper puis refaire](docs/atelier-neon-opus/02-dessin.md#ticket-2-13)             | M      | Tracer le n de mémoire et trouver la suite du m          |
+| 8     | [2.4 Du squelette à l’encre](docs/atelier-neon-opus/02-dessin.md#ticket-2-4)               | M      | Voir ce qui vient du chemin et ce qui vient du bec       |
+| 9     | [2.5 Créer n et o depuis l’essai](docs/atelier-neon-opus/02-dessin.md#ticket-2-5)          | L      | « non » composé avec son propre geste                    |
+| 10    | [7.10 Vérifier que la main aide](docs/atelier-neon-opus/07-enseignement.md#ticket-7-10)    | S      | Des observations pour décider de la V3                   |
+
+**Quand tenir le pilote 7.1.** Juste après les deux premiers tickets. Ils corrigent des défauts qui fausseraient les observations. Le modèle peut continuer avec 2.12 pendant l’organisation des séances. Si les élèves butent ailleurs que sur le geste, revoir l’ordre des tickets restants.
+
+**Ce qui attend.** Le poste de travail, les fontes à plusieurs axes, les commandes de fin de cours et le livre personnel restent « Après ». Les [26 expériences par salle](docs/atelier-neon-opus/PROPOSITIONS-SALLES.md) forment une réserve d’idées. [3.9](docs/atelier-neon-opus/03-regard.md#ticket-3-9) en essaiera quatre avant de décider pour les autres.
+
+**Règle de sortie.** Même arbitrage que pour la V1, avec dix tickets au plus pour la V3. Aucun nouveau ticket d’ici là.
+
+> **Message à coller dans le modèle choisi**
 >
-> Lis AGENTS.md, ROADMAP-NEON-OPUS.md et les fiches PILOTAGE, SUIVI et RECETTE liées en tête. Réalise uniquement 0.1 sur des profils jetables. Mesure les sauvegardes réelles et reproduis les trois issues possibles, refus, mémoire seule et persistance. Vérifie la réimportation avec accents et historique plein. Ajoute le contrôle reproductible et inscris les résultats dans SUIVI avant toute migration. Préserve l’application et les travaux en cours. Termine par les écarts mesurés, les vérifications manquantes et la prochaine action. Aucun commit, push, déploiement ou changement de modèle.
+> Lis AGENTS.md, ROADMAP-NEON-OPUS.md et les fiches PILOTAGE, SUIVI et RECETTE liées en tête. Lance docs/atelier-neon-opus/verifier.mjs, puis réalise uniquement 7.9. Écris d’abord un test qui reproduit chacun des défauts de la fiche. Corrige, vérifie dans Chrome sans fenêtre et consigne les preuves dans SUIVI. Préserve les travaux en cours. Termine par les limites et la prochaine action. Aucun commit, push, déploiement ou changement de modèle.
 
 ## Ce que l’élève doit pouvoir faire
 
@@ -56,11 +81,11 @@ Ce scénario teste toute la chaîne avec deux glyphes. Pour la lecture intérieu
 | 6 · P2          | [Livre personnel](docs/atelier-neon-opus/06-livre.md)                  | Feuilleter ses pages avec sa propre couverture                        | Version 2D et 3D cohérentes, décors personnels et visuels exportés                                |
 | 7 · 7.1 en V1   | [Enseignement et diffusion](docs/atelier-neon-opus/07-enseignement.md) | Préparer une séance d’une heure et observer les premières hésitations | Guide, révisions, séance partagée et rendus de classe vérifiés, décisions de diffusion consignées |
 
-Le [jalon V1](#jalon-v1) prime sur les lots. Il prend six tickets du lot 0, puis 1.9, 4.9, 4.10 et 7.1. Pour la suite, P1 développe le cours et la création, P2 finalise la présentation, et l’arbitrage confirme ou change ces rangs. **Les dépendances de chaque ticket déterminent son ordre technique.** Une fois le gel levé pour un lot, réaliser les tickets dont les prérequis sont satisfaits. Distinguer une première démonstration de la validation complète.
+Le jalon en cours prime sur les lots. La [V2](#jalon-v2) prend huit tickets du lot 2, puis 7.9 et 7.10. Pour la suite, P1 développe le cours et la création, P2 finalise la présentation, et l’arbitrage confirme ou change ces rangs. **Les dépendances de chaque ticket déterminent son ordre technique.** Une fois le gel levé pour un lot, réaliser les tickets dont les prérequis sont satisfaits. Distinguer une première démonstration de la validation complète.
 
 ### Choisir une livraison selon le besoin
 
-Les deux premières séquences font partie du jalon V1. Les suivantes servent à préparer l’arbitrage, ou à travailler sur un besoin précis quand le responsable lève le gel. Ignorer les étapes déjà validées.
+Les deux premières séquences sont livrées avec la V1. « Former son premier mot » correspond à la V2. Les autres servent à préparer l’arbitrage, ou à travailler sur un besoin précis quand le responsable lève le gel. Ignorer les étapes déjà validées.
 
 | Objectif                                    | Ordre des tickets           | Quand s’arrêter pour montrer le résultat                                                   |
 | ------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------ |
@@ -68,10 +93,10 @@ Les deux premières séquences font partie du jalon V1. Les suivantes servent à
 | Exporter le crénage                         | 0.1 à 0.5 → 4.9 → 4.10      | Mesurer AV dans le fichier, comparer au témoin et désactiver le crénage                    |
 | Préparer un cours                           | 0.1 → 7.2 → 7.3             | Ouvrir un lien de séance dans un second profil                                             |
 | Revoir l’interface                          | 1.1 → 1.2 → 1.3 → 1.4 → 1.5 | Montrer la double page en entier sur le Dell et sortir du plein écran au clavier           |
-| Former son premier mot                      | 1.1 à 1.3 → 2.1 à 2.5       | Lire « non » depuis les contours personnels sur un projet de démonstration                 |
+| Former son premier mot                      | 2.11 → 2.1 à 2.5            | Lire « non » depuis les contours personnels sur un projet de démonstration                 |
 | Garantir une version de cours transportable | 0.1 à 0.8                   | Rouvrir une salle jamais visitée hors réseau et restaurer un atelier sur une autre machine |
 
-**Ordre recommandé pour l’ensemble.** Jalon V1, arbitrage, puis une V2 de dix tickets au plus choisie avec les observations. Recommencer le même cycle ensuite. Sans élève ou matériel disponible, conserver les essais humains en attente et avancer sur les tickets indépendants du jalon.
+**Ordre recommandé pour l’ensemble.** 2.11 et 7.9, séances du pilote 7.1, puis la fin de la V2. Arbitrer ensuite une V3 de dix tickets au plus avec les observations. Sans élève ou matériel disponible, conserver les essais humains en attente et avancer sur les tickets indépendants du jalon.
 
 **Critères de sortie.** Les contrôles 1.8, 2.8 et 4.8 couvrent le parcours initial. Refaire leurs tests pertinents après les extensions de leurs lots. 6.8 valide la chaîne du livre. Pour clore la roadmap, vérifier également les extensions, la restauration et la séance de classe dans SUIVI. Un résultat livré sur une seule plateforme précise la plateforme restante.
 
@@ -86,6 +111,7 @@ Les deux premières séquences font partie du jalon V1. Les suivantes servent à
 | 1.1    | Mesurer le poids réel de la distribution avant d’ajouter des composants                  | Le budget porte aussi sur les modules différés. Documenter toute évolution du plafond et son coût hors ligne. |
 | 1.3    | Mode atelier intégré avec accès facultatif au plein écran du navigateur                  | Intégration dans une page embarquée ou refus de permission. L’atelier doit fonctionner dans les deux cas.     |
 | 2.3    | Retour descriptif, sans note sur 100                                                     | Un modèle de geste admet des variantes. Étalonner les conseils avec des essais humains avant de généraliser.  |
+| 2.12   | Main illustrée articulée, plume seule en repli                                           | Un film demande un calligraphe et un plafond de poids distinct. 7.10 décide de l’extension.                   |
 | 2.5    | Conversion éditable limitée d’abord aux formes vérifiées                                 | Une enveloppe d’encre peut se croiser. Garder l’original, la prévisualisation et une sortie explicite.        |
 | 4.2    | Effect UI cantonné par défaut, généralisé seulement si trois seuils sont tenus           | Deux architectures concurrentes compliquent la reprise entre modèles.                                         |
 | 4.5    | Prototype de largeur sur une copie de projet                                             | Le stockage actuel contient deux masters. Une extension impose une migration et une stratégie de retour.      |

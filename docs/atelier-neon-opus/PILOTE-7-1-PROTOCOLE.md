@@ -3,6 +3,7 @@
 [Lot 7 · Enseignement](07-enseignement.md#ticket-7-1) · [Cahier de résultats séparé](PILOTE-7-1-RESULTATS.md) · [Suivi](SUIVI.md)
 
 **Révision de référence** — `main` au commit `69ebaeb` (les 9 tickets techniques du jalon V1 validés : `0.1`, `0.6`, `0.2`, `0.3`, `0.4`, `0.5`, `1.9`, `4.9`, `4.10`).
+**Avant la première séance** — livrer [2.11](02-dessin.md#ticket-2-11) et [7.9](07-enseignement.md#ticket-7-9), puis noter ici et dans le cahier la révision réellement testée. Garder la même pour tous les participants.
 **Statut du document** — Protocole prêt à l’emploi. Aucune observation réelle n’est consignée ici : tous les résultats bruts sont recueillis séparément dans [PILOTE-7-1-RESULTATS.md](PILOTE-7-1-RESULTATS.md).
 
 ---
@@ -20,11 +21,12 @@
 
 1. **Application** : servir la compilation propre de la révision de référence (`npm run build`, puis accès local Portly ou URL de déploiement statique de cette même révision — noter l’URL exacte, l’OS, le navigateur et sa version dans la fiche `E#`).
 2. **Deux profils vierges par participant** :
-    - **Profil A (travail)** : fenêtre de navigation privée ou profil navigateur jetable neuf (aucun projet, aucun `localStorage` ni `IndexedDB`).
-    - **Profil B (reprise)** : second profil vierge (ou seconde fenêtre privée distincte) utilisé uniquement à la tâche **T5** pour vérifier la restauration complète d’une sauvegarde `.json`.
+    - **Profil A (travail)** : profil navigateur jetable neuf (aucun projet, aucun `localStorage` ni `IndexedDB`).
+    - **Profil B (reprise)** : second profil navigateur, distinct du premier, utilisé uniquement à la tâche **T5** pour vérifier la restauration complète d’une sauvegarde `.json`.
 3. **Comparaison de l’accueil (`1.9`)** :
     - Participants impairs (`E1`, `E3`, `E5`) : ouvrir l’URL **sans hash** (`/`) → bandeau d’accueil à trois entrées (« Je découvre / Je reprends / Je dessine ») + Spécimen visible en dessous.
     - Participants pairs (`E2`, `E4`) : ouvrir l’URL **`/?direct=1`** → accès direct dans Spécimen (point de comparaison demandé par le ticket `1.9`).
+    - **Contrôle d’isolation** : créer un projet témoin dans A, vérifier qu’il est absent de B, puis repartir de deux profils neufs. Deux fenêtres privées partagent souvent le même stockage et ne conviennent pas.
 4. **Dossier de téléchargement propre** : vider ou dédier un dossier temporaire pour repérer sans ambiguïté les fichiers téléchargés à T5 (`.json`, `.otf`, `.ttf`, `.zip`).
 
 ---
@@ -37,7 +39,7 @@ Pour ne pas confondre un défaut V1 avec une fonctionnalité non encore construi
 | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Accueil 3 entrées (`/`), accès direct Spécimen (`/?direct=1`), liens directs avec hash (`1.9`)                                        | Plein écran atelier (`1.3`), panneaux redimensionnables (`1.4`), séparateur A/B (`1.6`)           |
 | Ductus (`01`) : ordre, direction des traits, rejeu de la levée de plume                                                               | Enregistrement d’un essai Ductus exploitable (`2.1`) et conversion tracé → glyphe `n`/`o` (`2.5`) |
-| Fabrique de glyphes dans Fonte (`11`) : construction/édition Bézier de `n`, `o`, accents, Regular/Bold, épreuve                       | Familles de formes générées (`2.6`), pression stylet (`2.9`), calque photo papier (`2.10`)        |
+| Fabrique de glyphes dans Fonte (`12`) : construction/édition Bézier de `n`, `o`, accents, Regular/Bold, épreuve                       | Familles de formes générées (`2.6`), pression stylet (`2.9`), calque photo papier (`2.10`)        |
 | Approche (`17`) : rythme `nonon`/`HHHH`, exercice `AV`/`VA`/`To` et section « Essayer dans ma fonte » (`4.9`)                         | Parcours chronométrés 1 h / journée / semestre (`7.2`) et partage de séance par lien (`7.3`)      |
 | Exports UFO (`kerning.plist`), OTF statique (`GPOS kern`), TTF variable (`GPOS` + `GDEF` variations) (`4.10`)                         | Axe largeur multi-axes (`4.6`–`4.7`), ligature `fi` et chiffres elzéviriens (`4.11`)              |
 | Sauvegarde complète vérifiée (`atelier-backup-v1`, `0.2`), IndexedDB (`0.3`), conflits (`0.4`), restauration + retour arrière (`0.5`) | Réouverture sans réseau par service worker (`0.7`) et comparaison locale de 25 rendus (`7.5`)     |
@@ -73,22 +75,24 @@ Pour ne pas confondre un défaut V1 avec une fonctionnalité non encore construi
 ### T1 — Trouver la construction d’un `n` (`5 min`)
 
 - **Consigne** : _« Trouve où observer la construction d’un n. »_
-- **Ce que l’observateur cherche** : première commande tentée (barre latérale, recherche `Ctrl/Cmd+K`, accueil), terme tapé dans la recherche, hésitation entre `01 Ductus`, `03 Anatomie` et `11 Fonte`.
+- **Ce que l’observateur cherche** : première commande tentée (barre latérale, recherche `Ctrl/Cmd+K`, accueil), terme tapé dans la recherche, hésitation entre `01 Ductus`, `03 Anatomie` et `12 Fonte`.
 
 ### T2 — Repérer le second trait dans Ductus (`5 min`)
 
+- **Préparation** : si la personne n’est pas arrivée sur le `n` de Ductus à T1, l’ouvrir pour elle et noter T1 séparément. Ductus s’ouvre sur `o`, qui n’a qu’un trait.
 - **Consigne** : _« Montre-moi où commence le second trait. »_
 - **Ce que l’observateur cherche** : l’élève identifie la levée de plume / le numéro de trait, sait rejouer ou avancer pas à pas, et formule avec ses mots l’ordre du tracé.
 
 ### T3 — Créer `n` et `o` dans Fonte et vérifier `non` (`8 min`)
 
 - **Consigne** : _« Crée n et o avec les outils de Fonte, puis montre-moi non. »_
-- **Ce que l’observateur cherche** : passage vers la salle `11 Fonte`, usage des outils de construction/édition Bézier déjà présents (sans attendre le futur lot 2), sélection de son propre dessin et capacité à reconnaître si `non` utilise bien ses glyphes ou une police de substitution.
+- **Ce que l’observateur cherche** : passage vers la salle `12 Fonte`, usage des outils de construction/édition Bézier déjà présents (sans attendre le futur lot 2), sélection de son propre dessin et capacité à reconnaître si `non` utilise bien ses glyphes ou une police de substitution.
 
 ### T4 — Régler l’espace et juger l’effet (`8 min`)
 
+- **Préparation** : travailler sur `no` et `on`, seules paires disponibles après T3.
 - **Consigne** : _« Change l’espace et dis-moi ce qui s’améliore. »_
-- **Prolongement facultatif V1 (`4.9`/`4.10`, si T1–T3 fluides)** : _« Si tu veux régler la paire AV dans ta propre fonte, comment t’y prends-tu ? »_
+- **Prolongement facultatif V1 (`4.9`/`4.10`, si T1–T3 fluides)**, dans un projet préparé où `A` et `V` sont déjà dessinés : _« Si tu veux régler la paire AV dans ta propre fonte, comment t’y prends-tu ? »_
 - **Ce que l’observateur cherche** : distinction entre la forme du glyphe, ses approches propres et le blanc entre deux lettres ; capacité à séparer l’exercice sur la face de référence de la section « Essayer dans ma fonte » (`4.9`) ; compréhension du récapitulatif avant export (`4.10`) si un téléchargement est tenté.
 
 ### T5 — Sauvegarder et retrouver son travail dans un profil vide (`6 min`)
