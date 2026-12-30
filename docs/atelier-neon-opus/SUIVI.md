@@ -4,7 +4,7 @@
 
 **Point de départ** — `2140de9`, révision du plan le 26 décembre 2026. Le tableau suit les travaux de ce plan uniquement. L’état initial « À faire » inclut la vérification des acquis. Il ne signifie pas que les salles ou les outils mentionnés sont absents.
 
-**Prochaine action** — ouvrir [7.9](07-enseignement.md#ticket-7-9). Tenir ensuite les séances de [7.1](07-enseignement.md#ticket-7-1). Consulter aussi le bloc daté le plus récent en bas du fichier.
+**Prochaine action** — tenir les séances de [7.1](07-enseignement.md#ticket-7-1), désormais débloquées. En parallèle, ouvrir [2.12](02-dessin.md#ticket-2-12). Consulter aussi le bloc daté le plus récent en bas du fichier.
 
 ## Reprendre en une minute
 
@@ -132,18 +132,18 @@ Remplacer le tiret dans la dernière colonne par la date de l’entrée de journ
 
 ## Lot 7
 
-| ID   | Travail                                                                              | Prérequis                | Taille | Jalon   | État       | Dernière preuve                                         |
-| ---- | ------------------------------------------------------------------------------------ | ------------------------ | ------ | ------- | ---------- | ------------------------------------------------------- |
-| 7.1  | [Observer trois à cinq élèves sur le parcours actuel](07-enseignement.md#ticket-7-1) | 0.1                      | S      | V1 · 10 | À vérifier | 2026-12-26 · protocole prêt, séances humaines attendues |
-| 7.2  | [Construire trois parcours et un guide enseignant](07-enseignement.md#ticket-7-2)    | 0.1                      | M      | Après   | À faire    | —                                                       |
-| 7.3  | [Partager une séance par lien](07-enseignement.md#ticket-7-3)                        | 7.2                      | M      | Après   | À faire    | —                                                       |
-| 7.4  | [Revoir les notions qui ont posé problème](07-enseignement.md#ticket-7-4)            | 3.1                      | M      | Après   | À faire    | —                                                       |
-| 7.5  | [Comparer une classe de rendus localement](07-enseignement.md#ticket-7-5)            | 5.8                      | M      | Après   | À faire    | —                                                       |
-| 7.6  | [Décider de la diffusion en anglais](07-enseignement.md#ticket-7-6)                  | 0.6                      | M      | Après   | À faire    | —                                                       |
-| 7.7  | [Clarifier la réutilisation et soigner le partage](07-enseignement.md#ticket-7-7)    | 0.6                      | S      | Après   | À faire    | —                                                       |
-| 7.8  | [Rejouer une séance et décider de la suite](07-enseignement.md#ticket-7-8)           | 7.1, 7.3, 7.4, 7.5, 1.10 | M      | Après   | À faire    | —                                                       |
-| 7.9  | [Corriger ce qui induit l’élève en erreur](07-enseignement.md#ticket-7-9)            | aucun prérequis          | M      | V2 · 2  | À faire    | —                                                       |
-| 7.10 | [Vérifier que la main aide à apprendre](07-enseignement.md#ticket-7-10)              | 2.13, 2.5                | S      | V2 · 10 | À faire    | —                                                       |
+| ID   | Travail                                                                              | Prérequis                | Taille | Jalon   | État       | Dernière preuve                                                              |
+| ---- | ------------------------------------------------------------------------------------ | ------------------------ | ------ | ------- | ---------- | ---------------------------------------------------------------------------- |
+| 7.1  | [Observer trois à cinq élèves sur le parcours actuel](07-enseignement.md#ticket-7-1) | 0.1                      | S      | V1 · 10 | À vérifier | 2026-12-26 · protocole prêt, séances humaines attendues                      |
+| 7.2  | [Construire trois parcours et un guide enseignant](07-enseignement.md#ticket-7-2)    | 0.1                      | M      | Après   | À faire    | —                                                                            |
+| 7.3  | [Partager une séance par lien](07-enseignement.md#ticket-7-3)                        | 7.2                      | M      | Après   | À faire    | —                                                                            |
+| 7.4  | [Revoir les notions qui ont posé problème](07-enseignement.md#ticket-7-4)            | 3.1                      | M      | Après   | À faire    | —                                                                            |
+| 7.5  | [Comparer une classe de rendus localement](07-enseignement.md#ticket-7-5)            | 5.8                      | M      | Après   | À faire    | —                                                                            |
+| 7.6  | [Décider de la diffusion en anglais](07-enseignement.md#ticket-7-6)                  | 0.6                      | M      | Après   | À faire    | —                                                                            |
+| 7.7  | [Clarifier la réutilisation et soigner le partage](07-enseignement.md#ticket-7-7)    | 0.6                      | S      | Après   | À faire    | —                                                                            |
+| 7.8  | [Rejouer une séance et décider de la suite](07-enseignement.md#ticket-7-8)           | 7.1, 7.3, 7.4, 7.5, 1.10 | M      | Après   | À faire    | —                                                                            |
+| 7.9  | [Corriger ce qui induit l’élève en erreur](07-enseignement.md#ticket-7-9)            | aucun prérequis          | M      | V2 · 2  | Validé     | Un test par défaut, rouge puis vert, T1 à T5 rejoués, journal du 30 décembre |
+| 7.10 | [Vérifier que la main aide à apprendre](07-enseignement.md#ticket-7-10)              | 2.13, 2.5                | S      | V2 · 10 | À faire    | —                                                                            |
 
 ## Bloc à ajouter après chaque session de travail
 
@@ -470,3 +470,17 @@ Copier ce modèle sous « Journal », en gardant les entrées précédentes. Ne 
 - **Non essayé** : Safari, Firefox et stylet réel.
 - **Fichiers** : `src/lib/ductus-timeline.ts`, `src/lib/ductus-trials.ts`, `src/rooms/DuctusRoomPractice.tsx`, `src/rooms/DuctusRoom.tsx`, `src/rooms/DuctusRoom.css` et leurs tests.
 - **Prochaine action** : 7.9. Premier test à relancer, `npm test -- src/rooms/DuctusRoom.test.tsx src/lib/ductus-timeline.test.ts`.
+
+### 2026-12-30 · Ticket 7.9 — Corriger ce qui induit l’élève en erreur (Validé)
+
+- **Révision de départ** : `f3b5767`, ticket 2.11 compris.
+- **Approche** : le transfert reprend la note de la paire cible dans le master choisi. Une nouvelle paire part sans note.
+- **Optique** : troisième réponse « Les deux dessins sont identiques ». La correction suit le curseur et sépare longueur de la ligne, espacement et dessin des lettres.
+- **Renvois** : le message de glyphe absent prend son numéro dans le registre et ouvre la salle 12. Un second renvoi faux a été trouvé, la salle 10 annonçait « Construire un glyphe » en salle 11. Il est corrigé dans les deux langues. `src/i18n/room-references.test.ts` compare au registre les numéros écrits dans les catalogues, les renvois de fin de salle, les noms entre parenthèses et les titres de salle.
+- **Crénage** : l’Épreuve compilait réellement le brouillon sans les paires. Elles sont transmises à l’écran et dans le fichier HTML. Les textes d’Épreuve et le guide sont à jour.
+- **Tests** : neuf échecs avant correction, 51 tests ciblés verts après. Types, lint et construction réussis. Accessibilité sans anomalie pour Optique, Approche et Épreuve, en clair et en sombre.
+- **Chrome 159 sans fenêtre** : AV mesuré à 1 260 px sans crénage et 1 180 px avec −80, à 1 000 px. À graisse égale, la ligne d’Optique passe de 274 à 217 px entre opsz 9 et 144.
+- **T1 à T5 rejoués par le modèle**, sans valeur d’observation d’élève. Second trait du _n_ repéré, _n_ et _o_ créés, paire « no » à −40 avec sa note, brouillon d’Épreuve avec une paire, sauvegarde relue dans un profil isolé avec valeur et note intactes. Aucune erreur de console.
+- **Poids** : entrée 469,4 Ko, marge totale 26 734 octets.
+- **Non essayé** : Safari et Firefox.
+- **Prochaine action** : séances 7.1 avec de vrais élèves, et 2.12a en parallèle. Premier test à relancer, `npm test -- src/i18n/room-references.test.ts src/lib/kerning.test.tsx src/rooms/EpreuveRoom.test.tsx`.

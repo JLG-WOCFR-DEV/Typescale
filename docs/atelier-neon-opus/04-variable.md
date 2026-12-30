@@ -138,7 +138,7 @@ Repère au 26 décembre, le module du Spécimen Google pèse 87 Ko compressés, 
 
 **Dépend de** 4.9.
 
-**Point de départ vérifié.** Ni la TTF variable ni l’OTF n’écrivent aujourd’hui de crénage. La version installée d’`opentype.js` lit la table GPOS mais ne fournit aucun écrivain pour ses sous-tables. `variable-ttf.ts` écrit déjà ses tables octet par octet et constitue le meilleur point d’appui. Pour l’OTF, prévoir l’ajout d’une table au binaire compilé et la mise à jour du répertoire. Découper en 4.10a sources UFO, 4.10b paire constante dans la TTF, 4.10c OTF, 4.10d valeurs différentes selon la graisse.
+**Point de départ, avant ce ticket.** Ni la TTF variable ni l’OTF n’écrivent aujourd’hui de crénage. La version installée d’`opentype.js` lit la table GPOS mais ne fournit aucun écrivain pour ses sous-tables. `variable-ttf.ts` écrit déjà ses tables octet par octet et constitue le meilleur point d’appui. Pour l’OTF, prévoir l’ajout d’une table au binaire compilé et la mise à jour du répertoire. Découper en 4.10a sources UFO, 4.10b paire constante dans la TTF, 4.10c OTF, 4.10d valeurs différentes selon la graisse.
 
 1. Produire les paires dans les sources UFO, puis définir la prise en charge du positionnement OpenType dans l’OTF statique et la TTF variable actuelle. Commencer par une paire constante et tester ensuite deux valeurs différentes aux extrêmes.
 2. Comparer la position du second glyphe avec la fonction kern activée puis désactivée dans un moteur de composition indépendant. Relever les écarts en unités de fonte sur AV et To, sur la paire témoin et aux graisses 400, 550 et 700.

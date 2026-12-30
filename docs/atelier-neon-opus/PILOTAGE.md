@@ -18,7 +18,7 @@ La répartition est libre. Les modèles ne se lancent pas mutuellement. Un chang
 
 ### Première session et reprise
 
-Les tickets techniques de la V1 sont livrés. Suivre maintenant les dix tickets du [jalon V2](../../ROADMAP-NEON-OPUS.md#jalon-v2) dans leur ordre, 2.11 est livré, continuer avec 7.9. Les autres tickets sont gelés jusqu’à l’arbitrage. Le responsable peut lever ce gel pour un ticket précis en le demandant dans son message.
+Les tickets techniques de la V1 sont livrés. Suivre maintenant les dix tickets du [jalon V2](../../ROADMAP-NEON-OPUS.md#jalon-v2) dans leur ordre, 2.11 et 7.9 sont livrés, continuer avec 2.12. Les autres tickets sont gelés jusqu’à l’arbitrage. Le responsable peut lever ce gel pour un ticket précis en le demandant dans son message.
 
 Le [contrôle du suivi](verifier.mjs) lit uniquement les fiches et le journal. Il signale les divergences, affiche en premier les tickets « En cours », puis les tickets disponibles du jalon dans l’ordre avec leur taille. Il refuse un ticket L sans repli, un jalon dont un prérequis manque ou vient trop tard, et un jalon de plus de dix tickets. Depuis la racine, suivre les instructions Portly de [RECETTE](RECETTE.md) et lancer la commande suivante avec la fonction qui y est définie.
 

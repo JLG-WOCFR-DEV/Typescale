@@ -154,7 +154,7 @@
 
 **Choix de départ.** Commencer par une main illustrée en SVG, articulée et pilotée par la position de lecture de 2.11. Elle réutilise les trajectoires de `ductus-alphabet.ts`, pèse peu et ne demande aucun tournage. Son rythme est indiqué comme « simulé ». Un film de calligraphe reste une option, il ne conditionne pas ce ticket.
 
-**Poids.** Le 30 décembre, après 2.11, la distribution garde 28 139 octets de marge. Viser 20 Ko au plus pour la main, dans un module chargé avec Ductus. Tout film demande d’abord un plafond distinct, décidé par le responsable.
+**Poids.** Le 30 décembre, après 7.9, la distribution garde 26 734 octets de marge. Viser 20 Ko au plus pour la main, dans un module chargé avec Ductus. Tout film demande d’abord un plafond distinct, décidé par le responsable.
 
 **Découpage.** 2.12a plume seule, inclinée et verrouillée sur l’encre. 2.12b main droite avec trois segments par doigt utile et poignet. 2.12c levées, masquage, transparence et loupe. 2.12d main gauche.
 

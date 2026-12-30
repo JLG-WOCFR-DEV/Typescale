@@ -60,7 +60,7 @@ Les identifiants existants restent stables.
 
 > **Message à coller dans le modèle choisi**
 >
-> Lis AGENTS.md, ROADMAP-NEON-OPUS.md et les fiches PILOTAGE, SUIVI et RECETTE liées en tête. Lance docs/atelier-neon-opus/verifier.mjs, puis réalise uniquement 7.9. Écris d’abord un test qui reproduit chacun des défauts de la fiche. Corrige, vérifie dans Chrome sans fenêtre et consigne les preuves dans SUIVI. Préserve les travaux en cours. Termine par les limites et la prochaine action. Aucun commit, push, déploiement ou changement de modèle.
+> Lis AGENTS.md, ROADMAP-NEON-OPUS.md et les fiches PILOTAGE, SUIVI et RECETTE liées en tête. Lance docs/atelier-neon-opus/verifier.mjs, puis réalise uniquement 2.12a, la plume seule verrouillée sur l’encre. Mesure l’écart entre la pointe et le trajet, et montre trois moments du n avant de dessiner les doigts. Corrige, vérifie dans Chrome sans fenêtre et consigne les preuves dans SUIVI. Préserve les travaux en cours. Termine par les limites et la prochaine action. Aucun commit, push, déploiement ou changement de modèle.
 
 ## Ce que l’élève doit pouvoir faire
 
