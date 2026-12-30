@@ -585,7 +585,7 @@ export const roomsInlineFr = {
             period: '.',
             honesty:
                 'Jost n’est pas Futura, Inter n’est pas Helvetica. Gill et Frutiger du cours sont le même fichier. Pas d’algorithme de pairing.',
-            next: 'Construire un glyphe, salle 11. Ici, on n’a pas dessiné : on a fait cohabiter.',
+            next: 'Construire un glyphe, salle 12. Ici, on n’a pas dessiné : on a fait cohabiter.',
             xheightAria: 'n de {{faceA}} et {{faceB}}{{mode}}',
             aligned: ', hauteurs d’x alignées',
             cssSize: ', même corps CSS',
@@ -1164,13 +1164,13 @@ export const roomsInlineFr = {
         },
         details: {
             course: 'Substitut du cours. Déposer le fichier TTF / OTF du projet pour le juger.',
-            draft: 'Brouillon atelier : {{glyphs}}. Pas de GPOS.',
+            draft: 'Brouillon atelier : {{glyphs}}. Paires de crénage incluses : {{pairs}}.',
             empty: 'vide',
             file: 'Fichier déposé. Vérifiez sa provenance et sa version avant de le comparer ou de l’installer.',
             missingCount: '{{count}} signes absents de cette coupe.',
             complete: 'La page est couverte. Encore faut-il qu’elle se tienne.',
             honesty:
-                'Le brouillon OTF ne contient pas de GPOS. Déposez votre OTF de la salle 12 ou votre TTF variable de la salle 13 pour éprouver le fichier exporté. Seul le substitut possède ici une italique dédiée.',
+                'Le brouillon contient les glyphes Regular et leur crénage. Déposez votre OTF de la salle 12 ou votre TTF variable de la salle 13 pour éprouver le fichier exporté. Seul le substitut possède ici une italique dédiée.',
             next: 'Nommer les blancs : insécable, fine insécable, guillemets. Salle 16.',
         },
     },

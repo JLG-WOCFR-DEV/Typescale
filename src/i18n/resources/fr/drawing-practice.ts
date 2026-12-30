@@ -54,7 +54,7 @@ export const drawingPracticeFr = {
                 'Conversion explicite de l’exercice ({{face}}) : {{milli}} ‰ em × {{upm}} UPM = {{units}} u.',
             transferAction: 'Transférer {{pair}} ({{units}} u) dans ma fonte',
             missingGlyphs:
-                'Glyphes manquants dans ce master : {{missing}}. Dessinez-les en salle 11 (Fonte) pour régler cette paire dans votre fonte.',
+                'Glyphes manquants dans ce master : {{missing}}. Dessinez-les en salle {{room}} (Fonte) pour régler cette paire dans votre fonte.',
             pairLeft: 'Premier glyphe',
             pairRight: 'Second glyphe',
             projectAdjust: 'Crénage du projet pour {{pair}} (en unités de fonte)',

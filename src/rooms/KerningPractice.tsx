@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RoomReferences } from '../components/RoomLink';
 import type { Face } from '../data/library';
 import { useFaceOutline } from '../lib/font-outline';
 import {
@@ -15,6 +16,7 @@ import {
     type PersonalWordLayout,
 } from '../lib/kerning-layout';
 import { useProjectSetting, useTdDraft } from '../lib/td-draft';
+import { ROOM_BY_ID } from './registry';
 import './LessonPractice.css';
 
 const PAIR_EXAMPLES = { AV: 'AVAL', VA: 'VALA', To: 'Total' } as const;
@@ -167,11 +169,15 @@ export function KerningPractice({ face }: { face: Face }) {
 
     function handleTransferDemo() {
         if (!canTransferDemo) return;
+        // The selected pair may be another one: keep the note of the pair being replaced.
+        const replaced = masterPairs.find(
+            item => item.left === demoLeft && item.right === demoRight
+        );
         draft.setKerningPair(master, {
             left: demoLeft,
             right: demoRight,
             value: demoUnits,
-            note: activeEntry?.note,
+            note: replaced?.note,
             sourceFaceId: face.id,
             needsReview: true,
         });
@@ -325,9 +331,12 @@ export function KerningPractice({ face }: { face: Face }) {
                     </p>
                     {demoMissing.length > 0 ? (
                         <p className="mt-2 text-(--color-ink-soft)">
-                            {t($ => $.drawingPractice.kerning.personal.missingGlyphs, {
-                                missing: demoMissing.join(', '),
-                            })}
+                            <RoomReferences faceId={face.id}>
+                                {t($ => $.drawingPractice.kerning.personal.missingGlyphs, {
+                                    missing: demoMissing.join(', '),
+                                    room: ROOM_BY_ID.fonte.num,
+                                })}
+                            </RoomReferences>
                         </p>
                     ) : null}
                     <button

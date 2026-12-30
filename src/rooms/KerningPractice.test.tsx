@@ -21,3 +21,9 @@ it('keeps the reference fixed and remembers independent corrections for AV and T
     fireEvent.click(screen.getByRole('button', { name: 'Remettre la correction à zéro' }));
     expect(slider).toHaveValue('0');
 });
+
+it('sends a student with a missing glyph to the room where it is drawn', () => {
+    render(<KerningPractice face={FACES[0]} />);
+    const link = screen.getByRole('link', { name: /salle 12 · Fonte/ });
+    expect(link).toHaveAttribute('href', `#/fonte/${FACES[0].id}`);
+});

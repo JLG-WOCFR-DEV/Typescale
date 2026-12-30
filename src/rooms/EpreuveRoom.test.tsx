@@ -3,13 +3,17 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { FACES } from '../data/library';
 import { EpreuveRoom } from './EpreuveRoom';
 import { loadProjectFont, saveProjectFont } from '../lib/project-assets';
-import { createProject, getWorkspaceSnapshot } from '../lib/project-workspace';
+import { createProject, getWorkspaceSnapshot, patchActiveProject } from '../lib/project-workspace';
+import { compileOpenTypeAsync, useCompiledFace } from '../lib/compile-font';
+import { downloadBlob } from '../lib/zip-store';
 import { MAX_FONT_IMPORT_BYTES } from '../lib/import-limits';
 
-vi.mock('../lib/font-outline', () => ({ useFaceOutline: () => ({ status: 'loading' }) }));
+const outline = vi.hoisted(() => ({ current: { status: 'loading' } as unknown }));
+vi.mock('../lib/font-outline', () => ({ useFaceOutline: () => outline.current }));
+vi.mock('../lib/zip-store', () => ({ downloadBlob: vi.fn() }));
 vi.mock('../lib/compile-font', () => ({
     compileOpenTypeAsync: vi.fn(),
-    useCompiledFace: () => null,
+    useCompiledFace: vi.fn(() => null),
 }));
 vi.mock('../lib/ttf-cover', () => ({
     charsInTtfAsync: async () => new Set(['n']),
@@ -18,6 +22,7 @@ vi.mock('../lib/project-assets', () => ({ loadProjectFont: vi.fn(), saveProjectF
 
 afterEach(() => {
     vi.resetAllMocks();
+    outline.current = { status: 'loading' };
 });
 
 function deferred<T>() {
@@ -84,4 +89,43 @@ it('rejects an oversized font before reading or saving it', async () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/limite d’import de 16 Mio/);
     expect(read).not.toHaveBeenCalled();
     expect(saveProjectFont).not.toHaveBeenCalled();
+});
+
+it('proofs the draft with the kerning pairs of the project, on screen and in the HTML file', async () => {
+    vi.mocked(loadProjectFont).mockResolvedValue(null);
+    vi.mocked(compileOpenTypeAsync).mockResolvedValue(new ArrayBuffer(4));
+    outline.current = {
+        status: 'ready',
+        face: {
+            metrics: { unitsPerEm: 1000, ascent: 800, descent: -200 },
+            hasGlyph: () => true,
+        },
+    };
+    const face = FACES[0];
+    const glyph = (char: string) => ({
+        char,
+        advance: 600,
+        source: 'construction' as const,
+        commands: [
+            { command: 'moveTo' as const, args: [40, 0] },
+            { command: 'lineTo' as const, args: [500, 0] },
+            { command: 'lineTo' as const, args: [300, 700] },
+            { command: 'closePath' as const, args: [] },
+        ],
+    });
+    const regular = [{ left: 'A', right: 'V', value: -80 }];
+    createProject(face.id, 'Épreuve crénée');
+    patchActiveProject(face.id, {
+        glyphs: [glyph('A'), glyph('V')],
+        bold: [],
+        kerning: { regular, bold: [] },
+    });
+    render(<EpreuveRoom face={face} />);
+    expect(vi.mocked(useCompiledFace).mock.lastCall?.[3]).toEqual(regular);
+
+    fireEvent.click(screen.getByRole('button', { name: /brouillon/i }));
+    expect(screen.getByText(/Paires de crénage incluses : 1\./)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: /HTML/ }));
+    await waitFor(() => expect(downloadBlob).toHaveBeenCalledOnce());
+    expect(vi.mocked(compileOpenTypeAsync).mock.lastCall?.[3]).toEqual({ kerning: regular });
 });

@@ -57,7 +57,7 @@ export const drawingPracticeEn = {
                 'Explicit exercise unit conversion ({{face}}): {{milli}} ‰ em × {{upm}} UPM = {{units}} u.',
             transferAction: 'Transfer {{pair}} ({{units}} u) into my typeface',
             missingGlyphs:
-                'Missing glyphs in this master: {{missing}}. Draw them in room 11 (Font) to kern this pair in your typeface.',
+                'Missing glyphs in this master: {{missing}}. Draw them in room {{room}} (Font) to kern this pair in your typeface.',
             pairLeft: 'First glyph',
             pairRight: 'Second glyph',
             projectAdjust: 'Project kerning for {{pair}} (in font units)',

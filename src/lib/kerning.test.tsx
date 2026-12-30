@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FACES } from '../data/library';
 import { KerningPractice } from '../rooms/KerningPractice';
@@ -282,5 +282,64 @@ describe('Project kerning model, layout, and round-trip (4.9)', () => {
         });
         expect(getActiveProject(face.id)!.glyphs.find(g => g.char === 'A')?.advance).toBe(640);
         expect(getActiveProject(face.id)!.glyphs.find(g => g.char === 'V')?.advance).toBe(620);
+    });
+
+    it('never copies the note of the selected pair onto the transferred pair', async () => {
+        const face = FACES.find(f => f.id === 'garamond') ?? FACES[0];
+        createProject(face.id, 'Notes séparées');
+        const kerning = upsertKerningPair(undefined, 'regular', {
+            left: 'A',
+            right: 'V',
+            value: -80,
+            note: 'Note de AV',
+        });
+        patchActiveProject(face.id, {
+            glyphs: SAMPLE_GLYPHS,
+            bold: SAMPLE_GLYPHS,
+            kerning: upsertKerningPair(kerning, 'bold', {
+                left: 'T',
+                right: 'o',
+                value: -20,
+                note: 'Note de To en Bold',
+            }),
+        });
+        const pairs = (master: 'regular' | 'bold') => getActiveProject(face.id)!.kerning![master];
+        const noteOfTo = (master: 'regular' | 'bold') =>
+            pairs(master).find(pair => pair.left === 'T')?.note;
+
+        const { unmount } = render(<KerningPractice face={face} />);
+        fireEvent.change(screen.getByRole('combobox', { name: 'Paire à régler' }), {
+            target: { value: 'To' },
+        });
+        fireEvent.change(screen.getByRole('slider', { name: /Correction de la paire/ }), {
+            target: { value: '-50' },
+        });
+        // Changes made in the same tick share one undo step: leave a pause, as a student does.
+        const pause = () => act(() => new Promise(resolve => setTimeout(resolve, 10)));
+        const transfer = async () => {
+            await pause();
+            fireEvent.click(screen.getByRole('button', { name: /Transférer To/ }));
+            await pause();
+        };
+
+        // A new pair starts without a note, even while AV is the selected pair.
+        await transfer();
+        expect(noteOfTo('regular')).toBeUndefined();
+        expect(pairs('regular').find(pair => pair.left === 'A')?.note).toBe('Note de AV');
+
+        // An existing pair keeps its own note in its own master.
+        fireEvent.click(screen.getAllByRole('button', { name: 'AV' })[0]);
+        fireEvent.click(screen.getByRole('button', { name: 'Bold (700)' }));
+        await transfer();
+        expect(noteOfTo('bold')).toBe('Note de To en Bold');
+        expect(noteOfTo('regular')).toBeUndefined();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+        expect(pairs('bold').find(pair => pair.left === 'T')?.value).toBe(-20);
+
+        unmount();
+        render(<KerningPractice face={face} />);
+        expect(noteOfTo('bold')).toBe('Note de To en Bold');
+        expect(screen.getAllByText('— Note de AV')).toHaveLength(1);
     });
 });

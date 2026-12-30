@@ -3,10 +3,43 @@ import { FRAUNCES_VAR } from '../data/optique';
 import '../fonts/faces/fraunces-variable.css';
 import './LessonPractice.css';
 
+type Answer = 'width' | 'weight' | 'same';
+
+const REFERENCE_OPSZ = 9;
+/** Below this setting the two designs differ in the file, but hardly to the eye. */
+const VISIBLE_OPSZ = 18;
+
+function verdict(answer: Answer, opsz: number, en: boolean): string {
+    if (opsz === REFERENCE_OPSZ) {
+        if (answer === 'same')
+            return en
+                ? 'Correct. Both lines use opsz 9. Move the slider to compare two designs.'
+                : 'Exact. Les deux lignes sont à opsz 9. Déplace le curseur pour comparer deux dessins.';
+        return en
+            ? 'Not yet. Both lines use opsz 9, so they are the same. Move the slider, then look again.'
+            : 'Pas encore. Les deux lignes sont à opsz 9, donc pareilles. Déplace le curseur, puis regarde à nouveau.';
+    }
+    if (answer === 'weight')
+        return en
+            ? 'The weight stays at 400. Watch the spaces on either side of the i.'
+            : 'La graisse reste à 400. Regarde les blancs de chaque côté du i.';
+    if (answer === 'same')
+        return opsz < VISIBLE_OPSZ
+            ? en
+                ? 'They differ, but very little at this setting. Push the slider towards 144.'
+                : 'Ils diffèrent, mais très peu à ce réglage. Pousse le curseur vers 144.'
+            : en
+              ? 'They differ. Compare where the lines end, then the height of the e.'
+              : 'Ils diffèrent. Compare la fin des lignes, puis la hauteur du e.';
+    return en
+        ? 'Correct. The line gets shorter for two reasons: the spaces between letters tighten, and the letters themselves are redrawn, with a lower x-height.'
+        : 'Exact. La ligne raccourcit pour deux raisons : les blancs entre les lettres se resserrent, et les lettres sont redessinées, avec une hauteur d’x plus basse.';
+}
+
 export function OpticalPractice({ en }: { en: boolean }) {
     const [opsz, setOpsz] = useState(9);
     const [context, setContext] = useState<'compare' | 'caption' | 'title'>('compare');
-    const [answer, setAnswer] = useState<'width' | 'weight' | null>(null);
+    const [answer, setAnswer] = useState<Answer | null>(null);
     const control = useId();
     const size = context === 'caption' ? 12 : context === 'title' ? 56 : 40;
     const word = en ? 'Reading the light' : 'Lire la lumière';
@@ -56,7 +89,7 @@ export function OpticalPractice({ en }: { en: boolean }) {
                     <figcaption>
                         {en ? 'Fixed reference' : 'Référence fixe'} · opsz 9 · {size} px
                     </figcaption>
-                    {sample(9)}
+                    {sample(REFERENCE_OPSZ)}
                 </figure>
                 <figure>
                     <figcaption>
@@ -85,30 +118,26 @@ export function OpticalPractice({ en }: { en: boolean }) {
                     : 'Déplace le curseur de 9 à 144. Les deux lignes gardent le même corps affiché et la même graisse. Quel changement vois-tu ?'}
             </p>
             <div className="lesson-controls">
-                <button
-                    type="button"
-                    aria-pressed={answer === 'width'}
-                    onClick={() => setAnswer('width')}
-                >
-                    {en ? 'The letters draw closer' : 'Les lettres se resserrent'}
-                </button>
-                <button
-                    type="button"
-                    aria-pressed={answer === 'weight'}
-                    onClick={() => setAnswer('weight')}
-                >
-                    {en ? 'The weight doubles' : 'La graisse double'}
-                </button>
+                {(
+                    [
+                        ['width', 'Les lettres se resserrent', 'The letters draw closer'],
+                        ['weight', 'La graisse double', 'The weight doubles'],
+                        ['same', 'Les deux dessins sont identiques', 'Both designs are identical'],
+                    ] as const
+                ).map(([key, french, english]) => (
+                    <button
+                        type="button"
+                        key={key}
+                        aria-pressed={answer === key}
+                        onClick={() => setAnswer(key)}
+                    >
+                        {en ? english : french}
+                    </button>
+                ))}
             </div>
             {answer && (
                 <p className="lesson-feedback" aria-live="polite">
-                    {answer === 'width'
-                        ? en
-                            ? 'Correct. Follow the end of each line.'
-                            : 'Exact. Suis la fin des deux lignes.'
-                        : en
-                          ? 'The weight stays at 400. Watch the spaces on either side of the i.'
-                          : 'La graisse reste à 400. Regarde les blancs de chaque côté du i.'}
+                    {verdict(answer, opsz, en)}
                 </p>
             )}
             <a

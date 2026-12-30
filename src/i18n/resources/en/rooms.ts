@@ -1005,7 +1005,7 @@ export const roomsEn = {
             period: '.',
             honesty:
                 'Jost is not Futura and Inter is not Helvetica. The course’s Gill and Frutiger share one file. No pairing algorithm is involved.',
-            next: 'Build a glyph in room 11. Nothing was drawn here; the faces were made to coexist.',
+            next: 'Build a glyph in room 12. Nothing was drawn here; the faces were made to coexist.',
             xheightAria: 'n in {{faceA}} and {{faceB}}{{mode}}',
             aligned: ', x-heights aligned',
             cssSize: ', same CSS size',
@@ -1572,13 +1572,13 @@ export const roomsEn = {
         },
         details: {
             course: 'Course substitute. Load the project TTF / OTF to judge it.',
-            draft: 'Workshop draft: {{glyphs}}. No GPOS.',
+            draft: 'Workshop draft: {{glyphs}}. Kerning pairs included: {{pairs}}.',
             empty: 'empty',
             file: 'Loaded file. Check its provenance and version before comparing or installing it.',
             missingCount: '{{count}} characters are missing from this cut.',
             complete: 'The page is covered. It still has to hold together.',
             honesty:
-                'The draft OTF contains no GPOS. Drop your OTF from room 12 or variable TTF from room 13 to proof the exported file. Only the substitute has a dedicated italic here.',
+                'The draft holds the Regular glyphs and their kerning. Drop your OTF from room 12 or variable TTF from room 13 to proof the exported file. Only the substitute has a dedicated italic here.',
             next: 'Name the spaces: no-break, narrow no-break and guillemet spacing. Room 16.',
         },
     },

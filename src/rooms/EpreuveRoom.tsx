@@ -14,6 +14,7 @@ import { ordreFor } from '../data/td-ordre';
 import { SubstituteBanner } from '../components/SubstituteBanner';
 import { useFaceOutline } from '../lib/font-outline';
 import { compileOpenTypeAsync, useCompiledFace } from '../lib/compile-font';
+import { summarizeKerningExport } from '../lib/kerning-export-summary';
 import {
     effectiveFamilyName,
     projectFileStem,
@@ -157,13 +158,14 @@ export function EpreuveRoom({ face }: { face: Face }) {
     const outline = useFaceOutline(face.id);
     const metrics = outline.status === 'ready' ? outline.face.metrics : null;
     const ready = outline.status === 'ready' ? outline.face : null;
-    const { projectId, familyName, glyphs } = useTdDraft(face.id);
+    const { projectId, familyName, glyphs, bold, kerning } = useTdDraft(face.id);
     const projectFamily = effectiveFamilyName(familyName);
     const projectStem = projectFileStem(familyName);
     const draftUrl = useCompiledFace(
         metrics,
         { familyName: projectFamily, styleName: 'Regular', weightClass: 400 },
-        glyphs
+        glyphs,
+        kerning.regular
     );
     const ordre = ordreFor(face);
     const correctCopy = t($ => $.proof.pages.correct, { returnObjects: true });
@@ -241,7 +243,8 @@ export function EpreuveRoom({ face }: { face: Face }) {
             const buf = await compileOpenTypeAsync(
                 metrics,
                 { familyName: projectFamily, styleName: 'Regular', weightClass: 400 },
-                glyphs
+                glyphs,
+                { kerning: kerning.regular }
             );
             faceCss = liveFontFaceCss('Épreuve Live', `data:font/otf;base64,${b64(buf)}`);
         }
@@ -435,6 +438,7 @@ export function EpreuveRoom({ face }: { face: Face }) {
                     layer={layer}
                     source={source}
                     glyphChars={glyphs.map(glyph => glyph.char).join(' · ')}
+                    kerningPairs={summarizeKerningExport(kerning, glyphs, bold).regularIncluded}
                     missingCount={missing.length}
                 />
             </div>
@@ -466,11 +470,13 @@ function EpreuveAside({
     layer,
     source,
     glyphChars,
+    kerningPairs,
     missingCount,
 }: {
     layer: EpreuveLayerId;
     source: Source;
     glyphChars: string;
+    kerningPairs: number;
     missingCount: number;
 }) {
     const { t, i18n } = useTranslation('rooms');
@@ -498,6 +504,7 @@ function EpreuveAside({
                         {source === 'brouillon' &&
                             t($ => $.proof.details.draft, {
                                 glyphs: glyphChars || t($ => $.proof.details.empty),
+                                pairs: kerningPairs,
                             })}
                         {source === 'fichier' && t($ => $.proof.details.file)}
                     </p>

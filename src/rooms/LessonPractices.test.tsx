@@ -147,6 +147,25 @@ describe.each(['fr', 'en'] as const)('Guided exercises in %s', lang => {
         );
         expect(screen.getByText(en ? /^Correct\./ : /^Exact\./)).toBeVisible();
     });
+    it('accepts « identical » only while both lines share the same optical size', () => {
+        render(<OpticalPractice en={en} />);
+        const right = en ? /^Correct\./ : /^Exact\./;
+        const closer = screen.getByRole('button', {
+            name: en ? 'The letters draw closer' : 'Les lettres se resserrent',
+        });
+        const same = screen.getByRole('button', {
+            name: en ? 'Both designs are identical' : 'Les deux dessins sont identiques',
+        });
+        fireEvent.click(closer);
+        expect(screen.queryByText(right)).not.toBeInTheDocument();
+        fireEvent.click(same);
+        expect(screen.getByText(right)).toBeVisible();
+        // The verdict follows the slider without a new answer.
+        fireEvent.change(screen.getByRole('slider'), { target: { value: 144 } });
+        expect(screen.queryByText(right)).not.toBeInTheDocument();
+        fireEvent.click(closer);
+        expect(screen.getByText(right)).toBeVisible();
+    });
     it('maps a real ffi cluster and toggles ligatures on the displayed word', () => {
         render(<ShapingPractice en={en} />);
         fireEvent.click(
