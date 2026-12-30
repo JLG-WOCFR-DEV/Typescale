@@ -83,6 +83,7 @@ export function EditorialPages({
             onPages(pages);
         }
         function schedule() {
+            if (cancelled) return;
             cancelAnimationFrame(frame);
             frame = requestAnimationFrame(readLayout);
         }

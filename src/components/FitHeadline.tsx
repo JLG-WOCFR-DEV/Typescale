@@ -27,8 +27,10 @@ export function FitHeadline({
         const probe = probeRef.current;
         if (!host || !probe) return;
 
+        let cancelled = false;
         let frame = 0;
         const apply = () => {
+            if (cancelled) return;
             const available = host.clientWidth;
             const measured = Math.max(probe.scrollWidth, probe.getBoundingClientRect().width);
             const next = fitHeadlinePx({
@@ -41,6 +43,7 @@ export function FitHeadline({
             setPx(next);
         };
         const schedule = () => {
+            if (cancelled) return;
             cancelAnimationFrame(frame);
             frame = requestAnimationFrame(apply);
         };
@@ -61,6 +64,7 @@ export function FitHeadline({
             .then(schedule);
 
         return () => {
+            cancelled = true;
             cancelAnimationFrame(frame);
             observer?.disconnect();
             fonts?.removeEventListener('loadingdone', schedule);

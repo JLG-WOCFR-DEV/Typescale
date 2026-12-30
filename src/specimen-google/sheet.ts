@@ -2,6 +2,7 @@ import { wrapComparisonText } from '../lib/specimen-comparison-render';
 import { specimenSheetPdf } from '../lib/specimen-comparison-pdf';
 
 export async function exportGoogleSheet(nodes: HTMLElement[], format: 'png' | 'pdf') {
+    if (!nodes.length) throw new Error('No specimen to export');
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas unavailable');

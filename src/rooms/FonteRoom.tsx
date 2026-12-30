@@ -1,6 +1,6 @@
 import { RoomReferences } from '../components/RoomLink';
 import { UiIcon } from '../components/UiIcon';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useConfirmDialog } from '../components/ConfirmDialog';
 import type { Face } from '../data/library';
@@ -415,6 +415,14 @@ export function FonteRoom({ face }: { face: Face }) {
 
 function useCopyCommand(projectStem: string): readonly [boolean, () => Promise<void>] {
     const [copied, setCopied] = useState(false);
+    const timer = useRef<number | null>(null);
+
+    useEffect(
+        () => () => {
+            if (timer.current !== null) window.clearTimeout(timer.current);
+        },
+        []
+    );
 
     async function copyCommand() {
         try {
@@ -422,7 +430,11 @@ function useCopyCommand(projectStem: string): readonly [boolean, () => Promise<v
                 `fontmake -u ${projectStem}-Regular.ufo -o ttf --output-dir build`
             );
             setCopied(true);
-            window.setTimeout(() => setCopied(false), 2000);
+            if (timer.current !== null) window.clearTimeout(timer.current);
+            timer.current = window.setTimeout(() => {
+                timer.current = null;
+                setCopied(false);
+            }, 2000);
         } catch {
             /* Le bouton reste simplement dans son état initial. */
         }

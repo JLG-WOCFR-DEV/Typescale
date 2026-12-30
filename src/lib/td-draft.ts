@@ -1,6 +1,7 @@
 import {
     useCallback,
     useLayoutEffect,
+    useMemo,
     useSyncExternalStore,
     type Dispatch,
     type SetStateAction,
@@ -165,12 +166,25 @@ export function useTdDraft(faceId: string): {
         getWorkspaceSnapshot,
         getWorkspaceSnapshot
     );
-    const projects = projectsForFace(faceId).map(({ id, familyName, createdAt, updatedAt }) => ({
-        id,
-        familyName,
-        createdAt,
-        updatedAt,
-    }));
+    const projects = useMemo(
+        () =>
+            projectsForFace(faceId).map(({ id, familyName, createdAt, updatedAt }) => ({
+                id,
+                familyName,
+                createdAt,
+                updatedAt,
+            })),
+        // Recompute only when workspace projects or faceId change.
+        // oxlint-disable-next-line react/exhaustive-deps
+        [state.workspace.projects, faceId]
+    );
+    // Keep kerning referentially stable when unchanged so font-compile effects do not loop.
+    const kerning = useMemo(() => cloneProjectKerning(project.kerning), [project.kerning]);
+    const projectBackup = useMemo(
+        () => portableProject(project.id) ?? emptyPortable(faceId),
+        // oxlint-disable-next-line react/exhaustive-deps
+        [project, faceId]
+    );
 
     const setFamilyName = useCallback(
         (familyName: string) =>
@@ -291,11 +305,11 @@ export function useTdDraft(faceId: string): {
         familyName: project.familyName,
         glyphs: project.glyphs,
         bold: project.bold,
-        kerning: cloneProjectKerning(project.kerning),
+        kerning,
         storageStatus: project.id.startsWith('pending:') ? 'memory' : state.storageStatus,
         unavailableReason:
             project.id.startsWith('pending:') && !workspaceCanCreateProject() ? 'capacity' : null,
-        projectBackup: portableProject(project.id) ?? emptyPortable(faceId),
+        projectBackup,
         setFamilyName,
         selectProject: select,
         createProject: create,

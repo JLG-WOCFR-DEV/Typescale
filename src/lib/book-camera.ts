@@ -17,7 +17,7 @@ export function bookProjection(
         cp = Math.cos(pitch);
     const eye = [sy * cp * distance, sp * distance, cy * cp * distance];
     const f = [eye[0], eye[1] - targetY, eye[2]];
-    const length = Math.hypot(...f);
+    const length = Math.hypot(...f) || 1;
     for (let i = 0; i < 3; i++) f[i] /= length;
     const r = [cy, 0, -sy],
         u = [-sy * f[1], Math.hypot(f[0], f[2]), -cy * f[1]];
@@ -96,6 +96,7 @@ export function bookTransform(
 }
 export function projectBookPoint(matrix: Float32Array, x: number, y: number, z: number) {
     const w = matrix[3] * x + matrix[7] * y + matrix[11] * z + matrix[15];
+    if (!Number.isFinite(w) || Math.abs(w) < 1e-6) return [0, 0, 2];
     return [0, 1, 2].map(
         row => (matrix[row] * x + matrix[row + 4] * y + matrix[row + 8] * z + matrix[row + 12]) / w
     );

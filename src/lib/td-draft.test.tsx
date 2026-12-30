@@ -271,4 +271,17 @@ describe('useTdDraft', () => {
         act(() => result.result.current.undo());
         expect(result.result.current.glyphs[0].advance).toBe(730);
     });
+
+    it('conserve les références kerning et projectBackup entre re-renders sans mutation', () => {
+        const result = renderHook(() => useTdDraft('face-stable-refs'));
+        const firstKerning = result.result.current.kerning;
+        const firstRegular = firstKerning.regular;
+        const firstBackup = result.result.current.projectBackup;
+
+        result.rerender();
+
+        expect(result.result.current.kerning).toBe(firstKerning);
+        expect(result.result.current.kerning.regular).toBe(firstRegular);
+        expect(result.result.current.projectBackup).toBe(firstBackup);
+    });
 });

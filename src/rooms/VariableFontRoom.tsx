@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
 import type { VariableLayerId } from '../data/variable-font';
@@ -53,6 +53,13 @@ export function VariableFontRoom({ face }: { face: Face }) {
     );
     const [wght, setWght] = useProjectSetting(face.id, 'variable.weight', 400);
     const [copied, setCopied] = useState(false);
+    const copyTimer = useRef<number | null>(null);
+    useEffect(
+        () => () => {
+            if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+        },
+        []
+    );
     const [warn, setWarn] = useState<string[]>([]);
     const [slot, setSlot] = useProjectSetting<'regular' | 'bold'>(
         face.id,
@@ -124,8 +131,14 @@ export function VariableFontRoom({ face }: { face: Face }) {
     const oReg = masters?.regular.find(g => g.char === 'o');
     const oBold = masters?.bold.find(g => g.char === 'o');
 
-    const nCheck = nReg && nBold ? compatibility(nReg.commands, nBold.commands) : null;
-    const oCheck = oReg && oBold ? compatibility(oReg.commands, oBold.commands) : null;
+    const nCheck = useMemo(
+        () => (nReg && nBold ? compatibility(nReg.commands, nBold.commands) : null),
+        [nReg, nBold]
+    );
+    const oCheck = useMemo(
+        () => (oReg && oBold ? compatibility(oReg.commands, oBold.commands) : null),
+        [oReg, oBold]
+    );
 
     const instance = useMemo(
         () => (masters ? interpolatePair(masters.regular, masters.bold, mix) : []),
@@ -168,16 +181,28 @@ export function VariableFontRoom({ face }: { face: Face }) {
     const otherN = slot === 'bold' ? nReg : nBold;
     const otherO = slot === 'bold' ? oReg : oBold;
 
-    const liveN = nSrc ? outlineFromCommands('n', nSrc.commands, nSrc.advance) : null;
-    const liveO = oSrc ? outlineFromCommands('o', oSrc.commands, oSrc.advance) : null;
-    const ghostN =
-        layer === 'masters' && otherN
-            ? outlineFromCommands('n', otherN.commands, otherN.advance)
-            : null;
-    const ghostO =
-        layer === 'masters' && otherO
-            ? outlineFromCommands('o', otherO.commands, otherO.advance)
-            : null;
+    const liveN = useMemo(
+        () => (nSrc ? outlineFromCommands('n', nSrc.commands, nSrc.advance) : null),
+        [nSrc]
+    );
+    const liveO = useMemo(
+        () => (oSrc ? outlineFromCommands('o', oSrc.commands, oSrc.advance) : null),
+        [oSrc]
+    );
+    const ghostN = useMemo(
+        () =>
+            layer === 'masters' && otherN
+                ? outlineFromCommands('n', otherN.commands, otherN.advance)
+                : null,
+        [layer, otherN]
+    );
+    const ghostO = useMemo(
+        () =>
+            layer === 'masters' && otherO
+                ? outlineFromCommands('o', otherO.commands, otherO.advance)
+                : null,
+        [layer, otherO]
+    );
 
     function localizeImportWarning(warning: string): string {
         const { prefix, raw, id } = splitFonteImportWarning(warning);
@@ -239,7 +264,11 @@ export function VariableFontRoom({ face }: { face: Face }) {
         try {
             await navigator.clipboard.writeText(fontmakeClipboardCommand(projectStem));
             setCopied(true);
-            window.setTimeout(() => setCopied(false), 2000);
+            if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+            copyTimer.current = window.setTimeout(() => {
+                copyTimer.current = null;
+                setCopied(false);
+            }, 2000);
         } catch {
             /* ignore */
         }

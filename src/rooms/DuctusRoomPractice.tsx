@@ -199,14 +199,18 @@ export function DuctusPractice({
         const svg = event.currentTarget;
         const matrix = svg.getScreenCTM();
         if (!matrix) return null;
-        const p = svg.createSVGPoint();
-        p.x = event.clientX;
-        p.y = event.clientY;
-        const local = p.matrixTransform(matrix.inverse());
-        return {
-            x: Math.max(-15, Math.min(118, local.x)),
-            y: Math.max(-8, Math.min(134, local.y)),
-        };
+        try {
+            const p = svg.createSVGPoint();
+            p.x = event.clientX;
+            p.y = event.clientY;
+            const local = p.matrixTransform(matrix.inverse());
+            return {
+                x: Math.max(-15, Math.min(118, local.x)),
+                y: Math.max(-8, Math.min(134, local.y)),
+            };
+        } catch {
+            return null;
+        }
     }
     function startInk(p: Pt) {
         setDrawing(previous => [...previous, [p]]);

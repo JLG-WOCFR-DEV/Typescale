@@ -1,6 +1,6 @@
 import { FigmaConstruction } from './FigmaConstruction';
 import { RoomReferences } from '../components/RoomLink';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
 import { FIGMA_LAYERS, type FigmaLayerId } from '../data/figma';
@@ -38,6 +38,13 @@ export function FigmaRoom({ face }: { face: Face }) {
     const [group, setGroup] = useProjectSetting<CharsetGroupId>(face.id, 'figma.group', 'noyau');
     const [char, setChar] = useProjectSetting(face.id, 'figma.char', startChars(face)[0] ?? 'n');
     const [copied, setCopied] = useState<'idle' | 'ok' | 'err'>('idle');
+    const copyTimer = useRef<number | null>(null);
+    useEffect(
+        () => () => {
+            if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+        },
+        []
+    );
     const [exportChoice, setExportChoice] = useState<WorkshopExportLocale | null>(null);
     const ordre = ordreFor(face);
     const steps = startChars(face);
@@ -65,7 +72,11 @@ export function FigmaRoom({ face }: { face: Face }) {
         try {
             await navigator.clipboard.writeText(svg);
             setCopied('ok');
-            window.setTimeout(() => setCopied('idle'), 2200);
+            if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+            copyTimer.current = window.setTimeout(() => {
+                copyTimer.current = null;
+                setCopied('idle');
+            }, 2200);
         } catch {
             setCopied('err');
         }

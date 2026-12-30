@@ -367,6 +367,33 @@ export function pointOnSegment(
 
 export type OutlineHit = Point & { cmdIndex: number; t: number; distance: number };
 
+function evalSegment(segment: Segment, t: number): Point {
+    const pts = segment.points;
+    const u = 1 - t;
+    if (segment.kind === 'line') {
+        return { x: pts[0].x + (pts[1].x - pts[0].x) * t, y: pts[0].y + (pts[1].y - pts[0].y) * t };
+    }
+    if (segment.kind === 'quadratic') {
+        const uu = u * u;
+        const twoUt = 2 * u * t;
+        const tt = t * t;
+        return {
+            x: uu * pts[0].x + twoUt * pts[1].x + tt * pts[2].x,
+            y: uu * pts[0].y + twoUt * pts[1].y + tt * pts[2].y,
+        };
+    }
+    const u2 = u * u;
+    const t2 = t * t;
+    const u3 = u2 * u;
+    const threeU2T = 3 * u2 * t;
+    const threeUT2 = 3 * u * t2;
+    const t3 = t2 * t;
+    return {
+        x: u3 * pts[0].x + threeU2T * pts[1].x + threeUT2 * pts[2].x + t3 * pts[3].x,
+        y: u3 * pts[0].y + threeU2T * pts[1].y + threeUT2 * pts[2].y + t3 * pts[3].y,
+    };
+}
+
 /** Closest point of the outline to (x, y): where a pen click would land. */
 export function nearestOnOutline(
     commands: readonly PathCommand[],
@@ -374,36 +401,67 @@ export function nearestOnOutline(
     y: number
 ): OutlineHit | null {
     let best: OutlineHit | null = null;
-    const distanceAt = (cmdIndex: number, t: number): OutlineHit | null => {
-        const point = pointOnSegment(commands, cmdIndex, t);
-        return point
-            ? { ...point, cmdIndex, t, distance: Math.hypot(point.x - x, point.y - y) }
-            : null;
-    };
-    commands.forEach((cmd, cmdIndex) => {
-        if (cmd.command === 'moveTo') return;
-        if (cmd.command === 'closePath' && contourAt(commands, cmdIndex).seam) return;
-        const samples = cmd.command === 'lineTo' || cmd.command === 'closePath' ? 2 : 16;
-        let local: OutlineHit | null = null;
+    for (let cmdIndex = 0; cmdIndex < commands.length; cmdIndex++) {
+        const cmd = commands[cmdIndex];
+        if (cmd.command === 'moveTo') continue;
+        if (cmd.command === 'closePath' && contourAt(commands, cmdIndex).seam) continue;
+        const segment = segmentOf(commands, cmdIndex);
+        if (!segment) continue;
+
+        if (segment.kind === 'line') {
+            const a = segment.points[0];
+            const b = segment.points[1];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const lenSq = dx * dx + dy * dy;
+            const t =
+                lenSq > 1e-12
+                    ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / lenSq))
+                    : 0;
+            const px = a.x + dx * t;
+            const py = a.y + dy * t;
+            const distance = Math.hypot(px - x, py - y);
+            if (!best || distance < best.distance) {
+                best = { x: px, y: py, cmdIndex, t, distance };
+            }
+            continue;
+        }
+
+        const samples = 16;
+        let bestT = 0;
+        let bestDistSq = Infinity;
         for (let step = 0; step <= samples; step++) {
-            const hit = distanceAt(cmdIndex, step / samples);
-            if (hit && (!local || hit.distance < local.distance)) local = hit;
+            const t = step / samples;
+            const p = evalSegment(segment, t);
+            const dSq = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y);
+            if (dSq < bestDistSq) {
+                bestDistSq = dSq;
+                bestT = t;
+            }
         }
-        if (!local) return;
         // Ternary search around the best sample: distance is unimodal locally.
-        let low = Math.max(0, local.t - 1 / samples);
-        let high = Math.min(1, local.t + 1 / samples);
-        for (let round = 0; round < 24; round++) {
-            const a = distanceAt(cmdIndex, low + (high - low) / 3);
-            const b = distanceAt(cmdIndex, high - (high - low) / 3);
-            if (!a || !b) break;
-            if (a.distance < b.distance) high = b.t;
-            else low = a.t;
+        let low = Math.max(0, bestT - 1 / samples);
+        let high = Math.min(1, bestT + 1 / samples);
+        for (let round = 0; round < 20; round++) {
+            const ta = low + (high - low) / 3;
+            const tb = high - (high - low) / 3;
+            const pa = evalSegment(segment, ta);
+            const pb = evalSegment(segment, tb);
+            const daSq = (pa.x - x) * (pa.x - x) + (pa.y - y) * (pa.y - y);
+            const dbSq = (pb.x - x) * (pb.x - x) + (pb.y - y) * (pb.y - y);
+            if (daSq < dbSq) high = tb;
+            else low = ta;
         }
-        const refined = distanceAt(cmdIndex, (low + high) / 2);
-        if (refined && refined.distance < local.distance) local = refined;
-        if (!best || local.distance < best.distance) best = local;
-    });
+        const refinedT = (low + high) / 2;
+        const rp = evalSegment(segment, refinedT);
+        const rDistSq = (rp.x - x) * (rp.x - x) + (rp.y - y) * (rp.y - y);
+        const finalT = rDistSq < bestDistSq ? refinedT : bestT;
+        const fp = rDistSq < bestDistSq ? rp : evalSegment(segment, bestT);
+        const distance = Math.hypot(fp.x - x, fp.y - y);
+        if (!best || distance < best.distance) {
+            best = { x: fp.x, y: fp.y, cmdIndex, t: finalT, distance };
+        }
+    }
     return best;
 }
 

@@ -351,13 +351,16 @@ export function BezierGlyphEditor({
         if (!gesture) {
             if (tool !== 'pen' || !point) return;
             const hit = nearestOnOutline(liveRef.current.commands, point.x, point.y);
-            setHover(hit && hit.distance < 16 * unit ? hit : null);
+            const nextHover = hit && hit.distance < 16 * unit ? hit : null;
+            setHover(prev => (prev === null && nextHover === null ? prev : nextHover));
             return;
         }
         if (gesture.pointerId !== event.pointerId) return;
         if (gesture.kind === 'pan') {
             const rect = event.currentTarget.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
             const scale = Math.min(rect.width / gesture.origin.w, rect.height / gesture.origin.h);
+            if (!Number.isFinite(scale) || scale <= 0) return;
             const dx = event.clientX - gesture.clientX;
             const dy = event.clientY - gesture.clientY;
             if (!gesture.moved && Math.hypot(dx, dy) < 3) return;

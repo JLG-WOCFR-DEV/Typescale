@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type PointerEvent } from 'react';
+import { useId, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GlyphOutline, OutlineMetrics } from '../lib/font-outline';
 import { editablePoints, moveBezierPoint, type EditablePoint } from '../lib/bezier-edit';
@@ -18,10 +18,12 @@ export function BezierEditor({ glyph, metrics }: { glyph: GlyphOutline; metrics:
     const drag = useRef<{ point: EditablePoint; pointer: number; dx: number; dy: number } | null>(
         null
     );
-    const points = editablePoints(commands);
+    const points = useMemo(() => editablePoints(commands), [commands]);
     const point = points[selected];
-    const plot = plotBezier(commands);
-    const changed = contourToSvg(commands) !== contourToSvg(glyph.commands);
+    const plot = useMemo(() => plotBezier(commands), [commands]);
+    const pathD = useMemo(() => contourToSvg(commands), [commands]);
+    const originalD = useMemo(() => contourToSvg(glyph.commands), [glyph.commands]);
+    const changed = pathD !== originalD;
     const pad = metrics.unitsPerEm * 0.2;
     const left = Math.min(0, glyph.bbox.minX) - pad;
     const right = Math.max(glyph.advanceWidth, glyph.bbox.maxX) + pad;
@@ -42,8 +44,14 @@ export function BezierEditor({ glyph, metrics }: { glyph: GlyphOutline; metrics:
     const position = (event: PointerEvent<SVGSVGElement>) => {
         const matrix = event.currentTarget.getScreenCTM();
         if (!matrix) return null;
-        const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-        return { x: p.x, y: -p.y, scale: Math.hypot(matrix.a, matrix.b) };
+        const scale = Math.hypot(matrix.a, matrix.b);
+        if (!Number.isFinite(scale) || scale <= 0) return null;
+        try {
+            const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+            return { x: p.x, y: -p.y, scale };
+        } catch {
+            return null;
+        }
     };
     const pointLabel = (p: EditablePoint, index: number) =>
         t($ => $.file.editor.point, { kind: t($ => $.file.editor[p.kind]), index: index + 1 });
@@ -107,7 +115,9 @@ export function BezierEditor({ glyph, metrics }: { glyph: GlyphOutline; metrics:
                 onPointerUp={event => {
                     if (drag.current?.pointer !== event.pointerId) return;
                     drag.current = null;
-                    event.currentTarget.releasePointerCapture(event.pointerId);
+                    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+                        event.currentTarget.releasePointerCapture(event.pointerId);
+                    }
                 }}
                 onPointerCancel={() => {
                     drag.current = null;
@@ -150,7 +160,7 @@ export function BezierEditor({ glyph, metrics }: { glyph: GlyphOutline; metrics:
                     )}
                     <path
                         data-testid="editable-outline"
-                        d={contourToSvg(commands)}
+                        d={pathD}
                         fill="var(--color-ink)"
                         fillOpacity={0.08}
                         stroke="var(--color-ink)"

@@ -1,6 +1,6 @@
 import { moveSelection } from './move-selection';
 /* oxlint-disable jsx-a11y/no-noninteractive-tabindex */
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Face } from '../data/library';
 import { downloadBlob } from '../lib/zip-store';
@@ -252,6 +252,14 @@ export function TypeScaleStudio({ face }: { face: Face }) {
     const [tab, setTab] = useState<StudioTab>('scale');
     const [sample, setSample] = useState('');
     const [copied, setCopied] = useState(false);
+    const copyTimer = useRef<number | null>(null);
+
+    useEffect(
+        () => () => {
+            if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+        },
+        []
+    );
 
     const activePreset =
         RATIO_PRESETS.find(preset => Math.abs(preset.value - ratioValue) < 0.004) ?? null;
@@ -301,7 +309,11 @@ export function TypeScaleStudio({ face }: { face: Face }) {
         try {
             await navigator.clipboard.writeText(cssOutput);
             setCopied(true);
-            window.setTimeout(() => setCopied(false), 2000);
+            if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+            copyTimer.current = window.setTimeout(() => {
+                copyTimer.current = null;
+                setCopied(false);
+            }, 2000);
         } catch {
             /* clipboard unavailable */
         }

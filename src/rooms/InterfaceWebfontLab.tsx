@@ -153,6 +153,7 @@ function useAdvanceMismatch(family: string): number | null {
 
     useLayoutEffect(() => {
         let cancelled = false;
+        let frame = 0;
         const measure = () => {
             if (cancelled) return;
             const root = document.querySelector('[data-testid="webfont-probe"]');
@@ -165,12 +166,15 @@ function useAdvanceMismatch(family: string): number | null {
         measure();
         const fonts = document.fonts;
         void fonts?.ready.then(() => {
+            if (cancelled) return;
             measure();
-            requestAnimationFrame(measure);
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(measure);
         });
         fonts?.addEventListener('loadingdone', measure);
         return () => {
             cancelled = true;
+            cancelAnimationFrame(frame);
             fonts?.removeEventListener('loadingdone', measure);
         };
     }, [family]);

@@ -373,10 +373,11 @@ function PageStage({
 }
 
 function measureStats(face: LoadedFace, sample: string, ch: number) {
-    const upm = face.metrics.unitsPerEm;
+    const upm = face.metrics.unitsPerEm > 0 ? face.metrics.unitsPerEm : 1000;
     const zero = face.advance('0') || upm * 0.5;
     const chars = Array.from(sample);
-    const mean = chars.reduce((s, c) => s + face.advance(c), 0) / Math.max(chars.length, 1);
+    const rawMean = chars.reduce((s, c) => s + face.advance(c), 0) / Math.max(chars.length, 1);
+    const mean = rawMean > 0 ? rawMean : zero;
     return {
         zeroEm: zero / upm,
         meanEm: mean / upm,
