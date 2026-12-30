@@ -1,6 +1,6 @@
 # Garamond Premier Pro — réception et intégration à prévoir
 
-Inspection du 19 septembre 2026 : **30 WOFF2 lisibles**, total **5 038 572 octets**, dans `/Users/legoussejerome/Downloads/`. Version interne commune : `Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970`. [Inventaire avec noms, poids, tables et SHA-256](GARAMOND-PREMIER-INVENTORY.json).
+Inspection du 19 septembre 2026 : **30 WOFF2 lisibles**, total **5 038 572 octets**, dans `~/Downloads/`. Version interne commune : `Version 2.000;PS 2.000;hotconv 1.0.50;makeotf.lib2.0.16970`. [Inventaire avec noms, poids, tables et SHA-256](GARAMOND-PREMIER-INVENTORY.json).
 
 Garamond Premier Pro est distinct d’Adobe Garamond Pro fourni auparavant en ZIP. Conserver cette distinction dans les noms affichés, les sources historiques et les preuves de rendu.
 

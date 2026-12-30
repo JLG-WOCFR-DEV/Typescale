@@ -8,7 +8,7 @@ Contre-vérification après le nouveau signalement : `codesign --verify --deep -
 
 - `Typescale_like/dev` : sain, port 1420, réponse HTTP 200.
 - `Typescale_like/preview` : sain, port 4176, réponse HTTP 200.
-- Le chemin historique `/Users/legoussejerome/Code/Typescale_like` résout vers le dépôt `/Volumes/Dev/Code/Typescale_like`.
+- Le chemin historique `~/Code/Typescale_like` résout vers le dépôt `/Volumes/Dev/Code/Typescale_like`.
 - Vite utilise bien `PORT`, fourni par Portly. Le README indiquait à tort 4173 pour le serveur preview enregistré ; il indique désormais 4176.
 - La procédure de diagnostic est conservée dans `AGENTS.md` et le README. Les jobs non interactifs utilisent Portly ; React Doctor nécessite `CI=1` pour ne pas rester dans son menu terminal.
 

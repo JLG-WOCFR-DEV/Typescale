@@ -24,19 +24,19 @@ L’utilisateur aime l’app et veut la terminer : histoire des polices, guides 
 
 ## 2. État local à préserver absolument
 
-| Élément                         | État vérifié lors du handoff                                                                                      |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Répertoire                      | `/Volumes/Dev/Code/Typescale_like`                                                                                |
-| Branche                         | `main`                                                                                                            |
-| HEAD de base                    | `02bf4b19487496ec1e42db482e457a5ff38160d9`                                                                        |
-| Travail livré depuis la roadmap | Dans le working tree, non commité, comprenant beaucoup de nouveaux fichiers non suivis                            |
-| Serveur                         | Portly `Typescale_like/dev`, ID `srv_f3579eb2`, port 1420, sain                                                   |
-| URL                             | `http://localhost:1420/`                                                                                          |
-| Chemin indiqué par Portly       | `/Users/legoussejerome/Code/Typescale_like/.` ; vérifier l’alias avant d’en conclure qu’il faut un second serveur |
-| Preview                         | Port 4176, arrêté ; ne pas le démarrer par défaut                                                                 |
-| Jobs temporaires du projet      | Aucun en cours à la capture du handoff                                                                            |
-| Sous-agents précédents          | Leurs livrables sont intégrés ; ne pas attendre leur mémoire pour reprendre                                       |
-| État Git                        | 59 fichiers suivis modifiés au début du handoff, plus les nouveaux fichiers ; voir le snapshot joint              |
+| Élément                         | État vérifié lors du handoff                                                                         |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Répertoire                      | `/Volumes/Dev/Code/Typescale_like`                                                                   |
+| Branche                         | `main`                                                                                               |
+| HEAD de base                    | `02bf4b19487496ec1e42db482e457a5ff38160d9`                                                           |
+| Travail livré depuis la roadmap | Dans le working tree, non commité, comprenant beaucoup de nouveaux fichiers non suivis               |
+| Serveur                         | Portly `Typescale_like/dev`, ID `srv_f3579eb2`, port 1420, sain                                      |
+| URL                             | `http://localhost:1420/`                                                                             |
+| Chemin indiqué par Portly       | `~/Code/Typescale_like/.` ; vérifier l’alias avant d’en conclure qu’il faut un second serveur        |
+| Preview                         | Port 4176, arrêté ; ne pas le démarrer par défaut                                                    |
+| Jobs temporaires du projet      | Aucun en cours à la capture du handoff                                                               |
+| Sous-agents précédents          | Leurs livrables sont intégrés ; ne pas attendre leur mémoire pour reprendre                          |
+| État Git                        | 59 fichiers suivis modifiés au début du handoff, plus les nouveaux fichiers ; voir le snapshot joint |
 
 **Un clone depuis HEAD seul perdrait l’essentiel du travail.** `git diff` et `git diff --stat` n’incluent pas les nouveaux fichiers non suivis. Ni `reset --hard`, ni `clean`, ni remplacement depuis `origin/main`, ni worktree neuf sans transfert complet. Si une autre machine doit reprendre, transférer aussi tous les fichiers non suivis pertinents et vérifier le snapshot. Ce handoff n’est pas une sauvegarde des sources.
 
@@ -46,7 +46,7 @@ Les modifications préexistantes de `src/rooms/SpecimenRoom.tsx`, `src/component
 
 ### Archive Adobe donnée par l’utilisateur
 
-`/Users/legoussejerome/Downloads/adobe-garamond-pro-2.zip` contient :
+`~/Downloads/adobe-garamond-pro-2.zip` contient :
 
 - `AGaramondPro-Regular.otf` ;
 - `AGaramondPro-Italic.otf` ;
