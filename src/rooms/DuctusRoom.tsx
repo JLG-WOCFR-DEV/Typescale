@@ -93,7 +93,7 @@ export function DuctusRoom({ face }: { face: Face }) {
                         />
                     </div>
                     <DuctusPractice
-                        key={face.id + letter + tool}
+                        key={letter}
                         character={letter}
                         tool={tool}
                         angle={angle}

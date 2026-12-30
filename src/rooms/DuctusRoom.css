@@ -138,3 +138,7 @@
     width: 100%;
     accent-color: var(--color-proof-text);
 }
+.ductus-overlay {
+    color: var(--color-proof-text);
+    opacity: 0.5;
+}
