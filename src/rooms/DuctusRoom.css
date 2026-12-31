@@ -142,3 +142,22 @@
     color: var(--color-proof-text);
     opacity: 0.5;
 }
+/* The pen never catches the pointer nor the reader's attention away from the ink. */
+.ductus-pen {
+    pointer-events: none;
+}
+.ductus-pen-shadow {
+    fill: #000;
+}
+.ductus-pen-nib {
+    stroke: #3d3a35;
+    stroke-width: 0.35;
+}
+.ductus-pen-slit {
+    fill: none;
+    stroke: #3d3a35;
+    stroke-width: 0.4;
+}
+.ductus-note {
+    opacity: 0.75;
+}

@@ -173,3 +173,25 @@ it('never rewinds the gesture when the speed changes', async () => {
     expect(position()).toBe(200);
     expect(screen.getByRole('button', { name: 'Voir le geste' })).toBeVisible();
 });
+
+it('shows a pen on the last inked point, and lets the student hide it', async () => {
+    await i18n.changeLanguage('fr');
+    const user = userEvent.setup();
+    const { container } = render(<DuctusRoom face={FACES[0]} />);
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Caractère' }), 'n');
+    // A finished stroke is a still image: the arrow stays readable.
+    expect(container.querySelector('.ductus-pen')).toBeNull();
+    fireEvent.change(screen.getByRole('slider', { name: 'Position dans le geste' }), {
+        target: { value: '50' },
+    });
+    // The first stem of n runs from (23, 46) to (23, 100).
+    const moved = container.querySelector('.ductus-pen-body')!.getAttribute('transform')!;
+    const [x, y] = moved.match(/-?[\d.]+/g)!.map(Number);
+    expect(x).toBeCloseTo(23, 0);
+    expect(y).toBeCloseTo(73, 0);
+    const toggle = screen.getByRole('button', { name: 'Montrer la plume' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await user.click(toggle);
+    expect(container.querySelector('.ductus-pen')).toBeNull();
+    expect(screen.getByText('Un geste possible, à un rythme simulé.')).toBeVisible();
+});

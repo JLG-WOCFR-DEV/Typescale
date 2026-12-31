@@ -12,10 +12,11 @@ const line = gestureTimeline([80, 120]);
 it('orders place, draw, hold and lift, without ink in the air', () => {
     const phases: string[] = [];
     for (let time = 0; time <= line.total; time += 5) {
-        const { step, phase, progress, lift } = momentAt(line, time);
+        const { step, phase, progress, fraction } = momentAt(line, time);
         const label = `${step}:${phase}`;
         if (phases.at(-1) !== label) phases.push(label);
-        expect(lift !== null).toBe(phase === 'lift');
+        expect(fraction).toBeGreaterThanOrEqual(0);
+        expect(fraction).toBeLessThanOrEqual(1);
         expect(progress > 0 && phase === 'lift').toBe(false);
     }
     expect(phases).toEqual([

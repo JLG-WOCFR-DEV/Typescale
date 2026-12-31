@@ -27,8 +27,8 @@ export interface GestureMoment {
     phase: GesturePhase;
     /** Share of the current stroke already inked, 0 to 1. */
     progress: number;
-    /** Share of the air travel already covered, or null when the nib is on the paper. */
-    lift: number | null;
+    /** Share of the current phase already elapsed, 0 to 1. */
+    fraction: number;
 }
 
 export function gestureTimeline(pointCounts: number[]): GestureTimeline {
@@ -53,17 +53,18 @@ export function momentAt({ spans }: GestureTimeline, time: number): GestureMomen
             step,
             phase: 'lift',
             progress: 0,
-            lift: (time - span.start) / (span.place - span.start),
+            fraction: (time - span.start) / (span.place - span.start),
         };
-    if (time < span.draw) return { step, phase: 'place', progress: 0, lift: null };
-    if (time < span.hold)
-        return {
-            step,
-            phase: 'draw',
-            progress: (time - span.draw) / (span.hold - span.draw),
-            lift: null,
-        };
-    return { step, phase: 'hold', progress: 1, lift: null };
+    if (time < span.draw) {
+        const fraction = (time - span.place) / (span.draw - span.place);
+        return { step, phase: 'place', progress: 0, fraction };
+    }
+    if (time < span.hold) {
+        const progress = (time - span.draw) / (span.hold - span.draw);
+        return { step, phase: 'draw', progress, fraction: progress };
+    }
+    const fraction = Math.min(1, (time - span.hold) / (span.end - span.hold));
+    return { step, phase: 'hold', progress: 1, fraction };
 }
 
 export function timeAtProgress({ spans }: GestureTimeline, step: number, progress: number) {

@@ -10,7 +10,9 @@ import {
     transferTime,
 } from '../lib/ductus-timeline';
 import { updateTrial, useTrials, type Trial } from '../lib/ductus-trials';
+import { inkedPoints, penPose } from '../lib/ductus-pen';
 import type { Pt } from '../lib/path-geom';
+import { DuctusPen } from './DuctusPen';
 
 const copy = {
     fr: {
@@ -49,6 +51,8 @@ const copy = {
         fast: 'Rapide',
         loop: 'En boucle',
         scrub: 'Position dans le geste',
+        pen: 'Montrer la plume',
+        note: 'Un geste possible, à un rythme simulé.',
     },
     en: {
         lesson: 'Study the stroke',
@@ -86,6 +90,8 @@ const copy = {
         fast: 'Fast',
         loop: 'Loop',
         scrub: 'Position in the gesture',
+        pen: 'Show the pen',
+        note: 'One possible gesture, at a simulated pace.',
     },
 };
 
@@ -111,10 +117,6 @@ function numberAnchor(points: Pt[]): Pt {
         x: start.x - ((ahead.x - start.x) / length) * 7,
         y: start.y - ((ahead.y - start.y) / length) * 7,
     };
-}
-
-function lerp(a: Pt, b: Pt, t: number): Pt {
-    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
 }
 
 export function DuctusPractice({
@@ -151,6 +153,7 @@ export function DuctusPractice({
     const [playing, setPlaying] = useState(motionAllowed);
     const [speed, setSpeed] = useState<Speed>('normal');
     const [loop, setLoop] = useState(false);
+    const [showPen, setShowPen] = useState(true);
     const running = playing && (loop || time < timeline.total);
     const finished = time >= timeAtProgress(timeline, model.length - 1, 1);
     const moment = momentAt(timeline, time);
@@ -158,7 +161,6 @@ export function DuctusPractice({
     // With reduced motion, playback shows each finished stroke in turn.
     const stepped = running && !motionAllowed();
     const progress = stepped ? 1 : moment.progress;
-    const lift = stepped ? null : moment.lift;
     const trialOf = useTrials();
     const sheet = mode === 'free' ? 'free' : 'trace';
     const drawing = trialOf(character, tool, sheet);
@@ -182,11 +184,16 @@ export function DuctusPractice({
     const arrowEnd =
         stroke[Math.min(stroke.length - 1, Math.max(12, Math.round(stroke.length * 0.22)))];
     const arrowAngle = (Math.atan2(arrowEnd.y - initial.y, arrowEnd.x - initial.x) * 180) / Math.PI;
-    const partial = stroke.slice(0, Math.max(1, Math.ceil(stroke.length * progress)));
-    const tip = partial[partial.length - 1];
-    const demonstrating = mode === 'lesson' && (running || progress < 1);
+    const partial = inkedPoints(stroke, progress);
+    // A still image for each finished stroke, the pen in motion otherwise.
+    const pose = stepped
+        ? { ground: stroke[stroke.length - 1], height: 0 }
+        : penPose(model, moment);
+    const tip = pose.ground;
+    const demonstrating =
+        mode === 'lesson' && (running || progress < 1 || (moment.fraction > 0 && !finished));
     const liftFrom = step > 0 ? model[step - 1][model[step - 1].length - 1] : null;
-    const liftTip = lift !== null && liftFrom ? lerp(liftFrom, initial, lift) : null;
+    const liftTip = !stepped && phase === 'lift' ? tip : null;
     const nibRadians = (-angle * Math.PI) / 180;
     const nibDx = 4.2 * Math.cos(nibRadians);
     const nibDy = 4.2 * Math.sin(nibRadians);
@@ -385,6 +392,9 @@ export function DuctusPractice({
                             }
                             fill="currentColor"
                         />
+                        {demonstrating && showPen && (
+                            <DuctusPen pose={pose} tool={tool} angle={angle} />
+                        )}
                         {model.map((points, index) => {
                             const label = numberAnchor(points);
                             return (
@@ -438,7 +448,7 @@ export function DuctusPractice({
                             />
                         )}
                         {demonstrating &&
-                            !liftTip &&
+                            pose.height === 0 &&
                             (tool === 'nib' ? (
                                 <line
                                     x1={tip.x - nibDx}
@@ -524,6 +534,14 @@ export function DuctusPractice({
                         <button
                             type="button"
                             className={action}
+                            aria-pressed={showPen}
+                            onClick={() => setShowPen(!showPen)}
+                        >
+                            {words.pen}
+                        </button>
+                        <button
+                            type="button"
+                            className={action}
                             disabled={!step}
                             onClick={() => selectStep(step - 1)}
                         >
@@ -564,6 +582,7 @@ export function DuctusPractice({
                             />
                         </label>
                     </div>
+                    <p className="ductus-note">{words.note}</p>
                 </div>
             ) : (
                 <div className="ductus-practice-controls">
