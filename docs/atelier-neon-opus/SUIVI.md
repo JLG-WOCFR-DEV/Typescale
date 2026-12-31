@@ -4,7 +4,7 @@
 
 **Point de départ** — `2140de9`, révision du plan le 26 décembre 2026. Le tableau suit les travaux de ce plan uniquement. L’état initial « À faire » inclut la vérification des acquis. Il ne signifie pas que les salles ou les outils mentionnés sont absents.
 
-**Prochaine action** — tenir les séances de [7.1](07-enseignement.md#ticket-7-1), désormais débloquées. En parallèle, ouvrir [2.12](02-dessin.md#ticket-2-12). Consulter aussi le bloc daté le plus récent en bas du fichier.
+**Prochaine action** — tenir les séances de [7.1](07-enseignement.md#ticket-7-1), désormais débloquées. En parallèle, reprendre [2.12](02-dessin.md#ticket-2-12) à l’étape 2.12b, après relecture de la plume par le responsable. Consulter aussi le bloc daté le plus récent en bas du fichier.
 
 ## Reprendre en une minute
 
@@ -58,21 +58,21 @@ Remplacer le tiret dans la dernière colonne par la date de l’entrée de journ
 
 ## Lot 2
 
-| ID   | Travail                                                                              | Prérequis       | Taille | Jalon  | État    | Dernière preuve                                                  |
-| ---- | ------------------------------------------------------------------------------------ | --------------- | ------ | ------ | ------- | ---------------------------------------------------------------- |
-| 2.1  | [Conserver un essai exploitable](02-dessin.md#ticket-2-1)                            | 2.11            | M      | V2 · 4 | À faire | —                                                                |
-| 2.2  | [Comparer les trajectoires sans confondre les erreurs](02-dessin.md#ticket-2-2)      | 2.1             | M      | V2 · 5 | À faire | —                                                                |
-| 2.3  | [Donner un conseil actionnable dans Ductus](02-dessin.md#ticket-2-3)                 | 2.2             | M      | V2 · 6 | À faire | —                                                                |
-| 2.4  | [Passer du squelette à l’encre, puis aux points](02-dessin.md#ticket-2-4)            | 2.3             | M      | V2 · 8 | À faire | —                                                                |
-| 2.5  | [Créer un n et un o depuis l’essai](02-dessin.md#ticket-2-5)                         | 2.4             | L      | V2 · 9 | À faire | —                                                                |
-| 2.6  | [Construire des familles de formes](02-dessin.md#ticket-2-6)                         | 2.5             | M      | Après  | À faire | —                                                                |
-| 2.7  | [Apprendre à corriger les contours dans l’éditeur et Figma](02-dessin.md#ticket-2-7) | 2.5             | M      | Après  | À faire | —                                                                |
-| 2.8  | [Étendre et contrôler les 119 caractères](02-dessin.md#ticket-2-8)                   | 2.6, 2.7        | L      | Après  | À faire | —                                                                |
-| 2.9  | [Dessiner avec la pression du stylet](02-dessin.md#ticket-2-9)                       | 2.1, 2.4        | M      | Après  | À faire | —                                                                |
-| 2.10 | [Utiliser un dessin sur papier comme calque](02-dessin.md#ticket-2-10)               | 2.5, 0.5        | M      | Après  | À faire | —                                                                |
-| 2.11 | [Garder ses essais et une lecture continue](02-dessin.md#ticket-2-11)                | aucun prérequis | M      | V2 · 1 | Validé  | Deux tests rouges puis verts, Chrome 159, journal du 30 décembre |
-| 2.12 | [Montrer une main qui trace n, o et é](02-dessin.md#ticket-2-12)                     | 2.11            | L      | V2 · 3 | À faire | —                                                                |
-| 2.13 | [Anticiper la reprise puis refaire de mémoire](02-dessin.md#ticket-2-13)             | 2.12, 2.3       | M      | V2 · 7 | À faire | —                                                                |
+| ID   | Travail                                                                              | Prérequis       | Taille | Jalon  | État     | Dernière preuve                                                  |
+| ---- | ------------------------------------------------------------------------------------ | --------------- | ------ | ------ | -------- | ---------------------------------------------------------------- |
+| 2.1  | [Conserver un essai exploitable](02-dessin.md#ticket-2-1)                            | 2.11            | M      | V2 · 4 | À faire  | —                                                                |
+| 2.2  | [Comparer les trajectoires sans confondre les erreurs](02-dessin.md#ticket-2-2)      | 2.1             | M      | V2 · 5 | À faire  | —                                                                |
+| 2.3  | [Donner un conseil actionnable dans Ductus](02-dessin.md#ticket-2-3)                 | 2.2             | M      | V2 · 6 | À faire  | —                                                                |
+| 2.4  | [Passer du squelette à l’encre, puis aux points](02-dessin.md#ticket-2-4)            | 2.3             | M      | V2 · 8 | À faire  | —                                                                |
+| 2.5  | [Créer un n et un o depuis l’essai](02-dessin.md#ticket-2-5)                         | 2.4             | L      | V2 · 9 | À faire  | —                                                                |
+| 2.6  | [Construire des familles de formes](02-dessin.md#ticket-2-6)                         | 2.5             | M      | Après  | À faire  | —                                                                |
+| 2.7  | [Apprendre à corriger les contours dans l’éditeur et Figma](02-dessin.md#ticket-2-7) | 2.5             | M      | Après  | À faire  | —                                                                |
+| 2.8  | [Étendre et contrôler les 119 caractères](02-dessin.md#ticket-2-8)                   | 2.6, 2.7        | L      | Après  | À faire  | —                                                                |
+| 2.9  | [Dessiner avec la pression du stylet](02-dessin.md#ticket-2-9)                       | 2.1, 2.4        | M      | Après  | À faire  | —                                                                |
+| 2.10 | [Utiliser un dessin sur papier comme calque](02-dessin.md#ticket-2-10)               | 2.5, 0.5        | M      | Après  | À faire  | —                                                                |
+| 2.11 | [Garder ses essais et une lecture continue](02-dessin.md#ticket-2-11)                | aucun prérequis | M      | V2 · 1 | Validé   | Deux tests rouges puis verts, Chrome 159, journal du 30 décembre |
+| 2.12 | [Montrer une main qui trace n, o et é](02-dessin.md#ticket-2-12)                     | 2.11            | L      | V2 · 3 | En cours | 2.12a livré, journal du 31 décembre                              |
+| 2.13 | [Anticiper la reprise puis refaire de mémoire](02-dessin.md#ticket-2-13)             | 2.12, 2.3       | M      | V2 · 7 | À faire  | —                                                                |
 
 ## Lot 3
 
@@ -484,3 +484,16 @@ Copier ce modèle sous « Journal », en gardant les entrées précédentes. Ne 
 - **Poids** : entrée 469,4 Ko, marge totale 26 734 octets.
 - **Non essayé** : Safari et Firefox.
 - **Prochaine action** : séances 7.1 avec de vrais élèves, et 2.12a en parallèle. Premier test à relancer, `npm test -- src/i18n/room-references.test.ts src/lib/kerning.test.tsx src/rooms/EpreuveRoom.test.tsx`.
+
+### 2026-12-31 · Ticket 2.12a — La plume seule (étape livrée, ticket En cours)
+
+- **Révision de départ** : `4a93a76`, modifications non commitées.
+- **Résultat observable** : une plume inclinée trace la lettre. Chaque outil a son bec. L’ombre garde sa pointe à l’endroit où la plume va se poser et s’écarte pendant la levée. En l’air, la plume devient translucide et les repères passent devant elle. « Montrer la plume » la masque. La planche porte la mention « Un geste possible, à un rythme simulé. »
+- **Méthode** : `penPose` donne la position au sol et la hauteur. L’encre s’arrête au point exact de la pointe, entre deux points du tracé si besoin.
+- **Précision** : tests sur 100 positions de _n_, _o_ et _é_ avec les trois outils, écart au trajet inférieur à 0,1 unité. Dans Chrome 159, au bec, écart maximal de 0,006 unité entre la pointe affichée et la fin de l’encre, 97 ou 98 positions par lettre. Aucune encre pendant les levées, aucun saut entre deux trames.
+- **Fluidité** : 16,7 ms par trame, médiane et 95e centile. Occupation du fil principal, 16,0 % avec la plume et 11,6 % sans.
+- **Poids** : marge totale 23 901 octets contre 26 734 avant, soit 2,8 Ko. Il reste environ 17 Ko sur les 20 prévus pour la main.
+- **Contrôles** : accessibilité de Ductus sans anomalie en clair, sombre et couleurs forcées. Aucun débordement à 390 px. En mouvement réduit, une image fixe par trait.
+- **Non essayé** : Safari et Firefox.
+- **Fichiers** : `src/lib/ductus-pen.ts`, `src/rooms/DuctusPen.tsx`, `src/lib/ductus-timeline.ts`, `src/rooms/DuctusRoomPractice.tsx`, `src/rooms/DuctusRoom.css` et leurs tests.
+- **Prochaine action** : relecture visuelle par le responsable, puis 2.12b, la main droite calculée depuis la pointe.
